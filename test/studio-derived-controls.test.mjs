@@ -64,21 +64,47 @@ test('Tina homepage uses part content instead of template data', () => {
   assert.deepEqual(heroContent.fields.map((item) => item.name), ['windowTitle', 'badge', 'title', 'subtitle', 'handle']);
 });
 
-test('the radio BPM and loop URL are editable from the shared Studio part catalogue', () => {
+test('the sound player controls and conditional visibility are editable from the shared Studio part catalogue', () => {
   const gadgets = partCatalogue().pageParts.desktopGadgets;
-  const bpm = gadgets.fields.find((item) => item.name === 'radioBpm');
-  assert.equal(bpm.label, 'Radio BPM');
+  const sound = gadgets.fields.find((item) => item.name === 'soundPlayer');
+  assert.equal(sound.label, 'Orb sound player');
+  assert.deepEqual(sound.fields.map((item) => item.name), ['enabled', 'mode', 'musicUrl', 'musicLoop', 'bpm', 'effectUrls', 'shuffle', 'repeatBehavior']);
+
+  const mode = field(sound.fields, 'mode');
+  assert.deepEqual(mode.options, ['music', 'sound-effect']);
+  const bpm = field(sound.fields, 'bpm');
+  assert.equal(bpm.label, 'Music BPM');
   assert.equal(bpm.type, 'number');
   assert.equal(bpm.min, 40);
   assert.equal(bpm.max, 240);
   assert.match(bpm.description, /beats 2 and 4/);
+  assert.deepEqual(bpm.visibleWhen, { key: 'mode', equals: 'music' });
+  for (const name of ['musicUrl', 'musicLoop']) {
+    assert.deepEqual(field(sound.fields, name).visibleWhen, { key: 'mode', equals: 'music' });
+  }
+  for (const name of ['effectUrls', 'shuffle', 'repeatBehavior']) {
+    assert.deepEqual(field(sound.fields, name).visibleWhen, { key: 'mode', equals: 'sound-effect' });
+  }
+  assert.deepEqual(field(sound.fields, 'repeatBehavior').options, ['cut', 'overlap', 'do-nothing']);
 
   const homepage = collection('homepage');
   const parts = field(field(homepage.fields, 'appearance').fields, 'parts');
   const gadgetContent = field(field(parts.fields, 'desktopGadgets').fields, 'content');
-  assert.equal(field(gadgetContent.fields, 'radioBpm').label, 'Radio BPM');
-  assert.equal(field(gadgetContent.fields, 'radioAudioUrl').type, 'string');
+  const homepageSound = field(gadgetContent.fields, 'soundPlayer');
+  assert.equal(field(homepageSound.fields, 'bpm').label, 'Music BPM');
+  assert.deepEqual(field(homepageSound.fields, 'musicUrl').type, 'string');
+  assert.deepEqual(field(homepageSound.fields, 'effectUrls').list, true);
   assert.ok(field(collection('site').fields, 'creatorName'), 'the creator name should be editable in Studio site settings');
+});
+
+test('Studio hides conditional appearance fields such as BPM in sound-effect mode', () => {
+  const studio = read('studio/index.html');
+  assert.ok(studio.includes("function fieldVisible(key,object,visibility={}){"));
+  assert.ok(studio.includes("if(rule.equals!==undefined&&object?.[rule.key]!==rule.equals)return false;"));
+  assert.ok(studio.includes("if(!fieldVisible(k,value,options.visibility))return '';"));
+  assert.ok(studio.includes('const descriptions={},visibility={};'));
+  assert.ok(studio.includes('if(item.visibleWhen)visibility[item.name]=item.visibleWhen;'));
+  assert.ok(studio.includes("valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions,visibility})"));
 });
 
 test('Tina page collections derive their block lists from each template', () => {

@@ -163,34 +163,45 @@ test('the small header details are centered and compact', () => {
   assert.match(albumCss, /\.template-album \.brand-mark::after \{ content: "✧";/);
 });
 
-test('the header orb replaces the radio gadget as the homepage music switch', () => {
+test('the header orb replaces the radio gadget with a configurable sound switch', () => {
   assert.match(interactions, /var radioWidget=document\.getElementById\('gadget-radio'\)/);
   assert.match(interactions, /radioWidget\.parentNode\.removeChild\(radioWidget\)/);
   assert.match(interactions, /var orb=document\.querySelector\('\.start-orb'\)/);
+  assert.match(interactions, /var sound=homeRuntime\.soundPlayer \|\| \{\}/);
+  assert.match(interactions, /soundMode=sound\.mode==='sound-effect'\?'sound-effect':'music'/);
   assert.match(interactions, /orb\.setAttribute\('role','button'\)/);
   assert.match(interactions, /orb\.setAttribute\('tabindex','0'\)/);
-  assert.match(interactions, /orb\.addEventListener\('click',toggleOrbPlayback\)/);
+  assert.match(interactions, /orb\.addEventListener\('click',toggleOrbSound\)/);
   assert.match(interactions, /audio\.currentTime=0/);
+  assert.match(interactions, /audio\.loop=soundMode==='music'&&musicLoop/);
+  assert.match(interactions, /new Audio\(url\)/);
+  assert.match(interactions, /repeat==='cut'\) stopEffects\(\)/);
+  assert.match(interactions, /repeat==='do-nothing'&&activeEffects\.length/);
+  assert.match(interactions, /shuffle\?effectUrls\[Math\.floor\(Math\.random\(\)\*effectUrls\.length\)\]/);
   assert.doesNotMatch(interactions, /getElementById\('homeMusicToggle'\)/);
   assert.match(css, /\.start-orb\.is-playing \{ box-shadow: 0 0 10px rgba\(var\(--hi-rgb\),\.32\)/);
-  assert.match(css, /\.start-orb\.on-beat \{ box-shadow: 0 0 22px rgba\(var\(--hi-rgb\),\.72\)/);
-  assert.match(css, /prefers-reduced-motion[\s\S]*?\.start-orb\.on-beat \{ box-shadow: 0 0 12px rgba\(var\(--hi-rgb\),\.42\)/);
+  assert.match(css, /\.start-orb\.on-beat \{[\s\S]*?animation: fsfm-orb-stab var\(--stab-seconds, 1\.4634s\) ease-out both;/);
+  assert.match(css, /@keyframes fsfm-orb-stab \{[\s\S]*?100% \{ box-shadow: 0 0 10px rgba\(var\(--hi-rgb\),\.32\)/);
+  assert.match(css, /prefers-reduced-motion[\s\S]*?\.start-orb\.on-beat \{ animation: none; box-shadow: 0 0 12px rgba\(var\(--hi-rgb\),\.42\)/);
+  assert.doesNotMatch(css, /\.start-orb\.on-beat \{ box-shadow:/);
   assert.doesNotMatch(css, /@keyframes fsfm-orb-pulse/);
   assert.match(css, /\.start-orb \{[^}]*radial-gradient\(circle at 35% 35%, rgb\(var\(--hi-rgb\)\)/);
   assert.doesNotMatch(css, /rgba\(129,254,250,\.85\)/);
 });
 
-test('scrollbars reveal only while the pointer is near the right edge', () => {
-  assert.match(interactions, /showScrollbars\(event\.clientX>=window\.innerWidth-64\)/);
-  assert.match(interactions, /classList\.toggle\('scrollbar-visible'/);
-  assert.match(interactions, /document\.addEventListener\('pointerleave',function\(\)\{showScrollbars\(false\);\}\)/);
-  assert.doesNotMatch(interactions, /scrollbarTimer/);
+test('scrollbars stay visible with a frosted-glass treatment on every page', () => {
+  assert.doesNotMatch(interactions, /showScrollbars|scrollbar-visible|pointermove/);
   const runtime = read('src/client/runtime.js');
-  assert.match(runtime, /showScrollbars\(event\.clientX >= window\.innerWidth - 64\)/);
-  assert.match(runtime, /root\.classList\.toggle\('scrollbar-visible'/);
-  assert.doesNotMatch(runtime, /scrollbarTimer/);
-  assert.match(css, /html\.scrollbar-visible \*::-webkit-scrollbar-thumb \{/);
-  assert.match(albumCss, /html\.scrollbar-visible:has\(body\.template-album\) \*::-webkit-scrollbar-thumb \{/);
+  assert.doesNotMatch(runtime, /showScrollbars|scrollbar-visible|pointermove/);
+  for (const sheet of [css, albumCss]) {
+    assert.match(sheet, /html, body, \* \{[\s\S]*?scrollbar-width: thin;[\s\S]*?scrollbar-color: rgba\(/);
+    assert.match(sheet, /\*::-webkit-scrollbar \{ width: 12px; height: 12px; \}/);
+    assert.match(sheet, /\*::-webkit-scrollbar-thumb \{[^}]*backdrop-filter: blur\(8px\) saturate\(160%\)/);
+    assert.doesNotMatch(sheet, /scrollbar-visible/);
+  }
+  assert.match(css, /\*::-webkit-scrollbar-track \{[^}]*repeating-linear-gradient/);
+  assert.match(css, /\*::-webkit-scrollbar-thumb \{[^}]*rgba\(var\(--glass-rgb\),\.62\)/);
+  assert.match(albumCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 42%, #634123 56%/);
 });
 
 test('the Early Bird hero uses the album cover as its window icon and has no dark corner seams', () => {

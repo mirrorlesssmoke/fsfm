@@ -411,75 +411,72 @@ body.template-editorial .component-button { border-radius: 4px; }
 }
 
 
-/* Scrollbars stay hidden until the pointer comes back to the right edge. The
-   document gutter stays reserved so revealing them never moves the page. */
+/* Always-on frosted glass. Stacked translucent gradients, a lit edge and a
+   soft bloom keep the thumb readable without turning it into a solid rail. */
 html, body, * {
   scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  scrollbar-color: rgba(154,204,240,.72) rgba(8,18,40,.52);
 }
-*::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-track,
-*::-webkit-scrollbar-thumb { background: transparent; border-color: transparent; box-shadow: none; }
-html.scrollbar-visible, html.scrollbar-visible body, html.scrollbar-visible * {
-  scrollbar-color: rgba(154,204,240,.66) rgba(8,18,40,.5);
+*::-webkit-scrollbar { width: 12px; height: 12px; }
+*::-webkit-scrollbar-track {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 6px),
+    linear-gradient(90deg, rgba(8,18,40,.66), rgba(72,138,186,.22) 46%, rgba(8,18,40,.62));
+  box-shadow: inset 1px 0 rgba(255,255,255,.2), inset -1px 0 rgba(0,0,0,.32);
 }
-html.scrollbar-visible *::-webkit-scrollbar-track {
-  background: linear-gradient(90deg, rgba(8,18,40,.5), rgba(8,18,40,.16));
-  box-shadow: inset 1px 0 rgba(255,255,255,.14), inset -1px 0 rgba(0,0,0,.16);
-}
-html.scrollbar-visible *::-webkit-scrollbar-thumb {
-  border: 1px solid rgba(255,255,255,.48);
+*::-webkit-scrollbar-thumb {
+  border: 1px solid rgba(255,255,255,.58);
   border-radius: 999px;
-  background: linear-gradient(180deg,
-    rgba(255,255,255,.82), rgba(255,255,255,.16) 16%,
-    rgba(154,204,240,.58) 46%, rgba(72,138,186,.6) 54%,
-    rgba(210,239,255,.62) 86%, rgba(255,255,255,.82));
-  box-shadow: inset 0 1px rgba(255,255,255,.9), inset 0 -1px rgba(0,0,0,.2), 0 0 12px rgba(154,204,240,.24);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.36), transparent 38%, rgba(255,255,255,.28) 72%, transparent),
+    linear-gradient(180deg,
+      rgba(255,255,255,.94), rgba(255,255,255,.14) 14%,
+      rgba(154,204,240,.64) 42%, rgba(72,138,186,.62) 56%,
+      rgba(210,239,255,.7) 88%, rgba(255,255,255,.96));
+  box-shadow:
+    inset 0 1px rgba(255,255,255,.94), inset 0 -1px rgba(0,0,0,.3),
+    0 0 14px rgba(154,204,240,.34), 0 0 3px rgba(255,255,255,.45);
+  backdrop-filter: blur(8px) saturate(160%);
 }
-html.scrollbar-visible *::-webkit-scrollbar-thumb:hover {
-  border-color: rgba(255,255,255,.8);
-  background: linear-gradient(180deg, #fff, rgba(190,225,255,.9) 46%, rgba(96,176,224,.9) 54%, #fff);
+*::-webkit-scrollbar-thumb:hover {
+  border-color: rgba(255,255,255,.86);
+  background: linear-gradient(180deg, #fff, rgba(190,225,255,.88) 44%, rgba(96,176,224,.88) 56%, #fff);
+  box-shadow: inset 0 1px #fff, 0 0 18px rgba(154,204,240,.5);
 }
-html.scrollbar-visible *::-webkit-scrollbar-thumb:active {
+*::-webkit-scrollbar-thumb:active {
   background: linear-gradient(180deg, rgba(190,225,255,.9), rgba(83,146,193,.9));
 }
-html.scrollbar-visible *::-webkit-scrollbar-corner { background: rgba(8,18,40,.5); }
+*::-webkit-scrollbar-corner { background: rgba(8,18,40,.56); }
 /* Early Bird gets a stockier gold scroller. The document scrollbar lives on
    <html>, so :has() is used to theme it as well as nested areas. */
 html:has(body.template-album), html:has(body.template-album) body, html:has(body.template-album) *,
 body.template-album, body.template-album * {
   scrollbar-width: auto;
-  scrollbar-color: transparent transparent;
+  scrollbar-color: #bd8b4e #080502;
 }
 html:has(body.template-album)::-webkit-scrollbar,
 html:has(body.template-album) body::-webkit-scrollbar,
 body.template-album *::-webkit-scrollbar { width: 14px; height: 14px; }
 html:has(body.template-album)::-webkit-scrollbar-track,
 html:has(body.template-album) body::-webkit-scrollbar-track,
-body.template-album *::-webkit-scrollbar-track { background: transparent; box-shadow: none; }
+body.template-album *::-webkit-scrollbar-track {
+  background:
+    repeating-linear-gradient(0deg, rgba(254,245,222,.05) 0 1px, transparent 1px 6px),
+    linear-gradient(90deg, #050301, #140c06);
+  box-shadow: inset 1px 0 rgba(254,245,222,.12), inset -1px 0 rgba(0,0,0,.4);
+}
 html:has(body.template-album)::-webkit-scrollbar-thumb,
 html:has(body.template-album) body::-webkit-scrollbar-thumb,
-body.template-album *::-webkit-scrollbar-thumb { background: transparent; border-color: transparent; box-shadow: none; }
-html.scrollbar-visible:has(body.template-album),
-html.scrollbar-visible:has(body.template-album) body,
-html.scrollbar-visible:has(body.template-album) * {
-  scrollbar-color: #bd8b4e #080502;
-}
-html.scrollbar-visible:has(body.template-album)::-webkit-scrollbar-track,
-html.scrollbar-visible:has(body.template-album) body::-webkit-scrollbar-track,
-html.scrollbar-visible:has(body.template-album) *::-webkit-scrollbar-track {
-  background: linear-gradient(90deg, #050301, #140c06);
-  box-shadow: inset 1px 0 rgba(254,245,222,.08);
-}
-html.scrollbar-visible:has(body.template-album)::-webkit-scrollbar-thumb,
-html.scrollbar-visible:has(body.template-album) body::-webkit-scrollbar-thumb,
-html.scrollbar-visible:has(body.template-album) *::-webkit-scrollbar-thumb {
+body.template-album *::-webkit-scrollbar-thumb {
   border: 1px solid #fef5de; border-radius: 999px;
-  background: linear-gradient(180deg, #fef5de, #bd8b4e 46%, #634123 54%, #fef5de);
-  box-shadow: 0 0 8px rgba(189,139,78,.6), inset 0 1px rgba(255,255,255,.8), inset 0 -1px rgba(0,0,0,.28);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.42), transparent 38%, rgba(255,255,255,.34) 72%, transparent),
+    linear-gradient(180deg, #fef5de, #bd8b4e 42%, #634123 56%, #fef5de);
+  box-shadow: 0 0 12px rgba(189,139,78,.6), inset 0 1px rgba(255,255,255,.9), inset 0 -1px rgba(0,0,0,.32);
+  backdrop-filter: blur(8px) saturate(160%);
 }
-html.scrollbar-visible:has(body.template-album) *::-webkit-scrollbar-thumb:hover {
-  border-color: #fff; background: linear-gradient(180deg, #fff, #d9a865 46%, #8a5a2e 54%, #fff);
+body.template-album *::-webkit-scrollbar-thumb:hover {
+  border-color: #fff; background: linear-gradient(180deg, #fff, #d9a865 44%, #8a5a2e 56%, #fff);
 }
 .site-menu { position: relative; flex: 0 0 auto; z-index: 1000; }
 .site-menu > summary {

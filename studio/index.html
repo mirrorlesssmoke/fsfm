@@ -1123,6 +1123,13 @@ function defaultArrayItem(path,array){
  if(array.length&&typeof array[0]==='boolean')return false;
  return '';
 }
+function fieldVisible(key,object,visibility={}){
+ const rule=visibility[key];
+ if(!rule)return true;
+ if(rule.equals!==undefined&&object?.[rule.key]!==rule.equals)return false;
+ if(rule.notEquals!==undefined&&object?.[rule.key]===rule.notEquals)return false;
+ return true;
+}
 function valueEditor(value,path,label,depth=0,options={}){
  const key=path.split('.').pop();
  if(Array.isArray(value)){
@@ -1141,6 +1148,7 @@ function valueEditor(value,path,label,depth=0,options={}){
    if(!keys.length)return '<div class="helper">No settings have been added to '+esc(label.toLowerCase())+' yet.</div>';
    const inside=keys.map(k=>{
      if(options.hide?.includes(k))return '';
+      if(!fieldVisible(k,value,options.visibility))return '';
      const v=value[k],p=path+'.'+k,l=options.labels?.[k]||partMeta(k).label||human(k);
      const help=options.descriptions?.[k]||partMeta(k).description||effectMeta(k).description||'';
      const inner=valueEditor(v,p,l,depth+1,options);
@@ -1245,11 +1253,12 @@ function togglePageActivation(action){
 function appearancePanel(){
   const r=S.record,parts=S.catalog?.pageParts||{},effects=S.catalog?.effects||{};
   const labels={parts:'Visible parts',effects:'Page effects',mode:'Mode',enabled:'Enabled',content:'Part content'};
-  const descriptions={};
+  const descriptions={},visibility={};
   const addFields=(fields)=>{
    for(const item of fields||[]){
     if(!labels[item.name])labels[item.name]=item.label;
     if(item.description&&!descriptions[item.name])descriptions[item.name]=item.description;
+    if(item.visibleWhen)visibility[item.name]=item.visibleWhen;
     addFields(item.fields);
     addFields(item.itemFields);
    }
@@ -1257,7 +1266,7 @@ function appearancePanel(){
   for(const [name,part] of Object.entries(parts)){labels[name]=part.label;descriptions[name]=part.description;addFields(part.fields);}
   for(const [name,effect] of Object.entries(effects)){labels[name]=effect.label;descriptions[name]=effect.description;addFields(effect.fields);}
   const count=Object.keys(parts).length;
-  return '<section class="panel"><div class="panel-head"><span class="panel-title">Appearance</span><span class="panel-note">WALLPAPER · '+count+' PARTS</span></div><p class="panel-desc">Every visible desktop part owns its own settings. Expand a part to change its content, or switch it off here.</p>'+valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions})+'</section>';
+  return '<section class="panel"><div class="panel-head"><span class="panel-title">Appearance</span><span class="panel-note">WALLPAPER · '+count+' PARTS</span></div><p class="panel-desc">Every visible desktop part owns its own settings. Expand a part to change its content, or switch it off here.</p>'+valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions,visibility})+'</section>';
 }
 function pageFields(){
  const r=S.record;

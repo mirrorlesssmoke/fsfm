@@ -123,7 +123,8 @@ test('Homepage CMS configuration exposes content, visibility and gadget controls
     'label: Desktop gadget content', 'name: photos', 'name: dates', 'name: stickyNote',
     'name: funWidgets', 'name: visibility', 'name: showClock', 'name: showCalendar',
     'name: showFeaturedRelease', 'name: showPhotos', 'name: showDates',
-    'name: showStickyNote', 'name: radioAudioUrl', 'name: radioBpm', 'name: bubbleDefault',
+    'name: showStickyNote', 'name: soundPlayer', 'name: musicUrl', 'name: musicLoop', 'name: bpm',
+    'name: effectUrls', 'name: shuffle', 'name: repeatBehavior', 'name: bubbleDefault',
     'name: purblePlaceUrl', 'name: featuredRelease'
   ]) assert.ok(config.includes(field), `CMS config is missing ${field}`);
 });
@@ -223,27 +224,58 @@ test('Homepage hero titlebar uses the site favicon and the taskbar uses one page
 });
 
 
-test('Homepage and reusable page templates share a pointer-revealed scrollbar system', () => {
+test('Homepage and reusable page templates share an always-on frosted scrollbar', () => {
   const homepageCss = fs.readFileSync(path.join(root, 'src/styles/homepage-vista.css'), 'utf8');
   const pageCss = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+  const interactions = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
+  const runtime = fs.readFileSync(path.join(root, 'src/client/runtime.js'), 'utf8');
   for (const css of [homepageCss, pageCss]) {
-    assert.match(css, /\*::-webkit-scrollbar \{ width: 10px; height: 10px; \}/);
-    assert.match(css, /scrollbar-width: thin/);
-    assert.match(css, /\*::-webkit-scrollbar-track,\s*\*::-webkit-scrollbar-thumb \{ background: transparent; border-color: transparent; box-shadow: none; \}/);
-    assert.match(css, /html\.scrollbar-visible/);
+    assert.match(css, /\*::-webkit-scrollbar \{ width: 12px; height: 12px; \}/);
+    assert.match(css, /scrollbar-color: rgba\(/);
+    assert.match(css, /\*::-webkit-scrollbar-thumb \{[^}]*backdrop-filter: blur\(8px\) saturate\(160%\)/);
+    assert.doesNotMatch(css, /scrollbar-visible/);
   }
-  assert.match(homepageCss, /html\.scrollbar-visible \*::-webkit-scrollbar-thumb \{[^}]*rgba\(var\(--glass-rgb\),\.42\)[^}]*rgba\(var\(--deep-rgb\),\.46\)/);
-  assert.match(homepageCss, /backdrop-filter: blur\(5px\)/);
+  assert.doesNotMatch(interactions, /scrollbar-visible|pointermove/);
+  assert.doesNotMatch(runtime, /scrollbar-visible|pointermove/);
+  assert.match(homepageCss, /\*::-webkit-scrollbar-thumb \{[^}]*rgba\(var\(--glass-rgb\),\.62\)[^}]*rgba\(var\(--deep-rgb\),\.56\)/);
   assert.match(pageCss, /html:has\(body\.template-album\)::-webkit-scrollbar/);
-  assert.match(pageCss, /html\.scrollbar-visible:has\(body\.template-album\) \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 46%, #634123 54%/);
+  assert.match(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 42%, #634123 56%/);
 });
 
-test('Homepage runtime carries a validated BPM for beat-synced orb flashes', () => {
-  assert.match(html, /"radioBpm":82/);
+test('Homepage runtime carries a validated sound player with beat-synced orb flashes', () => {
+  assert.match(html, /"soundPlayer":\{/);
+  assert.match(html, /"bpm":82/);
+  assert.match(html, /"mode":"music"/);
+  assert.match(html, /"musicLoop":true/);
   assert.match(html, /groovy%20loopable\.mp3/);
   const interactions = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
-  assert.match(interactions, /var bpm=Math\.max\(40,Math\.min\(240,Number\(homeRuntime\.radioBpm\)\|\|82\)\)/);
+  assert.match(interactions, /var bpm=Math\.max\(40,Math\.min\(240,Number\(sound\.bpm\)\|\|82\)\)/);
   assert.match(interactions, /var beatSeconds=60\/bpm/);
   assert.match(interactions, /index%4===1\|\|index%4===3/);
-  assert.match(interactions, /phase<0\.28/);
+  assert.match(interactions, /stabOrb\(\)/);
+  assert.match(interactions, /120\/bpm/);
+});
+
+test('Sound effect mode exposes shuffle and repeat behavior with sanitized URLs', () => {
+  const configured = JSON.parse(JSON.stringify(homepage));
+  const sound = configured.appearance.parts.desktopGadgets.content.soundPlayer;
+  Object.assign(sound, {
+    mode: 'sound-effect',
+    musicUrl: 'http://insecure.example/song.mp3',
+    effectUrls: ['https://media.example/one.mp3', 'javascript:alert(1)', 'https://media.example/two.mp3'],
+    shuffle: true,
+    repeatBehavior: 'overlap'
+  });
+  const effectHtml = renderHomepage(configured, { site, pages: [configured, ...pages.slice(1)], wallpapers });
+  assert.match(effectHtml, /"soundPlayer":\{/);
+  assert.match(effectHtml, /"mode":"sound-effect"/);
+  assert.match(effectHtml, /"shuffle":true/);
+  assert.match(effectHtml, /"repeatBehavior":"overlap"/);
+  assert.match(effectHtml, /"effectUrls":\["https:\/\/media\.example\/one\.mp3","https:\/\/media\.example\/two\.mp3"\]/);
+  assert.doesNotMatch(effectHtml, /javascript:alert\(1\)/);
+  assert.doesNotMatch(effectHtml, /http:\/\/insecure\.example/);
+  const interactions = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
+  assert.match(interactions, /repeat==='cut'\) stopEffects\(\)/);
+  assert.match(interactions, /repeat==='do-nothing'&&activeEffects\.length/);
+  assert.match(interactions, /shuffle\?effectUrls\[Math\.floor\(Math\.random\(\)\*effectUrls\.length\)\]/);
 });

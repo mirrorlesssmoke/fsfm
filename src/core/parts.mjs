@@ -146,8 +146,16 @@ const desktopGadgetFields = [
     field('showDates', 'Show dates', 'boolean'),
     field('showStickyNote', 'Show sticky note', 'boolean')
   ] }),
-  field('radioAudioUrl', 'Radio audio URL', 'url'),
-  field('radioBpm', 'Radio BPM', 'number', { min: 40, max: 240, description: 'Beat rate used to flash the header orb on beats 2 and 4.' }),
+  field('soundPlayer', 'Orb sound player', 'object', { fields: [
+    field('enabled', 'Enable the orb sound player', 'boolean'),
+    field('mode', 'Player mode', 'select', { options: ['music', 'sound-effect'], description: 'Music uses one URL and optional looping. Sound effect uses one or more URLs with its own repeat behaviour.' }),
+    field('musicUrl', 'Music URL', 'url', { description: 'The song played in Music mode.', visibleWhen: { key: 'mode', equals: 'music' } }),
+    field('musicLoop', 'Loop the music', 'boolean', { visibleWhen: { key: 'mode', equals: 'music' } }),
+    field('bpm', 'Music BPM', 'number', { min: 40, max: 240, description: 'Beat rate used to flash the orb on beats 2 and 4.', visibleWhen: { key: 'mode', equals: 'music' } }),
+    field('effectUrls', 'Sound effect URLs', 'array', { itemType: 'string', description: 'One or more effect links. Add several when Shuffle is on.', visibleWhen: { key: 'mode', equals: 'sound-effect' } }),
+    field('shuffle', 'Shuffle sound effects', 'boolean', { description: 'Pick a random effect URL on every press.', visibleWhen: { key: 'mode', equals: 'sound-effect' } }),
+    field('repeatBehavior', 'If a sound is already playing', 'select', { options: ['cut', 'overlap', 'do-nothing'], description: 'Cut stops the old sound, Overlap lets both play, Do nothing ignores the press.', visibleWhen: { key: 'mode', equals: 'sound-effect' } })
+  ] }),
   field('bubbleDefault', 'Default bubble level', 'number', { min: 0, max: 100 }),
   field('purblePlaceUrl', 'Purble Place URL', 'url'),
   field('featuredRelease', 'Featured release', 'object', { fields: [

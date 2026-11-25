@@ -1174,14 +1174,49 @@ components:
               label: Show Sticky Note
               type: boolean
               default: true
-          - name: radioAudioUrl
-            label: FSFM Radio audio URL
-            type: string
-            default: https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
-          - name: radioBpm
-            label: Radio BPM (orb flashes on beats 2 and 4)
-            type: number
-            default: 82
+          - name: soundPlayer
+            label: Orb sound player
+            type: object
+            fields:
+            - name: enabled
+              label: Enable the orb sound player
+              type: boolean
+              default: true
+            - name: mode
+              label: Player mode
+              type: select
+              options:
+              - music
+              - sound-effect
+              default: music
+            - name: musicUrl
+              label: Music URL
+              type: string
+              default: https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
+            - name: musicLoop
+              label: Loop the music
+              type: boolean
+              default: true
+            - name: bpm
+              label: Music BPM (orb flashes on beats 2 and 4)
+              type: number
+              default: 82
+            - name: effectUrls
+              label: Sound effect URLs
+              type: string
+              list: true
+            - name: shuffle
+              label: Shuffle sound effects
+              type: boolean
+              default: false
+            - name: repeatBehavior
+              label: If a sound is already playing
+              type: select
+              options:
+              - cut
+              - overlap
+              - do-nothing
+              default: cut
           - name: bubbleDefault
             label: Default bubble frequency
             type: number
