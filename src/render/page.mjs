@@ -7,6 +7,10 @@ function structuredData(page, site, canonical, description) {
   const siteUrl = safeCanonical(site.baseUrl, 'https://fsfm.port82.net/');
   const siteId = new URL('#website', siteUrl).href;
   const artistId = new URL('#artist', siteUrl).href;
+  // Jesse is the person behind the MusicGroup. Keep the name overridable from
+  // site content so Studio can edit it later without another code change.
+  const personId = new URL('#person', siteUrl).href;
+  const creatorName = site.creatorName || 'Jesse';
   const pageId = `${canonical.replace(/#.*$/, '')}#webpage`;
   const pageName = page.template === 'album'
     ? (page.templateData?.album?.title || page.identity.name)
@@ -46,7 +50,14 @@ function structuredData(page, site, canonical, description) {
       description: site.description || description || '',
       sameAs: (site.socialProfiles || [])
         .map((item) => safeUrl(item.url, { allowRelative: false, requireHttps: true }))
-        .filter(Boolean)
+        .filter(Boolean),
+      member: { '@id': personId }
+    },
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: creatorName,
+      url: siteUrl
     },
     {
       '@type': 'BreadcrumbList',
@@ -87,7 +98,7 @@ function structuredData(page, site, canonical, description) {
     if (albumImage) {
       try { albumNode.image = new URL(albumImage, siteUrl).href; } catch { /* omit malformed structured-data image */ }
     }
-    graph[3].mainEntity = { '@id': albumNode['@id'] };
+    graph.find((node) => node['@type'] === 'WebPage').mainEntity = { '@id': albumNode['@id'] };
     graph.push(albumNode);
   }
 

@@ -223,6 +223,18 @@ body.template-album[data-atmosphere-mode="off"] .bloom-vignette { opacity: .68; 
 body.template-album[data-atmosphere-mode="off"] .bloom-vignette::before,
 body.template-album[data-atmosphere-mode="off"] .bloom-vignette::after { display: none; }
 .template-album .album-grain { position: fixed; inset: 0; z-index: 998; pointer-events: none; opacity: .055; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.98' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Early Bird easter egg: a one-shot dawn wash from the header mark. The
+   overlay exists only while the animation runs and reduced motion opts out.
+   [Jesse + OpenCode, 2026-11-26] */
+@keyframes dawn-flash {
+  0% { opacity: 0; }
+  22% { opacity: .82; }
+  100% { opacity: 0; }
+}
+.dawn-flash { position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background: radial-gradient(ellipse 72% 58% at 50% 42%, rgba(255,244,214,.96) 0%, rgba(255,205,140,.72) 38%, rgba(189,139,78,.34) 68%, transparent 100%);
+  animation: dawn-flash 1.35s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .dawn-flash { animation: none; opacity: 0; } }
 .template-album .site-shell { position: relative; z-index: 10; width: min(920px, calc(100% - 32px)); max-width: 920px; margin: 0 auto; padding: 52px 0 30px; }
 .template-album .global-header { position: fixed; top: 0; left: 0; right: 0; z-index: 500; width: 100%; min-height: 38px; height: auto; padding: 3px max(12px, calc((100% - 920px) / 2)); display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-bottom: 1px solid rgba(254,245,222,.42); border-radius: 0; background: linear-gradient(180deg,rgba(189,139,78,.35),rgba(189,139,78,.12) 49%,rgba(189,139,78,.04) 50%,rgba(189,139,78,.20)); box-shadow: 0 4px 18px rgba(10,8,6,.5),inset 0 1px 2px rgba(254,245,222,.95); backdrop-filter: blur(28px) saturate(220%); -webkit-backdrop-filter: blur(28px) saturate(220%); }
 .template-album .brand-link { min-width: 0; gap: 10px; color: #fef5de; font-size: 12px; font-weight: 700; letter-spacing: normal; text-shadow: 0 2px 10px rgba(189,139,78,.7); white-space: nowrap; }
@@ -424,9 +436,26 @@ html, body, * {
   background: linear-gradient(180deg, rgba(190,225,255,.98), rgba(83,146,193,.98));
 }
 *::-webkit-scrollbar-corner { background: rgba(3,10,22,.96); }
+/* Early Bird gets a stockier gold scroller that matches its Pages control.
+   The shared 10px glass scrollbar remains the default for other templates. */
+body.template-album, body.template-album * { scrollbar-width: auto; scrollbar-color: #bd8b4e #080502; }
+body.template-album *::-webkit-scrollbar { width: 14px; height: 14px; }
+body.template-album *::-webkit-scrollbar-track {
+  background: linear-gradient(90deg, #050301, #140c06);
+  box-shadow: inset 1px 0 rgba(254,245,222,.08);
+}
+body.template-album *::-webkit-scrollbar-thumb {
+  border: 1px solid #fef5de; border-radius: 999px;
+  background: linear-gradient(180deg, #fef5de, #bd8b4e 46%, #634123 54%, #fef5de);
+  box-shadow: 0 0 8px rgba(189,139,78,.6), inset 0 1px rgba(255,255,255,.8), inset 0 -1px rgba(0,0,0,.28);
+}
+body.template-album *::-webkit-scrollbar-thumb:hover {
+  border-color: #fff; background: linear-gradient(180deg, #fff, #d9a865 46%, #8a5a2e 54%, #fff);
+}
+body.template-album *::-webkit-scrollbar-corner { background: #050301; }
 .site-menu { position: relative; flex: 0 0 auto; z-index: 1000; }
 .site-menu > summary {
-  list-style: none; display: inline-flex; align-items: center; gap: 8px;
+  list-style: none; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px;
   min-height: 34px; padding: 6px 13px; cursor: pointer; user-select: none;
   border: 1px solid rgba(255,255,255,.42); border-radius: 5px;
   color: #fff; font: 700 11px/1.2 "Segoe UI", Tahoma, Arial, sans-serif;

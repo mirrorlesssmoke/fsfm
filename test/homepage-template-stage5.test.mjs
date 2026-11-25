@@ -227,6 +227,11 @@ test('Homepage and reusable page templates share the same custom scrollbar syste
   for (const css of [homepageCss, pageCss]) {
     assert.match(css, /\*::-webkit-scrollbar \{ width: 10px; height: 10px; \}/);
     assert.match(css, /scrollbar-width: thin/);
-    assert.match(css, /rgba\(154,204,240,.9\)/);
   }
+  assert.match(homepageCss, /scrollbar-color: rgba\(var\(--hi-rgb\),\.9\) rgba\(var\(--deep-rgb\),\.86\)/);
+  assert.match(homepageCss, /\*::-webkit-scrollbar-thumb \{[^}]*rgba\(var\(--glass-rgb\),\.9\)[^}]*rgba\(var\(--mid-rgb\),\.95\)[^}]*rgba\(var\(--bright-rgb\),\.92\)/);
+  assert.doesNotMatch(homepageCss, /rgba\(154,204,240,\.9\)/);
+  assert.match(pageCss, /body\.template-album, body\.template-album \* \{ scrollbar-width: auto; scrollbar-color: #bd8b4e #080502; \}/);
+  assert.match(pageCss, /body\.template-album \*::-webkit-scrollbar \{ width: 14px; height: 14px; \}/);
+  assert.match(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 46%, #634123 54%/);
 });

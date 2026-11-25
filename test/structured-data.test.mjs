@@ -38,6 +38,18 @@ test('Homepage structured data connects WebSite, MusicGroup and WebPage', () => 
   assert.equal(page.mainEntity['@id'], artist['@id']);
 });
 
+test('Every page identifies Jesse as the person behind the music group', () => {
+  for (const page of [home, album]) {
+    const data = readStructuredData(page);
+    const artist = data['@graph'].find(node => node['@type'] === 'MusicGroup');
+    const person = data['@graph'].find(node => node['@type'] === 'Person');
+    assert.ok(person, 'every page should describe the person behind the artist');
+    assert.equal(person['@id'], `${site.baseUrl}#person`);
+    assert.equal(person.name, 'Jesse');
+    assert.equal(artist.member['@id'], person['@id']);
+  }
+});
+
 test('Album structured data identifies the release, artist, artwork and tracks', () => {
   const data = readStructuredData(album);
   const artist = data['@graph'].find(node => node['@type'] === 'MusicGroup');

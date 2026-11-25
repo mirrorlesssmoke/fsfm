@@ -12,6 +12,8 @@ const gadgets = read('src/client/homepage-gadgets.js');
 const desktop = read('src/client/homepage-desktop.js');
 const interactions = read('src/client/homepage-interactions.js');
 const components = read('src/render/components.mjs');
+const chrome = read('src/render/chrome.mjs');
+const shellRender = read('src/render/shell.mjs');
 const studio = read('studio/index.html');
 
 test('the first wallpaper star click stops automatic cycling', () => {
@@ -126,6 +128,13 @@ test('the album header uses the same inset and control geometry as the homepage 
   assert.match(albumCss, /\.template-album \.site-menu > summary \{\s*min-height: 29px; padding: 3px 13px; letter-spacing: normal; text-transform: none/);
 });
 
+test('both page menus read [ Pages = ] with the hamburger on the right', () => {
+  assert.match(css, /\.task-menu > summary \{[^}]*flex-direction: row-reverse/);
+  assert.match(albumCss, /\.site-menu > summary \{[^}]*flex-direction: row-reverse/);
+  assert.match(chrome, /<span aria-hidden="true">☰<\/span><span>Pages<\/span>/);
+  assert.match(shellRender, /<span class="menu-glyph" aria-hidden="true">☰<\/span><span>Pages<\/span>/);
+});
+
 test('a Vista-style reset icon clears saved gadget positions on every screen size', () => {
   assert.match(gadgets, /var STORAGE_KEY = 'fsfm_gadget_positions_v2'/);
   assert.match(gadgets, /var LEGACY_STORAGE_KEY = 'fsfm_gadget_positions_v1'/);
@@ -165,6 +174,9 @@ test('the header orb replaces the radio gadget as the homepage music switch', ()
   assert.doesNotMatch(interactions, /getElementById\('homeMusicToggle'\)/);
   assert.match(css, /\.start-orb\.is-playing \{ animation: fsfm-orb-pulse/);
   assert.match(css, /prefers-reduced-motion[\s\S]*?\.start-orb\.is-playing \{ animation: none/);
+  assert.match(css, /@keyframes fsfm-orb-pulse \{[\s\S]*?rgba\(var\(--hi-rgb\),\.55\)[\s\S]*?rgba\(var\(--bright-rgb\),\.32\)/);
+  assert.match(css, /\.start-orb \{[^}]*radial-gradient\(circle at 35% 35%, rgb\(var\(--hi-rgb\)\)/);
+  assert.doesNotMatch(css, /rgba\(129,254,250,\.85\)/);
 });
 
 test('the Early Bird hero uses the album cover as its window icon and has no dark corner seams', () => {

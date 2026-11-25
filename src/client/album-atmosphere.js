@@ -169,6 +169,38 @@ try {
   }
 } catch (err) {}
 
+// Early Bird easter egg: the header sparkle paints a single dawn wash over
+// the sky. It is event-driven, removed on animationend, and skipped entirely
+// when reduced motion is requested. [Jesse + OpenCode, 2026-11-26]
+try {
+  if (document.body.classList.contains('template-album')) {
+    var mark = document.querySelector('.brand-mark');
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mark && !(reduced && reduced.matches)) {
+      mark.removeAttribute('aria-hidden');
+      mark.setAttribute('role', 'button');
+      mark.setAttribute('tabindex', '0');
+      mark.setAttribute('aria-label', 'Reveal the early bird dawn');
+      function flashDawn(event) {
+        if (event) { event.preventDefault(); event.stopPropagation(); }
+        var previous = document.querySelector('.dawn-flash');
+        if (previous && previous.parentNode) previous.parentNode.removeChild(previous);
+        var wash = document.createElement('div');
+        wash.className = 'dawn-flash';
+        wash.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(wash);
+        wash.addEventListener('animationend', function() {
+          if (wash.parentNode) wash.parentNode.removeChild(wash);
+        });
+      }
+      mark.addEventListener('click', flashDawn);
+      mark.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') flashDawn(event);
+      });
+    }
+  }
+} catch (err) {}
+
 // The sky is painted once and stays static. No scroll listener, timer, or
-// animation loop is attached. [Jesse + OpenCode, 2026-11-25]
+// ambient animation loop is attached. [Jesse + OpenCode, 2026-11-25]
 })();

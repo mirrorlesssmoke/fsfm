@@ -195,10 +195,10 @@ padding: 0; font: inherit; color: inherit; -webkit-appearance: none; appearance:
 
 @keyframes fsfm-orb-pulse {
   0%, 100% { box-shadow: 0 1px 4px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
-  50% { box-shadow: 0 0 15px rgba(129,254,250,.85), 0 1px 6px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
+  50% { box-shadow: 0 0 15px rgba(var(--hi-rgb),.55), 0 0 6px rgba(var(--bright-rgb),.32), 0 1px 6px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
 }
 
-@media (prefers-reduced-motion: reduce) { .start-orb.is-playing { animation: none; box-shadow: 0 0 12px rgba(129,254,250,.6), inset 0 1px 2px #ffffff; } }
+@media (prefers-reduced-motion: reduce) { .start-orb.is-playing { animation: none; box-shadow: 0 0 12px rgba(var(--hi-rgb),.45), inset 0 1px 2px #ffffff; } }
 
 .start-orb::after {
 
@@ -714,32 +714,32 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 /* One consistent Vista-glass scrollbar for the document and nested scroll areas. */
 html, body, * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(154,204,240,.9) rgba(8,18,40,.86);
+  scrollbar-color: rgba(var(--hi-rgb),.9) rgba(var(--deep-rgb),.86);
 }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-track {
-  background: linear-gradient(90deg, rgba(3,10,22,.96), rgba(9,24,44,.88));
+  background: linear-gradient(90deg, rgba(var(--deep-rgb),.96), rgba(3,10,22,.88));
   box-shadow: inset 1px 0 rgba(255,255,255,.06);
 }
 *::-webkit-scrollbar-thumb {
-  border: 1px solid rgba(129,254,250,.55);
+  border: 1px solid rgba(var(--hi-rgb),.55);
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(154,204,240,.9) 46%, rgba(72,138,186,.95) 54%, rgba(210,239,255,.92));
-  box-shadow: 0 0 10px rgba(129,254,250,.28), inset 0 1px rgba(255,255,255,.9), inset 0 -1px rgba(0,0,0,.22);
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(var(--glass-rgb),.9) 46%, rgba(var(--mid-rgb),.95) 54%, rgba(var(--bright-rgb),.92));
+  box-shadow: 0 0 10px rgba(var(--hi-rgb),.28), inset 0 1px rgba(255,255,255,.9), inset 0 -1px rgba(0,0,0,.22);
 }
 *::-webkit-scrollbar-thumb:hover {
   border-color: rgba(255,255,255,.78);
-  background: linear-gradient(180deg, #fff, rgba(190,225,255,.98) 46%, rgba(96,176,224,.98) 54%, #fff);
-  box-shadow: 0 0 14px rgba(129,254,250,.5), inset 0 1px #fff;
+  background: linear-gradient(180deg, #fff, rgba(var(--bright-rgb),.98) 46%, rgba(var(--glass-rgb),.98) 54%, #fff);
+  box-shadow: 0 0 14px rgba(var(--hi-rgb),.5), inset 0 1px #fff;
 }
 *::-webkit-scrollbar-thumb:active {
-  background: linear-gradient(180deg, rgba(190,225,255,.98), rgba(83,146,193,.98));
+  background: linear-gradient(180deg, rgba(var(--bright-rgb),.98), rgba(var(--mid-rgb),.98));
 }
-*::-webkit-scrollbar-corner { background: rgba(3,10,22,.96); }
+*::-webkit-scrollbar-corner { background: rgba(var(--deep-rgb),.96); }
 .hero-favicon { object-fit: contain; filter: drop-shadow(0 0 3px rgba(255,255,255,.95)); }
 .task-menu { position: relative; flex: 0 0 auto; z-index: 9500; }
 .task-menu > summary {
-  list-style: none; display: inline-flex; align-items: center; gap: 8px;
+  list-style: none; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px;
   min-height: 29px; padding: 3px 13px; cursor: pointer; user-select: none;
   border: 1px solid rgba(255,255,255,.7); border-radius: 3px; color: #fff;
   font: 700 11px "Segoe UI", Tahoma, Arial, sans-serif; text-shadow: 0 1px 2px #000;
