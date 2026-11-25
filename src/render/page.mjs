@@ -114,7 +114,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   const socialImage = safeImageUrl(page.seo?.socialImage || site.seoDefaults?.socialImage || site.favicon);
   const robots = preview || page.seo?.allowIndexing === false ? 'noindex, nofollow' : 'index, follow';
   const shell = homepageMode ? null : renderInnerPageChrome(page, { site, pages, wallpapers });
-  const scriptsToLoad = homepageMode ? new Set() : new Set(['wallpaper-engine.js', 'runtime.js']);
+  const scriptsToLoad = homepageMode ? new Set() : new Set(['wallpaper-engine.js', 'runtime.js', 'header-sound-player.js']);
   if (scripts.includes('bandsintown')) scriptsToLoad.add('bandsintown.js');
   if (scripts.includes('album-player')) scriptsToLoad.add('album-player.js');
   const atmosphere = renderAtmosphere(page);

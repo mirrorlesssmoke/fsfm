@@ -153,7 +153,22 @@
       }
     },
     "parts": {
-      "siteHeader": { "enabled": true },
+      "siteHeader": {
+        "enabled": true,
+        "content": {
+          "icon": "🌅",
+          "soundPlayer": {
+            "enabled": true,
+            "mode": "music",
+            "musicUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+            "musicLoop": true,
+            "bpm": 82,
+            "effectUrls": [],
+            "shuffle": false,
+            "repeatBehavior": "cut"
+          }
+        }
+      },
       "siteMenu": { "enabled": true },
       "pageFooter": { "enabled": true },
       "pageIntro": { "enabled": true },

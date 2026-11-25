@@ -1025,6 +1025,80 @@ components:
         label: Respect reduced-motion preference
         type: boolean
         default: true
+    - name: parts
+      label: Visible page parts
+      type: object
+      fields:
+      - name: siteHeader
+        label: Site header
+        type: object
+        fields:
+        - name: enabled
+          label: Show site header
+          type: boolean
+          default: true
+        - name: content
+          label: Site header content
+          type: object
+          fields: &headerContentFields
+          - name: icon
+            label: Header icon emoji
+            type: string
+            default: 🎵
+            description: Emoji or short glyph shown inside the header sound orb.
+          - name: soundPlayer
+            label: Header sound player
+            type: object
+            fields:
+            - name: enabled
+              label: Enable the header sound player
+              type: boolean
+              default: true
+            - name: mode
+              label: Player mode
+              type: select
+              default: music
+              options:
+                values:
+                - music
+                - sound-effect
+                labels:
+                - Music
+                - Sound effect
+            - name: musicUrl
+              label: Music URL
+              type: string
+              default: https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
+            - name: musicLoop
+              label: Loop the music
+              type: boolean
+              default: true
+            - name: bpm
+              label: Music BPM
+              type: number
+              default: 82
+            - name: effectUrls
+              label: Sound effect URLs
+              type: string
+              list: true
+              default: []
+            - name: shuffle
+              label: Shuffle sound effects
+              type: boolean
+              default: false
+            - name: repeatBehavior
+              label: If a sound is already playing
+              type: select
+              default: cut
+              options:
+                values:
+                - cut
+                - overlap
+                - do-nothing
+                labels:
+                - Cut
+                - Overlap
+                - Do nothing
   homepageAppearance:
     type: object
     label: Page appearance
@@ -1174,49 +1248,6 @@ components:
               label: Show Sticky Note
               type: boolean
               default: true
-          - name: soundPlayer
-            label: Orb sound player
-            type: object
-            fields:
-            - name: enabled
-              label: Enable the orb sound player
-              type: boolean
-              default: true
-            - name: mode
-              label: Player mode
-              type: select
-              options:
-              - music
-              - sound-effect
-              default: music
-            - name: musicUrl
-              label: Music URL
-              type: string
-              default: https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
-            - name: musicLoop
-              label: Loop the music
-              type: boolean
-              default: true
-            - name: bpm
-              label: Music BPM (orb flashes on beats 2 and 4)
-              type: number
-              default: 82
-            - name: effectUrls
-              label: Sound effect URLs
-              type: string
-              list: true
-            - name: shuffle
-              label: Shuffle sound effects
-              type: boolean
-              default: false
-            - name: repeatBehavior
-              label: If a sound is already playing
-              type: select
-              options:
-              - cut
-              - overlap
-              - do-nothing
-              default: cut
           - name: bubbleDefault
             label: Default bubble frequency
             type: number
@@ -1342,6 +1373,64 @@ components:
             label: Homepage navigation label
             type: string
             default: Home
+          - name: icon
+            label: Header icon emoji
+            type: string
+            default: 🪩
+            description: Emoji or short glyph shown inside the header sound orb.
+          - name: soundPlayer
+            label: Header sound player
+            type: object
+            fields:
+            - name: enabled
+              label: Enable the header sound player
+              type: boolean
+              default: true
+            - name: mode
+              label: Player mode
+              type: select
+              default: music
+              options:
+                values:
+                - music
+                - sound-effect
+                labels:
+                - Music
+                - Sound effect
+            - name: musicUrl
+              label: Music URL
+              type: string
+              default: https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
+            - name: musicLoop
+              label: Loop the music
+              type: boolean
+              default: true
+            - name: bpm
+              label: Music BPM
+              type: number
+              default: 82
+            - name: effectUrls
+              label: Sound effect URLs
+              type: string
+              list: true
+              default: []
+            - name: shuffle
+              label: Shuffle sound effects
+              type: boolean
+              default: false
+            - name: repeatBehavior
+              label: If a sound is already playing
+              type: select
+              default: cut
+              options:
+                values:
+                - cut
+                - overlap
+                - do-nothing
+                labels:
+                - Cut
+                - Overlap
+                - Do nothing
       - name: desktopHero
         label: Desktop hero window
         type: object
@@ -1712,187 +1801,187 @@ content:
       delete: false
     view:
       fields:
-    - name: schemaVersion
-      label: false
-      type: number
-      default: 1
-      hidden: true
-    - name: template
-      label: false
-      type: string
-      default: album
-      hidden: true
-    - name: identity
-      label: Page identity
-      component: identity
-    - name: templateData
-      label: Album content
-      type: object
-      fields:
-      - name: album
-        label: Album details
-        type: object
-        fields:
-        - name: windowTitle
-          label: Album window title
-          type: string
-        - name: title
-          label: Album title
-          type: string
-          required: true
-        - name: artistLine
-          label: Artist line
-          type: string
-        - name: eyebrow
-          label: Eyebrow / release code
-          type: string
-        - name: artwork
-          label: Album artwork
-          type: image
-          options:
-            media: images
-            extensions:
-            - jpg
-            - jpeg
-            - png
-            - webp
-            - gif
-            - svg
-            - ico
-            rename: false
-      - name: player
-        label: FSFM Media Player
-        type: object
-        fields:
-        - name: windowTitle
-          label: Player window title
-          type: string
-        - name: artistName
-          label: Player artist name
-          type: string
-        - name: tracks
-          label: Tracklist
-          type: object
-          list:
-            min: 0
-            default: []
-            collapsible:
-              collapsed: true
-              summary: '{title}'
-          fields:
-          - name: id
-            label: Stable track ID
-            type: string
-            required: true
-          - name: title
-            label: Track title
-            type: string
-            required: true
-          - name: audioUrl
-            label: External audio URL
-            type: string
-            default: ''
-          - name: audioFile
-            label: Uploaded audio file
-            type: file
-            options:
-              media: audio
-              path: media/audio
-              extensions:
-              - ogg
-              - mp3
-              - wav
-              - m4a
-              - aac
-              - flac
-              rename: false
-          - name: lyricsFile
-            label: Synchronized lyrics (.lrc)
-            type: file
-            options:
-              media: lyrics
-              path: lyrics
-              extensions:
-              - lrc
-              rename: false
-          - name: instrumental
-            label: Instrumental track
-            type: boolean
-            default: false
-        - name: behaviour
-          label: Player behaviour
-          type: object
-          fields:
-          - name: autoAdvance
-            label: Automatically play next track
-            type: boolean
-            default: true
-          - name: lineWideLyricHighlight
-            label: Highlight whole lyric lines
-            type: boolean
-            default: true
-          - name: preload
-            label: Audio preload strategy
-            type: select
-            default: metadata
-            options:
-              values:
-              - none
-              - metadata
-              - auto
-      - name: spotify
-        label: Spotify embed
-        type: object
-        fields:
-        - name: label
-          label: Spotify section label
-          type: string
-        - name: embedUrl
-          label: Spotify embed URL
-          type: string
-        - name: height
-          label: Embed height (px)
+        - name: schemaVersion
+          label: false
           type: number
-          default: 352
-      - name: footerText
-        label: Footer text
-        type: string
-    - name: seo
-      label: Page title and sharing
-      component: seo
-    - name: appearance
-      label: Page appearance
-      component: appearance
-    - name: publishing
-      label: Publishing and navigation
-      component: publishing
-    - name: sections
-      label: PAGE LAYOUT · BUILD THE ALBUM PAGE
-      component: albumSections
-      default:
-      - type: album-header
-        id: album-header
-        enabled: true
-        presentation:
-          variant: amber-editorial
-          windowTitle: ''
-        content:
-          source: templateData.album
-      - type: album-player
-        id: album-player
-        enabled: true
-        presentation:
-          variant: amber-player
-        content:
-          source: templateData.player
-      - type: spotify-embed
-        id: album-spotify
-        enabled: true
-        presentation:
-          variant: amber-editorial
-          windowTitle: ''
-        content:
-          source: templateData.spotify
+          default: 1
+          hidden: true
+        - name: template
+          label: false
+          type: string
+          default: album
+          hidden: true
+        - name: identity
+          label: Page identity
+          component: identity
+        - name: templateData
+          label: Album content
+          type: object
+          fields:
+          - name: album
+            label: Album details
+            type: object
+            fields:
+            - name: windowTitle
+              label: Album window title
+              type: string
+            - name: title
+              label: Album title
+              type: string
+              required: true
+            - name: artistLine
+              label: Artist line
+              type: string
+            - name: eyebrow
+              label: Eyebrow / release code
+              type: string
+            - name: artwork
+              label: Album artwork
+              type: image
+              options:
+                media: images
+                extensions:
+                - jpg
+                - jpeg
+                - png
+                - webp
+                - gif
+                - svg
+                - ico
+                rename: false
+          - name: player
+            label: FSFM Media Player
+            type: object
+            fields:
+            - name: windowTitle
+              label: Player window title
+              type: string
+            - name: artistName
+              label: Player artist name
+              type: string
+            - name: tracks
+              label: Tracklist
+              type: object
+              list:
+                min: 0
+                default: []
+                collapsible:
+                  collapsed: true
+                  summary: '{title}'
+              fields:
+              - name: id
+                label: Stable track ID
+                type: string
+                required: true
+              - name: title
+                label: Track title
+                type: string
+                required: true
+              - name: audioUrl
+                label: External audio URL
+                type: string
+                default: ''
+              - name: audioFile
+                label: Uploaded audio file
+                type: file
+                options:
+                  media: audio
+                  path: media/audio
+                  extensions:
+                  - ogg
+                  - mp3
+                  - wav
+                  - m4a
+                  - aac
+                  - flac
+                  rename: false
+              - name: lyricsFile
+                label: Synchronized lyrics (.lrc)
+                type: file
+                options:
+                  media: lyrics
+                  path: lyrics
+                  extensions:
+                  - lrc
+                  rename: false
+              - name: instrumental
+                label: Instrumental track
+                type: boolean
+                default: false
+            - name: behaviour
+              label: Player behaviour
+              type: object
+              fields:
+              - name: autoAdvance
+                label: Automatically play next track
+                type: boolean
+                default: true
+              - name: lineWideLyricHighlight
+                label: Highlight whole lyric lines
+                type: boolean
+                default: true
+              - name: preload
+                label: Audio preload strategy
+                type: select
+                default: metadata
+                options:
+                  values:
+                  - none
+                  - metadata
+                  - auto
+          - name: spotify
+            label: Spotify embed
+            type: object
+            fields:
+            - name: label
+              label: Spotify section label
+              type: string
+            - name: embedUrl
+              label: Spotify embed URL
+              type: string
+            - name: height
+              label: Embed height (px)
+              type: number
+              default: 352
+          - name: footerText
+            label: Footer text
+            type: string
+        - name: seo
+          label: Page title and sharing
+          component: seo
+        - name: appearance
+          label: Page appearance
+          component: appearance
+        - name: publishing
+          label: Publishing and navigation
+          component: publishing
+        - name: sections
+          label: PAGE LAYOUT · BUILD THE ALBUM PAGE
+          component: albumSections
+          default:
+          - type: album-header
+            id: album-header
+            enabled: true
+            presentation:
+              variant: amber-editorial
+              windowTitle: ''
+            content:
+              source: templateData.album
+          - type: album-player
+            id: album-player
+            enabled: true
+            presentation:
+              variant: amber-player
+            content:
+              source: templateData.player
+          - type: spotify-embed
+            id: album-spotify
+            enabled: true
+            presentation:
+              variant: amber-editorial
+              windowTitle: ''
+            content:
+              source: templateData.spotify
   - name: vista-pages
     label: Vista Pages
     type: collection
@@ -1906,38 +1995,38 @@ content:
       delete: false
     view:
       fields:
-    - name: schemaVersion
-      label: false
-      type: number
-      default: 1
-      hidden: true
-    - name: template
-      label: false
-      type: string
-      default: vista-window
-      hidden: true
-    - name: identity
-      label: Page identity
-      component: identity
-    - name: templateData
-      label: Template-specific settings
-      type: object
-      fields:
-      - name: footerText
-        label: Footer text
-        type: string
-    - name: seo
-      label: Page title and sharing
-      component: seo
-    - name: appearance
-      label: Page appearance
-      component: appearance
-    - name: publishing
-      label: Publishing and navigation
-      component: publishing
-    - name: sections
-      label: PAGE LAYOUT · Page building blocks · BUILD THE PAGE
-      component: vistaSections
+        - name: schemaVersion
+          label: false
+          type: number
+          default: 1
+          hidden: true
+        - name: template
+          label: false
+          type: string
+          default: vista-window
+          hidden: true
+        - name: identity
+          label: Page identity
+          component: identity
+        - name: templateData
+          label: Template-specific settings
+          type: object
+          fields:
+          - name: footerText
+            label: Footer text
+            type: string
+        - name: seo
+          label: Page title and sharing
+          component: seo
+        - name: appearance
+          label: Page appearance
+          component: appearance
+        - name: publishing
+          label: Publishing and navigation
+          component: publishing
+        - name: sections
+          label: PAGE LAYOUT · Page building blocks · BUILD THE PAGE
+          component: vistaSections
   - name: editorial-pages
     label: Editorial Pages
     type: collection
@@ -1951,38 +2040,38 @@ content:
       delete: false
     view:
       fields:
-    - name: schemaVersion
-      label: false
-      type: number
-      default: 1
-      hidden: true
-    - name: template
-      label: false
-      type: string
-      default: editorial
-      hidden: true
-    - name: identity
-      label: Page identity
-      component: identity
-    - name: templateData
-      label: Template-specific settings
-      type: object
-      fields:
-      - name: footerText
-        label: Footer text
-        type: string
-    - name: seo
-      label: Page title and sharing
-      component: seo
-    - name: appearance
-      label: Page appearance
-      component: appearance
-    - name: publishing
-      label: Publishing and navigation
-      component: publishing
-    - name: sections
-      label: PAGE LAYOUT · Page building blocks · BUILD THE PAGE
-      component: editorialSections
+        - name: schemaVersion
+          label: false
+          type: number
+          default: 1
+          hidden: true
+        - name: template
+          label: false
+          type: string
+          default: editorial
+          hidden: true
+        - name: identity
+          label: Page identity
+          component: identity
+        - name: templateData
+          label: Template-specific settings
+          type: object
+          fields:
+          - name: footerText
+            label: Footer text
+            type: string
+        - name: seo
+          label: Page title and sharing
+          component: seo
+        - name: appearance
+          label: Page appearance
+          component: appearance
+        - name: publishing
+          label: Publishing and navigation
+          component: publishing
+        - name: sections
+          label: PAGE LAYOUT · Page building blocks · BUILD THE PAGE
+          component: editorialSections
 - name: site-settings
   label: Site settings
   type: group

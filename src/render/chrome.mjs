@@ -10,6 +10,7 @@ import { escapeHtml, safeImageUrl, safeJsonForHtml, safeRoute, safeUrl } from '.
 import { wallpaperBackground } from './wallpaper.mjs';
 import { isChromePartEnabled } from '../core/parts.mjs';
 import { renderWindow } from './components.mjs';
+import { headerSoundConfig, renderHeaderSoundControl } from './header-sound.mjs';
 
 function safeImage(value) { return safeImageUrl(value) || ''; }
 function text(value, fallback = '') { return typeof value === 'string' ? value : fallback; }
@@ -61,7 +62,7 @@ export function renderDesktopGadgets(page) {
   const note = gadgetShell('gadget-note', label('stickyNote', 'Sticky Note'), `<div class="gadget-body note-body"><p id="gadgetStickyText">${escapeHtml(noteText)}</p><span class="note-pin" aria-hidden="true"></span></div>`);
   const barrel = gadgetShell('gadget-barrel-roll', label('barrelRoll', 'Barrel Roll'), `<div class="gadget-body control-body"><button type="button" id="barrelRollButton" class="gadget-control-button">${escapeHtml(label('barrelRollButton', 'DO A BARREL ROLL'))}</button></div>`, true);
   const bubbles = gadgetShell('gadget-bubbles', label('bubbleFrequency', 'Bubble Frequency'), `<div class="gadget-body gadget-range-body"><label class="gadget-range-label" for="bubbleRateSlider">${escapeHtml(label('bubbleFrequencyLabel', 'AMBIENT BUBBLES'))}</label><input id="bubbleRateSlider" type="range" min="0" max="100" step="1" value="${Math.max(0, Math.min(100, Number.isFinite(Number(g.bubbleDefault)) ? Number(g.bubbleDefault) : 50))}" aria-label="Bubble frequency"><output class="gadget-range-output" id="bubbleRateValue" for="bubbleRateSlider">DEFAULT · 1×</output></div>`, true);
-  const radioUrl = safeUrl(g.soundPlayer?.musicUrl || g.radioAudioUrl || 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3', { allowRelative: false, requireHttps: true }) || 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
+  const radioUrl = headerSoundConfig(page, 'desktopTaskbar').musicUrl || 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
   const radio = gadgetShell('gadget-radio', label('radio', 'FSFM Radio'), `<div class="gadget-body control-body"><button type="button" id="homeMusicToggle" class="gadget-control-button" aria-pressed="false"><span aria-hidden="true">▶</span> <span id="homeMusicLabel">${escapeHtml(label('radioPlay', 'PLAY MUSIC'))}</span></button></div><audio id="homeMusicAudio" preload="none" loop aria-hidden="true" src="${escapeHtml(radioUrl)}"></audio>`, true);
   const gameUrl = safeUrl(g.purblePlaceUrl || 'https://www.play-games.com/iframe/37376.html', { allowRelative: false, requireHttps: true }) || 'https://www.play-games.com/iframe/37376.html';
   const purble = gadgetShell('gadget-purble', label('purblePlace', 'Purble Place'), `<div class="gadget-body control-body"><button type="button" id="purbleOpenButton" class="gadget-control-button">${escapeHtml(label('purblePlaceButton', 'OPEN PURBLE PLACE'))}</button></div>`, true);
@@ -86,7 +87,8 @@ export function renderDesktopTaskbar(site, pages, currentPage) {
     const type = page.template === 'homepage' ? 'HOME' : page.template === 'album' ? 'ALBUM' : 'PAGE';
     return `<a href="${escapeHtml(href)}" class="task-menu-link${isCurrent ? ' active' : ''}"${isCurrent ? ' aria-current="page"' : ''}><span>${escapeHtml(label)}</span><small>${type}</small></a>`;
   }).join('');
-  return `<nav class="taskbar" aria-label="Desktop navigation"><div class="taskbar-inner"><div class="brand-title"><div class="start-orb" aria-hidden="true"></div><span id="taskbarSiteName">${escapeHtml(site.siteName)}</span></div><details class="task-menu"><summary aria-label="Open page menu"><span aria-hidden="true">☰</span><span>Pages</span></summary><div class="task-menu-panel">${links || '<span class="task-menu-empty">No published pages yet.</span>'}</div></details></div></nav>`;
+  const soundControl = renderHeaderSoundControl(currentPage, { partName: 'desktopTaskbar', extraClass: 'start-orb' });
+  return `<nav class="taskbar" aria-label="Desktop navigation"><div class="taskbar-inner"><div class="brand-title">${soundControl}<span id="taskbarSiteName">${escapeHtml(site.siteName)}</span></div><details class="task-menu"><summary aria-label="Open page menu"><span aria-hidden="true">☰</span><span>Pages</span></summary><div class="task-menu-panel">${links || '<span class="task-menu-empty">No published pages yet.</span>'}</div></details></div></nav>`;
 }
 
 /* ------------------------------------------------------------------ hero */
@@ -163,17 +165,16 @@ export function renderRuntimeConfig(page) {
     if (typeof source[key] === 'string') labels[key] = source[key];
   }
   const runtimeWallpaper = { ...wallpaperSettings, fit: wallpaperSettings.customFit || wallpaperSettings.fit || 'cover', position: String(wallpaperSettings.customPosition || wallpaperSettings.position || 'center').replaceAll('-', ' ') };
-  const sound = g.soundPlayer || {};
-  const defaultMusicUrl = 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
+  const headerSound = headerSoundConfig(page, 'desktopTaskbar');
   const soundPlayer = {
-    enabled: sound.enabled !== false,
-    mode: sound.mode === 'sound-effect' ? 'sound-effect' : 'music',
-    musicUrl: safeUrl(sound.musicUrl || g.radioAudioUrl || defaultMusicUrl, { allowRelative: false, requireHttps: true }) || defaultMusicUrl,
-    musicLoop: sound.musicLoop !== false,
-    bpm: Math.max(40, Math.min(240, Number.isFinite(Number(sound.bpm || g.radioBpm)) ? Number(sound.bpm || g.radioBpm) : 82)),
-    effectUrls: (Array.isArray(sound.effectUrls) ? sound.effectUrls : []).map((url) => safeUrl(url, { allowRelative: false, requireHttps: true })).filter(Boolean),
-    shuffle: sound.shuffle === true,
-    repeatBehavior: ['cut', 'overlap', 'do-nothing'].includes(sound.repeatBehavior) ? sound.repeatBehavior : 'cut'
+    enabled: headerSound.enabled,
+    mode: headerSound.mode,
+    musicUrl: headerSound.musicUrl,
+    musicLoop: headerSound.musicLoop,
+    bpm: headerSound.bpm,
+    effectUrls: headerSound.effectUrls,
+    shuffle: headerSound.shuffle,
+    repeatBehavior: headerSound.repeatBehavior
   };
   const homeRuntime = { labels, gadgetLabels: g.labels || {}, shutdownRedirectUrl: safeUrl(g.shutdownRedirectUrl, { allowRelative: false, requireHttps: true }) || 'https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg', marqueeMessages: (page.sections || []).find((s) => s.type === 'marquee' && s.enabled !== false)?.content?.messages || [], bubbleDefault: Math.max(0, Math.min(100, Number.isFinite(Number(g.bubbleDefault)) ? Number(g.bubbleDefault) : 50)), soundPlayer, wallpaper: runtimeWallpaper, effects: page.appearance?.effects || {} };
   return `<script type="application/json" id="fsfmHomeRuntimeConfig">${safeJsonForHtml(homeRuntime)}</script>`;
@@ -205,6 +206,6 @@ export function renderDesktopChrome(page, { site, pages = [], wallpapers } = {})
       enabled('purbleOverlay') ? renderPurbleOverlay(page) : '',
       enabled('shutdownOverlay') ? renderShutdownOverlay(page) : ''
     ].join('') + (enabled('desktopRuntime') ? '\n  ' + renderRuntimeConfig(page) : ''),
-    scripts: enabled('desktopRuntime') ? ['homepage-desktop', 'homepage-interactions', 'homepage-gadgets'] : []
+    scripts: enabled('desktopRuntime') ? ['homepage-desktop', 'header-sound-player', 'homepage-interactions', 'homepage-gadgets'] : []
   };
 }

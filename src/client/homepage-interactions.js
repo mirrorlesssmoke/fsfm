@@ -34,7 +34,7 @@
     if(!win || win.hasAttribute('data-vista-window')) return;
     if(win.classList.contains('hero-window')) { shutdownDesktop(); return; }
     if(win.id==='funWidgetMusic') {
-      var player=document.getElementById('homeMusicAudio');
+      var player=document.querySelector('.header-sound-audio');
       if(player){player.pause();player.currentTime=0;}
     }
     win.hidden=true;
@@ -85,128 +85,8 @@
     });
   }
 
-  // Homepage easter egg: the taskbar orb is the sound switch. The radio
-  // gadget stays in the protected HTML for compatibility, but is retired at
-  // runtime and its audio element is reused for Music mode.
-  // [Jesse + OpenCode, 2026-11-26]
-  var radioWidget=document.getElementById('gadget-radio');
-  var audio=document.getElementById('homeMusicAudio');
-  var orb=document.querySelector('.start-orb');
-  if(radioWidget && audio && radioWidget.contains(audio)) document.body.appendChild(audio);
-  if(radioWidget && radioWidget.parentNode) radioWidget.parentNode.removeChild(radioWidget);
-
-  var sound=homeRuntime.soundPlayer || {};
-  var soundEnabled=sound.enabled!==false;
-  var soundMode=sound.mode==='sound-effect'?'sound-effect':'music';
-  var musicLoop=sound.musicLoop!==false;
-  var bpm=Math.max(40,Math.min(240,Number(sound.bpm)||82));
-  var beatSeconds=60/bpm;
-  var beatFrame=null;
-  var lastBeatIndex=-1;
-  var activeEffects=[];
-  var effectUrls=Array.isArray(sound.effectUrls)?sound.effectUrls.filter(function(url){return typeof url==='string'&&url;}):[];
-  var shuffle=!!sound.shuffle;
-  var repeat=['cut','overlap','do-nothing'].indexOf(sound.repeatBehavior)>=0?sound.repeatBehavior:'cut';
-
-  // Each 2 and 4 is a stab; its animation trails for exactly two beats, so the
-  // next stab restarts it. Beat index comes from audio.currentTime and wraps
-  // naturally with a seamless loop.
-  function stopBeatFlash(){
-    if(beatFrame!==null){window.cancelAnimationFrame(beatFrame);beatFrame=null;}
-    lastBeatIndex=-1;
-    if(orb){orb.classList.remove('on-beat');orb.style.removeProperty('--stab-seconds');}
-  }
-  function stabOrb(){
-    if(!orb) return;
-    orb.style.setProperty('--stab-seconds',(120/bpm)+'s');
-    orb.classList.remove('on-beat');
-    void orb.offsetWidth;
-    orb.classList.add('on-beat');
-  }
-  function paintBeatFlash(){
-    if(!audio||audio.paused||!orb||soundMode!=='music'){beatFrame=null;return;}
-    var index=Math.floor(audio.currentTime/beatSeconds);
-    if(index!==lastBeatIndex){
-      lastBeatIndex=index;
-      if(index%4===1||index%4===3) stabOrb();
-    }
-    beatFrame=window.requestAnimationFrame(paintBeatFlash);
-  }
-  function setOrbState(playing,label){
-    if(!orb) return;
-    orb.classList.toggle('is-playing',!!playing);
-    orb.setAttribute('aria-pressed',playing?'true':'false');
-    orb.setAttribute('aria-label',label);
-    orb.title=label;
-    if(playing&&soundMode==='music'){
-      if(beatFrame===null) beatFrame=window.requestAnimationFrame(paintBeatFlash);
-    } else stopBeatFlash();
-  }
-  function playMusic(){
-    if(!audio) return;
-    if(audio.paused){
-      try{audio.currentTime=0;}catch(e){}
-      if(sound.musicUrl) audio.src=sound.musicUrl;
-      audio.loop=musicLoop;
-      var promise=audio.play();
-      if(promise && typeof promise.then==='function') promise.catch(function(){setOrbState(false,'Play FSFM song');});
-      setOrbState(true,'Stop FSFM song');
-    } else {
-      audio.pause();
-      try{audio.currentTime=0;}catch(e){}
-      setOrbState(false,'Play FSFM song');
-    }
-  }
-  function forgetEffect(item){
-    var position=activeEffects.indexOf(item);
-    if(position>=0) activeEffects.splice(position,1);
-    if(!activeEffects.length) setOrbState(false,'Play sound effect');
-  }
-  function stopEffects(){
-    activeEffects.forEach(function(item){
-      item.pause();
-      try{item.currentTime=0;}catch(e){}
-    });
-    activeEffects=[];
-    setOrbState(false,'Play sound effect');
-  }
-  function playEffect(){
-    if(!effectUrls.length) return;
-    if(repeat==='do-nothing'&&activeEffects.length) return;
-    if(repeat==='cut') stopEffects();
-    var url=shuffle?effectUrls[Math.floor(Math.random()*effectUrls.length)]:effectUrls[0];
-    var item=new Audio(url);
-    item.preload='auto';
-    item.loop=false;
-    item.addEventListener('ended',function(){forgetEffect(item);});
-    item.addEventListener('error',function(){forgetEffect(item);orb.title='The sound effect could not be loaded.';});
-    activeEffects.push(item);
-    var promise=item.play();
-    if(promise && typeof promise.then==='function') promise.catch(function(){forgetEffect(item);orb.title='The sound effect could not be played.';});
-    setOrbState(true,'Play sound effect');
-  }
-  function toggleOrbSound(){
-    if(soundMode==='music') playMusic();
-    else playEffect();
-  }
-  if(soundEnabled && orb){
-    if(audio){
-      audio.loop=soundMode==='music'&&musicLoop;
-      audio.addEventListener('play',function(){if(soundMode==='music') setOrbState(true,'Stop FSFM song');});
-      audio.addEventListener('pause',function(){if(soundMode==='music') setOrbState(false,'Play FSFM song');});
-      audio.addEventListener('error',function(){if(soundMode==='music'){setOrbState(false,'Play FSFM song');orb.title='The audio file could not be loaded.';}});
-    }
-    orb.removeAttribute('aria-hidden');
-    orb.setAttribute('role','button');
-    orb.setAttribute('tabindex','0');
-    var idleLabel=soundMode==='music'?'Play FSFM song':'Play sound effect';
-    setOrbState(false,idleLabel);
-    if(soundMode==='sound-effect'&&!effectUrls.length) orb.title='No sound effect URLs configured.';
-    orb.addEventListener('click',toggleOrbSound);
-    orb.addEventListener('keydown',function(event){
-      if(event.key==='Enter'||event.key===' '||event.key==='Spacebar'){event.preventDefault();toggleOrbSound();}
-    });
-  }
+  // Header sound is owned by header-sound-player.js so the same control works
+  // on the homepage taskbar and every inner-page header.
 
   // Purble Place opens in a dimmed, dismissible window over the homepage.
   var purbleOverlay=document.getElementById('purbleOverlay');

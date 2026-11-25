@@ -49,10 +49,24 @@ test('every published page declares its shell parts explicitly', () => {
   }
 });
 
-test('explicit shell settings are a visual no-op on all three identities', () => {
+test('explicit shell enable settings are a visual no-op on all three identities', () => {
+  const withoutShellToggles = (page) => {
+    const parts = { ...page.appearance.parts };
+    for (const name of SHELL_PART_NAMES) {
+      const part = parts[name];
+      if (!part || typeof part !== 'object' || Array.isArray(part)) {
+        parts[name] = undefined;
+        continue;
+      }
+      const { enabled, ...rest } = part;
+      parts[name] = Object.keys(rest).length ? rest : undefined;
+    }
+    return { ...page, appearance: { ...page.appearance, parts } };
+  };
+
+  // Content is page-specific; only the explicit "on" switches should be no-ops.
   for (const page of pages) {
-    const withoutConfig = { ...page, appearance: { ...page.appearance, parts: undefined } };
-    assert.equal(render(withoutConfig), render(page), `${page.identity.name} changed`);
+    assert.equal(render(withoutShellToggles(page)), render(page), `${page.identity.name} changed`);
   }
   for (const marker of Object.values(MARKERS)) assert.ok(render(album).includes(marker), `album missing ${marker}`);
   for (const marker of Object.values(MARKERS)) assert.ok(render(vista).includes(marker), `vista missing ${marker}`);

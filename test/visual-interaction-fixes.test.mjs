@@ -11,6 +11,7 @@ const albumCss = read('src/styles/v13.css');
 const gadgets = read('src/client/homepage-gadgets.js');
 const desktop = read('src/client/homepage-desktop.js');
 const interactions = read('src/client/homepage-interactions.js');
+const soundPlayer = read('src/client/header-sound-player.js');
 const components = read('src/render/components.mjs');
 const chrome = read('src/render/chrome.mjs');
 const shellRender = read('src/render/shell.mjs');
@@ -123,7 +124,7 @@ test('the live album iframe is paint-contained without being hidden', () => {
 test('the album header uses the same inset and control geometry as the homepage taskbar', () => {
   assert.match(albumCss, /padding: 3px max\(12px, calc\(\(100% - 920px\) \/ 2\)\)/);
   assert.doesNotMatch(albumCss, /100vw - 880px/);
-  assert.match(albumCss, /\.template-album \.brand-mark \{ width: 26px; height: 26px/);
+  assert.match(albumCss, /\.template-album \.header-sound-orb \{ width: 26px; height: 26px/);
   assert.match(albumCss, /\.template-album \.brand-link \{[^}]*font-size: 12px; font-weight: 700; letter-spacing: normal/);
   assert.match(albumCss, /\.template-album \.site-menu > summary \{\s*min-height: 29px; padding: 3px 13px; letter-spacing: normal; text-transform: none/);
 });
@@ -158,34 +159,37 @@ test('gadget layout wakes up when desktop space appears after load', () => {
 });
 
 test('the small header details are centered and compact', () => {
-  assert.match(css, /\.start-orb \{[\s\S]*?width: 26px; height: 26px/);
+  assert.match(css, /\.header-sound-orb \{[\s\S]*?width: 26px; height: 26px/);
+  assert.match(css, /\.header-sound-icon \{[\s\S]*?display: grid; place-items: center;[\s\S]*?line-height: 1; text-align: center/);
   assert.match(css, /\.events-window \.bit-container \{[\s\S]*?display:flex; align-items:center; justify-content:center/);
-  assert.match(albumCss, /\.template-album \.brand-mark::after \{ content: "✧";/);
+  assert.match(albumCss, /\.template-album \.header-sound-orb \{ width: 26px; height: 26px/);
+  assert.doesNotMatch(albumCss, /\.template-album \.brand-mark::after/);
 });
 
-test('the header orb replaces the radio gadget with a configurable sound switch', () => {
-  assert.match(interactions, /var radioWidget=document\.getElementById\('gadget-radio'\)/);
-  assert.match(interactions, /radioWidget\.parentNode\.removeChild\(radioWidget\)/);
-  assert.match(interactions, /var orb=document\.querySelector\('\.start-orb'\)/);
-  assert.match(interactions, /var sound=homeRuntime\.soundPlayer \|\| \{\}/);
-  assert.match(interactions, /soundMode=sound\.mode==='sound-effect'\?'sound-effect':'music'/);
-  assert.match(interactions, /orb\.setAttribute\('role','button'\)/);
-  assert.match(interactions, /orb\.setAttribute\('tabindex','0'\)/);
-  assert.match(interactions, /orb\.addEventListener\('click',toggleOrbSound\)/);
-  assert.match(interactions, /audio\.currentTime=0/);
-  assert.match(interactions, /audio\.loop=soundMode==='music'&&musicLoop/);
-  assert.match(interactions, /new Audio\(url\)/);
-  assert.match(interactions, /repeat==='cut'\) stopEffects\(\)/);
-  assert.match(interactions, /repeat==='do-nothing'&&activeEffects\.length/);
-  assert.match(interactions, /shuffle\?effectUrls\[Math\.floor\(Math\.random\(\)\*effectUrls\.length\)\]/);
-  assert.doesNotMatch(interactions, /getElementById\('homeMusicToggle'\)/);
-  assert.match(css, /\.start-orb\.is-playing \{ box-shadow: 0 0 10px rgba\(var\(--hi-rgb\),\.32\)/);
-  assert.match(css, /\.start-orb\.on-beat \{[\s\S]*?animation: fsfm-orb-stab var\(--stab-seconds, 1\.4634s\) ease-out both;/);
+test('one shared header orb replaces the radio gadget on every template', () => {
+  assert.match(soundPlayer, /var legacyRadio=document\.getElementById\('gadget-radio'\)/);
+  assert.match(soundPlayer, /legacyRadio\.parentNode\.removeChild\(legacyRadio\)/);
+  assert.match(soundPlayer, /var orb=document\.querySelector\('\.header-sound-orb'\)/);
+  assert.match(soundPlayer, /var audio=document\.querySelector\('\.header-sound-audio'\)/);
+  assert.match(soundPlayer, /sound=JSON\.parse\(configNode\.textContent\|\|'\{\}'\)\|\|\{\}/);
+  assert.match(soundPlayer, /soundMode=sound\.mode==='sound-effect'\?'sound-effect':'music'/);
+  assert.match(soundPlayer, /orb\.setAttribute\('role','button'\)/);
+  assert.match(soundPlayer, /orb\.setAttribute\('tabindex','0'\)/);
+  assert.match(soundPlayer, /orb\.addEventListener\('click',toggleOrbSound\)/);
+  assert.match(soundPlayer, /audio\.currentTime=0/);
+  assert.match(soundPlayer, /audio\.loop=soundMode==='music'&&musicLoop/);
+  assert.match(soundPlayer, /new Audio\(url\)/);
+  assert.match(soundPlayer, /repeat==='cut'\) stopEffects\(\)/);
+  assert.match(soundPlayer, /repeat==='do-nothing'&&activeEffects\.length/);
+  assert.match(soundPlayer, /shuffle\?effectUrls\[Math\.floor\(Math\.random\(\)\*effectUrls\.length\)\]/);
+  assert.doesNotMatch(interactions, /homeRuntime\.soundPlayer|gadget-radio/);
+  assert.match(css, /\.header-sound-orb\.is-playing \{ box-shadow: 0 0 10px rgba\(var\(--hi-rgb\),\.32\)/);
+  assert.match(css, /\.header-sound-orb\.on-beat \{[\s\S]*?animation: fsfm-orb-stab var\(--stab-seconds, 1\.4634s\) ease-out both;/);
   assert.match(css, /@keyframes fsfm-orb-stab \{[\s\S]*?100% \{ box-shadow: 0 0 10px rgba\(var\(--hi-rgb\),\.32\)/);
-  assert.match(css, /prefers-reduced-motion[\s\S]*?\.start-orb\.on-beat \{ animation: none; box-shadow: 0 0 12px rgba\(var\(--hi-rgb\),\.42\)/);
-  assert.doesNotMatch(css, /\.start-orb\.on-beat \{ box-shadow:/);
+  assert.match(css, /prefers-reduced-motion[\s\S]*?\.header-sound-orb\.on-beat \{ animation: none; box-shadow: 0 0 12px rgba\(var\(--hi-rgb\),\.42\)/);
+  assert.match(css, /\.header-sound-orb \{[^}]*radial-gradient\(circle at 35% 35%, rgb\(var\(--hi-rgb\)\)/);
+  assert.match(albumCss, /@keyframes fsfm-album-orb-stab/);
   assert.doesNotMatch(css, /@keyframes fsfm-orb-pulse/);
-  assert.match(css, /\.start-orb \{[^}]*radial-gradient\(circle at 35% 35%, rgb\(var\(--hi-rgb\)\)/);
   assert.doesNotMatch(css, /rgba\(129,254,250,\.85\)/);
 });
 

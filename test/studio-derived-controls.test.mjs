@@ -8,6 +8,7 @@ import { partCatalogue } from '../src/core/studio-controls.mjs';
 import { toTinaField, unionContentFields } from '../tina/fields.mjs';
 import tinaConfig from '../tina/config.js';
 import { createLocalContentAdapter } from '../scripts/tina-local-adapter.mjs';
+import { buildPageRecord } from '../scripts/create-page-v13.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -64,11 +65,15 @@ test('Tina homepage uses part content instead of template data', () => {
   assert.deepEqual(heroContent.fields.map((item) => item.name), ['windowTitle', 'badge', 'title', 'subtitle', 'handle']);
 });
 
-test('the sound player controls and conditional visibility are editable from the shared Studio part catalogue', () => {
-  const gadgets = partCatalogue().pageParts.desktopGadgets;
-  const sound = gadgets.fields.find((item) => item.name === 'soundPlayer');
-  assert.equal(sound.label, 'Orb sound player');
+test('the header sound controls and conditional visibility are editable from the shared Studio part catalogue', () => {
+  const catalogue = partCatalogue();
+  const taskbar = catalogue.pageParts.desktopTaskbar;
+  const icon = taskbar.fields.find((item) => item.name === 'icon');
+  assert.equal(icon.label, 'Header icon');
+  const sound = taskbar.fields.find((item) => item.name === 'soundPlayer');
+  assert.equal(sound.label, 'Header sound player');
   assert.deepEqual(sound.fields.map((item) => item.name), ['enabled', 'mode', 'musicUrl', 'musicLoop', 'bpm', 'effectUrls', 'shuffle', 'repeatBehavior']);
+  assert.equal(catalogue.pageParts.desktopGadgets.fields.some((item) => item.name === 'soundPlayer'), false);
 
   const mode = field(sound.fields, 'mode');
   assert.deepEqual(mode.options, ['music', 'sound-effect']);
@@ -88,13 +93,38 @@ test('the sound player controls and conditional visibility are editable from the
   assert.deepEqual(field(sound.fields, 'repeatBehavior').options, ['cut', 'overlap', 'do-nothing']);
 
   const homepage = collection('homepage');
-  const parts = field(field(homepage.fields, 'appearance').fields, 'parts');
-  const gadgetContent = field(field(parts.fields, 'desktopGadgets').fields, 'content');
-  const homepageSound = field(gadgetContent.fields, 'soundPlayer');
+  const homepageParts = field(field(homepage.fields, 'appearance').fields, 'parts');
+  const taskbarContent = field(field(homepageParts.fields, 'desktopTaskbar').fields, 'content');
+  const homepageSound = field(taskbarContent.fields, 'soundPlayer');
   assert.equal(field(homepageSound.fields, 'bpm').label, 'Music BPM');
   assert.deepEqual(field(homepageSound.fields, 'musicUrl').type, 'string');
   assert.deepEqual(field(homepageSound.fields, 'effectUrls').list, true);
+  assert.equal(field(taskbarContent.fields, 'icon').type, 'string');
+
+  const albumParts = field(field(appearance.fields, 'parts').fields, 'siteHeader');
+  const albumContent = field(albumParts.fields, 'content');
+  assert.equal(field(albumContent.fields, 'soundPlayer').label, 'Header sound player');
+  assert.equal(field(albumContent.fields, 'icon').label, 'Header icon');
   assert.ok(field(collection('site').fields, 'creatorName'), 'the creator name should be editable in Studio site settings');
+});
+
+test('every new page starts with its own centred header icon and sound settings', () => {
+  for (const template of ['album', 'vista-window', 'editorial']) {
+    const page = buildPageRecord({ root, template, name: `Header Test ${template}`, slug: `header-test-${template}` });
+    const header = page.appearance.parts.siteHeader;
+    assert.equal(header.enabled, true);
+    assert.equal(header.content.icon, '🎵');
+    assert.deepEqual(header.content.soundPlayer, {
+      enabled: true,
+      mode: 'music',
+      musicUrl: 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3',
+      musicLoop: true,
+      bpm: 82,
+      effectUrls: [],
+      shuffle: false,
+      repeatBehavior: 'cut'
+    });
+  }
 });
 
 test('Studio hides conditional appearance fields such as BPM in sound-effect mode', () => {

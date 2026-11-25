@@ -242,23 +242,27 @@ test('Homepage and reusable page templates share an always-on frosted scrollbar'
   assert.match(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 42%, #634123 56%/);
 });
 
-test('Homepage runtime carries a validated sound player with beat-synced orb flashes', () => {
+test('Homepage header renders a centred emoji orb with a validated sound player', () => {
+  assert.match(html, /data-header-sound aria-pressed="false"/);
+  assert.match(html, /class="header-sound-icon" aria-hidden="true">🪩</);
+  assert.match(html, /id="fsfmHeaderSoundConfig">\{"enabled":true,"mode":"music"/);
   assert.match(html, /"soundPlayer":\{/);
   assert.match(html, /"bpm":82/);
   assert.match(html, /"mode":"music"/);
   assert.match(html, /"musicLoop":true/);
   assert.match(html, /groovy%20loopable\.mp3/);
-  const interactions = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
-  assert.match(interactions, /var bpm=Math\.max\(40,Math\.min\(240,Number\(sound\.bpm\)\|\|82\)\)/);
-  assert.match(interactions, /var beatSeconds=60\/bpm/);
-  assert.match(interactions, /index%4===1\|\|index%4===3/);
-  assert.match(interactions, /stabOrb\(\)/);
-  assert.match(interactions, /120\/bpm/);
+  assert.match(html, /<script src="\/assets\/header-sound-player\.js" defer><\/script>/);
+  const soundPlayer = fs.readFileSync(path.join(root, 'src/client/header-sound-player.js'), 'utf8');
+  assert.match(soundPlayer, /var bpm=Math\.max\(40,Math\.min\(240,Number\(sound\.bpm\)\|\|82\)\)/);
+  assert.match(soundPlayer, /var beatSeconds=60\/bpm/);
+  assert.match(soundPlayer, /index%4===1\|\|index%4===3/);
+  assert.match(soundPlayer, /stabOrb\(\)/);
+  assert.match(soundPlayer, /120\/bpm/);
 });
 
 test('Sound effect mode exposes shuffle and repeat behavior with sanitized URLs', () => {
   const configured = JSON.parse(JSON.stringify(homepage));
-  const sound = configured.appearance.parts.desktopGadgets.content.soundPlayer;
+  const sound = configured.appearance.parts.desktopTaskbar.content.soundPlayer;
   Object.assign(sound, {
     mode: 'sound-effect',
     musicUrl: 'http://insecure.example/song.mp3',
@@ -274,8 +278,35 @@ test('Sound effect mode exposes shuffle and repeat behavior with sanitized URLs'
   assert.match(effectHtml, /"effectUrls":\["https:\/\/media\.example\/one\.mp3","https:\/\/media\.example\/two\.mp3"\]/);
   assert.doesNotMatch(effectHtml, /javascript:alert\(1\)/);
   assert.doesNotMatch(effectHtml, /http:\/\/insecure\.example/);
-  const interactions = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
-  assert.match(interactions, /repeat==='cut'\) stopEffects\(\)/);
-  assert.match(interactions, /repeat==='do-nothing'&&activeEffects\.length/);
-  assert.match(interactions, /shuffle\?effectUrls\[Math\.floor\(Math\.random\(\)\*effectUrls\.length\)\]/);
+  const soundPlayer = fs.readFileSync(path.join(root, 'src/client/header-sound-player.js'), 'utf8');
+  assert.match(soundPlayer, /repeat==='cut'\) stopEffects\(\)/);
+  assert.match(soundPlayer, /repeat==='do-nothing'&&activeEffects\.length/);
+  assert.match(soundPlayer, /shuffle\?effectUrls\[Math\.floor\(Math\.random\(\)\*effectUrls\.length\)\]/);
+});
+
+test('Album pages own their header icon and sound player instead of inheriting the homepage orb', () => {
+  const album = readJson('content/v13/albums/the-early-bird.json');
+  const albumHtml = renderPage(album, { site, pages, wallpapers });
+  assert.match(albumHtml, /class="global-header"/);
+  assert.match(albumHtml, /class="header-sound-icon" aria-hidden="true">🌅</);
+  assert.match(albumHtml, /id="fsfmHeaderSoundConfig">\{"enabled":true,"mode":"music","musicUrl":/);
+  assert.match(albumHtml, /<script src="\/assets\/header-sound-player\.js" defer><\/script>/);
+  assert.doesNotMatch(albumHtml, /data-header-sound aria-pressed="false"[^>]*class="[^"]*start-orb/);
+
+  const configured = JSON.parse(JSON.stringify(album));
+  const sound = configured.appearance.parts.siteHeader.content.soundPlayer;
+  Object.assign(sound, {
+    mode: 'sound-effect',
+    effectUrls: ['https://media.example/dawn.mp3'],
+    shuffle: false,
+    repeatBehavior: 'do-nothing',
+    bpm: 120
+  });
+  configured.appearance.parts.siteHeader.content.icon = '🌄';
+  const changedHtml = renderPage(configured, { site, pages: [homepage, configured], wallpapers });
+  assert.match(changedHtml, /class="header-sound-icon" aria-hidden="true">🌄</);
+  assert.match(changedHtml, /"mode":"sound-effect"/);
+  assert.match(changedHtml, /"effectUrls":\["https:\/\/media\.example\/dawn\.mp3"\]/);
+  assert.match(changedHtml, /"repeatBehavior":"do-nothing"/);
+  assert.doesNotMatch(changedHtml, /🪩/);
 });

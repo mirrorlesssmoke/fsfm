@@ -203,16 +203,6 @@
             "showDates": true,
             "showStickyNote": true
           },
-          "soundPlayer": {
-            "enabled": true,
-            "mode": "music",
-            "musicUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
-            "musicLoop": true,
-            "bpm": 82,
-            "effectUrls": [],
-            "shuffle": false,
-            "repeatBehavior": "cut"
-          },
           "bubbleDefault": 50,
           "purblePlaceUrl": "https://www.play-games.com/iframe/37376.html",
           "featuredRelease": {
@@ -246,7 +236,18 @@
       "desktopTaskbar": {
         "enabled": true,
         "content": {
-          "homeNavigationLabel": "Home"
+          "homeNavigationLabel": "Home",
+          "icon": "🪩",
+          "soundPlayer": {
+            "enabled": true,
+            "mode": "music",
+            "musicUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+            "musicLoop": true,
+            "bpm": 82,
+            "effectUrls": [],
+            "shuffle": false,
+            "repeatBehavior": "cut"
+          }
         }
       },
       "desktopHero": {

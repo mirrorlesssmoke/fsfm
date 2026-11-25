@@ -8,6 +8,7 @@
 import { escapeHtml, safeRoute, safeUrl } from './html.mjs';
 import { renderWallpaperLayer } from './wallpaper.mjs';
 import { isPagePartEnabled } from '../core/parts.mjs';
+import { renderHeaderSoundControl } from './header-sound.mjs';
 
 function siteNavigation(site, pages, currentPage) {
   const items = (pages || [])
@@ -23,8 +24,8 @@ function siteNavigation(site, pages, currentPage) {
   return `<details class="site-menu"><summary aria-label="Open page menu"><span class="menu-glyph" aria-hidden="true">☰</span><span>Pages</span></summary><nav class="site-menu-panel" aria-label="Site pages">${links || '<span class="site-menu-empty">No published pages yet.</span>'}</nav></details>`;
 }
 
-function renderGlobalHeader(site, nav) {
-  return `<header class="global-header"><a class="brand-link" href="/" aria-label="${escapeHtml(site.siteName)} home"><span class="brand-mark" aria-hidden="true">✧</span><span>${escapeHtml(site.siteName)}</span></a>${nav}</header>`;
+function renderGlobalHeader(site, nav, page) {
+  return `<header class="global-header"><div class="brand-title">${renderHeaderSoundControl(page, { partName: 'siteHeader', extraClass: 'brand-mark' })}<a class="brand-link" href="/" aria-label="${escapeHtml(site.siteName)} home"><span>${escapeHtml(site.siteName)}</span></a></div>${nav}</header>`;
 }
 
 function renderFooter(site, page) {
@@ -45,7 +46,7 @@ export function renderInnerPageChrome(page, { site, pages = [], wallpapers } = {
   const enabled = (name) => isPagePartEnabled(page, name);
   const menu = enabled('siteMenu') ? siteNavigation(site, pages, page) : '';
   return {
-    header: enabled('siteHeader') ? renderGlobalHeader(site, menu) : menu,
+    header: enabled('siteHeader') ? renderGlobalHeader(site, menu, page) : menu,
     footer: enabled('pageFooter') ? renderFooter(site, page) : '',
     intro: enabled('pageIntro') ? renderPageIntro(site, page) : '',
     wallpaper: enabled('wallpaperLayer') ? renderWallpaperLayer(page, wallpapers) : ''

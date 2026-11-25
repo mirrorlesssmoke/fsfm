@@ -30,6 +30,25 @@ const required = (name, label, type = 'string', extra = {}) => ({ ...field(name,
 
 const select = (name, label, options, extra = {}) => field(name, label, 'select', { options, ...extra });
 
+/** Header chrome settings are shared by every template: an emoji/glyph and a
+ *  sound player that belongs to the page, not to one desktop gadget. */
+const headerIconField = () => field('icon', 'Header icon', 'string', {
+  description: 'Emoji or short glyph shown inside the header sound orb. Keep it to a few characters.'
+});
+
+const headerSoundPlayerField = () => field('soundPlayer', 'Header sound player', 'object', { fields: [
+  field('enabled', 'Enable the header sound player', 'boolean'),
+  field('mode', 'Player mode', 'select', { options: ['music', 'sound-effect'], description: 'Music uses one URL and optional looping. Sound effect uses one or more URLs with its own repeat behaviour.' }),
+  field('musicUrl', 'Music URL', 'url', { description: 'The song played in Music mode.', visibleWhen: { key: 'mode', equals: 'music' } }),
+  field('musicLoop', 'Loop the music', 'boolean', { visibleWhen: { key: 'mode', equals: 'music' } }),
+  field('bpm', 'Music BPM', 'number', { min: 40, max: 240, description: 'Beat rate used to flash the header orb on beats 2 and 4.', visibleWhen: { key: 'mode', equals: 'music' } }),
+  field('effectUrls', 'Sound effect URLs', 'array', { itemType: 'string', description: 'One or more effect links. Add several when Shuffle is on.', visibleWhen: { key: 'mode', equals: 'sound-effect' } }),
+  field('shuffle', 'Shuffle sound effects', 'boolean', { description: 'Pick a random effect URL on every press.', visibleWhen: { key: 'mode', equals: 'sound-effect' } }),
+  field('repeatBehavior', 'If a sound is already playing', 'select', { options: ['cut', 'overlap', 'do-nothing'], description: 'Cut stops the old sound, Overlap lets both play, Do nothing ignores the press.', visibleWhen: { key: 'mode', equals: 'sound-effect' } })
+] });
+
+const headerContentFields = () => [headerIconField(), headerSoundPlayerField()];
+
 /** Display metadata for every supported album-atmosphere mode. */
 export const ATMOSPHERE_MODES = Object.freeze({
   full: {
@@ -146,16 +165,6 @@ const desktopGadgetFields = [
     field('showDates', 'Show dates', 'boolean'),
     field('showStickyNote', 'Show sticky note', 'boolean')
   ] }),
-  field('soundPlayer', 'Orb sound player', 'object', { fields: [
-    field('enabled', 'Enable the orb sound player', 'boolean'),
-    field('mode', 'Player mode', 'select', { options: ['music', 'sound-effect'], description: 'Music uses one URL and optional looping. Sound effect uses one or more URLs with its own repeat behaviour.' }),
-    field('musicUrl', 'Music URL', 'url', { description: 'The song played in Music mode.', visibleWhen: { key: 'mode', equals: 'music' } }),
-    field('musicLoop', 'Loop the music', 'boolean', { visibleWhen: { key: 'mode', equals: 'music' } }),
-    field('bpm', 'Music BPM', 'number', { min: 40, max: 240, description: 'Beat rate used to flash the orb on beats 2 and 4.', visibleWhen: { key: 'mode', equals: 'music' } }),
-    field('effectUrls', 'Sound effect URLs', 'array', { itemType: 'string', description: 'One or more effect links. Add several when Shuffle is on.', visibleWhen: { key: 'mode', equals: 'sound-effect' } }),
-    field('shuffle', 'Shuffle sound effects', 'boolean', { description: 'Pick a random effect URL on every press.', visibleWhen: { key: 'mode', equals: 'sound-effect' } }),
-    field('repeatBehavior', 'If a sound is already playing', 'select', { options: ['cut', 'overlap', 'do-nothing'], description: 'Cut stops the old sound, Overlap lets both play, Do nothing ignores the press.', visibleWhen: { key: 'mode', equals: 'sound-effect' } })
-  ] }),
   field('bubbleDefault', 'Default bubble level', 'number', { min: 0, max: 100 }),
   field('purblePlaceUrl', 'Purble Place URL', 'url'),
   field('featuredRelease', 'Featured release', 'object', { fields: [
@@ -169,6 +178,11 @@ const desktopGadgetFields = [
   ] }),
   field('shutdownRedirectUrl', 'Shutdown redirect URL', 'url'),
   field('labels', 'Gadget labels', 'object', { fields: gadgetLabelFields })
+];
+
+const desktopTaskbarFields = [
+  field('homeNavigationLabel', 'Home navigation label'),
+  ...headerContentFields()
 ];
 
 const bootOverlayFields = [
@@ -187,7 +201,7 @@ const CHROME_SOURCE = {
   bootOverlay: ['Boot overlay', 'The startup progress screen.', bootOverlayFields],
   bubbleCanvas: ['Ambient bubble canvas', 'The animated glass-refraction canvas behind the desktop.', []],
   desktopGadgets: ['Desktop gadgets', 'Clock, calendar, featured release, photos, dates, notes and fun widgets.', desktopGadgetFields],
-  desktopTaskbar: ['Desktop taskbar', 'The bottom navigation bar and page menu.', [field('homeNavigationLabel', 'Home navigation label')]],
+  desktopTaskbar: ['Desktop taskbar', 'The bottom navigation bar, header icon, page menu and sound switch.', desktopTaskbarFields],
   desktopHero: ['Desktop hero window', 'The large Aero window with the artist name and handle.', desktopHeroFields],
   purbleOverlay: ['Purble Place overlay', 'The dismissible game dialog.', []],
   shutdownOverlay: ['Shutdown overlay', 'The "Goodnight" closing dialog.', shutdownOverlayFields],
@@ -216,7 +230,7 @@ export const CHROME_PART_NAMES = Object.freeze(Object.keys(CHROME_PARTS));
 /** Inner-page shell pieces are parts too: every template gets the same
  *  composability the homepage desktop now has. */
 const SHELL_SOURCE = {
-  siteHeader: ['Site header', 'The global brand header at the top of album, Vista and Editorial pages.', ['album', 'vista-window', 'editorial']],
+  siteHeader: ['Site header', 'The global brand header, header icon, page menu and sound switch at the top of album, Vista and Editorial pages.', ['album', 'vista-window', 'editorial'], headerContentFields()],
   siteMenu: ['Site menu', 'The published-pages menu in the header.', ['album', 'vista-window', 'editorial']],
   pageFooter: ['Page footer', 'The global footer with site text and social profiles.', ['album', 'vista-window', 'editorial']],
   pageIntro: ['Page intro', 'The fallback title block when a page has no hero or album header.', ['album', 'vista-window', 'editorial']],
@@ -224,14 +238,16 @@ const SHELL_SOURCE = {
 };
 
 export const SHELL_PARTS = Object.freeze(Object.fromEntries(
-  Object.entries(SHELL_SOURCE).map(([name, [label, description, templates]]) => [name, Object.freeze({
+  Object.entries(SHELL_SOURCE).map(([name, [label, description, templates, fields = []]]) => [name, Object.freeze({
     name,
     label,
     description,
     category: 'shell',
     templates: Object.freeze(templates),
     path: `appearance.parts.${name}.enabled`,
-    default: true
+    contentPath: `appearance.parts.${name}.content`,
+    default: true,
+    fields: Object.freeze(fields.map(Object.freeze))
   })])
 ));
 

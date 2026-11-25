@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validatePage } from '../src/core/page-validator.mjs';
 import { routeForPage } from '../src/core/page-routes.mjs';
+import { defaultSoundPlayer, DEFAULT_HEADER_ICON } from '../src/core/header-sound.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -54,6 +55,14 @@ export function buildPageRecord({ root = projectRoot, template, name, slug, orde
     published: Boolean(published),
     showInNavigation: Boolean(showInNavigation),
     navigationLabel: cleanName
+  };
+  page.appearance = page.appearance || {};
+  page.appearance.parts = page.appearance.parts || {};
+  page.appearance.parts.siteHeader = page.appearance.parts.siteHeader || { enabled: true };
+  page.appearance.parts.siteHeader.content = {
+    icon: DEFAULT_HEADER_ICON,
+    soundPlayer: defaultSoundPlayer(),
+    ...(page.appearance.parts.siteHeader.content || {})
   };
   page.seo = {
     title: `${cleanName} | ${site.siteName}`,
