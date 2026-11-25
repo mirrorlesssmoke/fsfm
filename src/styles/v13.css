@@ -161,6 +161,14 @@ body.template-album {
 }
 .template-album .site-wallpaper { opacity: .08; }
 .template-album .album-atmosphere { position: fixed; top: -4%; left: -4%; z-index: 0; display: block; width: 108%; height: 108%; pointer-events: none; opacity: .92; mix-blend-mode: normal; }
+/* Full mode gets a slow opacity breath only. The canvas is never repainted,
+   no transform or scroll listener is involved, and lite/off stay static.
+   [Jesse + OpenCode, 2026-11-26] */
+@keyframes star-canvas-breathe {
+  0%, 100% { opacity: .86; }
+  50% { opacity: .96; }
+}
+body.template-album[data-atmosphere-mode="full"] .album-atmosphere { animation: star-canvas-breathe 11s ease-in-out infinite; }
 /* Warm bloom wash. The sky is painted once and stays still: no ambient
    animation, no compositor promotion, and no scroll listener.
    [Jesse + OpenCode, 2026-11-25] */
@@ -174,8 +182,16 @@ body.template-album {
     radial-gradient(ellipse at 50% 50%, transparent 26%, rgba(2,1,4,.68) 100%);
   opacity: .86;
 }
+/* The canvas still paints once. Only this tiny CSS star-dust layer breathes,
+   using opacity so the compositor handles it with no repaint or timer.
+   [Jesse + OpenCode, 2026-11-26] */
+@keyframes star-dust-breathe {
+  0%, 100% { opacity: .42; }
+  50% { opacity: .85; }
+}
 .template-album .bloom-vignette::before,
 .template-album .bloom-vignette::after { content: ""; position: absolute; inset: -6%; pointer-events: none; }
+body.template-album:not([data-atmosphere-mode="lite"]):not([data-atmosphere-mode="off"]) .bloom-vignette::before { animation: star-dust-breathe 9s ease-in-out infinite; }
 .template-album .bloom-vignette::before {
   background:
     radial-gradient(circle at 14% 18%, rgba(254,245,222,.42) 0 1px, transparent 1.8px),
@@ -340,6 +356,8 @@ body.template-album[data-atmosphere-mode="off"] .bloom-vignette::after { display
 @media (prefers-reduced-motion: reduce) {
   .lyrics-line.current.line-enter, .lyrics-note.instrumental { animation: none; }
   .template-album .content-section.reveal { opacity: 1; transform: none; }
+  body.template-album .bloom-vignette::before { animation: none; opacity: .7; }
+  body.template-album .album-atmosphere { animation: none; opacity: .92; }
 }
 
 /* V13 Stage 6: reusable future-page templates. */

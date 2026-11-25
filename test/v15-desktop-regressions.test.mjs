@@ -7,10 +7,13 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('V15 scrollbar styling avoids universal gutters and hard right rails', () => {
+test('V15 scrollbar styling reserves only the document gutter and avoids hard right rails', () => {
+  const homepage = read('src/styles/homepage-vista.css');
+  assert.match(homepage, /html\s*\{[^}]*scrollbar-gutter:\s*stable/s);
   for (const file of ['src/styles/homepage-vista.css', 'src/styles/v13.css']) {
     const css = read(file);
-    assert.doesNotMatch(css, /scrollbar-gutter:\s*stable/);
+    assert.doesNotMatch(css, /\*\s*\{[^}]*scrollbar-gutter:\s*stable/s);
+    assert.doesNotMatch(css, /body\s*\{[^}]*scrollbar-gutter:\s*stable/s);
     assert.doesNotMatch(css, /\*::-webkit-scrollbar-track\s*\{[^}]*border-left:/s);
   }
 });

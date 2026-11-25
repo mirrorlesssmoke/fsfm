@@ -150,6 +150,20 @@ test('the album sky is painted once and needs no scroll listener', () => {
   assert.match(css, /\.template-album \.bloom-vignette::before,\s*\.template-album \.bloom-vignette::after \{[^}]*inset: -6%/);
 });
 
+test('Early Bird star dust breathes with opacity while the canvas stays static', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+  const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
+  assert.match(css, /@keyframes star-dust-breathe \{[\s\S]*?opacity: \.42;[\s\S]*?opacity: \.85;/);
+  assert.match(css, /@keyframes star-canvas-breathe \{[\s\S]*?opacity: \.86;[\s\S]*?opacity: \.96;/);
+  assert.match(css, /body\.template-album:not\(\[data-atmosphere-mode="lite"\]\):not\(\[data-atmosphere-mode="off"\]\) \.bloom-vignette::before \{ animation: star-dust-breathe 9s ease-in-out infinite; \}/);
+  assert.match(css, /body\.template-album\[data-atmosphere-mode="full"\] \.album-atmosphere \{ animation: star-canvas-breathe 11s ease-in-out infinite; \}/);
+  assert.match(css, /prefers-reduced-motion[\s\S]*?body\.template-album \.bloom-vignette::before \{ animation: none; opacity: \.7; \}/);
+  assert.match(css, /prefers-reduced-motion[\s\S]*?body\.template-album \.album-atmosphere \{ animation: none; opacity: \.92; \}/);
+  const keyframes = css.slice(css.indexOf('@keyframes star-dust-breathe'), css.indexOf('.template-album .bloom-vignette::before,'));
+  assert.doesNotMatch(keyframes, /transform:|filter:|will-change/);
+  assert.doesNotMatch(js, /requestAnimationFrame|setInterval|addEventListener\('scroll'/);
+});
+
 test('the atmosphere client does not duplicate the canonical album player', () => {
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
   assert.match(js, /getElementById\('nebulaCanvas'\)/);

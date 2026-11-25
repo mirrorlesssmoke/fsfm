@@ -85,31 +85,47 @@
     });
   }
 
-  // Homepage-only play/pause switch. Audio begins only after the visitor presses it.
+  // Homepage easter egg: the taskbar orb is the only music switch. The radio
+  // gadget stays in the protected HTML for compatibility, but is retired at
+  // runtime and its audio element is reused here. [Jesse + OpenCode, 2026-11-26]
+  var radioWidget=document.getElementById('gadget-radio');
   var audio=document.getElementById('homeMusicAudio');
-  var musicButton=document.getElementById('homeMusicToggle');
-  var musicLabel=document.getElementById('homeMusicLabel');
-  function escapeLabel(value){return String(value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
-  function setMusicState(playing){
-    if(!musicButton) return;
-    musicButton.setAttribute('aria-pressed',playing?'true':'false');
-    var pauseText = gadgetLabels.radioPause || 'PAUSE MUSIC';
-    var playText = gadgetLabels.radioPlay || 'PLAY MUSIC';
-    musicButton.innerHTML=playing?'<span aria-hidden="true">Ⅱ</span> <span id="homeMusicLabel">'+escapeLabel(pauseText)+'</span>':'<span aria-hidden="true">▶</span> <span id="homeMusicLabel">'+escapeLabel(playText)+'</span>';
-    musicLabel=document.getElementById('homeMusicLabel');
+  var orb=document.querySelector('.start-orb');
+  if(radioWidget && audio && radioWidget.contains(audio)) document.body.appendChild(audio);
+  if(radioWidget && radioWidget.parentNode) radioWidget.parentNode.removeChild(radioWidget);
+  function setOrbState(playing){
+    if(!orb) return;
+    orb.classList.toggle('is-playing',!!playing);
+    orb.setAttribute('aria-pressed',playing?'true':'false');
+    orb.setAttribute('aria-label',playing?'Stop FSFM song':'Play FSFM song');
+    orb.title=playing?'Stop FSFM song':'Play FSFM song';
   }
-  if(audio && musicButton){
-    musicButton.addEventListener('click',function(){
-      if(audio.paused){
-        var promise=audio.play();
-        if(promise && typeof promise.then==='function') promise.then(function(){setMusicState(true);}).catch(function(){setMusicState(false);});
-        else setMusicState(true);
-      } else {audio.pause();setMusicState(false);}
+  function toggleOrbPlayback(){
+    if(!audio) return;
+    if(audio.paused){
+      try{audio.currentTime=0;}catch(e){}
+      var promise=audio.play();
+      if(promise && typeof promise.then==='function') promise.catch(function(){setOrbState(false);});
+      setOrbState(true);
+    } else {
+      audio.pause();
+      try{audio.currentTime=0;}catch(e){}
+      setOrbState(false);
+    }
+  }
+  if(orb && audio){
+    orb.removeAttribute('aria-hidden');
+    orb.setAttribute('role','button');
+    orb.setAttribute('tabindex','0');
+    orb.addEventListener('click',toggleOrbPlayback);
+    orb.addEventListener('keydown',function(event){
+      if(event.key==='Enter'||event.key===' '||event.key==='Spacebar'){event.preventDefault();toggleOrbPlayback();}
     });
-    audio.addEventListener('pause',function(){setMusicState(false);});
-    audio.addEventListener('play',function(){setMusicState(true);});
     audio.loop=true;
-    audio.addEventListener('error',function(){setMusicState(false);if(musicButton) musicButton.title='The audio file could not be loaded.';});
+    audio.addEventListener('play',function(){setOrbState(true);});
+    audio.addEventListener('pause',function(){setOrbState(false);});
+    audio.addEventListener('error',function(){setOrbState(false);orb.title='The audio file could not be loaded.';});
+    setOrbState(false);
   }
 
   // Purble Place opens in a dimmed, dismissible window over the homepage.

@@ -154,6 +154,19 @@ test('the small header details are centered and compact', () => {
   assert.match(albumCss, /\.template-album \.brand-mark::after \{ content: "✧";/);
 });
 
+test('the header orb replaces the radio gadget as the homepage music switch', () => {
+  assert.match(interactions, /var radioWidget=document\.getElementById\('gadget-radio'\)/);
+  assert.match(interactions, /radioWidget\.parentNode\.removeChild\(radioWidget\)/);
+  assert.match(interactions, /var orb=document\.querySelector\('\.start-orb'\)/);
+  assert.match(interactions, /orb\.setAttribute\('role','button'\)/);
+  assert.match(interactions, /orb\.setAttribute\('tabindex','0'\)/);
+  assert.match(interactions, /orb\.addEventListener\('click',toggleOrbPlayback\)/);
+  assert.match(interactions, /audio\.currentTime=0/);
+  assert.doesNotMatch(interactions, /getElementById\('homeMusicToggle'\)/);
+  assert.match(css, /\.start-orb\.is-playing \{ animation: fsfm-orb-pulse/);
+  assert.match(css, /prefers-reduced-motion[\s\S]*?\.start-orb\.is-playing \{ animation: none/);
+});
+
 test('the Early Bird hero uses the album cover as its window icon and has no dark corner seams', () => {
   assert.match(components, /album-window-symbol-art/);
   assert.match(albumCss, /\.album-window-symbol-art \{/);

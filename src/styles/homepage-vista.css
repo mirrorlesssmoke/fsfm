@@ -38,7 +38,11 @@ color: #111;
 
 html {
   width:100%; min-height:100%; height:auto;
-  overflow-x:clip; overflow-y:scroll; scroll-behavior:smooth;
+  overflow-x:clip; overflow-y:scroll;
+  /* Reserve the document gutter so the styled scrollbar sits beside the
+     homepage instead of painting over the right edge of its content. */
+  scrollbar-gutter: stable;
+  scroll-behavior:smooth;
 }
 body {
   width:100%; min-height:100vh; height:auto;
@@ -181,7 +185,20 @@ display: flex; align-items: center; justify-content: center;
 
 position: relative; overflow: hidden; flex-shrink: 0; cursor: pointer;
 
+padding: 0; font: inherit; color: inherit; -webkit-appearance: none; appearance: none;
+
 }
+
+.start-orb:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+.start-orb.is-playing { animation: fsfm-orb-pulse 1.8s ease-in-out infinite; }
+
+@keyframes fsfm-orb-pulse {
+  0%, 100% { box-shadow: 0 1px 4px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
+  50% { box-shadow: 0 0 15px rgba(129,254,250,.85), 0 1px 6px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
+}
+
+@media (prefers-reduced-motion: reduce) { .start-orb.is-playing { animation: none; box-shadow: 0 0 12px rgba(129,254,250,.6), inset 0 1px 2px #ffffff; } }
 
 .start-orb::after {
 
