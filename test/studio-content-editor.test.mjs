@@ -73,3 +73,30 @@ test('all global and page content resources are exposed by the authenticated API
   assert.match(server, /validateWallpaperCatalogue\(/);
   assert.match(server, /validateSiteSettings\(/);
 });
+
+test('simple view puts the header orb and hero controls in front', () => {
+  for (const phrase of ['Header orb sound', 'MUSIC / EFFECT', 'function headerSoundQuickPanel()', 'function heroQuickPanel()', 'headerSoundQuickPanel()+heroQuickPanel()', 'function ensureHeaderSoundDefaults()']) {
+    assert.ok(studio.includes(phrase), `Missing simple-view control: ${phrase}`);
+  }
+  assert.match(studio, /openDepth:1/);
+  assert.match(studio, /appearance\.parts\.desktopHero\.content/);
+  assert.match(studio, /templateData\.album/);
+});
+
+test('the album hero block edits the template data the renderer shows', () => {
+  assert.match(studio, /function sectionBinding\(section,index\)\{/);
+  assert.match(studio, /if\(meta\.source\)\{/);
+  assert.ok(studio.includes('ALBUM_HERO_FIELDS'));
+  assert.ok(studio.includes('Hero / album header'));
+  assert.ok(studio.includes('data-add-hero'));
+  assert.match(studio, /'album-header':\{source:'templateData\.album'\}/);
+});
+
+test('the editor scrolls from the wheel and keyboard and keeps duplicate fields in sync', () => {
+  assert.match(studio, /<main class="editor" tabindex="0"/);
+  assert.match(studio, /function forwardWheelScroll\(/);
+  assert.match(studio, /window\.addEventListener\('wheel',forwardWheelScroll,\{passive:false\}\)/);
+  assert.match(studio, /function forwardKeyScroll\(/);
+  assert.match(studio, /window\.addEventListener\('keydown',forwardKeyScroll\)/);
+  assert.match(studio, /function syncPathInputs\(/);
+});

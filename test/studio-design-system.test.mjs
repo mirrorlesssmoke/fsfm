@@ -35,5 +35,5 @@ test('keyboard focus, labelled search and reduced-motion preferences are respect
 
 test('block editors use progressive disclosure rather than expanding every block at once', () => {
   assert.match(studio, /class="section-card"\x27\+\(index===0\?\x27 open\x27:\x27\x27\)/);
-  assert.match(studio, /const openAttr=depth===0\?' open':''/);
+  assert.ok(studio.includes("const openAttr=depth<=(options.openDepth??0)?' open':'';"));
 });

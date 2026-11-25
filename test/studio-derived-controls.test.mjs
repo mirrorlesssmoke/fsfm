@@ -132,9 +132,18 @@ test('Studio hides conditional appearance fields such as BPM in sound-effect mod
   assert.ok(studio.includes("function fieldVisible(key,object,visibility={}){"));
   assert.ok(studio.includes("if(rule.equals!==undefined&&object?.[rule.key]!==rule.equals)return false;"));
   assert.ok(studio.includes("if(!fieldVisible(k,value,options.visibility))return '';"));
-  assert.ok(studio.includes('const descriptions={},visibility={};'));
+  assert.ok(studio.includes('const descriptions=meta.descriptions,visibility=meta.visibility;'));
   assert.ok(studio.includes('if(item.visibleWhen)visibility[item.name]=item.visibleWhen;'));
   assert.ok(studio.includes("valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions,visibility})"));
+});
+
+test('the header sound quick panel reuses the shared catalogue vocabulary', () => {
+  const studio = read('studio/index.html');
+  assert.ok(studio.includes('function headerSoundQuickPanel(){'));
+  assert.ok(studio.includes('fieldMetadata(partMeta(headerPartName()).fields)'));
+  assert.ok(studio.includes('soundPlayer\\.(mode|repeatBehavior)$'));
+  assert.ok(studio.includes("element.tagName==='SELECT'&&/\\.mode$/.test(path)"));
+  assert.ok(studio.includes('if(!fieldVisible(k,value,options.visibility))return \'\';'));
 });
 
 test('Tina page collections derive their block lists from each template', () => {
@@ -202,7 +211,8 @@ test('field type conversion handles the metadata used by the 18 parts', () => {
 test('Studio reads the catalogue instead of keeping its own part labels', () => {
   const studio = read('studio/index.html');
   const server = read('scripts/dev-tina-preview.mjs');
-  assert.match(studio, /function componentLabel\(type\)\{return S\.catalog\?\.components\?\.\[type\]\?\.label/);
+  assert.ok(studio.includes("if(type==='album-header')return 'Hero / album header';"));
+  assert.ok(studio.includes('return S.catalog?.components?.[type]?.label||human(type);'));
   assert.match(studio, /S\.catalog\?\.pageParts/);
   assert.match(studio, /effectMeta\(name\)\.modes/);
   assert.doesNotMatch(studio, /const COMPONENT_LABELS=/);

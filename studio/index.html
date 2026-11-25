@@ -248,6 +248,8 @@ body{font-size:14px;line-height:1.55}
 .page-empty{padding:14px 8px;font-size:10px;color:#9c8cac}
 .sidebar-foot{padding:14px 9px 0;border-top:1px solid #2a2036;color:#7f718f;font-size:9px;line-height:1.8;letter-spacing:.025em}
 .editor{background:#0e0b15;border-right:1px solid #30233e;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.editor:focus{outline:none}
+.editor:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px}
 .editor-head{
   padding:23px 25px 19px;background:#110d19ed;border-bottom:1px solid #352740;
   box-shadow:0 10px 24px #03020844;backdrop-filter:blur(20px);
@@ -864,7 +866,7 @@ body.advanced-mode .advanced-drawer>summary::before{color:var(--crt-amber)}
   </div>
   <div class="sidebar-foot">FSFM STUDIO · V16.8<br>All page and block edits use the real FSFM content model and renderer. Local saves never publish automatically.</div>
 </aside>
-<main class="editor">
+<main class="editor" tabindex="0" aria-label="Page editor">
   <div class="editor-head">
     <div class="eyebrow" id="editorEyebrow">WEBSITE CONTENT</div>
     <h1 id="editorHeading">Loading your website…</h1>
@@ -929,7 +931,25 @@ const api='/__fsfm/api';
 const S={items:[],catalog:null,wallpaperPresets:[],key:null,resource:null,record:null,revision:null,dirty:false,dirtyKeys:new Set(),saving:false,deploying:false,publishStatus:null,route:'/',toastTimer:null,pageSearch:'',autosaveTimer:null,autosaveMs:1200,autosaveConflict:false,viewMode:'simple',dragSection:null,pageTool:null,retireKey:null};
 try{S.viewMode=localStorage.getItem('fsfm_studio_view_mode')==='advanced'?'advanced':'simple';}catch(error){S.viewMode='simple';}
 const body=$('#editorBody');
-function componentLabel(type){return S.catalog?.components?.[type]?.label||human(type);}
+const DEFAULT_HEADER_ICON='🎵';
+const DEFAULT_SOUND_PLAYER=Object.freeze({
+  enabled:true,mode:'music',
+  musicUrl:'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3',
+  musicLoop:true,bpm:82,effectUrls:[],shuffle:false,repeatBehavior:'cut'
+});
+/* Album hero fields live in templateData.album, not in the section content.
+   They stay Studio-local so Tina's derived schema is untouched. */
+const ALBUM_HERO_FIELDS=Object.freeze([
+  {name:'windowTitle',label:'Window title',type:'string'},
+  {name:'title',label:'Hero title',type:'string'},
+  {name:'artistLine',label:'Artist line',type:'string'},
+  {name:'eyebrow',label:'Date / eyebrow',type:'string'},
+  {name:'artwork',label:'Cover artwork',type:'image'}
+]);
+function componentLabel(type){
+  if(type==='album-header')return 'Hero / album header';
+  return S.catalog?.components?.[type]?.label||human(type);
+}
 const WALLPAPER_FRIENDLY_NAMES={'vista-violet-haze':'purple (violet haze)','vista-aqua-glass':'turquoise (aqua glass)','vista-solar-flare':'orange (solar flare)','vista-rose-bloom':'pink (rose bloom)'};
 function friendlyWallpaperName(preset){return WALLPAPER_FRIENDLY_NAMES[preset?.id]||preset?.name||human(preset?.id);}
 function applyViewMode(){
@@ -954,6 +974,92 @@ function componentGlyph(type){
 }
 function quickPanel(title,note,content){
   return '<section class="panel quick-panel"><div class="panel-head"><span class="panel-title">'+esc(title)+'</span><span class="panel-note">'+esc(note)+'</span></div>'+content+'</section>';
+}
+function fieldMetadata(fields){
+  const labels={},descriptions={},visibility={};
+  const walk=(items)=>{
+    for(const item of items||[]){
+      if(item?.name){
+        if(item.label)labels[item.name]=item.label;
+        if(item.description)descriptions[item.name]=item.description;
+        if(item.visibleWhen)visibility[item.name]=item.visibleWhen;
+      }
+      walk(item?.fields);walk(item?.itemFields);
+    }
+  };
+  walk(fields);
+  return {labels,descriptions,visibility};
+}
+function headerPartName(){return S.record?.template==='homepage'?'desktopTaskbar':'siteHeader';}
+function headerContentPath(){return 'appearance.parts.'+headerPartName()+'.content';}
+function defaultSoundPlayer(){return {...DEFAULT_SOUND_PLAYER,effectUrls:[]};}
+function ensureHeaderSoundDefaults(){
+  if(S.resource!=='page'||!S.record)return false;
+  const path=headerContentPath();
+  const raw=get(S.record,path,null);
+  const content=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+  if(raw!==content)set(S.record,path,content);
+  let changed=false;
+  if(!content.icon){content.icon=DEFAULT_HEADER_ICON;changed=true;}
+  const fallback=defaultSoundPlayer();
+  const existing=content.soundPlayer&&typeof content.soundPlayer==='object'&&!Array.isArray(content.soundPlayer)?content.soundPlayer:{};
+  const merged={...fallback,...existing,effectUrls:Array.isArray(existing.effectUrls)?existing.effectUrls:[]};
+  if(JSON.stringify(merged)!==JSON.stringify(existing)){content.soundPlayer=merged;changed=true;}
+  return changed;
+}
+function headerSoundQuickPanel(){
+  if(S.resource!=='page')return '';
+  const path=headerContentPath();
+  const content=get(S.record,path,{});
+  const meta=fieldMetadata(partMeta(headerPartName()).fields);
+  const controls=valueEditor({icon:content.icon,soundPlayer:content.soundPlayer},path,'Header orb sound',0,{...meta,openDepth:1});
+  return quickPanel('Header orb sound','MUSIC / EFFECT','<p class="panel-desc">This orb belongs to this page only. Pick an emoji, then choose one looping song or a set of sound effects. The BPM field appears only in Music mode.</p>'+controls);
+}
+function heroFieldsFor(type){return type==='album-header'?ALBUM_HERO_FIELDS:(componentMeta(type).fields||[]);}
+function heroBinding(){
+  const page=S.record;
+  if(!page)return null;
+  if(page.template==='homepage'){
+    const path='appearance.parts.desktopHero.content';
+    return {path,data:get(page,path,{}),fields:partMeta('desktopHero').fields||[],label:'Homepage hero',note:'The big homepage headline lives in the desktop hero part, not in a separate building block.'};
+  }
+  if(page.template==='album'){
+    const path='templateData.album';
+    return {path,data:get(page,path,{}),fields:ALBUM_HERO_FIELDS,label:'Album hero',note:'The album hero is the required Hero / album header block. Edits here change the visible title, date, artist line and artwork.'};
+  }
+  const index=(page.sections||[]).findIndex(section=>section.type==='hero');
+  if(index<0){
+    return {path:'',data:{},fields:componentMeta('hero').fields||[],label:'Page hero',note:'This template has no Hero building block yet. Add one below, then edit it here.',missing:true};
+  }
+  return {path:'sections.'+index+'.content',data:get(page,'sections.'+index+'.content',{}),fields:componentMeta('hero').fields||[],label:'Page hero',note:'This is the Hero building block shown on the page.'};
+}
+function heroQuickPanel(){
+  const binding=heroBinding();
+  if(!binding)return '';
+  let content='';
+  if(binding.missing){
+    content='<div class="helper">'+esc(binding.note)+'</div>'+(componentAllowed('hero')?'<button class="btn small" data-add-hero type="button">＋ Add hero block</button>':'');
+  }else{
+    const meta=fieldMetadata(binding.fields);
+    content='<p class="panel-desc">'+esc(binding.note)+'</p>'+valueEditor(binding.data||{},binding.path,binding.label,0,{...meta,openDepth:0});
+  }
+  return quickPanel('Hero',binding.label.toUpperCase(),content);
+}
+function addHeroBlock(){
+  if(!componentAllowed('hero')){toast('This template does not use the Hero building block.',true);return;}
+  const block=defaultComponent('hero');block.id=defaultKeyForType('hero');
+  S.record.sections=S.record.sections||[];S.record.sections.unshift(block);
+  dirty();renderEditor();toast('Hero block added locally. Save local to keep it.');
+}
+function sectionBinding(section,index){
+  const meta=componentMeta(section.type);
+  if(meta.source){
+    const data=get(S.record,meta.source,{});
+    const declared=heroFieldsFor(section.type);
+    const usable=declared.length&&!(declared.length===1&&declared[0].name==='source')?declared:Object.keys(data&&typeof data==='object'?data:{}).map(name=>({name,label:human(name)}));
+    return {path:meta.source,data:data||{},fields:usable,source:true};
+  }
+  return {path:'sections.'+index+'.content',data:section.content||{},fields:meta.fields||[],source:false};
 }
 function presetStrip(){
   const presets=(S.wallpaperPresets||[]).slice(0,10);
@@ -1154,7 +1260,7 @@ function valueEditor(value,path,label,depth=0,options={}){
      const inner=valueEditor(v,p,l,depth+1,options);
      return help?inner+'<span class="helper">'+esc(help)+'</span>':inner;
    }).join('');
-   const openAttr=depth===0?' open':'';
+   const openAttr=depth<=(options.openDepth??0)?' open':'';
    return '<details class="json-object depth-'+Math.min(depth,2)+'"'+openAttr+'><summary>'+esc(label)+'</summary><div class="json-object-inner">'+inside+'</div></details>';
  }
  return primitiveEditor(value,path,label,depth);
@@ -1190,6 +1296,12 @@ function fieldOptions(path){
  if(/\.appearance\.wallpaper\.(preset|presets\.\d+|initialSelection)$/.test(clean)){
   const presets=(S.wallpaperPresets||[]).map(item=>[item.id,friendlyWallpaperName(item)]);
   return clean.endsWith('.initialSelection')?[['random','Choose randomly'],...presets]:presets;
+ }
+ if(/soundPlayer\.(mode|repeatBehavior)$/.test(clean)){
+  const name=clean.split('.').pop();
+  const sound=(partMeta(headerPartName()).fields||[]).find(item=>item.name==='soundPlayer');
+  const spec=(sound?.fields||[]).find(item=>item.name===name);
+  if(spec?.options)return spec.options.map(value=>[value,name==='mode'&&value==='sound-effect'?'Sound effect':human(value)]);
  }
  if(clean.endsWith('.content.style')){
   const match=clean.match(/^sections\.(\d+)\.content\.style$/);
@@ -1252,19 +1364,14 @@ function togglePageActivation(action){
 }
 function appearancePanel(){
   const r=S.record,parts=S.catalog?.pageParts||{},effects=S.catalog?.effects||{};
-  const labels={parts:'Visible parts',effects:'Page effects',mode:'Mode',enabled:'Enabled',content:'Part content'};
-  const descriptions={},visibility={};
-  const addFields=(fields)=>{
-   for(const item of fields||[]){
-    if(!labels[item.name])labels[item.name]=item.label;
-    if(item.description&&!descriptions[item.name])descriptions[item.name]=item.description;
-    if(item.visibleWhen)visibility[item.name]=item.visibleWhen;
-    addFields(item.fields);
-    addFields(item.itemFields);
-   }
-  };
-  for(const [name,part] of Object.entries(parts)){labels[name]=part.label;descriptions[name]=part.description;addFields(part.fields);}
-  for(const [name,effect] of Object.entries(effects)){labels[name]=effect.label;descriptions[name]=effect.description;addFields(effect.fields);}
+  const meta=fieldMetadata([
+   ...Object.values(parts).flatMap(part=>part.fields||[]),
+   ...Object.values(effects).flatMap(effect=>effect.fields||[])
+  ]);
+  const labels={parts:'Visible parts',effects:'Page effects',mode:'Mode',enabled:'Enabled',content:'Part content',...meta.labels};
+  const descriptions=meta.descriptions,visibility=meta.visibility;
+  for(const [name,part] of Object.entries(parts)){labels[name]=part.label;descriptions[name]=part.description;}
+  for(const [name,effect] of Object.entries(effects)){labels[name]=effect.label;descriptions[name]=effect.description;}
   const count=Object.keys(parts).length;
   return '<section class="panel"><div class="panel-head"><span class="panel-title">Appearance</span><span class="panel-note">WALLPAPER · '+count+' PARTS</span></div><p class="panel-desc">Every visible desktop part owns its own settings. Expand a part to change its content, or switch it off here.</p>'+valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions,visibility})+'</section>';
 }
@@ -1309,11 +1416,14 @@ function renderSections(){
    const move='<button class="mini" data-move-section="'+index+'" data-dir="-1" '+(index===0?'disabled':'')+'>↑</button><button class="mini" data-move-section="'+index+'" data-dir="1" '+(index===sections.length-1?'disabled':'')+'>↓</button>';
    const remove=required?'<button class="mini" disabled title="Required component">×</button>':'<button class="mini" data-remove-section="'+index+'" title="Remove block">×</button>';
    const duplicate='<button class="mini" data-duplicate-section="'+index+'" title="Duplicate block">⧉</button>';
-   const content=valueEditor(section.content||{},'sections.'+index+'.content','Content');
+   const binding=sectionBinding(section,index);
+   const bindingMeta=fieldMetadata(binding.fields);
+   const content=valueEditor(binding.data||{},binding.path,'Content',0,{...bindingMeta});
+   const sourceNote=binding.source?'<div class="helper">Visible content comes from <code>'+esc(binding.path)+'</code>. These fields edit the real page data.</div>':'';
    const presentation=valueEditor(section.presentation||{variant:'',windowTitle:''},'sections.'+index+'.presentation','Presentation');
    const group=valueEditor(section.group||{id:'',layout:'grid',columns:2},'sections.'+index+'.group','Layout group');
    const technical='<div class="helper">Block ID: '+esc(section.id)+'</div>'+presentation+group;
-   return '<details class="section-card"'+(index===0?' open':'')+' data-section-index="'+index+'"><summary><span class="section-grip" draggable="true" data-section-grip="'+index+'" title="Drag to reorder">⠿</span><span class="section-glyph">'+componentGlyph(section.type)+'</span><span class="section-title">'+esc(componentLabel(section.type))+'</span><span class="section-pill">'+esc(section.type)+'</span><span class="section-meta">'+(section.enabled?'Enabled':'Disabled')+'</span><div class="section-actions">'+move+duplicate+remove+'</div></summary><div class="section-body"><div class="section-tools"><div class="toggle-field" style="padding:4px 7px;min-height:28px"><label>Enabled</label><input class="switch" type="checkbox" data-path="sections.'+index+'.enabled" '+(section.enabled?'checked':'')+(required?' disabled':'')+'></div></div>'+content+advancedDrawer('block settings',technical)+'</div></details>';
+   return '<details class="section-card"'+(index===0?' open':'')+' data-section-index="'+index+'"><summary><span class="section-grip" draggable="true" data-section-grip="'+index+'" title="Drag to reorder">⠿</span><span class="section-glyph">'+componentGlyph(section.type)+'</span><span class="section-title">'+esc(componentLabel(section.type))+'</span><span class="section-pill">'+esc(section.type)+'</span><span class="section-meta">'+(section.enabled?'Enabled':'Disabled')+'</span><div class="section-actions">'+move+duplicate+remove+'</div></summary><div class="section-body"><div class="section-tools"><div class="toggle-field" style="padding:4px 7px;min-height:28px"><label>Enabled</label><input class="switch" type="checkbox" data-path="sections.'+index+'.enabled" '+(section.enabled?'checked':'')+(required?' disabled':'')+'></div></div>'+sourceNote+content+advancedDrawer('block settings',technical)+'</div></details>';
  }).join('');
  const allowed=(templateMeta().allowedComponentTypes||[]).filter(type=>componentCount(type)<maxComponents(type));
  const options=allowed.map(type=>'<option value="'+esc(type)+'">'+esc(componentLabel(type))+'</option>').join('');
@@ -1325,7 +1435,7 @@ function renderPageEditor(){
  const isHome=template==='homepage';
  const summary=isHome?'Your desktop, homepage gadgets, hero and content windows.':S.record.identity?.name||'Untitled page';
  setHeader(templateName.toUpperCase()+' WORKSPACE',summary,templateName+' · '+(S.record.sections||[]).length+' building blocks',S.route);
- body.innerHTML=pageQuickPanel()+pageFields()+
+ body.innerHTML=pageQuickPanel()+headerSoundQuickPanel()+heroQuickPanel()+pageFields()+
   (isHome?'':'<section class="panel"><div class="panel-head"><span class="panel-title">'+(template==='album'?'Album &amp; player settings':'Template settings')+'</span><span class="panel-note">TEMPLATE DATA</span></div><p class="panel-desc">These are the template-specific settings used by the real FSFM page renderer.</p>'+valueEditor(S.record.templateData||{},'templateData','Template data')+'</section>')+
  renderSections()+advancedDrawer('page settings',pageAdvancedFields());
 }
@@ -1340,8 +1450,10 @@ function renderGlobalEditor(){
 }
 function renderEditor(){
  if(!S.record)return;
+ const editor=$('.editor'),scrollTop=editor?.scrollTop||0;
  if(S.key==='site'||S.key==='wallpapers')renderGlobalEditor();
  else renderPageEditor();
+ if(editor&&editor.scrollTop!==scrollTop)editor.scrollTop=scrollTop;
  renderPageList();
 }
 async function loadIndex(){
@@ -1363,6 +1475,7 @@ async function loadRecord(key){
  if(S.key&&S.key!==key)clearPageDirty(S.key);
  S.key=key;S.record=data.record;S.revision=data.revision;
  S.resource=key==='site'?'site':key==='wallpapers'?'wallpapers':'page';
+ if(S.resource==='page')ensureHeaderSoundDefaults();
  if(S.resource==='page'){
    const pageItem=S.items.find(item=>item.key===key);
    if(pageItem)pageItem.published=getPagePublicationState(S.record).active;
@@ -1440,13 +1553,23 @@ function addArrayItem(path){
  if(!Array.isArray(array))return;
  array.push(defaultArrayItem(target,array));dirty();renderEditor();
 }
+function syncPathInputs(path,value,element){
+ for(const input of $$('[data-path]')){
+  if(input===element||input.dataset.path!==path)continue;
+  if(input.type==='checkbox')input.checked=!!value;
+  else if(input.type==='number')input.value=String(value??0);
+  else input.value=String(value??'');
+ }
+}
 function changePath(path,element){
  let value;
  if(element.type==='checkbox')value=element.checked;
  else if(element.type==='number')value=element.value===''?0:Number(element.value);
  else value=element.value;
  set(S.record,actualPath(path),value);
+ syncPathInputs(path,value,element);
  dirty();
+ if(element.tagName==='SELECT'&&/\.mode$/.test(path))renderEditor();
 }
 function moveArrayItem(path,index,direction){
  const array=get(S.record,actualPath(path),[]);
@@ -1630,6 +1753,34 @@ async function uploadAsset(input){
  }catch(error){toast(friendlyError(error),true);}
  finally{input.value='';if(picker)picker.textContent='↑ Upload '+(kind==='image'?'image':'audio');}
 }
+function wheelTargetHandled(target){
+ return !!target?.closest?.('.editor,.sidebar,.preview-frame-wrap,dialog,input,textarea,select,[contenteditable="true"]');
+}
+function forwardWheelScroll(event){
+ if(event.ctrlKey||event.defaultPrevented||wheelTargetHandled(event.target))return;
+ const editor=$('.editor');
+ if(!editor||editor.scrollHeight<=editor.clientHeight)return;
+ const step=event.deltaMode===1?16:event.deltaMode===2?editor.clientHeight:1;
+ editor.scrollTop+=event.deltaY*step;
+ event.preventDefault();
+}
+function forwardKeyScroll(event){
+ if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
+ if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(event.target?.tagName)||event.target?.isContentEditable)return;
+ if(wheelTargetHandled(event.target))return;
+ const editor=$('.editor');
+ if(!editor||editor.scrollHeight<=editor.clientHeight)return;
+ let delta=0;
+ if(event.key==='PageDown'||event.key===' ')delta=editor.clientHeight*.85;
+ else if(event.key==='PageUp')delta=-editor.clientHeight*.85;
+ else if(event.key==='ArrowDown')delta=64;
+ else if(event.key==='ArrowUp')delta=-64;
+ else if(event.key==='Home')delta=-editor.scrollHeight;
+ else if(event.key==='End')delta=editor.scrollHeight;
+ else return;
+ editor.scrollTop+=delta;
+ event.preventDefault();
+}
 function bindEvents(){
  body.addEventListener('input',event=>{
    const field=event.target.closest('[data-path]');
@@ -1644,6 +1795,7 @@ function bindEvents(){
  body.addEventListener('click',event=>{
     const wallpaper=event.target.closest('[data-quick-wallpaper]');
     if(wallpaper){applyQuickWallpaper(wallpaper.dataset.quickWallpaper);return;}
+    if(event.target.closest('[data-add-hero]')){addHeroBlock();return;}
     const add=event.target.closest('[data-add-array]');
    const moveArray=event.target.closest('[data-move-array]');
    const remove=event.target.closest('[data-remove-array]');
@@ -1747,6 +1899,8 @@ function bindEvents(){
  }
  $$('[data-size]').forEach(button=>button.addEventListener('click',()=>setPreviewSize(button.dataset.size)));
  setPreviewSize('desktop');
+ window.addEventListener('wheel',forwardWheelScroll,{passive:false});
+ window.addEventListener('keydown',forwardKeyScroll);
  window.addEventListener('beforeunload',event=>{if(S.dirty){event.preventDefault();event.returnValue='';}});
 }
 async function start(){

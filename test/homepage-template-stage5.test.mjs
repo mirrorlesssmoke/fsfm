@@ -219,7 +219,7 @@ test('Homepage hero titlebar uses the site favicon and the taskbar uses one page
   assert.match(html, /class="hero-favicon" src="\/media\/images\/asadadasdges-removebg-preview\.png"/);
   assert.match(html, /<details class="task-menu">/);
   assert.match(html, /<span>Home<\/span>/);
-  assert.match(html, /<span>Album<\/span>/);
+  assert.ok(html.includes('<span>' + pages[1].publishing.navigationLabel + '</span>'));
   assert.doesNotMatch(html, /class="task-button/);
 });
 

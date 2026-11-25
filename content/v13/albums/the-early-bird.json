@@ -130,7 +130,7 @@
   "publishing": {
     "published": true,
     "showInNavigation": true,
-    "navigationLabel": "Album"
+    "navigationLabel": "The Early Bird...."
   },
   "appearance": {
     "wallpaper": {
@@ -169,10 +169,18 @@
           }
         }
       },
-      "siteMenu": { "enabled": true },
-      "pageFooter": { "enabled": true },
-      "pageIntro": { "enabled": true },
-      "wallpaperLayer": { "enabled": true }
+      "siteMenu": {
+        "enabled": true
+      },
+      "pageFooter": {
+        "enabled": true
+      },
+      "pageIntro": {
+        "enabled": true
+      },
+      "wallpaperLayer": {
+        "enabled": true
+      }
     }
   },
   "seo": {

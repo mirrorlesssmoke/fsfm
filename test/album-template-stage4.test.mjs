@@ -66,8 +66,8 @@ test('Album page preserves the amber hero, quote, Spotify embed and canonical UR
   assert.match(html, /name="robots" content="noindex, nofollow"/);
 });
 
-test('Album navigation contains one page menu with Home and Album entries', () => {
+test('Album navigation contains one page menu with Home and the saved album label', () => {
   assert.match(html, /<details class="site-menu">/);
   assert.match(html, /<span>Home<\/span>/);
-  assert.match(html, /<span>Album<\/span>/);
+  assert.ok(html.includes('<span>' + album.publishing.navigationLabel + '</span>'));
 });

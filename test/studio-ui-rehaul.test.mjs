@@ -15,7 +15,7 @@ test('the simple/advanced toggle is wired and persisted', () => {
 });
 
 test('every menu renders quick controls and a bottom advanced drawer', () => {
-  assert.ok(studio.includes('body.innerHTML=pageQuickPanel()+pageFields()+'));
+  assert.ok(studio.includes('body.innerHTML=pageQuickPanel()+headerSoundQuickPanel()+heroQuickPanel()+pageFields()+'));
   assert.ok(studio.includes("renderSections()+advancedDrawer('page settings',pageAdvancedFields());"));
   assert.ok(studio.includes("body.innerHTML=siteQuickPanel()+advancedDrawer('site settings',"));
   assert.ok(studio.includes("body.innerHTML=wallpaperQuickPanel()+advancedDrawer('wallpaper catalogue',"));
