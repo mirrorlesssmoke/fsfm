@@ -163,7 +163,7 @@ export function renderRuntimeConfig(page) {
     if (typeof source[key] === 'string') labels[key] = source[key];
   }
   const runtimeWallpaper = { ...wallpaperSettings, fit: wallpaperSettings.customFit || wallpaperSettings.fit || 'cover', position: String(wallpaperSettings.customPosition || wallpaperSettings.position || 'center').replaceAll('-', ' ') };
-  const homeRuntime = { labels, gadgetLabels: g.labels || {}, shutdownRedirectUrl: safeUrl(g.shutdownRedirectUrl, { allowRelative: false, requireHttps: true }) || 'https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg', marqueeMessages: (page.sections || []).find((s) => s.type === 'marquee' && s.enabled !== false)?.content?.messages || [], bubbleDefault: Math.max(0, Math.min(100, Number.isFinite(Number(g.bubbleDefault)) ? Number(g.bubbleDefault) : 50)), wallpaper: runtimeWallpaper, effects: page.appearance?.effects || {} };
+  const homeRuntime = { labels, gadgetLabels: g.labels || {}, shutdownRedirectUrl: safeUrl(g.shutdownRedirectUrl, { allowRelative: false, requireHttps: true }) || 'https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg', marqueeMessages: (page.sections || []).find((s) => s.type === 'marquee' && s.enabled !== false)?.content?.messages || [], bubbleDefault: Math.max(0, Math.min(100, Number.isFinite(Number(g.bubbleDefault)) ? Number(g.bubbleDefault) : 50)), radioBpm: Math.max(40, Math.min(240, Number.isFinite(Number(g.radioBpm)) ? Number(g.radioBpm) : 82)), wallpaper: runtimeWallpaper, effects: page.appearance?.effects || {} };
   return `<script type="application/json" id="fsfmHomeRuntimeConfig">${safeJsonForHtml(homeRuntime)}</script>`;
 }
 

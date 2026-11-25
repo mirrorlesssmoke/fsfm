@@ -147,6 +147,7 @@ const desktopGadgetFields = [
     field('showStickyNote', 'Show sticky note', 'boolean')
   ] }),
   field('radioAudioUrl', 'Radio audio URL', 'url'),
+  field('radioBpm', 'Radio BPM', 'number', { min: 40, max: 240, description: 'Beat rate used to flash the header orb on beats 2 and 4.' }),
   field('bubbleDefault', 'Default bubble level', 'number', { min: 0, max: 100 }),
   field('purblePlaceUrl', 'Purble Place URL', 'url'),
   field('featuredRelease', 'Featured release', 'object', { fields: [

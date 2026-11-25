@@ -234,6 +234,7 @@ const pageFields = ({ template, identityLabel, templateData }) => [
 const siteFields = () => [
   hidden('schemaVersion', 'Schema version', 'number'),
   { ...textField('siteName', 'Site name'), required: true, isTitle: true },
+  textField('creatorName', 'Creator name'),
   textField('baseUrl', 'Base URL'),
   { type: 'image', name: 'favicon', label: 'Favicon' },
   { type: 'string', name: 'description', label: 'Description', ui: { component: 'textarea' } },

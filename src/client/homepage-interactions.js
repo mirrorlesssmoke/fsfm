@@ -93,12 +93,32 @@
   var orb=document.querySelector('.start-orb');
   if(radioWidget && audio && radioWidget.contains(audio)) document.body.appendChild(audio);
   if(radioWidget && radioWidget.parentNode) radioWidget.parentNode.removeChild(radioWidget);
+  // A clean 4/4 loop flashes on beats 2 and 4. Beat phase is derived from
+  // audio.currentTime so the glow cannot drift away from the track.
+  var bpm=Math.max(40,Math.min(240,Number(homeRuntime.radioBpm)||82));
+  var beatSeconds=60/bpm;
+  var beatFrame=null;
+  function stopBeatFlash(){
+    if(beatFrame!==null){window.cancelAnimationFrame(beatFrame);beatFrame=null;}
+    if(orb) orb.classList.remove('on-beat');
+  }
+  function paintBeatFlash(){
+    if(!audio||audio.paused||!orb){beatFrame=null;return;}
+    var beats=audio.currentTime/beatSeconds;
+    var index=Math.floor(beats);
+    var phase=beats-index;
+    var onTwoOrFour=(index%4===1||index%4===3)&&phase<0.28;
+    orb.classList.toggle('on-beat',onTwoOrFour);
+    beatFrame=window.requestAnimationFrame(paintBeatFlash);
+  }
   function setOrbState(playing){
     if(!orb) return;
     orb.classList.toggle('is-playing',!!playing);
     orb.setAttribute('aria-pressed',playing?'true':'false');
     orb.setAttribute('aria-label',playing?'Stop FSFM song':'Play FSFM song');
     orb.title=playing?'Stop FSFM song':'Play FSFM song';
+    if(playing){if(beatFrame===null) beatFrame=window.requestAnimationFrame(paintBeatFlash);}
+    else stopBeatFlash();
   }
   function toggleOrbPlayback(){
     if(!audio) return;
@@ -127,6 +147,16 @@
     audio.addEventListener('error',function(){setOrbState(false);orb.title='The audio file could not be loaded.';});
     setOrbState(false);
   }
+
+  // Styled scrollbars stay out of the way until the pointer comes back to the
+  // right edge, and remain visible for as long as it stays there.
+  function showScrollbars(show){
+    document.documentElement.classList.toggle('scrollbar-visible',!!show);
+  }
+  document.addEventListener('pointermove',function(event){
+    showScrollbars(event.clientX>=window.innerWidth-64);
+  },{passive:true});
+  document.addEventListener('pointerleave',function(){showScrollbars(false);});
 
   // Purble Place opens in a dimmed, dismissible window over the homepage.
   var purbleOverlay=document.getElementById('purbleOverlay');

@@ -165,7 +165,7 @@
     },
     "parts": {
       "bootOverlay": {
-        "enabled": true,
+        "enabled": false,
         "content": {
           "bootLoading": "LOADING YOUR DESKTOP",
           "bootWelcome": "WELCOME",
@@ -203,7 +203,8 @@
             "showDates": true,
             "showStickyNote": true
           },
-          "radioAudioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy.mp3",
+          "radioAudioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "radioBpm": 82,
           "bubbleDefault": 50,
           "purblePlaceUrl": "https://www.play-games.com/iframe/37376.html",
           "featuredRelease": {

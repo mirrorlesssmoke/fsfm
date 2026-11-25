@@ -10,7 +10,7 @@ function structuredData(page, site, canonical, description) {
   // Jesse is the person behind the MusicGroup. Keep the name overridable from
   // site content so Studio can edit it later without another code change.
   const personId = new URL('#person', siteUrl).href;
-  const creatorName = site.creatorName || 'Jesse';
+  const creatorName = site.creatorName || 'Jesse Scarsbrook';
   const pageId = `${canonical.replace(/#.*$/, '')}#webpage`;
   const pageName = page.template === 'album'
     ? (page.templateData?.album?.title || page.identity.name)

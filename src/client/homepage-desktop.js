@@ -24,24 +24,7 @@ window.__FSFM_HOME_RUNTIME__ = runtimeConfig;
 var themes = Array.isArray(window.VISTA_THEMES) ? window.VISTA_THEMES : [];
 var setPalette = typeof window.paintPalette === 'function' ? window.paintPalette : function() {};
 
-var bootStartedAt = Date.now();
-var bootSeen = false;
-try { bootSeen = sessionStorage.getItem('fsfm_boot_seen_v1') === '1'; } catch (e) { bootSeen = false; }
-var bootMinimumTime = bootSeen ? 0 : 2400;
-function updateBootProgress(done, total) {
-  var status = document.getElementById('bootStatus');
-  if (!status) return;
-  if (bootSeen) return;
-  status.textContent = done < total ? 'LOADING YOUR DESKTOP' : 'STARTING ARTIST DESKTOP';
-}
-if (bootSeen) {
-  var existingBoot = document.getElementById('fsfmBootScreen');
-  if (existingBoot) existingBoot.classList.add('loaded');
-}
-
 function preloadAllThemes() {
-  var completed = 0;
-  updateBootProgress(0, themes.length);
   return Promise.all(themes.map(function(theme, index) {
     return new Promise(function(resolve) {
       var image = new Image();
@@ -52,8 +35,6 @@ function preloadAllThemes() {
         settled = true;
         window.clearTimeout(failSafe);
         themeImages[index] = { image: ok ? image : null, ready: ok };
-        completed += 1;
-        updateBootProgress(completed, themes.length);
         resolve({ ok: ok, index: index });
       }
       image.onload = function() { finish(true); };
@@ -135,23 +116,9 @@ if (cycleSettings.enabled && themes.length > 1 && !window.matchMedia('(prefers-r
   cycleTimer = window.setInterval(function(){ if (!document.hidden && cycleTimer !== null) cycleTheme(); }, cycleSeconds * 1000);
 }
 
-// Keep the splash simple: the moving XP-era segment stays visible until the four
-// homepage wallpapers have loaded (or timed out), with a short minimum display time.
-preloadAllThemes().then(function(results) {
-  applyTheme(currentTheme);
-  var failures = results.filter(function(result) { return !result.ok; }).length;
-  var elapsed = Date.now() - bootStartedAt;
-  var remaining = Math.max(0, bootMinimumTime - elapsed);
-  window.setTimeout(function() {
-    var status = document.getElementById('bootStatus');
-    if (status) status.textContent = failures ? (runtimeConfig.labels?.bootReady || 'DESKTOP READY') : (runtimeConfig.labels?.bootWelcome || 'WELCOME');
-    window.setTimeout(function() {
-      var overlay = document.getElementById('fsfmBootScreen');
-      if (overlay) overlay.classList.add('loaded');
-      try { sessionStorage.setItem('fsfm_boot_seen_v1', '1'); } catch (e) {}
-    }, bootSeen ? 0 : 260);
-  }, remaining);
-});
+// The boot splash part is retired in content. Apply the theme as soon as the
+// configured wallpapers settle so the desktop is never held behind a screen.
+preloadAllThemes().then(function() { applyTheme(currentTheme); });
 
 // Ambient Glass Refraction Canvas
 

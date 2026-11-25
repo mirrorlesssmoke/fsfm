@@ -172,11 +172,25 @@ test('the header orb replaces the radio gadget as the homepage music switch', ()
   assert.match(interactions, /orb\.addEventListener\('click',toggleOrbPlayback\)/);
   assert.match(interactions, /audio\.currentTime=0/);
   assert.doesNotMatch(interactions, /getElementById\('homeMusicToggle'\)/);
-  assert.match(css, /\.start-orb\.is-playing \{ animation: fsfm-orb-pulse/);
-  assert.match(css, /prefers-reduced-motion[\s\S]*?\.start-orb\.is-playing \{ animation: none/);
-  assert.match(css, /@keyframes fsfm-orb-pulse \{[\s\S]*?rgba\(var\(--hi-rgb\),\.55\)[\s\S]*?rgba\(var\(--bright-rgb\),\.32\)/);
+  assert.match(css, /\.start-orb\.is-playing \{ box-shadow: 0 0 10px rgba\(var\(--hi-rgb\),\.32\)/);
+  assert.match(css, /\.start-orb\.on-beat \{ box-shadow: 0 0 22px rgba\(var\(--hi-rgb\),\.72\)/);
+  assert.match(css, /prefers-reduced-motion[\s\S]*?\.start-orb\.on-beat \{ box-shadow: 0 0 12px rgba\(var\(--hi-rgb\),\.42\)/);
+  assert.doesNotMatch(css, /@keyframes fsfm-orb-pulse/);
   assert.match(css, /\.start-orb \{[^}]*radial-gradient\(circle at 35% 35%, rgb\(var\(--hi-rgb\)\)/);
   assert.doesNotMatch(css, /rgba\(129,254,250,\.85\)/);
+});
+
+test('scrollbars reveal only while the pointer is near the right edge', () => {
+  assert.match(interactions, /showScrollbars\(event\.clientX>=window\.innerWidth-64\)/);
+  assert.match(interactions, /classList\.toggle\('scrollbar-visible'/);
+  assert.match(interactions, /document\.addEventListener\('pointerleave',function\(\)\{showScrollbars\(false\);\}\)/);
+  assert.doesNotMatch(interactions, /scrollbarTimer/);
+  const runtime = read('src/client/runtime.js');
+  assert.match(runtime, /showScrollbars\(event\.clientX >= window\.innerWidth - 64\)/);
+  assert.match(runtime, /root\.classList\.toggle\('scrollbar-visible'/);
+  assert.doesNotMatch(runtime, /scrollbarTimer/);
+  assert.match(css, /html\.scrollbar-visible \*::-webkit-scrollbar-thumb \{/);
+  assert.match(albumCss, /html\.scrollbar-visible:has\(body\.template-album\) \*::-webkit-scrollbar-thumb \{/);
 });
 
 test('the Early Bird hero uses the album cover as its window icon and has no dark corner seams', () => {

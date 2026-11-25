@@ -45,7 +45,7 @@ test('Every page identifies Jesse as the person behind the music group', () => {
     const person = data['@graph'].find(node => node['@type'] === 'Person');
     assert.ok(person, 'every page should describe the person behind the artist');
     assert.equal(person['@id'], `${site.baseUrl}#person`);
-    assert.equal(person.name, 'Jesse');
+    assert.equal(person.name, 'Jesse Scarsbrook');
     assert.equal(artist.member['@id'], person['@id']);
   }
 });

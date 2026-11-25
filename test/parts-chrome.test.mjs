@@ -19,7 +19,7 @@ const withParts = (overrides) => ({
   ...homepage,
   appearance: { ...homepage.appearance, parts: { ...homepage.appearance.parts, ...overrides } }
 });
-const stripToggles = () => Object.fromEntries(Object.entries(homepage.appearance.parts).map(([name, part]) => {
+const stripToggles = (page = homepage) => Object.fromEntries(Object.entries(page.appearance.parts).map(([name, part]) => {
   const { enabled, ...contentOnly } = part;
   return [name, contentOnly];
 }));
@@ -53,16 +53,18 @@ test('the eleven desktop parts are declared in one place and default to on', () 
 });
 
 test('the explicit toggles in homepage.json are a visual no-op', () => {
-  const withoutConfig = { ...homepage, appearance: { ...homepage.appearance, parts: stripToggles() } };
-  assert.equal(render(withoutConfig), render(homepage));
-  const html = render(homepage);
+  // The boot part is retired in content; re-enable it here to check toggle parity.
+  const configured = withParts({ bootOverlay: true });
+  const withoutConfig = { ...configured, appearance: { ...configured.appearance, parts: stripToggles(configured) } };
+  assert.equal(render(withoutConfig), render(configured));
+  const html = render(configured);
   for (const marker of Object.values(MARKERS)) assert.ok(html.includes(marker), `missing default marker ${marker}`);
 });
 
 test('each desktop part can be switched off on its own', () => {
-  const baseline = render(homepage);
+  const baseline = render(withParts({ bootOverlay: true }));
   for (const [name, marker] of Object.entries(MARKERS)) {
-    const html = render(withParts({ [name]: false }));
+    const html = render(withParts({ bootOverlay: true, [name]: false }));
     assert.ok(!html.includes(marker), `${name} is still in the output after being disabled`);
     for (const [otherName, otherMarker] of Object.entries(MARKERS)) {
       if (otherName === name) continue;
@@ -70,7 +72,7 @@ test('each desktop part can be switched off on its own', () => {
     }
   }
   // An unchanged record still produces the original byte-for-byte HTML.
-  assert.equal(render(withParts({})), baseline);
+  assert.equal(render(withParts({ bootOverlay: true })), baseline);
 });
 
 test('both toggle forms work: false and { enabled: false }', () => {

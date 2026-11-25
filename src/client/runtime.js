@@ -14,4 +14,12 @@
       link.rel = 'noopener noreferrer';
     }
   });
+
+  // Reveal the styled scrollbar only while the pointer is near the right edge.
+  const root = document.documentElement;
+  const showScrollbars = (show) => root.classList.toggle('scrollbar-visible', !!show);
+  document.addEventListener('pointermove', (event) => {
+    showScrollbars(event.clientX >= window.innerWidth - 64);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => showScrollbars(false));
 })();

@@ -64,6 +64,23 @@ test('Tina homepage uses part content instead of template data', () => {
   assert.deepEqual(heroContent.fields.map((item) => item.name), ['windowTitle', 'badge', 'title', 'subtitle', 'handle']);
 });
 
+test('the radio BPM and loop URL are editable from the shared Studio part catalogue', () => {
+  const gadgets = partCatalogue().pageParts.desktopGadgets;
+  const bpm = gadgets.fields.find((item) => item.name === 'radioBpm');
+  assert.equal(bpm.label, 'Radio BPM');
+  assert.equal(bpm.type, 'number');
+  assert.equal(bpm.min, 40);
+  assert.equal(bpm.max, 240);
+  assert.match(bpm.description, /beats 2 and 4/);
+
+  const homepage = collection('homepage');
+  const parts = field(field(homepage.fields, 'appearance').fields, 'parts');
+  const gadgetContent = field(field(parts.fields, 'desktopGadgets').fields, 'content');
+  assert.equal(field(gadgetContent.fields, 'radioBpm').label, 'Radio BPM');
+  assert.equal(field(gadgetContent.fields, 'radioAudioUrl').type, 'string');
+  assert.ok(field(collection('site').fields, 'creatorName'), 'the creator name should be editable in Studio site settings');
+});
+
 test('Tina page collections derive their block lists from each template', () => {
   for (const [name, template] of [['albums', 'album'], ['vistaPages', 'vista-window'], ['editorialPages', 'editorial']]) {
     const sections = field(collection(name).fields, 'sections');
