@@ -1,4 +1,4 @@
-import { escapeHtml, safeUrl, safeImageUrl, safeEmbedUrl, renderRichText } from './html.mjs';
+import { editableText, escapeHtml, safeUrl, safeImageUrl, safeEmbedUrl, renderRichText } from './html.mjs';
 import { renderAlbumPlayer } from './album-player.mjs';
 import { COMPONENT_TYPES, PRESENTATION_VARIANTS } from '../core/parts.mjs';
 
@@ -32,7 +32,9 @@ function vistaWindowTitle(section) {
     'featured-release': 'FEATURED RELEASE', 'rich-text': 'NOTES',
     image: 'IMAGE VIEWER', gallery: 'IMAGE GALLERY', quote: 'QUOTE', 'link-button': 'LINK'
   };
-  return (section.presentation?.windowTitle || labels[section.type] || String(section.type || 'FSFM WINDOW').replace(/[-_]/g, ' ').toUpperCase()).trim();
+  const requested = section.presentation?.windowTitle;
+  if (requested !== undefined && requested !== null) return String(requested).trim();
+  return (labels[section.type] || String(section.type || 'FSFM WINDOW').replace(/[-_]/g, ' ').toUpperCase()).trim();
 }
 
 /* ------------------------------------------------------------------ N2.3: canonical Vista window
@@ -127,7 +129,7 @@ function renderMarquee(content = {}) {
 
 function renderEmbed(content = {}, preview = false, options = {}) {
   const url = safeEmbedUrl(content.url);
-  if (preview) return `<div class="embed-preview"><span class="embed-preview-mark" aria-hidden="true">♫</span><strong>${escapeHtml(content.title || 'External media embed')}</strong><span>Live media embed shown on the actual page.</span></div>`;
+  if (preview) return `<div class="embed-preview"><span class="embed-preview-mark" aria-hidden="true">♫</span><strong>${escapeHtml(editableText(content.title, 'External media embed'))}</strong><span>Live media embed shown on the actual page.</span></div>`;
   if (!url) return `<p class="component-fallback">This embed needs a valid HTTPS URL.</p>`;
   const height = Math.max(180, Math.min(900, Number(content.height) || 352));
   const title = content.title || `${content.provider || 'External'} embed`;
@@ -199,7 +201,7 @@ function renderHomeWindow(section, inner, preview = false) {
     const run = (hidden = false) => `<span${hidden ? ' aria-hidden="true"' : ''}>${messages.map((message) => `<span class="marquee-message">${escapeHtml(message)}</span><button type="button" class="star-icon" aria-label="Change wallpaper theme" title="Change wallpaper theme">✦</button>`).join('')}</span>`;
     return `<div class="marquee" id="home-marquee"${messages.length ? '' : ' hidden'}><div class="marquee-track" id="marqueeTrack" role="group" aria-label="${escapeHtml(messages.join(' • '))}">${messages.length ? `${run()}${run(true)}` : ''}</div></div>`;
   }
-  const title = section.presentation?.windowTitle || ({'artist-statement':'ABOUT FSFM','embed-window':'FSFM ON SPOTIFY','bandsintown-events':'ON THE HORIZON','social-links':'FIND FSFM'}[type] || 'FSFM');
+  const title = editableText(section.presentation?.windowTitle, ({'artist-statement':'ABOUT FSFM','embed-window':'FSFM ON SPOTIFY','bandsintown-events':'ON THE HORIZON','social-links':'FIND FSFM'}[type] || 'FSFM'));
   const ids = {'artist-statement':'about','embed-window':'spotify','bandsintown-events':'events','social-links':'social'};
   const extras = {'artist-statement':'bio-window','embed-window':'spotify-window','bandsintown-events':'events-window','social-links':'social-window'};
   const id = `home-${ids[type] || (section.id || type)}`;
@@ -233,7 +235,7 @@ function renderFeaturedRelease(content = {}) {
   const url = safeUrl(content.url, { allowRelative: false, requireHttps: true });
   if (!content.title || !url) return '';
   const artwork = content.artwork ? imageMarkup(content.artwork, content.artworkAlt || `${content.title} artwork`, 'featured-artwork') : '';
-  return `<article class="featured-release">${artwork}<div class="featured-copy"><h3>${escapeHtml(content.title)}</h3>${content.description ? `<p>${escapeHtml(content.description)}</p>` : ''}<a class="component-button" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(content.linkText || 'Listen')}</a></div></article>`;
+  return `<article class="featured-release">${artwork}<div class="featured-copy"><h3>${escapeHtml(content.title)}</h3>${content.description ? `<p>${escapeHtml(content.description)}</p>` : ''}<a class="component-button" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(editableText(content.linkText, 'Listen'))}</a></div></article>`;
 }
 
 function renderBandsintown(content = {}, preview = false) {
@@ -265,7 +267,7 @@ function renderSectionInner(section, context = {}) {
   const c = section.content || {};
   switch (section.type) {
     case 'site-header':
-      return `<div class="block-site-header">${c.logo ? imageMarkup(c.logo, c.name || 'Site logo', 'site-logo') : ''}<div><strong>${escapeHtml(c.name || context.site.siteName)}</strong>${c.handle ? `<span>${escapeHtml(c.handle)}</span>` : ''}</div></div>`;
+      return `<div class="block-site-header">${c.logo ? imageMarkup(c.logo, editableText(c.name, 'Site logo'), 'site-logo') : ''}<div><strong>${escapeHtml(editableText(c.name, context.site.siteName))}</strong>${c.handle ? `<span>${escapeHtml(c.handle)}</span>` : ''}</div></div>`;
     case 'hero':
       return `<div class="block-hero">${c.eyebrow ? `<p class="eyebrow">${escapeHtml(c.eyebrow)}</p>` : ''}<h1>${escapeHtml(c.title || '')}</h1>${c.subtitle ? `<p class="hero-subtitle">${escapeHtml(c.subtitle)}</p>` : ''}${c.image ? imageMarkup(c.image, c.imageAlt || c.title, 'hero-image') : ''}${c.linkText && safeUrl(c.linkUrl) ? `<a class="component-button" href="${escapeHtml(safeUrl(c.linkUrl))}">${escapeHtml(c.linkText)}</a>` : ''}</div>`;
     case 'marquee': return renderMarquee(c);
@@ -297,12 +299,12 @@ function renderSectionInner(section, context = {}) {
       const art = safeImageUrl(a.artwork);
       const artworkLayers = art ? `<div class="album-hero-art" aria-hidden="true"><img class="album-hero-blur" src="${escapeHtml(art)}" alt=""><img class="album-hero-sharp" src="${escapeHtml(art)}" alt=""></div>` : '';
       const windowIcon = art ? `<img class="album-window-symbol album-window-symbol-art" src="${escapeHtml(art)}" alt="" aria-hidden="true">` : '<span class="album-window-symbol" aria-hidden="true">◉</span>';
-      return `<div class="album-hero-window"><div class="album-window-titlebar">${windowIcon}<span>${escapeHtml(a.windowTitle || a.title || context.page.identity.name)}</span></div><header class="album-hero">${artworkLayers}<div class="album-hero-shade" aria-hidden="true"></div><div class="album-hero-inner">${a.eyebrow ? `<p class="album-eyebrow">${escapeHtml(a.eyebrow)}</p>` : ''}<h1>${escapeHtml(a.title || context.page.identity.name)}</h1><p class="album-artist-line">${escapeHtml(a.artistLine || context.site.siteName)}</p></div></header></div>`;
+      return `<div class="album-hero-window"><div class="album-window-titlebar">${windowIcon}<span>${escapeHtml(editableText(a.windowTitle, editableText(a.title, context.page.identity.name)))}</span></div><header class="album-hero">${artworkLayers}<div class="album-hero-shade" aria-hidden="true"></div><div class="album-hero-inner">${a.eyebrow ? `<p class="album-eyebrow">${escapeHtml(a.eyebrow)}</p>` : ''}<h1>${escapeHtml(editableText(a.title, context.page.identity.name))}</h1><p class="album-artist-line">${escapeHtml(editableText(a.artistLine, context.site.siteName))}</p></div></header></div>`;
     }
     case 'album-player': return renderAlbumPlayer(context.page);
     case 'spotify-embed': {
       const spotify = context.page?.templateData?.spotify || {};
-      return `<div class="player-listen"><div class="player-listen-label">${escapeHtml(spotify.label || 'OUT ON SPOTIFY')}</div>${renderEmbed({ url: spotify.embedUrl, title: `${context.page?.templateData?.album?.title || 'Album'} on Spotify`, height: spotify.height }, context.preview, { corners: true })}</div>`;
+      return `<div class="player-listen"><div class="player-listen-label">${escapeHtml(editableText(spotify.label, 'OUT ON SPOTIFY'))}</div>${renderEmbed({ url: spotify.embedUrl, title: `${editableText(context.page?.templateData?.album?.title, 'Album')} on Spotify`, height: spotify.height }, context.preview, { corners: true })}</div>`;
     }
     default: return '';
   }

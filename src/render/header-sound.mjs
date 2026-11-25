@@ -40,5 +40,8 @@ export function renderHeaderSoundControl(page, { partName = 'siteHeader', extraC
   const config = headerSoundConfig(page, partName);
   const classes = ['header-sound-orb', extraClass].filter(Boolean).join(' ');
   const idleLabel = config.mode === 'sound-effect' ? 'Play sound effect' : 'Play FSFM song';
-  return `<span class="header-sound-wrap"><button type="button" class="${escapeHtml(classes)}" data-header-sound aria-pressed="false" aria-label="${escapeHtml(idleLabel)}" title="${escapeHtml(idleLabel)}"><span class="header-sound-icon" aria-hidden="true">${escapeHtml(config.icon)}</span></button><audio class="header-sound-audio" preload="none" aria-hidden="true" src="${escapeHtml(config.musicUrl)}"></audio><script type="application/json" id="fsfmHeaderSoundConfig">${safeJsonForHtml(config)}</script></span>`;
+  const iconHtml = config.icon
+    ? `<span class="header-sound-icon" aria-hidden="true">${escapeHtml(config.icon)}</span>`
+    : '';
+  return `<span class="header-sound-wrap"><button type="button" class="${escapeHtml(classes)}" data-header-sound aria-pressed="false" aria-label="${escapeHtml(idleLabel)}" title="${escapeHtml(idleLabel)}">${iconHtml}</button><audio class="header-sound-audio" preload="none" aria-hidden="true" src="${escapeHtml(config.musicUrl)}"></audio><script type="application/json" id="fsfmHeaderSoundConfig">${safeJsonForHtml(config)}</script></span>`;
 }

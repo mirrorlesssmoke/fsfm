@@ -1045,7 +1045,7 @@ components:
             label: Header icon emoji
             type: string
             default: 🎵
-            description: Emoji or short glyph shown inside the header sound orb.
+            description: Emoji or short glyph shown inside the header sound orb. Leave it empty for no icon.
           - name: soundPlayer
             label: Header sound player
             type: object
@@ -1377,7 +1377,7 @@ components:
             label: Header icon emoji
             type: string
             default: 🪩
-            description: Emoji or short glyph shown inside the header sound orb.
+            description: Emoji or short glyph shown inside the header sound orb. Leave it empty for no icon.
           - name: soundPlayer
             label: Header sound player
             type: object

@@ -36,7 +36,8 @@ test('keyboard focus, labelled search and reduced-motion preferences are respect
 test('the editor owns scrolling at every width and the header cannot overflow sideways', () => {
   assert.match(studio, /html,body\{width:100%;max-width:100%;overflow-x:hidden\}/);
   assert.match(studio, /\.editor\{min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable\}/);
-  assert.match(studio, /\.editor-head\{min-width:0;max-width:100%;overflow:hidden/);
+  assert.match(studio, /\.editor-head\{min-width:0;max-width:100%;overflow:hidden;position:relative;top:auto/);
+  assert.match(studio, /\.management-bar\{position:sticky;top:0/);
   assert.match(studio, /\.editor-body>\*\{min-width:0;max-width:100%\}/);
   assert.match(studio, /@media\(max-width:850px\)\{[\s\S]*?\.app\{height:100vh;min-height:0;overflow:hidden/);
   assert.match(studio, /\.preview-frame-wrap\{width:100%;max-width:100%;min-width:0;overflow:auto;overscroll-behavior:auto/);

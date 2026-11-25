@@ -6,6 +6,12 @@ export function escapeHtml(value = '') {
   })[char]);
 }
 
+/** Editable content rule: an empty string renders nothing; only a missing value falls back.
+ *  Structural values (URLs, BPM, routing, SEO) keep their own safety helpers. */
+export function editableText(value, fallback = '') {
+  return value === undefined || value === null ? fallback : String(value);
+}
+
 export function safeUrl(value, options = {}) {
   const { allowRelative = true, allowMailto = false, requireHttps = false } = options;
   if (typeof value !== 'string' || !value.trim()) return null;

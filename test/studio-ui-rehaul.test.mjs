@@ -22,8 +22,10 @@ test('every menu renders its workflow in order and a bottom advanced drawer', ()
   assert.ok(studio.includes("body.innerHTML=wallpaperQuickPanel()+advancedDrawer('wallpaper catalogue',"));
 });
 
-test('page management lives in the sticky header and keeps its delegated actions', () => {
-  assert.ok(studio.includes('<div class="page-management" id="pageManagement" aria-label="Page management"></div>'));
+test('page management lives in its own sticky bar and keeps its delegated actions', () => {
+  assert.ok(studio.includes('<div class="management-bar"><div class="page-management" id="pageManagement" aria-label="Page management"></div></div>'));
+  assert.ok(studio.includes('.management-bar{position:sticky;top:0;z-index:4'));
+  assert.ok(studio.includes("if(typeof content.icon!=='string'){content.icon='';changed=true;}"));
   assert.ok(studio.includes('function pageManagementMarkup(){'));
   assert.ok(studio.includes('data-page-tool="rename"'));
   assert.ok(studio.includes('data-page-tool="duplicate"'));

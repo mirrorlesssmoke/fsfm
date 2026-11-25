@@ -5,7 +5,7 @@
  *
  *  [OpenCode, 2026-11-22]
  */
-import { escapeHtml, safeRoute, safeUrl } from './html.mjs';
+import { editableText, escapeHtml, safeRoute, safeUrl } from './html.mjs';
 import { renderWallpaperLayer } from './wallpaper.mjs';
 import { isPagePartEnabled } from '../core/parts.mjs';
 import { renderHeaderSoundControl } from './header-sound.mjs';
@@ -17,7 +17,7 @@ function siteNavigation(site, pages, currentPage) {
   const links = items.map((page) => {
     const current = page.identity?.route === currentPage.identity?.route;
     const href = safeRoute(page.identity?.route, '/');
-    const label = page.publishing?.navigationLabel || (page.template === 'homepage' ? 'Home' : page.identity?.name) || 'Page';
+    const label = editableText(page.publishing?.navigationLabel, editableText(page.template === 'homepage' ? 'Home' : page.identity?.name, 'Page'));
     const type = page.template === 'homepage' ? 'HOME' : page.template === 'album' ? 'ALBUM' : 'PAGE';
     return `<a href="${escapeHtml(href)}"${current ? ' aria-current="page"' : ''}><span>${escapeHtml(label)}</span><small>${type}</small></a>`;
   }).join('');
@@ -29,7 +29,7 @@ function renderGlobalHeader(site, nav, page) {
 }
 
 function renderFooter(site, page) {
-  const footerText = page?.templateData?.footerText || site.footerText || `© ${new Date().getFullYear()} ${site.siteName}`;
+  const footerText = editableText(page?.templateData?.footerText, editableText(site.footerText, `© ${new Date().getFullYear()} ${site.siteName}`));
   return `<footer class="global-footer"><p>${escapeHtml(footerText)}</p></footer>`;
 }
 
@@ -37,7 +37,7 @@ function renderPageIntro(site, page) {
   const hasHeading = (page.sections || []).some((section) => section.enabled !== false && ['hero', 'album-header'].includes(section.type));
   if (hasHeading) return '';
   const label = page.template === 'album' ? 'Release' : page.template === 'vista-window' ? 'FSFM' : 'Fake Space Fog Machine';
-  const name = page.identity?.name || site.siteName;
+  const name = editableText(page.identity?.name, site.siteName);
   return `<header class="page-intro"><p class="eyebrow">${escapeHtml(label)}</p><h1>${escapeHtml(name)}</h1></header>`;
 }
 

@@ -243,8 +243,16 @@ test('Homepage and reusable page templates share an always-on frosted scrollbar'
 });
 
 test('Homepage header renders a centred emoji orb with a validated sound player', () => {
+  const withIcon = JSON.parse(JSON.stringify(homepage));
+  withIcon.appearance.parts.desktopTaskbar.content.icon = '🪩';
+  const iconHtml = renderHomepage(withIcon, { site, pages, wallpapers });
+  const blankIcon = JSON.parse(JSON.stringify(homepage));
+  blankIcon.appearance.parts.desktopTaskbar.content.icon = '';
+  const blankHtml = renderHomepage(blankIcon, { site, pages, wallpapers });
   assert.match(html, /data-header-sound aria-pressed="false"/);
-  assert.match(html, /class="header-sound-icon" aria-hidden="true">🪩</);
+  assert.match(iconHtml, /class="header-sound-icon" aria-hidden="true">🪩</);
+  assert.doesNotMatch(blankHtml, /class="header-sound-icon"/);
+  assert.match(blankHtml, /"icon":""/);
   assert.match(html, /id="fsfmHeaderSoundConfig">\{"enabled":true,"mode":"music"/);
   assert.match(html, /"soundPlayer":\{/);
   assert.match(html, /"bpm":82/);

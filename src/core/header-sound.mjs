@@ -5,6 +5,8 @@
  *  defaults filling the gaps. [Jesse + OpenCode, 2026-11-25]
  */
 
+/** Initial icon for newly created pages. It is a seed, not a render fallback:
+ *  a blank icon field deliberately renders nothing. */
 export const DEFAULT_HEADER_ICON = '🎵';
 
 export const DEFAULT_SOUND_PLAYER = Object.freeze({
@@ -22,10 +24,11 @@ export function defaultSoundPlayer() {
   return { ...DEFAULT_SOUND_PLAYER, effectUrls: [] };
 }
 
-/** A short emoji or glyph, never markup. Four graphemes is plenty for an icon. */
+/** A short emoji or glyph, never markup. Four graphemes is plenty for an icon.
+ *  An explicitly blank field stays blank; only a missing value gets the seed. */
 export function normalizeHeaderIcon(value) {
-  const icon = Array.from(String(value ?? '').trim()).slice(0, 4).join('');
-  return icon || DEFAULT_HEADER_ICON;
+  if (value === undefined || value === null) return DEFAULT_HEADER_ICON;
+  return Array.from(String(value).trim()).slice(0, 4).join('');
 }
 
 /** Normalise the editable shape before the renderer sanitises URLs. */

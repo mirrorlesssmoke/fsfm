@@ -583,7 +583,7 @@
     var node = document.getElementById('gadgetDateList');
     if (!node) return;
     var list = (Array.isArray(cmsData.dates) ? cmsData.dates : []).map(function(item) {
-      return {title:String(item && item.title || 'Untitled event'), description:String(item && item.description || ''), dateObj:parseLocalDate(item && item.date), rawDate:String(item && item.date || '')};
+      return {title:String((item && item.title) ?? ''), description:String((item && item.description) ?? ''), dateObj:parseLocalDate(item && item.date), rawDate:String((item && item.date) ?? '')};
     }).filter(function(item) { return item.dateObj; }).sort(function(a,b) { return a.dateObj - b.dateObj; });
     events = list; renderCalendar();
     var today = new Date(); today.setHours(0,0,0,0);

@@ -33,7 +33,7 @@ const select = (name, label, options, extra = {}) => field(name, label, 'select'
 /** Header chrome settings are shared by every template: an emoji/glyph and a
  *  sound player that belongs to the page, not to one desktop gadget. */
 const headerIconField = () => field('icon', 'Header icon', 'string', {
-  description: 'Emoji or short glyph shown inside the header sound orb. Keep it to a few characters.'
+  description: 'Emoji or short glyph shown inside the header sound orb. Keep it to a few characters. Leave it empty for no icon.'
 });
 
 const headerSoundPlayerField = () => field('soundPlayer', 'Header sound player', 'object', { fields: [

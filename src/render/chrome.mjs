@@ -6,14 +6,14 @@
  *
  *  [OpenCode, 2026-11-22]
  */
-import { escapeHtml, safeImageUrl, safeJsonForHtml, safeRoute, safeUrl } from './html.mjs';
+import { editableText, escapeHtml, safeImageUrl, safeJsonForHtml, safeRoute, safeUrl } from './html.mjs';
 import { wallpaperBackground } from './wallpaper.mjs';
 import { isChromePartEnabled } from '../core/parts.mjs';
 import { renderWindow } from './components.mjs';
 import { headerSoundConfig, renderHeaderSoundControl } from './header-sound.mjs';
 
 function safeImage(value) { return safeImageUrl(value) || ''; }
-function text(value, fallback = '') { return typeof value === 'string' ? value : fallback; }
+const text = editableText;
 
 /** Content now lives on the declared chrome part, not in `templateData`. */
 function partContent(page, name) {
@@ -83,7 +83,9 @@ export function renderDesktopTaskbar(site, pages, currentPage) {
   const links = navPages.map((page) => {
     const isCurrent = page.identity?.route === currentPage.identity?.route;
     const href = safeRoute(page.identity?.route, '/');
-    const label = page.template === 'homepage' ? (text(partContent(page, 'desktopTaskbar').homeNavigationLabel, 'Home') || 'Home') : (page.publishing?.navigationLabel || page.identity?.name || 'Page');
+    const label = page.template === 'homepage'
+      ? text(partContent(page, 'desktopTaskbar').homeNavigationLabel, 'Home')
+      : text(page.publishing?.navigationLabel, text(page.identity?.name, 'Page'));
     const type = page.template === 'homepage' ? 'HOME' : page.template === 'album' ? 'ALBUM' : 'PAGE';
     return `<a href="${escapeHtml(href)}" class="task-menu-link${isCurrent ? ' active' : ''}"${isCurrent ? ' aria-current="page"' : ''}><span>${escapeHtml(label)}</span><small>${type}</small></a>`;
   }).join('');

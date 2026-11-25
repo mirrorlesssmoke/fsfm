@@ -1,4 +1,4 @@
-import { escapeHtml, safeJsonForHtml, safeUrl } from './html.mjs';
+import { editableText, escapeHtml, safeJsonForHtml, safeUrl } from './html.mjs';
 import path from 'node:path';
 
 function publicLyricsPath(value, route = '/') {
@@ -19,7 +19,7 @@ export function renderAlbumPlayer(page) {
     const audioUrl = safeUrl(audio, { allowRelative: true, requireHttps: /^https:/i.test(audio) });
     return {
       id: String(track.id || ''),
-      title: String(track.title || 'Untitled track'),
+      title: editableText(track.title, ''),
       src: audioUrl || '',
       lyrics: track.instrumental ? '' : publicLyricsPath(track.lyricsFile, page.identity?.route),
       instrumental: Boolean(track.instrumental)
@@ -38,13 +38,13 @@ export function renderAlbumPlayer(page) {
     : '';
 
   return `<div class="player-window" data-album-player>
-    <div class="player-titlebar"><span>${escapeHtml(player.windowTitle || 'FSFM Media Player')}</span><small>FAKE SPACE FOG MACHINE</small></div>
+    <div class="player-titlebar"><span>${escapeHtml(editableText(player.windowTitle, 'FSFM Media Player'))}</span><small>FAKE SPACE FOG MACHINE</small></div>
     <div class="player-inner">
       <div class="player-main-grid">
         <div class="player-visual">
           ${artLayer}<div class="player-visual-shade" aria-hidden="true"></div>
           <div class="player-visual-top"><div class="player-screen-label">NOW PLAYING</div><div class="player-track-count" id="playerTrackCount">TRACK 01 / ${String(safeTracks.length).padStart(2, '0')}</div></div>
-          <div class="player-visual-bottom"><h2 id="currentTrackTitle">${escapeHtml(firstTrack?.title || 'SELECT A TRACK')}</h2><p>${escapeHtml(player.artistName || album.artistLine || 'Fake Space Fog Machine')}</p></div>
+          <div class="player-visual-bottom"><h2 id="currentTrackTitle">${escapeHtml(editableText(firstTrack?.title, 'SELECT A TRACK'))}</h2><p>${escapeHtml(editableText(player.artistName, editableText(album.artistLine, 'Fake Space Fog Machine')))}</p></div>
         </div>
         <div class="lyrics-screen" aria-live="polite" aria-atomic="true">
           <p class="lyrics-screen-heading">SYNCHRONISED LYRICS</p>

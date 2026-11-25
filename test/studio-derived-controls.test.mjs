@@ -70,6 +70,7 @@ test('the header sound controls and conditional visibility are editable from the
   const taskbar = catalogue.pageParts.desktopTaskbar;
   const icon = taskbar.fields.find((item) => item.name === 'icon');
   assert.equal(icon.label, 'Header icon');
+  assert.match(icon.description, /empty/i);
   const sound = taskbar.fields.find((item) => item.name === 'soundPlayer');
   assert.equal(sound.label, 'Header sound player');
   assert.deepEqual(sound.fields.map((item) => item.name), ['enabled', 'mode', 'musicUrl', 'musicLoop', 'bpm', 'effectUrls', 'shuffle', 'repeatBehavior']);
