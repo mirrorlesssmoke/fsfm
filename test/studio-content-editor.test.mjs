@@ -83,6 +83,26 @@ test('simple view puts the header orb and hero controls in front', () => {
   assert.match(studio, /templateData\.album/);
 });
 
+test('simple view follows page identity, config, blocks, content, advanced and preview', () => {
+  assert.ok(studio.includes("'<div class=\"workflow-heading\"><span>PAGE CONFIG</span><span>HEADER ORB → HERO → WALLPAPER</span></div>'+"));
+  assert.ok(studio.includes("'<div class=\"workflow-heading\"><span>PAGE BUILDING</span><span>BLOCKS → BLOCK CONTENT → ADVANCED → LOCAL PREVIEW</span></div>'+"));
+  const order = [
+    'body.innerHTML=pageFields()+',
+    'headerSoundQuickPanel()+heroQuickPanel()+pageQuickPanel()+',
+    'renderSections()+renderSectionContent()+advancedDrawer(\'page settings\',pageAdvancedFields());'
+  ];
+  let cursor = 0;
+  for (const phrase of order) {
+    const index = studio.indexOf(phrase, cursor);
+    assert.ok(index >= 0, `Missing or out-of-order Studio workflow step: ${phrase}`);
+    cursor = index + phrase.length;
+  }
+  assert.ok(studio.includes('function renderSectionContent(){'));
+  assert.ok(studio.includes('Block content'));
+  assert.ok(studio.includes('Album &amp; player settings'));
+  assert.ok(studio.indexOf('<section class="preview" aria-label="Local preview">') > studio.indexOf('<div class="editor-body" id="editorBody">'));
+});
+
 test('the album hero block edits the template data the renderer shows', () => {
   assert.match(studio, /function sectionBinding\(section,index\)\{/);
   assert.match(studio, /if\(meta\.source\)\{/);

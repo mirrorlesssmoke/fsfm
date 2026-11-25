@@ -832,6 +832,68 @@ body.advanced-mode .advanced-drawer>summary::before{color:var(--crt-amber)}
 .section-grip[draggable="true"]:hover{color:var(--crt-cyan);text-shadow:0 0 14px var(--crt-cyan)}
 .section-grip[draggable="true"]:active{cursor:grabbing}
 @media(prefers-reduced-motion:reduce){.section-card,.panel,.advanced-drawer>summary{transition:none}}
+
+/* Workflow fit: the editor is the one scroll container; the preview is the last card.
+   [Jesse + OpenCode, 2026-11-25] */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.app{height:100vh;min-height:0;overflow:hidden;grid-template-rows:66px minmax(0,1fr)}
+.workspace{grid-template-columns:230px minmax(0,1fr);min-width:0;overflow:hidden}
+.sidebar{min-width:0;max-width:100%;overflow:auto}
+.editor{min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
+.editor-head{min-width:0;max-width:100%;overflow:hidden;padding:14px 18px 12px}
+.editor-head h1{font-size:clamp(20px,2vw,28px);line-height:1.15;overflow-wrap:anywhere}
+.subhead,.panel-head,.panel-actions,.quick-grid,.preset-strip,.editor-body,.preview-head{flex-wrap:wrap}
+.editor-body{width:100%;min-width:0;max-width:100%;padding:12px 14px 0;gap:12px}
+.editor-body>*{min-width:0;max-width:100%}
+.panel,.quick-panel,.advanced-drawer,.preview{min-width:0;max-width:100%}
+.page-management{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px dashed #3a244f}
+.page-management:empty{display:none}
+.page-management .btn{flex:0 1 auto;min-height:30px;padding:6px 9px;font-size:9px}
+.page-management .management-label{font:8px "Roboto Mono",ui-monospace,Consolas,monospace;letter-spacing:.18em;color:#8d6fa7;text-transform:uppercase}
+.page-management .helper{flex:1 1 180px;min-width:0}
+.workflow-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:4px 0 0;padding:0 2px;font:9px "Roboto Mono",ui-monospace,Consolas,monospace;letter-spacing:.18em;color:var(--crt-green)}
+.workflow-heading span:last-child{color:#8d6fa7;letter-spacing:.09em}
+.block-content-card{margin:9px 0;border:1px solid #352344;border-radius:10px;background:linear-gradient(145deg,#0f0a13,#070409);overflow:hidden}
+.block-content-card>summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:8px;color:var(--crt-green);font:9px "Roboto Mono",ui-monospace,Consolas,monospace;letter-spacing:.12em}
+.block-content-card>summary::-webkit-details-marker{display:none}
+.block-content-card>summary::before{content:"▸";color:var(--crt-cyan);transition:transform .18s}
+.block-content-card[open]>summary{background:#140b1b;border-bottom:1px solid #352344}
+.block-content-card[open]>summary::before{transform:rotate(90deg)}
+.block-content-card .section-body{padding:12px}
+.preview{height:min(70vh,720px);min-height:460px;grid-template-rows:auto minmax(0,1fr);margin:14px 0 4px;border:1px solid var(--crt-line);border-radius:12px;overflow:hidden;box-shadow:0 18px 50px #00000080}
+.preview-head{height:auto;min-height:56px;gap:8px;padding:8px 12px}
+.preview-head>div:first-child{min-width:0;flex:1 1 180px}
+.preview-head>.spacer{display:none}
+.preview-sub{font-size:8px;line-height:1.35;overflow-wrap:anywhere}
+.preview-frame-wrap{width:100%;max-width:100%;min-width:0;overflow:auto;overscroll-behavior:auto;padding:12px;scrollbar-gutter:stable}
+.preview-frame{max-width:none}
+.preview-loading{inset:12px}
+@media(max-width:1150px){.workspace{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:900px){
+  .app{grid-template-rows:auto minmax(0,1fr)}
+  .topbar{height:auto;min-height:64px;flex-wrap:wrap;padding:8px 12px;gap:8px}
+  .brand{min-width:0;flex:1 1 160px}
+  .spacer{display:none}
+  .savehint,.publishhint{display:none}
+  #logoutButton{margin-left:auto}
+}
+@media(max-width:850px){
+  .app{height:100vh;min-height:0;overflow:hidden;grid-template-rows:auto minmax(0,1fr)}
+  .workspace{grid-template-columns:170px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+  .sidebar{grid-column:1;grid-row:1;height:auto;min-height:0}
+  .editor{grid-column:2;grid-row:1;min-height:0}
+  .editor-head h1{font-size:20px}
+  .quick-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .workspace{display:flex;flex-direction:column;gap:0;overflow:hidden}
+  .sidebar{flex:none;height:150px;min-height:0;border-right:0;border-bottom:1px solid var(--crt-line)}
+  .editor{flex:1;min-height:0;border:0}
+  .preview{height:min(76vh,760px);min-height:540px;grid-template-rows:auto minmax(0,1fr)}
+  .preview-frame-wrap{padding:10px}
+  .preview-loading{inset:10px}
+}
+@media(max-width:480px){.editor-head{padding:12px}.editor-body{padding:10px 9px 0}.page-management .btn{font-size:8px}.preview-sub{display:none}}
 </style>
 </head>
 <body class="simple-mode">
@@ -871,20 +933,21 @@ body.advanced-mode .advanced-drawer>summary::before{color:var(--crt-amber)}
     <div class="eyebrow" id="editorEyebrow">WEBSITE CONTENT</div>
     <h1 id="editorHeading">Loading your website…</h1>
     <div class="subhead"><span id="editorSubhead">Your content, arranged in one place.</span><span class="route" id="editorRoute"></span></div>
+    <div class="page-management" id="pageManagement" aria-label="Page management"></div>
   </div>
   <div class="editor-body" id="editorBody"><div class="empty">Connecting to your local FSFM content…</div></div>
+  <section class="preview" aria-label="Local preview">
+    <div class="preview-head">
+      <div><span class="preview-title">LOCAL PREVIEW</span><span class="preview-sub">Last saved · scroll page here · Shift+scroll to pan preview</span></div>
+      <div class="spacer"></div>
+      <div class="device" role="group" aria-label="Preview viewport size"><button class="active" data-size="desktop" type="button" title="Desktop viewport" aria-label="Desktop viewport, 1440 by 900" aria-pressed="true">▰</button><button data-size="tablet" type="button" title="Tablet viewport, 768 by 1024" aria-label="Tablet viewport, 768 by 1024" aria-pressed="false">▯</button><button data-size="mobile" type="button" title="Mobile viewport, 390 by 844" aria-label="Mobile viewport, 390 by 844" aria-pressed="false">▯</button></div>
+      <span class="preview-dimensions" id="previewDimensions" aria-live="polite">Desktop · Workspace width</span>
+      <button class="btn" id="refreshPreview" type="button" title="Refresh the local preview">↻ Refresh</button>
+      <button class="btn" id="openPreview" type="button" title="Open this page in a new tab" aria-label="Open preview in a new tab">↗</button>
+    </div>
+    <div class="preview-frame-wrap"><iframe class="preview-frame device-desktop" id="previewFrame" title="FSFM local website preview · Shift+scroll to pan inside"></iframe><div class="preview-loading" id="previewLoading">Rebuilding your preview…</div></div>
+  </section>
 </main>
-<section class="preview">
-  <div class="preview-head">
-    <div><span class="preview-title">LOCAL PREVIEW</span><span class="preview-sub">Last saved version</span></div>
-    <div class="spacer"></div>
-    <div class="device" role="group" aria-label="Preview viewport size"><button class="active" data-size="desktop" type="button" title="Desktop viewport" aria-label="Desktop viewport, 1440 by 900" aria-pressed="true">▰</button><button data-size="tablet" type="button" title="Tablet viewport, 768 by 1024" aria-label="Tablet viewport, 768 by 1024" aria-pressed="false">▯</button><button data-size="mobile" type="button" title="Mobile viewport, 390 by 844" aria-label="Mobile viewport, 390 by 844" aria-pressed="false">▯</button></div>
-    <span class="preview-dimensions" id="previewDimensions" aria-live="polite">Desktop · Workspace width</span>
-    <button class="btn" id="refreshPreview" type="button" title="Refresh the local preview">↻ Refresh</button>
-    <button class="btn" id="openPreview" type="button" title="Open this page in a new tab" aria-label="Open preview in a new tab">↗</button>
-  </div>
-  <div class="preview-frame-wrap"><iframe class="preview-frame device-desktop" id="previewFrame" title="FSFM local website preview"></iframe><div class="preview-loading" id="previewLoading">Rebuilding your preview…</div></div>
-</section>
 </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -931,6 +994,7 @@ const api='/__fsfm/api';
 const S={items:[],catalog:null,wallpaperPresets:[],key:null,resource:null,record:null,revision:null,dirty:false,dirtyKeys:new Set(),saving:false,deploying:false,publishStatus:null,route:'/',toastTimer:null,pageSearch:'',autosaveTimer:null,autosaveMs:1200,autosaveConflict:false,viewMode:'simple',dragSection:null,pageTool:null,retireKey:null};
 try{S.viewMode=localStorage.getItem('fsfm_studio_view_mode')==='advanced'?'advanced':'simple';}catch(error){S.viewMode='simple';}
 const body=$('#editorBody');
+const previewWheelDocs=new WeakSet();
 const DEFAULT_HEADER_ICON='🎵';
 const DEFAULT_SOUND_PLAYER=Object.freeze({
   enabled:true,mode:'music',
@@ -1077,8 +1141,11 @@ function applyQuickWallpaper(id){
   toast('Wallpaper set to '+friendlyWallpaperName(preset)+' locally. Save local to keep it.');
 }
 function pageQuickPanel(){
-  const count=(S.record.sections||[]).length;
-  return quickPanel('Quick controls','ONLY WHAT YOU NEED','<div class="quick-grid"><div><span class="helper">Wallpaper · tap to apply locally</span>'+presetStrip()+'</div><div><span class="helper">Page</span><div class="helper">'+count+' building block'+(count===1?'':'s')+' · drag <strong>⠿</strong> to reorder. Add more below.</div></div></div>');
+  if(S.resource!=='page'||!S.record)return '';
+  const wallpaper=get(S.record,'appearance.wallpaper',{});
+  const labels={mode:'Wallpaper mode',preset:'Preset',presets:'Rotation presets',initialSelection:'Initial selection',customImage:'Custom image',customPosition:'Position',customFit:'Image fit',cycle:'Cycle settings'};
+  const settings=valueEditor(wallpaper,'appearance.wallpaper','Wallpaper settings',0,{labels,openDepth:0});
+  return quickPanel('Wallpaper','PAGE CONFIG · 3 OF 3','<p class="panel-desc">Choose a colour-first preset, then fine-tune the wallpaper mode, image and position. Changes stay local until you save.</p><span class="helper">Colour-first presets · tap to apply locally</span>'+presetStrip()+settings);
 }
 function siteQuickPanel(){
   const essentials={siteName:S.record.siteName||'',description:S.record.description||'',favicon:S.record.favicon||''};
@@ -1141,7 +1208,27 @@ function renderPublishStatus(p){
   updateDeployButton();
 }
 async function refreshPublishStatus(){try{const res=await fetch(api+'/deploy/status');if(res.status===401){location.href='/studio/login.html';return;}const data=await res.json();if(!res.ok)throw Error(data.error||'Could not check live publishing');renderPublishStatus(data);}catch(error){$('#publishHint').textContent='Live publishing status unavailable';S.publishStatus=null;updateDeployButton();}}
-function setHeader(eyebrow,title,sub,route=''){ $('#editorEyebrow').textContent=eyebrow;$('#editorHeading').textContent=title;$('#editorSubhead').textContent=sub||'';$('#editorRoute').textContent=route; }
+function pageManagementMarkup(){
+  if(S.resource!=='page'||!S.record)return '';
+  const r=S.record;
+  if(r.template==='homepage')return '<span class="management-label">Page management</span><span class="helper">The homepage is managed with the site; it has no rename, duplicate or retire tools.</span>';
+  if(r.publishing?.retired)return '<span class="management-label">Page management</span><span class="page-state retired">RETIRED</span><span class="helper">Retired carcass · create a new page of this type to rename and reuse it.</span>';
+  const state=getPagePublicationState(r);
+  return '<span class="management-label">Page management</span>'+
+    '<span class="page-state '+(state.active?'active':'inactive')+'">'+state.statusLabel+'</span>'+
+    '<button class="btn small" data-page-tool="rename" type="button">Rename / URL</button>'+
+    '<button class="btn small" data-page-tool="duplicate" type="button">Duplicate page</button>'+
+    '<button class="btn small danger" data-page-tool="retire" type="button">Retire page</button>'+
+    '<button class="btn small '+(state.active?'':'primary')+'" data-page-action="'+state.action+'" type="button">'+state.buttonLabel+'</button>';
+}
+function setHeader(eyebrow,title,sub,route=''){
+  $('#editorEyebrow').textContent=eyebrow;
+  $('#editorHeading').textContent=title;
+  $('#editorSubhead').textContent=sub||'';
+  $('#editorRoute').textContent=route;
+  const management=$('#pageManagement');
+  if(management)management.innerHTML=pageManagementMarkup();
+}
 function iconFor(template){return template==='homepage'?'⌂':template==='album'?'♫':template==='vista-window'?'▣':'¶';}
 function renderPageList(){
   const query=S.pageSearch.trim().toLowerCase();
@@ -1281,19 +1368,19 @@ function fieldOptions(path){
   const modes=effectMeta(name).modes;
   if(modes)return modes.map(value=>[value,human(value)]);
  }
- if(clean.endsWith('.appearance.wallpaper.mode'))return [
+ if(/(^|\.)appearance\.wallpaper\.mode$/.test(clean))return [
   ['template-default','Use template default'],['preset','Single wallpaper preset'],['custom','Custom image'],['cycle','Rotate between presets']
  ];
- if(clean.endsWith('.appearance.wallpaper.cycle.mode'))return [['sequential','In order'],['random','Random order']];
- if(clean.endsWith('.appearance.wallpaper.customPosition')||clean.endsWith('.appearance.wallpaper.position'))return [
+ if(/(^|\.)appearance\.wallpaper\.cycle\.mode$/.test(clean))return [['sequential','In order'],['random','Random order']];
+ if(/(^|\.)appearance\.wallpaper\.(customPosition|position)$/.test(clean))return [
   ['center','Centre'],['top','Top'],['right','Right'],['bottom','Bottom'],['left','Left'],
   ['top left','Top left'],['top right','Top right'],['bottom left','Bottom left'],['bottom right','Bottom right']
  ];
- if(clean.endsWith('.appearance.wallpaper.customFit')||clean.endsWith('.appearance.wallpaper.fit'))return [['cover','Fill the background'],['contain','Fit the whole image']];
+ if(/(^|\.)appearance\.wallpaper\.(customFit|fit)$/.test(clean))return [['cover','Fill the background'],['contain','Fit the whole image']];
  if(/^ROOT\.presets\.\d+\.family$/.test(clean))return [...new Set((S.wallpaperPresets||[]).map(item=>item.family).filter(Boolean))].map(value=>[value,human(value)]);
  if(/^ROOT\.presets\.\d+\.colour$/.test(clean))return [...new Set((S.wallpaperPresets||[]).map(item=>item.colour).filter(Boolean))].map(value=>[value,human(value)]);
  if(/^ROOT\.presets\.\d+\.kind$/.test(clean))return [...new Set((S.wallpaperPresets||[]).map(item=>item.kind).filter(Boolean))].map(value=>[value,human(value)]);
- if(/\.appearance\.wallpaper\.(preset|presets\.\d+|initialSelection)$/.test(clean)){
+ if(/(^|\.)appearance\.wallpaper\.(preset|presets\.\d+|initialSelection)$/.test(clean)){
   const presets=(S.wallpaperPresets||[]).map(item=>[item.id,friendlyWallpaperName(item)]);
   return clean.endsWith('.initialSelection')?[['random','Choose randomly'],...presets]:presets;
  }
@@ -1330,16 +1417,6 @@ function primitiveEditor(value,path,label,depth=0){
  const assetKind=fieldKey==='audioFile'?'audio':imageFields.includes(fieldKey)||(/\.(images|photos)\.\d+$/.test(path))||(fieldKey==='imageUrl'&&path.indexOf('ROOT.presets.')===0)?'image':'';
  const picker=assetKind?'<label class="upload-pick">↑ Upload '+(assetKind==='image'?'image':'audio')+'<input type="file" data-asset-kind="'+assetKind+'" data-upload-path="'+esc(path)+'" accept="'+(assetKind==='image'?'.png,.jpg,.jpeg,.webp,.gif':'.mp3,.ogg,.wav')+'"></label>':'';
  return '<div class="field"><label>'+esc(label)+'</label>'+control+picker+'</div>';
-}
-function pageActivationPanel(){
- const r=S.record;
- if(r.template==='homepage')return '';
- if(r.publishing?.retired)return '<section class="panel page-availability"><div class="panel-head"><span class="panel-title">Retired page</span><span class="panel-note">REUSABLE CARCASS</span></div><div class="page-activation-row"><div class="page-activation-copy"><span class="page-state retired">RETIRED</span><strong>This page is retired</strong><p>Its JSON file is kept as a valid, unpublished carcass. The next new page of this type will rename and reuse it. Nothing is published until you save and deploy.</p></div></div></section>';
- const state=getPagePublicationState(r);
- const description=state.active
-   ?'This page is included in the next production build. Deactivating it removes it from the public site after you deploy.'
-   :'This page is currently excluded from the production build. Activating it includes it again after you deploy.';
- return '<section class="panel page-availability"><div class="panel-head"><span class="panel-title">Page availability</span><span class="panel-note">PUBLICATION STATE</span></div><div class="page-activation-row"><div class="page-activation-copy"><span class="page-state '+(state.active?'active':'inactive')+'">'+state.statusLabel+'</span><strong>'+ (state.active?'This page is active':'This page is inactive')+'</strong><p>'+description+'</p></div><button class="btn '+(state.active?'':'primary')+'" id="pageActivationButton" data-page-action="'+state.action+'" type="button">'+state.buttonLabel+'</button></div><div class="page-activation-footer">Changes are local until you choose <strong>Save local</strong>, then explicitly <strong>Save &amp; deploy live</strong>.</div></section>';
 }
 function togglePageActivation(action){
  if(!S.record||S.record.template==='homepage')return;
@@ -1379,8 +1456,7 @@ function pageFields(){
  const r=S.record;
  const identity=Object.assign({},r.identity||{});
  delete identity.slug;delete identity.route;
- const pageTools=r.template==='homepage'?'':r.publishing?.retired?'<div class="panel-actions"><span class="helper">This retired carcass has no page tools. Create a new page of the same type to rename and reuse its file.</span></div>':'<div class="panel-actions"><button class="btn" type="button" data-page-tool="rename">Rename / URL</button><button class="btn" type="button" data-page-tool="duplicate">Duplicate page</button><button class="btn danger" type="button" data-page-tool="retire">Retire page</button></div>';
- return '<section class="panel"><div class="panel-head"><span class="panel-title">Page identity</span><span class="panel-note">NAME · ORDER · URL</span></div>'+valueEditor(identity,'identity','Identity')+pageTools+'</section>'+pageActivationPanel();
+ return '<section class="panel"><div class="panel-head"><span class="panel-title">Page identity</span><span class="panel-note">NAME · ORDER · URL</span></div>'+valueEditor(identity,'identity','Identity')+'</section>';
 }
 function pageAdvancedFields(){
  const r=S.record;
@@ -1412,10 +1488,20 @@ function renderSections(){
  const sections=S.record.sections||[];
  const blocks=sections.map((section,index)=>{
    const required=isRequiredComponent(section.type);
-   const meta=componentMeta(section.type);
    const move='<button class="mini" data-move-section="'+index+'" data-dir="-1" '+(index===0?'disabled':'')+'>↑</button><button class="mini" data-move-section="'+index+'" data-dir="1" '+(index===sections.length-1?'disabled':'')+'>↓</button>';
    const remove=required?'<button class="mini" disabled title="Required component">×</button>':'<button class="mini" data-remove-section="'+index+'" title="Remove block">×</button>';
    const duplicate='<button class="mini" data-duplicate-section="'+index+'" title="Duplicate block">⧉</button>';
+   return '<details class="section-card"'+(index===0?' open':'')+' data-section-index="'+index+'"><summary><span class="section-grip" draggable="true" data-section-grip="'+index+'" title="Drag to reorder">⠿</span><span class="section-glyph">'+componentGlyph(section.type)+'</span><span class="section-title">'+esc(componentLabel(section.type))+'</span><span class="section-pill">'+esc(section.type)+'</span><span class="section-meta">'+(section.enabled?'Enabled':'Disabled')+'</span><div class="section-actions">'+move+duplicate+remove+'</div></summary></details>';
+ }).join('');
+ const allowed=(templateMeta().allowedComponentTypes||[]).filter(type=>componentCount(type)<maxComponents(type));
+ const options=allowed.map(type=>'<option value="'+esc(type)+'">'+esc(componentLabel(type))+'</option>').join('');
+ return '<section class="panel"><div class="panel-head"><span class="panel-title">Page building blocks</span><span class="panel-note">'+sections.length+' BLOCKS · ORDERED</span></div><p class="panel-desc">Drag <strong>⠿</strong> to reorder, then edit each block’s content below. These are the real FSFM building blocks for this page.</p>'+(blocks||'<div class="helper">No building blocks yet. Add one below to start this page.</div>')+(options?'<div class="add-component"><select id="newComponentType"><option value="">Choose a building block…</option>'+options+'</select><button class="btn primary" id="addComponentButton">＋ Add block</button></div>':'<div class="helper">All available blocks are already added or are reserved for this page type.</div>')+'</section>';
+}
+function renderSectionContent(){
+ const sections=S.record.sections||[];
+ const template=S.record.template;
+ const cards=sections.map((section,index)=>{
+   const required=isRequiredComponent(section.type);
    const binding=sectionBinding(section,index);
    const bindingMeta=fieldMetadata(binding.fields);
    const content=valueEditor(binding.data||{},binding.path,'Content',0,{...bindingMeta});
@@ -1423,11 +1509,10 @@ function renderSections(){
    const presentation=valueEditor(section.presentation||{variant:'',windowTitle:''},'sections.'+index+'.presentation','Presentation');
    const group=valueEditor(section.group||{id:'',layout:'grid',columns:2},'sections.'+index+'.group','Layout group');
    const technical='<div class="helper">Block ID: '+esc(section.id)+'</div>'+presentation+group;
-   return '<details class="section-card"'+(index===0?' open':'')+' data-section-index="'+index+'"><summary><span class="section-grip" draggable="true" data-section-grip="'+index+'" title="Drag to reorder">⠿</span><span class="section-glyph">'+componentGlyph(section.type)+'</span><span class="section-title">'+esc(componentLabel(section.type))+'</span><span class="section-pill">'+esc(section.type)+'</span><span class="section-meta">'+(section.enabled?'Enabled':'Disabled')+'</span><div class="section-actions">'+move+duplicate+remove+'</div></summary><div class="section-body"><div class="section-tools"><div class="toggle-field" style="padding:4px 7px;min-height:28px"><label>Enabled</label><input class="switch" type="checkbox" data-path="sections.'+index+'.enabled" '+(section.enabled?'checked':'')+(required?' disabled':'')+'></div></div>'+sourceNote+content+advancedDrawer('block settings',technical)+'</div></details>';
+   return '<details class="block-content-card"'+(index===0?' open':'')+' data-content-index="'+index+'"><summary>'+esc(componentLabel(section.type))+' · '+esc(section.type)+'</summary><div class="section-body"><div class="section-tools"><div class="toggle-field" style="padding:4px 7px;min-height:28px"><label>Enabled</label><input class="switch" type="checkbox" data-path="sections.'+index+'.enabled" '+(section.enabled?'checked':'')+(required?' disabled':'')+'></div></div>'+sourceNote+content+advancedDrawer('block settings',technical)+'</div></details>';
  }).join('');
- const allowed=(templateMeta().allowedComponentTypes||[]).filter(type=>componentCount(type)<maxComponents(type));
- const options=allowed.map(type=>'<option value="'+esc(type)+'">'+esc(componentLabel(type))+'</option>').join('');
- return '<section class="panel"><div class="panel-head"><span class="panel-title">Page building blocks</span><span class="panel-note">'+sections.length+' BLOCKS · ORDERED</span></div><p class="panel-desc">Every block can be enabled, rearranged and configured. The fields below come directly from the FSFM renderer’s content model.</p>'+blocks+(options?'<div class="add-component"><select id="newComponentType"><option value="">Choose a building block…</option>'+options+'</select><button class="btn primary" id="addComponentButton">＋ Add block</button></div>':'<div class="helper">All available blocks are already added or are reserved for this page type.</div>')+'</section>';
+ const templatePanel=template==='homepage'?'':'<section class="panel"><div class="panel-head"><span class="panel-title">'+(template==='album'?'Album &amp; player settings':'Template settings')+'</span><span class="panel-note">TEMPLATE DATA</span></div><p class="panel-desc">Template-specific content such as the media player, track list and release details. These fields are used by the real FSFM renderer.</p>'+valueEditor(S.record.templateData||{},'templateData','Template data')+'</section>';
+ return '<section class="panel"><div class="panel-head"><span class="panel-title">Block content</span><span class="panel-note">'+sections.length+' BLOCKS · EDIT IN PLACE</span></div><p class="panel-desc">Content for the blocks listed above. Open the block you want to change; template-specific data follows underneath.</p>'+(cards||'<div class="helper">Add a building block above, then its content will appear here.</div>')+'</section>'+templatePanel;
 }
 function renderPageEditor(){
  const template=S.record.template;
@@ -1435,9 +1520,11 @@ function renderPageEditor(){
  const isHome=template==='homepage';
  const summary=isHome?'Your desktop, homepage gadgets, hero and content windows.':S.record.identity?.name||'Untitled page';
  setHeader(templateName.toUpperCase()+' WORKSPACE',summary,templateName+' · '+(S.record.sections||[]).length+' building blocks',S.route);
- body.innerHTML=pageQuickPanel()+headerSoundQuickPanel()+heroQuickPanel()+pageFields()+
-  (isHome?'':'<section class="panel"><div class="panel-head"><span class="panel-title">'+(template==='album'?'Album &amp; player settings':'Template settings')+'</span><span class="panel-note">TEMPLATE DATA</span></div><p class="panel-desc">These are the template-specific settings used by the real FSFM page renderer.</p>'+valueEditor(S.record.templateData||{},'templateData','Template data')+'</section>')+
- renderSections()+advancedDrawer('page settings',pageAdvancedFields());
+ body.innerHTML=pageFields()+
+   '<div class="workflow-heading"><span>PAGE CONFIG</span><span>HEADER ORB → HERO → WALLPAPER</span></div>'+
+  headerSoundQuickPanel()+heroQuickPanel()+pageQuickPanel()+
+   '<div class="workflow-heading"><span>PAGE BUILDING</span><span>BLOCKS → BLOCK CONTENT → ADVANCED → LOCAL PREVIEW</span></div>'+
+ renderSections()+renderSectionContent()+advancedDrawer('page settings',pageAdvancedFields());
 }
 function renderGlobalEditor(){
  if(S.key==='site'){
@@ -1489,7 +1576,7 @@ function loadPreview(){
  let settled=false;
  const finish=()=>{if(settled)return;settled=true;loading.classList.remove('show');};
  loading.classList.add('show');
- frame.onload=finish;frame.onerror=finish;
+ frame.onload=()=>{finish();bindPreviewWheel(frame);};frame.onerror=finish;
  frame.src=path+(path.includes('?')?'&':'?')+'studioPreview='+Date.now();
  setTimeout(finish,8000);
 }
@@ -1754,15 +1841,32 @@ async function uploadAsset(input){
  finally{input.value='';if(picker)picker.textContent='↑ Upload '+(kind==='image'?'image':'audio');}
 }
 function wheelTargetHandled(target){
- return !!target?.closest?.('.editor,.sidebar,.preview-frame-wrap,dialog,input,textarea,select,[contenteditable="true"]');
+ return !!target?.closest?.('.sidebar,dialog,input,textarea,select,[contenteditable="true"]');
 }
 function forwardWheelScroll(event){
  if(event.ctrlKey||event.defaultPrevented||wheelTargetHandled(event.target))return;
+  if(event.shiftKey&&event.target?.closest?.('.preview-frame-wrap'))return;
  const editor=$('.editor');
  if(!editor||editor.scrollHeight<=editor.clientHeight)return;
  const step=event.deltaMode===1?16:event.deltaMode===2?editor.clientHeight:1;
  editor.scrollTop+=event.deltaY*step;
  event.preventDefault();
+}
+function bindPreviewWheel(frame){
+  try{
+    const doc=frame.contentDocument;
+    if(!doc||previewWheelDocs.has(doc))return;
+    previewWheelDocs.add(doc);
+    doc.addEventListener('wheel',event=>{
+      if(event.ctrlKey||event.shiftKey||event.defaultPrevented)return;
+      if(event.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+      const editor=$('.editor');
+      if(!editor||editor.scrollHeight<=editor.clientHeight)return;
+      const step=event.deltaMode===1?16:event.deltaMode===2?editor.clientHeight:1;
+      editor.scrollTop+=event.deltaY*step;
+      event.preventDefault();
+    },{passive:false,capture:true});
+  }catch(error){}
 }
 function forwardKeyScroll(event){
  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
@@ -1792,7 +1896,7 @@ function bindEvents(){
    const field=event.target.closest('[data-path]');
    if(field)changePath(field.dataset.path,field);
  });
- body.addEventListener('click',event=>{
+ $('.editor').addEventListener('click',event=>{
     const wallpaper=event.target.closest('[data-quick-wallpaper]');
     if(wallpaper){applyQuickWallpaper(wallpaper.dataset.quickWallpaper);return;}
     if(event.target.closest('[data-add-hero]')){addHeroBlock();return;}

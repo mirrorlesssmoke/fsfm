@@ -53,14 +53,15 @@ test('the homepage is protected from activation changes in both the UI and local
   const homepage = { template: 'homepage', publishing: { published: true } };
   assert.equal(setPagePublished(homepage, false), false);
   assert.equal(getPagePublicationState(homepage).active, true);
-  assert.match(studio, /if\(r\.template==='homepage'\)return ''/);
+  assert.match(studio, /if\(r\.template==='homepage'\)return '<span class="management-label">Page management<\/span>/);
+  assert.match(studio, /homepage is managed with the site; it has no rename, duplicate or retire tools/);
   assert.match(studio, /if\(!S\.record\|\|S\.record\.template==='homepage'\)return/);
   assert.match(server, /existing\.template === 'homepage' && record\?\.publishing\?\.published === false/);
   assert.match(server, /The homepage cannot be deactivated/);
 });
 
 test('activation changes remain ordinary local content saves', () => {
-  assert.match(studio, /Changes are local until you choose/);
+  assert.match(studio, /Page activated locally\. Save local, then deploy to make it public/);
   assert.match(studio, /Save local/);
   assert.match(studio, /Save &amp; deploy live/);
   assert.match(server, /validatePageForSave\(resource, record\)/);

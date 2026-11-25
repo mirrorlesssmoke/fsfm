@@ -32,6 +32,20 @@ test('tablet and mobile previews retain their intended content viewport dimensio
   assert.match(studio, /device-mobile/);
 });
 
+test('the local preview is the last editor card and forwards plain wheel scrolling to the editor', () => {
+  assert.ok(studio.includes('<section class="preview" aria-label="Local preview">'));
+  assert.ok(studio.indexOf('<section class="preview" aria-label="Local preview">') > studio.indexOf('<div class="editor-body" id="editorBody">'));
+  assert.ok(studio.indexOf('<section class="preview" aria-label="Local preview">') < studio.indexOf('</main>'));
+  assert.match(studio, /Shift\+scroll to pan preview/);
+  assert.match(studio, /function bindPreviewWheel\(frame\)\{/);
+  assert.match(studio, /previewWheelDocs\.has\(doc\)/);
+  assert.match(studio, /if\(event\.ctrlKey\|\|event\.shiftKey\|\|event\.defaultPrevented\)return;/);
+  assert.match(studio, /editor\.scrollTop\+=event\.deltaY\*step/);
+  assert.match(studio, /frame\.onload=\(\)=>\{finish\(\);bindPreviewWheel\(frame\);\}/);
+  assert.ok(studio.includes("'.sidebar,dialog,input,textarea,select,[contenteditable=\"true\"]'"));
+  assert.ok(studio.includes("if(event.shiftKey&&event.target?.closest?.('.preview-frame-wrap'))return;"));
+});
+
 test('preview controls and external preview actions have accessible labels', () => {
   assert.match(studio, /aria-label="Preview viewport size"/);
   assert.match(studio, /aria-label="Open preview in a new tab"/);

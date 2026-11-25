@@ -135,6 +135,8 @@ test('Studio hides conditional appearance fields such as BPM in sound-effect mod
   assert.ok(studio.includes('const descriptions=meta.descriptions,visibility=meta.visibility;'));
   assert.ok(studio.includes('if(item.visibleWhen)visibility[item.name]=item.visibleWhen;'));
   assert.ok(studio.includes("valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions,visibility})"));
+  assert.ok(studio.includes('appearance\\.wallpaper\\.mode$'));
+  assert.ok(studio.includes('appearance\\.wallpaper\\.(preset|presets\\.\\d+|initialSelection)$'));
 });
 
 test('the header sound quick panel reuses the shared catalogue vocabulary', () => {

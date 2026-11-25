@@ -14,11 +14,22 @@ test('the simple/advanced toggle is wired and persisted', () => {
   assert.ok(studio.includes('applyViewMode();'));
 });
 
-test('every menu renders quick controls and a bottom advanced drawer', () => {
-  assert.ok(studio.includes('body.innerHTML=pageQuickPanel()+headerSoundQuickPanel()+heroQuickPanel()+pageFields()+'));
-  assert.ok(studio.includes("renderSections()+advancedDrawer('page settings',pageAdvancedFields());"));
+test('every menu renders its workflow in order and a bottom advanced drawer', () => {
+  assert.ok(studio.includes('body.innerHTML=pageFields()+'));
+  assert.ok(studio.includes('headerSoundQuickPanel()+heroQuickPanel()+pageQuickPanel()+'));
+  assert.ok(studio.includes("renderSections()+renderSectionContent()+advancedDrawer('page settings',pageAdvancedFields());"));
   assert.ok(studio.includes("body.innerHTML=siteQuickPanel()+advancedDrawer('site settings',"));
   assert.ok(studio.includes("body.innerHTML=wallpaperQuickPanel()+advancedDrawer('wallpaper catalogue',"));
+});
+
+test('page management lives in the sticky header and keeps its delegated actions', () => {
+  assert.ok(studio.includes('<div class="page-management" id="pageManagement" aria-label="Page management"></div>'));
+  assert.ok(studio.includes('function pageManagementMarkup(){'));
+  assert.ok(studio.includes('data-page-tool="rename"'));
+  assert.ok(studio.includes('data-page-tool="duplicate"'));
+  assert.ok(studio.includes('data-page-tool="retire"'));
+  assert.ok(studio.includes("data-page-action=\"'+state.action+'\""));
+  assert.ok(studio.includes("$('.editor').addEventListener('click',event=>{"));
 });
 
 test('quick wallpaper chips write the same fields as the full wallpaper editor', () => {

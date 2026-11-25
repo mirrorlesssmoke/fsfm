@@ -117,6 +117,6 @@ test('publish status keeps the GitHub Actions link after refresh', () => {
 });
 
 test('preview refresh waits for the frame instead of a fixed timer', () => {
-  assert.match(studio, /frame\.onload=finish;frame\.onerror=finish/);
+  assert.match(studio, /frame\.onload=\(\)=>\{finish\(\);bindPreviewWheel\(frame\);\};frame\.onerror=finish/);
   assert.doesNotMatch(studio, /,1100\)/);
 });
