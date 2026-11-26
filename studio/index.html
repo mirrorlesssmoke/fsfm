@@ -1199,7 +1199,7 @@ function pageQuickPanel(){
   const fonts=S.record.template==='homepage'
     ? '<div class="panel-subhead">Font set</div><p class="panel-desc">The homepage is the Vista reference and keeps its built-in desktop typography. Choose a font set on an album, Vista or editorial page.</p>'
     : '<div class="panel-subhead">Font set</div><p class="panel-desc">A font set changes headings, subheadings, body copy, quotes and small labels on this page only.</p><span class="helper">Current set · '+esc(fontNote)+'</span>'+fontSetStrip();
-  return quickPanel('Wallpaper &amp; font set','PAGE CONFIG · PAGE ONLY','<p class="panel-desc">Choose a colour-first preset and a typography set, then fine-tune the wallpaper mode, image and position. Changes stay local until you save.</p><span class="helper">Colour-first presets · tap to apply locally</span>'+presetStrip()+fonts+settings);
+  return quickPanel('Wallpaper & font set','PAGE CONFIG · PAGE ONLY','<p class="panel-desc">Choose a colour-first preset and a typography set, then fine-tune the wallpaper mode, image and position. Changes stay local until you save.</p><span class="helper">Colour-first presets · tap to apply locally</span>'+presetStrip()+fonts+settings);
 }
 function siteQuickPanel(){
   const essentials={siteName:S.record.siteName||'',description:S.record.description||'',favicon:S.record.favicon||''};

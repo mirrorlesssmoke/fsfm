@@ -71,5 +71,5 @@ test('Studio offers the font set beside wallpaper and stores it on this page onl
   assert.ok(studio.includes("set(S.record,'appearance.fontSet',id);"));
   assert.ok(studio.includes("clean==='appearance.fontSet'"));
   assert.ok(studio.includes('fontSet:\'Font set\''));
-  assert.ok(studio.includes('Wallpaper &amp; font set'));
+  assert.ok(studio.includes('Wallpaper & font set'));
 });
