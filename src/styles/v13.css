@@ -258,7 +258,7 @@ body.template-album[data-atmosphere-mode="off"] .bloom-vignette::after { display
   22% { opacity: .82; }
   100% { opacity: 0; }
 }
-.dawn-flash { position: fixed; inset: 0; z-index: 5; pointer-events: none;
+body[data-page-slug="the-early-bird"] .dawn-flash { position: fixed; inset: 0; z-index: 5; pointer-events: none;
   background: radial-gradient(ellipse 72% 58% at 50% 42%, rgba(255,244,214,.96) 0%, rgba(255,205,140,.72) 38%, rgba(189,139,78,.34) 68%, transparent 100%);
   animation: dawn-flash 2.025s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .dawn-flash { animation: none; opacity: 0; } }

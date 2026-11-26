@@ -39,6 +39,7 @@ test('Goodnight and Cleveland Z retain their special lyric handling metadata', (
   assert.equal(goodnight.instrumental, false);
   assert.equal(cleveland.instrumental, true);
   assert.match(html, /lineWideLyricHighlight/);
+  assert.ok(html.includes('"lyrics":"../../lyrics/07-cleveland-z.lrc","instrumental":true'));
 });
 
 test('Player exposes accessible transport, track selection and lyric controls', () => {

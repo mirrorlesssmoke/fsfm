@@ -14,6 +14,7 @@ test('Studio V16.8 uses the deeper Night Workshop palette and layered visual sys
   assert.match(studio, /linear-gradient\(145deg,#e8d7ff 0%,#c49aff 54%,#7951a6 100%\)/);
   assert.match(studio, /\.panel:hover/);
   assert.match(studio, /\.section-card\[open\]>summary/);
+  assert.doesNotMatch(studio, /\.section-card>summary:before\{content:"›"/);
   assert.match(studio, /\.page-search:focus/);
 });
 
@@ -44,6 +45,6 @@ test('the editor owns scrolling at every width and the header cannot overflow si
 });
 
 test('block editors use progressive disclosure rather than expanding every block at once', () => {
-  assert.match(studio, /class="section-card"\x27\+\(index===0\?\x27 open\x27:\x27\x27\)/);
+  assert.match(studio, /class="section-card" draggable="true"\x27\+\(index===0\?\x27 open\x27:\x27\x27\)/);
   assert.ok(studio.includes("const openAttr=depth<=(options.openDepth??0)?' open':'';"));
 });

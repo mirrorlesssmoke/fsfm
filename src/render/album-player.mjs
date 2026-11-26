@@ -21,7 +21,7 @@ export function renderAlbumPlayer(page) {
       id: String(track.id || ''),
       title: editableText(track.title, ''),
       src: audioUrl || '',
-      lyrics: track.instrumental ? '' : publicLyricsPath(track.lyricsFile, page.identity?.route),
+      lyrics: publicLyricsPath(track.lyricsFile, page.identity?.route),
       instrumental: Boolean(track.instrumental)
     };
   });

@@ -168,10 +168,10 @@ test('the Early Bird dawn flash is a one-shot, reduced-motion-safe easter egg', 
   const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
   assert.match(css, /@keyframes dawn-flash \{[\s\S]*?opacity: 0;[\s\S]*?opacity: \.82;[\s\S]*?opacity: 0;/);
-  assert.match(css, /\.dawn-flash \{[^}]*z-index: 5; pointer-events: none;[^}]*animation: dawn-flash 2\.025s ease-out forwards/);
+  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.dawn-flash \{[^}]*z-index: 5; pointer-events: none;[^}]*animation: dawn-flash 2\.025s ease-out forwards/);
   assert.match(css, /\.template-album \.site-shell \{[^}]*z-index: 10;/);
   assert.match(css, /prefers-reduced-motion[\s\S]*?\.dawn-flash \{ animation: none; opacity: 0; \}/);
-  assert.match(js, /document\.body\.classList\.contains\('template-album'\)/);
+  assert.match(js, /document\.body\.getAttribute\('data-page-slug'\) === 'the-early-bird'/);
   assert.match(js, /document\.querySelector\('\.brand-mark'\)/);
   assert.match(js, /window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
   assert.match(js, /mark\.setAttribute\('role', 'button'\)/);

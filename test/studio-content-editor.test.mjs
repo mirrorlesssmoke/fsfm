@@ -75,7 +75,7 @@ test('all global and page content resources are exposed by the authenticated API
 });
 
 test('simple view puts the header orb and hero controls in front', () => {
-  for (const phrase of ['Header orb sound', 'MUSIC / EFFECT', 'function headerSoundQuickPanel()', 'function heroQuickPanel()', 'headerSoundQuickPanel()+heroQuickPanel()', 'function ensureHeaderSoundDefaults()']) {
+  for (const phrase of ['Header orb sound', 'MUSIC / EFFECT', 'function headerSoundQuickPanel()', 'function heroQuickPanel()', 'albumPlayerQuickPanel()+pageQuickPanel()', 'function ensureHeaderSoundDefaults()']) {
     assert.ok(studio.includes(phrase), `Missing simple-view control: ${phrase}`);
   }
   assert.match(studio, /openDepth:1/);
@@ -83,12 +83,29 @@ test('simple view puts the header orb and hero controls in front', () => {
   assert.match(studio, /templateData\.album/);
 });
 
+test('media player settings expose a per-track instrumental switch and shared LRC', () => {
+  for (const phrase of [
+    'function albumPlayerQuickPanel()',
+    'function useInstrumentalLrc(index)',
+    'Media player',
+    'TRACKS · INSTRUMENTAL',
+    'Instrumental track',
+    'Use instrumental LRC',
+    'data-use-instrumental-lrc',
+    "'.instrumental\" '+(instrumental?'checked ':''",
+    "'lyrics/instrumental.lrc'"
+  ]) {
+    assert.ok(studio.includes(phrase), `Missing instrumental control: ${phrase}`);
+  }
+  assert.equal(fs.existsSync(path.join(root, 'lyrics/instrumental.lrc')), true);
+});
+
 test('simple view follows page identity, config, blocks, content, advanced and preview', () => {
   assert.ok(studio.includes("'<div class=\"workflow-heading\"><span>PAGE CONFIG</span><span>HEADER ORB → HERO → WALLPAPER</span></div>'+"));
   assert.ok(studio.includes("'<div class=\"workflow-heading\"><span>PAGE BUILDING</span><span>BLOCKS → BLOCK CONTENT → ADVANCED → LOCAL PREVIEW</span></div>'+"));
   const order = [
     'body.innerHTML=pageFields()+',
-    'headerSoundQuickPanel()+heroQuickPanel()+pageQuickPanel()+',
+    'headerSoundQuickPanel()+heroQuickPanel()+albumPlayerQuickPanel()+pageQuickPanel()+',
     'renderSections()+renderSectionContent()+advancedDrawer(\'page settings\',pageAdvancedFields());'
   ];
   let cursor = 0;

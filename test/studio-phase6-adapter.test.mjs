@@ -83,15 +83,18 @@ test('local content adapter rolls back file when publisher recording fails', asy
   }
 });
 
-test('Studio autosave is local-only, debounced, and never deploys', () => {
+test('Studio autosave is local-only, debounced from the last change, and never deploys', () => {
   assert.match(studio, /autosaveTimer/);
-  assert.match(studio, /autosaveMs/);
+  assert.match(studio, /autosaveMs:30000/);
   assert.match(studio, /function scheduleAutosave\(/);
   assert.match(studio, /function clearAutosave\(/);
   assert.match(studio, /saveLocal\(\{quiet:true,autosave:true\}\)/);
   assert.match(studio, /Auto-saved locally/);
-  assert.match(studio, /function scheduleAutosave\(\)\{[^}]*saveLocal\(\{quiet:true,autosave:true\}\)[^}]*\}/);
-  assert.doesNotMatch(studio, /function scheduleAutosave\(\)\{[^}]*deployLive/);
+  assert.match(studio, /S\.lastChangeAt=Date\.now\(\);/);
+  assert.match(studio, /\(S\.lastChangeAt\|\|Date\.now\(\)\)\+S\.autosaveMs-Date\.now\(\)/);
+  assert.match(studio, /if\(!quiet\)renderEditor\(\);/);
+  assert.doesNotMatch(studio, /renderEditor\(\);await refreshPublishStatus\(\)/);
+  assert.doesNotMatch(studio, /function scheduleAutosave\(waitMs\)\{[^}]*deployLive/);
   assert.match(studio, /autosaveConflict/);
 });
 

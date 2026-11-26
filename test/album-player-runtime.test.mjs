@@ -73,7 +73,7 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
 const tracks = [
   { id: 'one', title: 'FIRST TRACK', src: 'https://audio.example/one.ogg', lyrics: 'lyrics/one.lrc', instrumental: false },
   { id: 'two', title: 'SECOND TRACK', src: 'https://audio.example/two.ogg', lyrics: 'lyrics/two.lrc', instrumental: false },
-  { id: 'three', title: 'INSTRUMENTAL', src: 'https://audio.example/three.ogg', lyrics: '', instrumental: true }
+  { id: 'three', title: 'INSTRUMENTAL', src: 'https://audio.example/three.ogg', lyrics: 'lyrics/instrumental.lrc', instrumental: true }
 ];
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -109,15 +109,24 @@ test('track selection changes the audio and associated lyric file', async () => 
   assert.deepEqual(fetchCalls, ['lyrics/one.lrc','lyrics/two.lrc']);
 });
 
-test('instrumental tracks skip LRC fetch and show instrumental status', async () => {
-  const { elements, fetchCalls } = makePlayer({ tracks });
+test('instrumental tracks fetch their LRC but keep the instrumental status', async () => {
+  const { elements, fetchCalls } = makePlayer({ tracks, lrcText: '[00:00.00]' });
   await tick();
   elements.trackList.children[2].dispatch('click');
   await tick();
   assert.equal(elements.albumAudio.src, tracks[2].src);
   assert.equal(elements.lyricCurrent.textContent, '♪');
   assert.equal(elements.lyricStatus.textContent, 'INSTRUMENTAL TRACK');
-  assert.deepEqual(fetchCalls, ['lyrics/one.lrc']);
+  assert.deepEqual(fetchCalls, ['lyrics/one.lrc','lyrics/instrumental.lrc']);
+});
+
+test('an instrumental track with lyric lines still reports instrumental status', async () => {
+  const { elements } = makePlayer({ tracks });
+  await tick();
+  elements.trackList.children[2].dispatch('click');
+  await tick();
+  assert.equal(elements.lyricCurrent.textContent, 'FIRST LINE');
+  assert.equal(elements.lyricStatus.textContent, 'INSTRUMENTAL TRACK');
 });
 
 test('play, next and automatic progression update player state', async () => {

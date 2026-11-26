@@ -16,7 +16,7 @@ test('the simple/advanced toggle is wired and persisted', () => {
 
 test('every menu renders its workflow in order and a bottom advanced drawer', () => {
   assert.ok(studio.includes('body.innerHTML=pageFields()+'));
-  assert.ok(studio.includes('headerSoundQuickPanel()+heroQuickPanel()+pageQuickPanel()+'));
+  assert.ok(studio.includes('headerSoundQuickPanel()+heroQuickPanel()+albumPlayerQuickPanel()+pageQuickPanel()+'));
   assert.ok(studio.includes("renderSections()+renderSectionContent()+advancedDrawer('page settings',pageAdvancedFields());"));
   assert.ok(studio.includes("body.innerHTML=siteQuickPanel()+advancedDrawer('site settings',"));
   assert.ok(studio.includes("body.innerHTML=wallpaperQuickPanel()+advancedDrawer('wallpaper catalogue',"));
@@ -42,17 +42,23 @@ test('quick wallpaper chips write the same fields as the full wallpaper editor',
   assert.match(studio, /dirty\(\);\s*renderEditor\(\);/);
 });
 
-test('section grips reorder blocks through delegated drag events', () => {
+test('section cards reorder through whole-row drag with a visible insertion line', () => {
   for (const token of [
+    'class="section-card" draggable="true"',
+    '<section class="panel" data-section-list>',
     "body.addEventListener('dragstart',event=>{",
     "body.addEventListener('dragover',event=>{",
+    "body.addEventListener('dragleave',event=>{",
     "body.addEventListener('drop',event=>{",
     "body.addEventListener('dragend',clearSectionDrag);",
-    'S.dragSection=Number(grip.dataset.sectionGrip);',
-    "card.classList.add(event.clientY<rect.top+rect.height/2?'drop-before':'drop-after');",
-    "moveDraggedSection(Number(card.dataset.sectionIndex),card.classList.contains('drop-after'));"
+    'S.dragSection=Number(card.dataset.sectionIndex);',
+    'sectionDropTarget(list,event.clientY)',
+    "card.classList.add(target.after?'drop-after':'drop-before');",
+    'moveDraggedSection(target.index,target.after);'
   ]) {
     assert.ok(studio.includes(token), `Missing Studio drag wiring: ${token}`);
   }
+  assert.match(studio, /\.section-card\.drop-before::after,\.section-card\.drop-after::after/);
+  assert.doesNotMatch(studio, /\.section-card\.dragging \*\{pointer-events:none\}/);
   assert.match(studio, /clearSectionDrag\(\);\s*dirty\(\);\s*renderEditor\(\);/);
 });

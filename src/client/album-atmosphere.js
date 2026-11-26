@@ -173,7 +173,7 @@ try {
 // the sky. It is event-driven, removed on animationend, and skipped entirely
 // when reduced motion is requested. [Jesse + OpenCode, 2026-11-26]
 try {
-  if (document.body.classList.contains('template-album')) {
+  if (document.body.getAttribute('data-page-slug') === 'the-early-bird') {
     var mark = document.querySelector('.brand-mark');
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mark && !(reduced && reduced.matches)) {

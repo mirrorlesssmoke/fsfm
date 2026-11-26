@@ -77,13 +77,17 @@
   function syncLyrics(timeOverride) {
     const time = Number.isFinite(timeOverride) ? timeOverride : (audio.currentTime || 0);
     const track = tracks[currentIndex];
+    const instrumental = Boolean(track?.instrumental);
+    // Instrumental tracks may still have an LRC for the ♪ screen, but their
+    // status never changes to a lyric-loading error or a long-gap message.
+    // [Jesse + OpenCode, 2026-11-26]
     if (!currentLyrics.length) {
       setLyricText(lyricPrevious, '');
-      setLyricText(lyricCurrent, track.instrumental ? '♪' : 'LYRICS UNAVAILABLE');
+      setLyricText(lyricCurrent, instrumental ? '♪' : 'LYRICS UNAVAILABLE');
       setLyricText(lyricNext, '');
       lyricCurrent.classList.remove('line-enter');
-      lyricStatus.classList.toggle('instrumental', Boolean(track.instrumental));
-      lyricStatus.textContent = track.instrumental ? 'INSTRUMENTAL TRACK' : 'LYRIC FILE COULD NOT BE LOADED';
+      lyricStatus.classList.toggle('instrumental', instrumental);
+      lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : 'LYRIC FILE COULD NOT BE LOADED';
       return;
     }
 
@@ -98,8 +102,8 @@
       setLyricText(lyricNext, currentLyrics[0].text);
       if (changed) animateLyricLine();
       const introIsLong = currentLyrics[0].time >= 15 && time >= 15;
-      lyricStatus.classList.toggle('instrumental', introIsLong);
-      lyricStatus.textContent = introIsLong ? 'INSTRUMENTAL SECTION' : ' ';
+      lyricStatus.classList.toggle('instrumental', instrumental || introIsLong);
+      lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : (introIsLong ? 'INSTRUMENTAL SECTION' : ' ');
       return;
     }
 
@@ -117,8 +121,8 @@
     }
     // The active line is fully lit. Only a line change triggers the short glow;
     // there is no per-frame fill width to animate. [Jesse + OpenCode, 2026-11-25]
-    lyricStatus.classList.toggle('instrumental', instrumentalGap);
-    lyricStatus.textContent = instrumentalGap ? 'INSTRUMENTAL SECTION' : ' ';
+    lyricStatus.classList.toggle('instrumental', instrumental || instrumentalGap);
+    lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : (instrumentalGap ? 'INSTRUMENTAL SECTION' : ' ');
   }
 
   function renderTrackList() {
@@ -154,12 +158,11 @@
     const requestId = ++lyricRequestId;
     currentLyrics = [];
     currentLyricIndex = -1;
-    if (track.instrumental) { syncLyrics(); return; }
     if (!track.lyrics) {
       syncLyrics();
       return;
     }
-    lyricStatus.textContent = 'LOADING LYRIC TIMINGS';
+    lyricStatus.textContent = track.instrumental ? 'INSTRUMENTAL TRACK' : 'LOADING LYRIC TIMINGS';
     try {
       const response = await fetch(track.lyrics, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -170,6 +173,7 @@
     } catch {
       if (requestId !== lyricRequestId) return;
       currentLyrics = [];
+      if (track.instrumental) { syncLyrics(); return; }
       setLyricText(lyricCurrent, 'LYRICS UNAVAILABLE');
       lyricStatus.textContent = 'CHECK THAT THE LRC FILE IS DEPLOYED';
     }
