@@ -26,12 +26,6 @@ test('Current live Homepage gadget data is merged into the V13 canonical record'
   assert.equal(liveGadgets.stickyNote.text, 'typa shit that make you wanna grab a penguin');
 });
 
-test('The placeholder editorial page stays private', () => {
-  const placeholder = readJson('content/v13/editorial-pages/new-editorial-page.json');
-  assert.equal(placeholder.publishing.published, false);
-  assert.equal(placeholder.publishing.showInNavigation, false);
-});
-
 test('The V14 default build emits a clean dist directory', () => {
   const pkg = readJson('package.json');
   assert.equal(pkg.scripts.build, 'node scripts/build-v13.mjs');

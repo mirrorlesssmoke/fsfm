@@ -146,7 +146,7 @@
         "vista-solar-flare",
         "vista-rose-bloom"
       ],
-      "initialSelection": "random",
+      "initialSelection": "vista-aqua-glass",
       "cycle": {
         "enabled": true,
         "mode": "sequential",
@@ -173,7 +173,9 @@
           "bootCaption": "SONIC SPACE-AGE AESTHETICS"
         }
       },
-      "bubbleCanvas": { "enabled": true },
+      "bubbleCanvas": {
+        "enabled": true
+      },
       "desktopGadgets": {
         "enabled": true,
         "content": {
@@ -237,7 +239,7 @@
         "enabled": true,
         "content": {
           "homeNavigationLabel": "Home",
-          "icon": "🪩",
+          "icon": "",
           "soundPlayer": {
             "enabled": true,
             "mode": "music",
@@ -260,7 +262,9 @@
           "handle": "@mirrorlesssmoke"
         }
       },
-      "purbleOverlay": { "enabled": true },
+      "purbleOverlay": {
+        "enabled": true
+      },
       "shutdownOverlay": {
         "enabled": true,
         "content": {
@@ -268,15 +272,21 @@
           "shutdownMessage": "Closing the FSFM desktop..."
         }
       },
-      "themeEngine": { "enabled": true },
+      "themeEngine": {
+        "enabled": true
+      },
       "homepageFooter": {
         "enabled": true,
         "content": {
           "footerText": "© 2026 FAKE SPACE FOG MACHINE"
         }
       },
-      "desktopWalls": { "enabled": true },
-      "desktopRuntime": { "enabled": true }
+      "desktopWalls": {
+        "enabled": true
+      },
+      "desktopRuntime": {
+        "enabled": true
+      }
     }
   },
   "seo": {

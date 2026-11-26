@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "template": "album",
+  "identity": {
+    "name": "Deals On The Food Ü Love",
+    "slug": "dotful",
+    "order": 3,
+    "route": "/albums/dotful/"
+  },
+  "templateData": {
+    "album": {
+      "windowTitle": "Deals On The Food Ü Love",
+      "title": "Deals On The Food Ü Love",
+      "artistLine": "by Fake Space Fog Machine",
+      "eyebrow": "SOON...",
+      "artwork": "/media/images/untitled20_20261125135346.png",
+      "heroSize": "default"
+    },
+    "player": {
+      "windowTitle": "FSFM Media Player",
+      "artistName": "Fake Space Fog Machine",
+      "tracks": [
+        {
+          "id": "track-01",
+          "title": "New track",
+          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/07-cleveland-z.lrc",
+          "instrumental": true,
+          "bpm": 82,
+          "flashBeats": ["1", "3"]
+        }
+      ],
+      "behaviour": {
+        "autoAdvance": true,
+        "lineWideLyricHighlight": true,
+        "preload": "metadata"
+      }
+    },
+    "spotify": {
+      "label": "OUT ON SPOTIFY",
+      "embedUrl": "",
+      "height": 352
+    },
+    "footerText": "© 2026 FAKE SPACE FOG MACHINE"
+  },
+  "sections": [
+    {
+      "type": "album-header",
+      "id": "album-header",
+      "enabled": true,
+      "presentation": {
+        "variant": "dotful-ad",
+        "windowTitle": ""
+      },
+      "content": {
+        "source": "templateData.album"
+      }
+    },
+    {
+      "id": "dotful-quote-1",
+      "type": "quote",
+      "enabled": true,
+      "presentation": {
+        "variant": "dotful-ad"
+      },
+      "content": {
+        "text": "jesse made the beat so you know that its heat",
+        "attribution": ""
+      }
+    },
+    {
+      "type": "album-player",
+      "id": "album-player",
+      "enabled": true,
+      "presentation": {
+        "variant": "dotful-player"
+      },
+      "content": {
+        "source": "templateData.player"
+      }
+    },
+    {
+      "type": "spotify-embed",
+      "id": "album-spotify",
+      "enabled": true,
+      "presentation": {
+        "variant": "dotful-ad",
+        "windowTitle": ""
+      },
+      "content": {
+        "source": "templateData.spotify"
+      }
+    },
+    {
+      "id": "dotful-divider-1",
+      "type": "divider",
+      "enabled": true,
+      "presentation": {
+        "variant": "dotful-ad"
+      },
+      "content": {
+        "style": "solid"
+      }
+    },
+    {
+      "id": "dotful-link-button-1",
+      "type": "link-button",
+      "enabled": true,
+      "presentation": {
+        "variant": "dotful-ad"
+      },
+      "content": {
+        "label": "deals....",
+        "url": "https://youtu.be/dVYKyCg29EI",
+        "style": "text"
+      }
+    }
+  ],
+  "publishing": {
+    "published": true,
+    "showInNavigation": true,
+    "navigationLabel": "Deals On The Food Ü Love"
+  },
+  "appearance": {
+    "fontSet": "dotful",
+    "wallpaper": {
+      "mode": "preset",
+      "preset": "dotful-produce",
+      "customImage": "",
+      "customFit": "cover",
+      "customPosition": "center",
+      "presets": [
+        "vista-violet-haze",
+        "vista-aqua-glass",
+        "vista-solar-flare",
+        "vista-rose-bloom"
+      ],
+      "initialSelection": "random",
+      "cycle": {
+        "enabled": false,
+        "mode": "sequential",
+        "intervalSeconds": 30,
+        "manualControl": false
+      },
+      "choice": "dotful-produce"
+    },
+    "effects": {
+      "backgroundEffects": true,
+      "pageTransition": true,
+      "respectReducedMotion": true,
+      "albumAtmosphere": {
+        "mode": "off"
+      }
+    },
+    "parts": {
+      "siteHeader": {
+        "enabled": true,
+        "content": {
+          "icon": "🍎",
+          "paint": "dotful-block",
+          "soundPlayer": {
+            "enabled": true,
+            "mode": "sound-effect",
+            "musicUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+            "musicLoop": true,
+            "bpm": 82,
+            "effectUrls": [
+              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/jesse%20tag%201.wav",
+              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/jesse%20tag%202.wav",
+              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/jesse%20tag%203.wav",
+              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/jesse%20tag%204.wav"
+            ],
+            "shuffle": true,
+            "repeatBehavior": "overlap"
+          }
+        }
+      },
+      "siteMenu": {
+        "enabled": true
+      },
+      "pageFooter": {
+        "enabled": true
+      },
+      "pageIntro": {
+        "enabled": true
+      },
+      "wallpaperLayer": {
+        "enabled": true
+      }
+    }
+  },
+  "seo": {
+    "title": "Deals On The Food Ü Love | Fake Space Fog Machine",
+    "description": "",
+    "canonical": "https://fsfm.port82.net/albums/dotful/",
+    "socialImage": "/media/images/cover.png",
+    "allowIndexing": true
+  }
+}

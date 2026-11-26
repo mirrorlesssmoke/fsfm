@@ -752,6 +752,11 @@ h1{color:#faf4ff;text-shadow:0 0 20px #ca8dff2b}
 .player-track-setting .toggle-field{margin-bottom:7px}
 .player-track-lrc{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .player-track-lrc code{font-size:8px;color:#9d8aae;overflow-wrap:anywhere}
+.player-track-beat{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:9px;color:#c7b8d8}
+.player-track-beat input[type=number]{width:72px;padding:4px 6px;border:1px solid #3f2854;border-radius:6px;background:#08050a;color:#eadff5;font:9px "Roboto Mono",ui-monospace,Consolas,monospace}
+.player-track-beats{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 8px;font-size:9px;color:#c7b8d8}
+.player-track-beats label{display:inline-flex;align-items:center;gap:3px;padding:3px 5px;border:1px solid #3f2854;border-radius:6px;background:#08050a}
+.player-track-beats input{accent-color:var(--crt-cyan)}
 .section-card{
   position:relative;border-color:#352344;border-radius:12px;
   background:linear-gradient(145deg,#100b15,#08050a);
@@ -1018,7 +1023,7 @@ function componentLabel(type){
   if(type==='album-header')return 'Hero / album header';
   return S.catalog?.components?.[type]?.label||human(type);
 }
-const WALLPAPER_FRIENDLY_NAMES={'vista-violet-haze':'purple (violet haze)','vista-aqua-glass':'turquoise (aqua glass)','vista-solar-flare':'orange (solar flare)','vista-rose-bloom':'pink (rose bloom)'};
+const WALLPAPER_FRIENDLY_NAMES={'vista-violet-haze':'purple (violet haze)','vista-aqua-glass':'turquoise (aqua glass)','vista-solar-flare':'orange (solar flare)','vista-rose-bloom':'pink (rose bloom)','early-bird-satellite':'satellite (Early Bird night)','dotful-produce':'produce (flashy supermarket)'};
 function friendlyWallpaperName(preset){return WALLPAPER_FRIENDLY_NAMES[preset?.id]||preset?.name||human(preset?.id);}
 function applyViewMode(){
   const advanced=S.viewMode==='advanced';
@@ -1093,14 +1098,18 @@ function albumPlayerQuickPanel(){
     const instrumental=Boolean(track?.instrumental);
     const lrc=String(track?.lyricsFile||'').trim();
     const path=trackPath+'.'+index;
+    const bpm=track?.bpm===undefined||track?.bpm===null||track?.bpm===''?82:Number(track.bpm);
+    const beats=Array.isArray(track?.flashBeats)?track.flashBeats.map(Number):[];
     return '<div class="player-track-setting'+(instrumental?' instrumental':'')+'">'+
       '<div class="player-track-head"><strong>'+esc(title)+'</strong><span>'+(instrumental?'INSTRUMENTAL':'LYRICS')+'</span></div>'+
       '<label class="toggle-field"><span>Instrumental track</span><input class="switch" type="checkbox" data-path="'+path+'.instrumental" '+(instrumental?'checked ':'')+'></label>'+
+      '<label class="player-track-beat"><span>Night-light BPM</span><input type="number" min="40" max="240" step="1" data-path="'+path+'.bpm" value="'+esc(String(bpm))+'"></label>'+
+      '<div class="player-track-beats"><span>Flash on</span>'+[1,2,3,4].map(beat=>'<label><input type="checkbox" data-beat-toggle="'+index+'" data-beat="'+beat+'" '+(beats.includes(beat)?'checked ':'')+'>'+beat+'</label>').join('')+'</div>'+
       '<div class="player-track-lrc"><code>'+esc(lrc||'No LRC selected')+'</code><button class="btn small" type="button" data-use-instrumental-lrc="'+index+'">Use instrumental LRC</button></div>'+
       '</div>';
   }).join('');
-  const body=rows||'<div class="helper">Add a track in Album &amp; player settings, then its instrumental switch appears here.</div>';
-  return quickPanel('Media player','TRACKS · INSTRUMENTAL','<p class="panel-desc">Turn on Instrumental for any track to mark it as an instrumental in the player. Use the shared instrumental LRC to keep the ♪ screen instead of showing lyric lines.</p>'+body);
+  const body=rows||'<div class="helper">Add a track in Album &amp; player settings, then its instrumental switch and beat lighting appear here.</div>';
+  return quickPanel('Media player','TRACKS · INSTRUMENTAL · BEAT LIGHT','<p class="panel-desc">Set each song\'s BPM and choose any beats from 1 to 4. Dotful night lighting flashes on those beats while that song plays; no other album is affected. The instrumental switch and shared LRC stay available below.</p>'+body);
 }
 function useInstrumentalLrc(index){
   const path='templateData.player.tracks.'+index;
@@ -1109,6 +1118,16 @@ function useInstrumentalLrc(index){
   set(S.record,path+'.lyricsFile','lyrics/instrumental.lrc');
   set(S.record,path+'.instrumental',true);
   dirty();renderEditor();toast('Track set to instrumental with the shared LRC.');
+}
+function toggleTrackBeat(index,beat,checked){
+  const path='templateData.player.tracks.'+index;
+  const track=get(S.record,path,null);
+  if(!track)return;
+  const current=Array.isArray(track.flashBeats)?track.flashBeats.map(String):[];
+  const beats=checked?[...new Set([...current,String(beat)])].sort((a,b)=>Number(a)-Number(b)):current.filter(value=>Number(value)!==beat);
+  set(S.record,path+'.flashBeats',beats);
+  if(track.bpm===undefined||track.bpm===null||track.bpm==='')set(S.record,path+'.bpm',82);
+  dirty();renderEditor();
 }
 function heroFieldsFor(type){return type==='album-header'?ALBUM_HERO_FIELDS:(componentMeta(type).fields||[]);}
 function heroBinding(){
@@ -1366,7 +1385,7 @@ function defaultArrayItem(path,array){
  if(key==='tracks'){
    const used=new Set(array.map(x=>Number(String(x?.id||'').replace('track-',''))).filter(Number.isFinite));
    let i=1;while(used.has(i))i++;
-   return {id:'track-'+String(i).padStart(2,'0'),title:'New track',audioUrl:'',audioFile:'',lyricsFile:'',instrumental:false};
+   return {id:'track-'+String(i).padStart(2,'0'),title:'New track',audioUrl:'',audioFile:'',lyricsFile:'',instrumental:false,bpm:82,flashBeats:['1','3']};
  }
  if(key==='presets'&&array[0]&&typeof array[0]==='object')return {...JSON.parse(JSON.stringify(array[0])),id:'new-wallpaper-'+(array.length+1),name:'New wallpaper preset'};
  if(key==='presets')return 'vista-violet-haze';
@@ -1942,12 +1961,15 @@ function forwardKeyScroll(event){
 }
 function bindEvents(){
  body.addEventListener('input',event=>{
+   const beat=event.target.closest('[data-beat-toggle]');
+   if(beat){toggleTrackBeat(Number(beat.dataset.beatToggle),Number(beat.dataset.beat),beat.checked);return;}
    const field=event.target.closest('[data-path]');
    if(field)changePath(field.dataset.path,field);
  });
  body.addEventListener('change',event=>{
    const upload=event.target.closest('[data-asset-kind]');
    if(upload){void uploadAsset(upload);return;}
+   if(event.target.closest('[data-beat-toggle]'))return;
    const field=event.target.closest('[data-path]');
    if(field)changePath(field.dataset.path,field);
  });

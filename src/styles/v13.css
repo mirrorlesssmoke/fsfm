@@ -53,9 +53,11 @@ body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s 
 @keyframes fsfm-page-enter { from { opacity: .72; } to { opacity: 1; } }
 .site-wallpaper[data-active-preset="aurora"] { background-image: radial-gradient(ellipse at 14% 12%, rgba(75, 235, 190, .48), transparent 34%), radial-gradient(ellipse at 75% 25%, rgba(110, 100, 240, .55), transparent 38%), radial-gradient(ellipse at 50% 90%, rgba(11, 119, 128, .65), transparent 48%), linear-gradient(140deg, #061a2d, #14254a 56%, #07192b); }
 .site-wallpaper[data-active-preset="album-amber"] { background-image: radial-gradient(ellipse at 16% 20%, rgba(189, 139, 78, .20), transparent 42%), radial-gradient(ellipse at 85% 70%, rgba(99, 65, 35, .30), transparent 44%), linear-gradient(140deg, #0a0806, #22160d 55%, #100b07); }
-.site-wallpaper[data-active-preset="dotful-newsprint"] { background-image: radial-gradient(ellipse at 18% 12%, rgba(255,236,193,.20), transparent 38%), radial-gradient(ellipse at 82% 78%, rgba(189,139,78,.24), transparent 45%), linear-gradient(140deg, #241a12, #3a2a1b 52%, #1c140e); }
-.site-wallpaper[data-active-preset="dotful-newsprint"]::before { content: ""; position: absolute; inset: -24px; pointer-events: none; opacity: .72; background-image: radial-gradient(circle at center, rgba(254,245,222,.34) 1.4px, transparent 1.7px), radial-gradient(circle at center, rgba(189,139,78,.20) 2.2px, transparent 2.5px); background-size: 13px 13px, 31px 31px; background-position: 0 0, 7px 9px; mix-blend-mode: screen; }
-.site-wallpaper[data-active-preset="dotful-newsprint"]::after { background: linear-gradient(180deg, rgba(255,248,230,.04), rgba(28,20,14,.34)); }
+.site-wallpaper[data-active-preset="early-bird-satellite"] { background-image: radial-gradient(circle at 18% 20%, rgba(254,245,222,.88) 0 2px, transparent 3px), radial-gradient(circle at 74% 16%, rgba(167,139,250,.62) 0 1.5px, transparent 2.5px), radial-gradient(circle at 48% 78%, rgba(189,139,78,.42) 0 2px, transparent 3px), radial-gradient(ellipse at 50% 46%, rgba(255,236,194,.22), transparent 62%), linear-gradient(145deg, #020104, #0b060a 48%, #22160d); }
+.site-wallpaper[data-active-preset="early-bird-satellite"]::before { content: ""; position: absolute; inset: -24px; pointer-events: none; opacity: .74; background-image: radial-gradient(circle at center, rgba(254,245,222,.38) 1.2px, transparent 1.6px), radial-gradient(circle at center, rgba(167,139,250,.28) 2px, transparent 2.5px); background-size: 19px 19px, 47px 47px; background-position: 0 0, 9px 11px; mix-blend-mode: screen; }
+.site-wallpaper[data-active-preset="dotful-produce"] { background-image: radial-gradient(circle at 12% 14%, rgba(47,209,92,.95) 0 8%, transparent 9%), radial-gradient(circle at 86% 18%, rgba(255,212,0,.95) 0 7%, transparent 8%), radial-gradient(circle at 74% 78%, rgba(229,0,125,.86) 0 9%, transparent 10%), repeating-linear-gradient(135deg, rgba(255,244,207,.12) 0 12px, rgba(255,122,0,.10) 12px 24px), linear-gradient(140deg, #0b5d3a, #00a9e0 52%, #ff3b24); }
+.site-wallpaper[data-active-preset="dotful-produce"]::before { content: ""; position: absolute; inset: -24px; pointer-events: none; opacity: .78; background-image: radial-gradient(circle at center, rgba(255,244,207,.56) 2px, transparent 2.5px), radial-gradient(circle at center, rgba(47,209,92,.42) 4px, transparent 4.6px); background-size: 15px 15px, 37px 37px; background-position: 0 0, 7px 9px; mix-blend-mode: screen; }
+.site-wallpaper[data-active-preset="dotful-produce"]::after { background: linear-gradient(180deg, rgba(255,244,207,.10), rgba(23,19,15,.38)); }
 .site-wallpaper[data-active-preset="custom"] { background-repeat: no-repeat; background-position: center; }
 .site-shell { position: relative; width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 22px 0 32px; }
 .global-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 66px; padding: 11px 18px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.07) 34%, rgba(9,19,44,.50)); box-shadow: 0 8px 28px rgba(2, 7, 27, .18), inset 0 1px rgba(255,255,255,.48); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%); }
@@ -218,7 +220,8 @@ body.template-album {
   --accent: #bd8b4e;
 }
 .template-album .site-wallpaper { opacity: .08; }
-body[data-page-slug="deals-on-the-food-u-love"] .site-wallpaper { opacity: 1; }
+.site-wallpaper[data-active-preset="early-bird-satellite"] { opacity: 1; }
+.site-wallpaper[data-active-preset="dotful-produce"] { opacity: 1; }
 .template-album .album-atmosphere { position: fixed; top: -4%; left: -4%; z-index: 0; display: block; width: 108%; height: 108%; pointer-events: none; opacity: .92; mix-blend-mode: normal; }
 /* Full mode gets a slow opacity breath only. The canvas is never repainted,
    no transform or scroll listener is involved, and lite/off stay static.
@@ -718,3 +721,1067 @@ body.template-vista-window .vista-window.window-minimized > .window-body{display
 .content-section.bg-soft .component-body,.vista-window.bg-soft .window-body{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(239,248,255,.7))}
 .content-section.bg-glass .component-body,.vista-window.bg-glass .window-body{background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(180,220,245,.14));backdrop-filter:blur(8px)}
 .content-section.bg-dark .component-body,.vista-window.bg-dark .window-body{background:linear-gradient(145deg,rgba(10,24,42,.78),rgba(6,16,30,.86));color:#f0f7ff}
+
+
+/* ---------- ALBUM VARIANTS + DOTFUL FLAT REPAINT ----------
+   Early Bird Orbit/Glow and Dotful Ad/Player/Block are new choices on the
+   existing window, wallpaper and shell paints. The live Early Bird record
+   keeps amber-editorial/amber-player/album-amber and is not repainted here.
+   [Jesse + OpenCode, 2026-11-26] */
+
+html:has(body[data-chrome-paint="early-bird-glow"]),
+body[data-chrome-paint="early-bird-glow"] {
+  --early-night: #020104;
+  --early-ink: #fef5de;
+  --early-gold: #bd8b4e;
+  --early-flash: #a78bfa;
+}
+html:has(body[data-chrome-paint="dotful-block"]),
+body[data-chrome-paint="dotful-block"] {
+  --dotful-cream: #fff4cf;
+  --dotful-red: #ff3b24;
+  --dotful-blue: #00a9e0;
+  --dotful-green: #2fd15c;
+  --dotful-yellow: #ffd400;
+  --dotful-ink: #17130f;
+}
+
+/* Early Bird counterparts — declared now, unused by the live page. */
+.variant-early-bird-orbit, .variant-early-bird-player {
+  color: var(--early-ink); border: 2px solid var(--early-gold); border-radius: 6px;
+  background: linear-gradient(145deg, #0b060a, #22160d);
+  box-shadow: 0 0 28px rgba(189,139,78,.24), inset 0 1px rgba(254,245,222,.14);
+}
+.variant-early-bird-orbit .component-titlebar,
+.variant-early-bird-player .component-titlebar {
+  color: var(--early-ink); border-bottom-color: rgba(189,139,78,.42);
+  background: linear-gradient(180deg, rgba(189,139,78,.26), rgba(2,1,4,.52));
+}
+.variant-early-bird-orbit .album-hero-window {
+  border-color: var(--early-flash);
+  box-shadow: 0 0 0 6px rgba(167,139,250,.16), 0 22px 64px rgba(0,0,0,.62);
+}
+.variant-early-bird-orbit .album-eyebrow { color: var(--early-night); background: var(--early-flash); border-color: var(--early-ink); }
+body[data-chrome-paint="early-bird-glow"] .global-header {
+  border-color: var(--early-gold);
+  background: linear-gradient(180deg, rgba(34,22,13,.96), rgba(2,1,4,.98));
+  box-shadow: 0 0 26px rgba(189,139,78,.34), inset 0 1px rgba(254,245,222,.2);
+}
+body[data-chrome-paint="early-bird-glow"] .brand-mark,
+body[data-chrome-paint="early-bird-glow"] .header-sound-orb { border-color: var(--early-gold); background: linear-gradient(145deg, rgba(189,139,78,.42), #0b060a); }
+body[data-chrome-paint="early-bird-glow"] .site-menu > summary {
+  border-color: rgba(254,245,222,.5); color: var(--early-ink);
+  background: linear-gradient(180deg, rgba(254,245,222,.22), rgba(189,139,78,.14) 48%, rgba(2,1,4,.52));
+}
+body[data-chrome-paint="early-bird-glow"] .site-menu-panel {
+  border-color: var(--early-gold);
+  background: linear-gradient(145deg, rgba(34,22,13,.99), rgba(2,1,4,.99));
+}
+html:has(body[data-chrome-paint="early-bird-glow"]), html:has(body[data-chrome-paint="early-bird-glow"]) body,
+html:has(body[data-chrome-paint="early-bird-glow"]) *, body[data-chrome-paint="early-bird-glow"],
+body[data-chrome-paint="early-bird-glow"] * { scrollbar-width: thin; scrollbar-color: rgba(254,245,222,.72) rgba(2,1,4,.92); }
+html:has(body[data-chrome-paint="early-bird-glow"])::-webkit-scrollbar,
+html:has(body[data-chrome-paint="early-bird-glow"]) body::-webkit-scrollbar,
+body[data-chrome-paint="early-bird-glow"] *::-webkit-scrollbar { width: 12px; height: 12px; }
+html:has(body[data-chrome-paint="early-bird-glow"])::-webkit-scrollbar-thumb,
+html:has(body[data-chrome-paint="early-bird-glow"]) body::-webkit-scrollbar-thumb,
+body[data-chrome-paint="early-bird-glow"] *::-webkit-scrollbar-thumb {
+  border: 1px solid rgba(254,245,222,.7); border-radius: 999px;
+  background: linear-gradient(180deg, #fef5de, #bd8b4e 48%, #22160d 52%, #fef5de);
+  box-shadow: 0 0 14px rgba(189,139,78,.45);
+}
+
+/* Dotful: a coupon-poster descendant of Early Bird. Same art-forward album
+   shell, 40px header overhang and menu geometry; the duplicate outer section
+   window is dissolved so the hero and player are the only frames. Cream returns
+   little by little through opaque blocky chrome and flashy coupon surfaces.
+   Ink is text only; no hard offset shadows.
+   [Jesse + OpenCode, 2026-11-26] */
+body[data-chrome-paint="dotful-block"] .album-atmosphere,
+body[data-chrome-paint="dotful-block"] .bloom-vignette { display: none; }
+body[data-chrome-paint="dotful-block"] .page-content { gap: clamp(24px, 3.6vw, 44px); }
+
+/* No outer window: .content-section is transparent, untitled and unpadded. */
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player {
+  color: var(--dotful-cream);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad .component-titlebar,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .component-titlebar { display: none; }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad .component-body,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .component-body {
+  padding: 0;
+  background: transparent;
+}
+
+/* Header and menu: opaque cream blocks, square corners, loud red/blue rules. */
+body[data-chrome-paint="dotful-block"] .global-header {
+  border: 0;
+  border-top: 4px solid var(--dotful-yellow);
+  border-bottom: 4px solid var(--dotful-red);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-chrome-paint="dotful-block"] .brand-link { color: var(--dotful-ink); text-shadow: none; }
+body[data-chrome-paint="dotful-block"] .brand-mark,
+body[data-chrome-paint="dotful-block"] .header-sound-orb {
+  border: 2px solid var(--dotful-red);
+  border-radius: 50%;
+  color: var(--dotful-cream);
+  background: var(--dotful-red);
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .header-sound-orb.is-playing,
+body[data-chrome-paint="dotful-block"] .header-sound-orb.on-beat { box-shadow: 0 0 0 3px var(--dotful-yellow); }
+body[data-chrome-paint="dotful-block"] .site-menu > summary {
+  border: 2px solid var(--dotful-red);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-chrome-paint="dotful-block"] .site-menu-panel {
+  border: 2px solid var(--dotful-blue);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-chrome-paint="dotful-block"] .site-menu-panel a {
+  border: 0;
+  border-left: 4px solid var(--dotful-blue);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: transparent;
+}
+body[data-chrome-paint="dotful-block"] .site-menu-panel a:hover,
+body[data-chrome-paint="dotful-block"] .site-menu-panel a[aria-current="page"] {
+  border-left-color: var(--dotful-red);
+  color: var(--dotful-ink);
+  background: var(--dotful-yellow);
+}
+/* A quiet two-state price sticker beside the wordmark. It is the Dotful
+   cousin of the homepage marquee star: same small mark, no big label. */
+body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  margin-left: 2px;
+  padding: 0;
+  border: 2px solid var(--dotful-red);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-yellow);
+  box-shadow: none;
+  cursor: pointer;
+  font: 900 13px/1 var(--fsfm-font-utility);
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle[aria-pressed="true"] {
+  border-color: var(--dotful-cream);
+  color: var(--dotful-cream);
+  background: var(--dotful-blue);
+}
+body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle:hover,
+body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle:focus-visible {
+  outline: 2px solid var(--dotful-blue);
+  outline-offset: 2px;
+}
+
+/* Hero: the remaining window stays artwork-first so the cover is visible. */
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-window {
+  border: 3px solid var(--dotful-red);
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(255,59,36,.20), rgba(23,19,15,.60));
+  box-shadow: 0 0 32px rgba(0,169,224,.20), inset 0 1px 2px rgba(255,244,207,.28);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  transform: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-window::after {
+  height: 6px;
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, var(--dotful-yellow) 0 24px, var(--dotful-red) 24px 48px);
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero { border-radius: 0; }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-window-symbol-art { border-radius: 0; }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-window-titlebar {
+  height: 34px;
+  border: 0;
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: var(--dotful-blue);
+  text-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-window-symbol { color: var(--dotful-cream); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-window-symbol-art { border-color: var(--dotful-cream); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-art .album-hero-blur { opacity: .92; filter: blur(50px) saturate(1.6) brightness(.42); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-art .album-hero-sharp { opacity: .96; filter: contrast(1.2) saturate(1.3) brightness(1); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-shade {
+  background: linear-gradient(180deg, rgba(23,19,15,.10), rgba(23,19,15,.48) 48%, rgba(23,19,15,.94));
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-window[data-hero-size="resize"] .album-hero-shade {
+  background: linear-gradient(180deg, rgba(23,19,15,0) 42%, rgba(23,19,15,.72) 76%, rgba(23,19,15,.96));
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-inner {
+  padding: clamp(80px, 9vw, 124px) clamp(24px, 5vw, 56px) clamp(56px, 7vw, 86px);
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-eyebrow {
+  position: relative;
+  z-index: 2;
+  border: 2px solid var(--dotful-red);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  letter-spacing: .18em;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero h1 {
+  color: var(--dotful-cream);
+  text-shadow: 0 8px 26px rgba(23,19,15,.94), 0 0 34px rgba(255,59,36,.62);
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-artist-line {
+  color: var(--dotful-yellow);
+  text-shadow: 0 2px 12px rgba(23,19,15,.92);
+}
+
+/* Quote and buttons: cream coupon card with loud sticker labels. */
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
+  position: relative;
+  margin: 0;
+  padding: clamp(30px, 5vw, 52px);
+  border: 3px solid var(--dotful-blue);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: none;
+  transform: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="quote"] .editorial-quote::before {
+  content: "FRESH DEAL";
+  position: absolute;
+  top: -16px; left: 16px;
+  padding: 6px 10px;
+  border: 2px solid var(--dotful-yellow);
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: var(--dotful-red);
+  font: 800 11px/1 var(--fsfm-font-utility);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transform: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="quote"] .editorial-quote::after {
+  content: "LIMITED TIME";
+  position: absolute;
+  right: 16px; bottom: -14px;
+  padding: 6px 10px;
+  border: 2px solid var(--dotful-red);
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: var(--dotful-blue);
+  font: 800 11px/1 var(--fsfm-font-utility);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transform: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="quote"] .editorial-quote cite { color: var(--dotful-red); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen {
+  border: 2px dashed var(--dotful-blue);
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: #17130f;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="divider"] .content-divider {
+  height: 0;
+  border: 0;
+  border-top: 2px dashed var(--dotful-blue);
+  background: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad .component-button.button-text {
+  min-height: 48px;
+  margin: 12px auto 0;
+  padding: 12px 22px;
+  border: 3px solid var(--dotful-red);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-yellow);
+  box-shadow: none;
+  text-decoration: none;
+  font-weight: 800;
+  transform: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad .component-button.button-text::before { content: none; }
+body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="link-button"]::after { content: none; }
+
+/* Player: dark artwork screens with cream coupon controls underneath. */
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-window {
+  border: 2px solid var(--dotful-blue);
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: linear-gradient(145deg, #0b2a33, #17130f);
+  box-shadow: 0 0 34px rgba(0,169,224,.16);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-titlebar {
+  min-height: 35px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: var(--dotful-red);
+  text-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-titlebar small { color: var(--dotful-yellow); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-inner { padding: clamp(22px, 3.6vw, 38px); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-main-grid { gap: 20px; }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual {
+  min-height: 265px;
+  padding: 20px;
+  border: 1px solid rgba(0,169,224,.55);
+  border-radius: 0;
+  background: linear-gradient(180deg, #0b2a33, #17130f);
+  box-shadow: inset 0 0 36px rgba(0,169,224,.10);
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual::after {
+  content: "STAFF PICK";
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  padding: 5px 8px;
+  border: 2px solid var(--dotful-red);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-yellow);
+  box-shadow: none;
+  font: 800 10px/1 var(--fsfm-font-utility);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transform: rotate(2deg);
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-artwork { opacity: .58; filter: none; }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual-shade {
+  background: linear-gradient(180deg, rgba(23,19,15,.14), rgba(23,19,15,.30) 36%, rgba(23,19,15,.92));
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-screen-label,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-track-count,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual h2,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual p {
+  color: var(--dotful-cream);
+  text-shadow: 0 2px 10px rgba(23,19,15,.9);
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-track-count { color: rgba(255,244,207,.78); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen {
+  min-height: 265px;
+  padding: clamp(26px, 4vw, 44px);
+  border: 1px solid rgba(0,169,224,.55);
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: radial-gradient(ellipse at 50% 42%, #0b3a49, #17130f 58%, #0a0806);
+  box-shadow: inset 0 0 52px rgba(0,169,224,.14), 0 0 30px rgba(255,59,36,.12);
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen::before,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen::after {
+  width: 38px;
+  height: 38px;
+  border-radius: 0;
+  filter: none;
+  opacity: 1;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen::before {
+  top: 8px;
+  left: 8px;
+  border-top: 3px solid var(--dotful-yellow);
+  border-left: 3px solid var(--dotful-yellow);
+  background: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen::after {
+  right: 8px;
+  bottom: 8px;
+  border-right: 3px solid var(--dotful-red);
+  border-bottom: 3px solid var(--dotful-red);
+  background: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen-heading { color: var(--dotful-red); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line { color: var(--dotful-cream); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line.previous,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line.next { color: rgba(255,244,207,.52); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line.current {
+  color: var(--dotful-yellow);
+  text-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line.current.line-enter { animation: none; }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-note { color: var(--dotful-blue); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-note.instrumental {
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: rgba(0,169,224,.86);
+  box-shadow: none;
+  animation: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-transport {
+  margin-top: 20px;
+  padding: 16px;
+  border: 3px solid var(--dotful-red);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .timeline time { color: rgba(23,19,15,.76); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .timeline input[type="range"] { accent-color: var(--dotful-red); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .transport-button {
+  border: 2px solid var(--dotful-blue);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .transport-button.primary {
+  border-color: var(--dotful-red);
+  color: var(--dotful-cream);
+  background: var(--dotful-red);
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .transport-button:hover,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .transport-button:focus-visible {
+  border-color: var(--dotful-yellow);
+  filter: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-status { color: rgba(23,19,15,.72); }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-list { gap: 10px; margin-top: 16px; }
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-link {
+  padding: 11px 13px;
+  border: 1px solid rgba(0,169,224,.48);
+  border-radius: 0;
+  color: var(--dotful-cream);
+  background: #0b2a33;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-link:hover,
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-link:focus-visible {
+  border-color: var(--dotful-red);
+  color: var(--dotful-cream);
+  background: #0f3d4b;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-link[aria-pressed="true"] {
+  border-color: var(--dotful-green);
+  color: var(--dotful-ink);
+  background: var(--dotful-green);
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-number { color: var(--dotful-yellow); }
+body[data-chrome-paint="dotful-block"] .player-listen {
+  padding: 14px;
+  border: 3px solid var(--dotful-blue);
+  border-radius: 0;
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"] .player-listen-label { color: var(--dotful-red); }
+
+/* Blocky, fully opaque scrollbar: cream rail, blue thumb, green edge. The
+   document scrollbar lives on <html>, where body tokens are not inherited, so
+   root paint is written literally and the night skin overrides it below. */
+html:has(body[data-chrome-paint="dotful-block"]) {
+  scrollbar-width: auto;
+  scrollbar-color: #00a9e0 #fff4cf;
+}
+html:has(body[data-chrome-paint="dotful-block"]) body,
+html:has(body[data-chrome-paint="dotful-block"]) *,
+body[data-chrome-paint="dotful-block"],
+body[data-chrome-paint="dotful-block"] * {
+  scrollbar-width: auto;
+  scrollbar-color: var(--dotful-blue) var(--dotful-cream);
+}
+html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar,
+html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar,
+body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar { width: 12px; height: 12px; }
+html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-track,
+html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-track,
+body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-track {
+  border: 0;
+  border-radius: 0;
+  background: #fff4cf;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-thumb,
+html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-thumb,
+body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 0;
+  background: #00a9e0;
+  box-shadow: inset -3px 0 0 #2fd15c;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-thumb:hover,
+html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-thumb:hover,
+body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-thumb:hover {
+  background: var(--dotful-red);
+  box-shadow: inset -3px 0 0 var(--dotful-yellow);
+}
+html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-thumb:active,
+html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-thumb:active,
+body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-thumb:active { background: var(--dotful-green); }
+html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-corner,
+html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-corner,
+body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-corner { background: #fff4cf; }
+
+/* 🍎 easter egg: price stickers and the carrots coupon sign. */
+body[data-chrome-paint="dotful-block"] .dotful-egg { position: fixed; inset: 0; z-index: 900; overflow: hidden; pointer-events: none; }
+body[data-chrome-paint="dotful-block"] .dotful-egg__rain { position: absolute; inset: 0; }
+body[data-chrome-paint="dotful-block"] .dotful-price {
+  position: absolute; top: -14vh; left: var(--x, 10vw); padding: 7px 10px;
+  border: 2px solid var(--dotful-red); border-radius: 0; color: var(--dotful-ink);
+  background: var(--dotful-cream); box-shadow: 0 0 12px rgba(0,169,224,.34);
+  font: 800 11px/1 var(--fsfm-font-utility); letter-spacing: .04em; white-space: nowrap;
+  opacity: 0; animation: dotful-price-fall var(--dur, 1.8s) linear var(--delay, 0s) both;
+}
+body[data-chrome-paint="dotful-block"] .dotful-price:nth-child(3n) { background: var(--dotful-yellow); box-shadow: 0 0 12px rgba(47,209,92,.34); }
+body[data-chrome-paint="dotful-block"] .dotful-price:nth-child(3n+1) { background: var(--dotful-green); box-shadow: 0 0 12px rgba(0,169,224,.34); }
+@keyframes dotful-price-fall { 0% { opacity: 0; transform: translate3d(0,-6vh,0) rotate(var(--r, 0deg)); } 12% { opacity: 1; } 100% { opacity: 1; transform: translate3d(var(--drift, 0vw),112vh,0) rotate(calc(var(--r, 0deg) + 220deg)); } }
+body[data-chrome-paint="dotful-block"] .dotful-shelf-sign {
+  position: absolute; left: 50%; top: 48%; width: min(86vw, 620px); padding: 24px 26px 28px;
+  border: 3px solid var(--dotful-red); border-radius: 0; color: var(--dotful-ink);
+  background: var(--dotful-cream); box-shadow: 0 0 34px rgba(0,169,224,.36);
+  opacity: 0; animation: dotful-sign-drop .9s cubic-bezier(.2,1.5,.35,1) .55s both;
+}
+.dotful-shelf-sign__file {
+  display: inline-block; padding: 5px 9px; border: 2px solid var(--dotful-red);
+  color: var(--dotful-cream); background: var(--dotful-blue);
+  font: 800 12px/1.2 var(--fsfm-font-utility); letter-spacing: .08em; text-transform: uppercase;
+}
+.dotful-shelf-sign__old {
+  display: block; margin-top: 14px; color: var(--dotful-red);
+  font: 800 clamp(1rem,3vw,1.6rem)/1 var(--fsfm-font-heading);
+  text-decoration: line-through; text-decoration-color: var(--dotful-red); text-decoration-thickness: 3px;
+}
+.dotful-shelf-sign__now {
+  display: block; margin-top: 8px; color: var(--dotful-green);
+  font: 900 clamp(2rem,7vw,4.6rem)/.95 var(--fsfm-font-heading);
+  text-shadow: none;
+}
+.dotful-shelf-sign__stamp {
+  display: inline-block; margin-top: 14px; padding: 7px 13px; border: 3px solid var(--dotful-red);
+  color: var(--dotful-cream); background: var(--dotful-red);
+  font: 900 1.1rem/1 var(--fsfm-font-heading); transform: none;
+}
+@keyframes dotful-sign-drop {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(1.8); }
+  55% { opacity: 1; transform: translate(-50%,-50%) scale(.97); }
+  76% { transform: translate(-50%,-50%) scale(1.02); }
+  100% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+}
+body[data-chrome-paint="dotful-block"] .dotful-egg.is-leaving { animation: dotful-egg-out .35s ease-in both; }
+@keyframes dotful-egg-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  body[data-chrome-paint="dotful-block"] .dotful-egg__rain { display: none; }
+  body[data-chrome-paint="dotful-block"] .dotful-shelf-sign { animation: dotful-sign-reduced 1.2s steps(1,end) both; }
+  body[data-chrome-paint="dotful-block"] .dotful-egg.is-leaving { animation: none; }
+}
+@keyframes dotful-sign-reduced { 0%, 90% { opacity: 1; transform: translate(-50%,-50%); } 100% { opacity: 0; transform: translate(-50%,-50%); } }
+
+/* ---------- DOTFUL DAY/NIGHT BLOCK SKINS ----------
+   The hero stays artwork-first in both skins. Every other built-in block gets
+   a day set and a night set. Switching only changes body attributes, so the
+   album audio element is never rebuilt or reloaded.
+   [Jesse + OpenCode, 2026-11-26] */
+body[data-page-slug="dotful"][data-dotful-time="day"] {
+  --dotful-panel: var(--dotful-cream);
+  --dotful-panel-ink: var(--dotful-ink);
+  --dotful-panel-muted: rgba(23,19,15,.72);
+  --dotful-panel-edge: var(--dotful-blue);
+  --dotful-scroll-rail: var(--dotful-cream);
+  --dotful-scroll-thumb: var(--dotful-blue);
+  --dotful-scroll-tip: var(--dotful-green);
+}
+body[data-page-slug="dotful"][data-dotful-time="night"] {
+  --dotful-panel: #0b1e27;
+  --dotful-panel-ink: var(--dotful-cream);
+  --dotful-panel-muted: rgba(255,244,207,.66);
+  --dotful-panel-edge: rgba(0,169,224,.72);
+  --dotful-scroll-rail: #04161d;
+  --dotful-scroll-thumb: var(--dotful-blue);
+  --dotful-scroll-tip: var(--dotful-green);
+}
+
+/* The rest of the Dotful skin crossfades with the wallpaper. Small controls
+   still transition paint; large surfaces keep their day paint on the element
+   and fade an opacity layer instead, because opacity is compositor-friendly
+   and stays smooth when the private preview throttles main-thread paint.
+   Layout, DOM and audio stay untouched. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] {
+  --dotful-skin-transition: color 2s ease, background-color 2s ease, border-color 2s ease, box-shadow 2s ease;
+  --dotful-skin-surface-transition: color 2s ease, border-color 2s ease;
+  --dotful-skin-fade: opacity 2s ease;
+  --dotful-night-chrome: #0b1e27;
+  --dotful-night-surface: #0b2a33;
+  --dotful-player-sheen: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,212,0,.16) 62%, rgba(0,169,224,.20));
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
+  .global-header,
+  .site-menu > summary,
+  .site-menu-panel,
+  .global-footer,
+  .brand-link,
+  .site-menu-panel a,
+  .dotful-wallpaper-toggle,
+  .variant-dotful-ad[data-component="quote"] .editorial-quote,
+  .variant-dotful-ad[data-component="quote"] .editorial-quote cite,
+  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
+  .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label,
+  .variant-dotful-ad[data-component="divider"] .content-divider,
+  .variant-dotful-ad .component-button.button-text,
+  .variant-dotful-player .player-window,
+  .variant-dotful-player .player-titlebar,
+  .variant-dotful-player .player-transport,
+  .variant-dotful-player .player-listen,
+  .variant-dotful-player .transport-button,
+  .variant-dotful-player .player-status,
+  .variant-dotful-player .timeline time,
+  .variant-dotful-player .track-link,
+  .variant-dotful-player .player-listen-label
+) {
+  transition: var(--dotful-skin-transition);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"]) {
+    transition: none;
+  }
+  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] {
+    --dotful-skin-transition: none;
+    --dotful-skin-surface-transition: none;
+    --dotful-skin-fade: none;
+  }
+}
+
+/* Large skin surfaces keep their day paint on the element and fade a night
+   paint layer with opacity only. The layer is promoted and sits behind the
+   element's own content, so a slow main thread cannot make the whole card
+   step. The quote's two pseudo-elements already carry the FRESH DEAL and
+   LIMITED TIME stickers, so its layer lives on the paragraph instead. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
+  .site-menu > summary,
+  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
+  .variant-dotful-player .player-window,
+  .variant-dotful-player .player-transport,
+  .variant-dotful-player .player-listen,
+  .dotful-wallpaper-toggle
+),
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
+  position: relative;
+  isolation: isolate;
+}
+/* The header and menu panel already carry their own positioning: the album
+   header is fixed to the top, and the panel is absolutely anchored to the
+   menu. Only add a stacking context; never turn either back into in-flow. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-header,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-panel {
+  isolation: isolate;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
+  .global-header,
+  .site-menu > summary,
+  .site-menu-panel,
+  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
+  .variant-dotful-player .player-window,
+  .variant-dotful-player .player-transport,
+  .variant-dotful-player .player-listen,
+  .dotful-wallpaper-toggle
+)::before,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  border-radius: inherit;
+  background: var(--dotful-night-chrome);
+  box-shadow: inset 0 1px 0 rgba(255,244,207,.08), 0 0 24px rgba(0,169,224,.14);
+  pointer-events: none;
+  transition: var(--dotful-skin-fade);
+  will-change: opacity;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p::before {
+  background: var(--dotful-night-surface);
+  box-shadow: inset 0 1px 0 rgba(255,244,207,.08), 0 0 28px rgba(0,169,224,.16);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen::before {
+  background: var(--dotful-night-surface);
+  box-shadow: inset 0 1px 0 rgba(255,244,207,.08), 0 0 22px rgba(0,169,224,.14);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-window::before {
+  background-color: var(--dotful-night-surface);
+  background-image: var(--dotful-player-sheen);
+  box-shadow: inset 0 1px 0 rgba(255,244,207,.07);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-transport::before,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-listen::before {
+  background: var(--dotful-night-surface);
+  box-shadow: inset 0 1px 0 rgba(255,244,207,.08);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-toggle::before {
+  background: var(--dotful-night-surface);
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-toggle[aria-pressed="true"]::before {
+  background: transparent;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] :is(
+  .global-header,
+  .site-menu > summary,
+  .site-menu-panel,
+  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
+  .variant-dotful-player .player-window,
+  .variant-dotful-player .player-transport,
+  .variant-dotful-player .player-listen,
+  .dotful-wallpaper-toggle
+)::before,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p::before {
+  opacity: 1;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
+  .global-header,
+  .site-menu > summary,
+  .site-menu-panel,
+  .global-footer,
+  .variant-dotful-ad[data-component="quote"] .editorial-quote,
+  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
+  .variant-dotful-player .player-window,
+  .variant-dotful-player .player-transport,
+  .variant-dotful-player .player-listen,
+  .dotful-wallpaper-toggle
+) {
+  transition: var(--dotful-skin-surface-transition);
+}
+
+/* Day chrome: paper counters, blue rules, soft paper highlights. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .global-header,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu > summary,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu-panel {
+  color: var(--dotful-panel-ink);
+  background: var(--dotful-cream);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
+}
+/* The footer is ink on open wallpaper, not another empty cream card. Only
+   its text color fades with the skin. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .global-footer {
+  color: var(--dotful-panel-ink);
+  background: transparent;
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .brand-link { color: var(--dotful-ink); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu-panel a {
+  border-left-color: var(--dotful-blue);
+  color: var(--dotful-panel-ink);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu-panel a:hover,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu-panel a[aria-current="page"] {
+  color: var(--dotful-ink);
+  background: var(--dotful-yellow);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .dotful-wallpaper-toggle {
+  border-color: var(--dotful-red);
+  color: var(--dotful-ink);
+  background: var(--dotful-yellow);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .dotful-wallpaper-toggle[aria-pressed="true"] {
+  border-color: var(--dotful-cream);
+  color: var(--dotful-cream);
+  background: var(--dotful-blue);
+}
+
+/* Day quote, Spotify fallback, divider and link button. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
+  color: var(--dotful-panel-ink);
+  background: var(--dotful-cream);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="quote"] .editorial-quote cite { color: var(--dotful-red); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen {
+  border-color: var(--dotful-blue);
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label { color: var(--dotful-red); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="divider"] .content-divider { border-top-color: var(--dotful-blue); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad .component-button.button-text {
+  border-color: var(--dotful-red);
+  color: var(--dotful-ink);
+  background: var(--dotful-yellow);
+}
+
+/* Day player: cream counter and titlebar, dark poster screens, opaque controls. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-window {
+  border-color: var(--dotful-blue);
+  color: var(--dotful-ink);
+  background-color: var(--dotful-cream);
+  background-image: var(--dotful-player-sheen);
+  box-shadow: 0 0 26px rgba(0,169,224,.16), inset 0 1px 0 rgba(255,255,255,.72);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-titlebar {
+  color: var(--dotful-cream);
+  background: var(--dotful-blue);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-transport,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-listen {
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .transport-button {
+  color: var(--dotful-ink);
+  background: var(--dotful-cream);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .transport-button.primary {
+  color: var(--dotful-cream);
+  background: var(--dotful-red);
+}
+
+/* Night chrome: deep window paint, blue hairlines and soft interior glow. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .global-header,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu > summary,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu-panel {
+  color: var(--dotful-panel-ink);
+  background: var(--dotful-cream);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .global-footer {
+  color: var(--dotful-panel-ink);
+  background: transparent;
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .brand-link { color: var(--dotful-cream); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu-panel a {
+  border-left-color: var(--dotful-yellow);
+  color: var(--dotful-panel-ink);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu-panel a:hover,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu-panel a[aria-current="page"] {
+  color: var(--dotful-cream);
+  background: var(--dotful-red);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-toggle {
+  border-color: var(--dotful-blue);
+  color: var(--dotful-cream);
+  background: var(--dotful-yellow);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-toggle[aria-pressed="true"] {
+  border-color: var(--dotful-yellow);
+  color: var(--dotful-cream);
+  background: var(--dotful-blue);
+}
+
+/* Night quote, Spotify fallback, divider and link button. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
+  color: var(--dotful-panel-ink);
+  background: var(--dotful-cream);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote cite { color: var(--dotful-yellow); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen {
+  border-color: var(--dotful-blue);
+  color: var(--dotful-cream);
+  background: var(--dotful-cream);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label { color: var(--dotful-yellow); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="divider"] .content-divider { border-top-color: var(--dotful-yellow); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad .component-button.button-text {
+  border-color: var(--dotful-yellow);
+  color: var(--dotful-cream);
+  background: var(--dotful-blue);
+  box-shadow: 0 0 20px rgba(0,169,224,.24);
+}
+
+/* Night player: the same opaque player, now entirely on the night palette. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-window {
+  border-color: var(--dotful-blue);
+  color: var(--dotful-cream);
+  background-color: var(--dotful-cream);
+  background-image: var(--dotful-player-sheen);
+  box-shadow: 0 0 26px rgba(0,169,224,.16), inset 0 1px 0 rgba(255,255,255,.72);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-titlebar {
+  color: var(--dotful-cream);
+  background: var(--dotful-red);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-transport,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-listen {
+  border-color: var(--dotful-blue);
+  color: var(--dotful-cream);
+  background: var(--dotful-cream);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .timeline time,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-status { color: var(--dotful-panel-muted); }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .transport-button {
+  border-color: var(--dotful-blue);
+  color: var(--dotful-cream);
+  background: #0b2a33;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .transport-button.primary {
+  border-color: var(--dotful-yellow);
+  color: var(--dotful-ink);
+  background: var(--dotful-yellow);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link {
+  border-color: rgba(0,169,224,.58);
+  color: var(--dotful-cream);
+  background: #071218;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link:hover,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link:focus-visible { background: #0b2a33; }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-listen-label { color: var(--dotful-yellow); }
+
+/* The scrollbar rail follows the skin; the thumb stays fully rectangular. */
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"]) {
+  scrollbar-width: auto;
+  scrollbar-color: #00a9e0 #fff4cf;
+  transition: scrollbar-color 2s ease;
+}
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"]) {
+  scrollbar-width: auto;
+  scrollbar-color: #00a9e0 #04161d;
+  transition: scrollbar-color 2s ease;
+}
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"]) body,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"],
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] * { scrollbar-width: auto; scrollbar-color: var(--dotful-scroll-thumb) var(--dotful-scroll-rail); }
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"]) body,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"],
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] * { scrollbar-width: auto; scrollbar-color: var(--dotful-scroll-thumb) var(--dotful-scroll-rail); }
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"])::-webkit-scrollbar-track { background: #fff4cf; }
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"])::-webkit-scrollbar-track { background: #04161d; }
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"])::-webkit-scrollbar-thumb,
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"])::-webkit-scrollbar-thumb { background: #00a9e0; box-shadow: inset -3px 0 0 #2fd15c; }
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"]) body::-webkit-scrollbar-track,
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"]) body::-webkit-scrollbar-track,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] ::-webkit-scrollbar-track,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] ::-webkit-scrollbar-track {
+  border-radius: 0;
+  background: var(--dotful-scroll-rail);
+}
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"]) body::-webkit-scrollbar-thumb,
+html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"]) body::-webkit-scrollbar-thumb,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] ::-webkit-scrollbar-thumb,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] ::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 0;
+  background: var(--dotful-scroll-thumb);
+  box-shadow: inset -3px 0 0 var(--dotful-scroll-tip);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---------- DOTFUL LOCAL-TIME WALLPAPERS ----------
+   Dotful only. 08:00-19:59 is a sunny desktop poster; 20:00-07:59 is a
+   desolate window with rare lightning. The day art is the permanent base.
+   The night art is a covering layer that fades in/out over two seconds when
+   the client swaps data-dotful-time; a second pseudo-element is the bolt.
+   [Jesse + OpenCode, 2026-11-26] */
+body[data-page-slug="dotful"] .site-wallpaper {
+  background-color: var(--dotful-cream);
+  background-image:
+    radial-gradient(circle at center, rgba(0,169,224,.24) 1.4px, transparent 2px),
+    radial-gradient(circle at 78% 18%, rgba(255,212,0,.98) 0 6.5%, rgba(255,212,0,.42) 7% 10%, transparent 10.5%),
+    repeating-conic-gradient(from 4deg at 78% 18%, rgba(255,244,207,.66) 0deg 3deg, transparent 3deg 14deg),
+    linear-gradient(118deg, transparent 0 18%, rgba(255,244,207,.42) 19% 21%, transparent 22% 40%, rgba(255,244,207,.28) 41% 42%, transparent 43%),
+    linear-gradient(145deg, #fff4cf, #ffd400 46%, #00a9e0) !important;
+  /* The wallpaper renderer writes inline `background-size: cover`, so the
+     Dotful dot grid has to win at the same level as the image layers. */
+  background-size: 18px 18px, auto, auto, auto, auto !important;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0 !important;
+  opacity: 1;
+}
+body[data-page-slug="dotful"] .site-wallpaper::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background-color: #04161d;
+  background-image:
+    radial-gradient(circle at 77% 23%, rgba(255,244,207,.58) 0 2.2%, rgba(0,169,224,.24) 5%, transparent 14%),
+    radial-gradient(ellipse at 22% 84%, rgba(255,244,207,.10), transparent 18%),
+    linear-gradient(90deg, transparent 0 14%, #04161d 14% 17%, rgba(255,244,207,.22) 17% 18%, transparent 18% 46%, #04161d 46% 49%, rgba(255,244,207,.18) 49% 50%, transparent 50% 81%, #04161d 81% 84%, rgba(255,244,207,.20) 84% 85%, transparent 85%),
+    linear-gradient(0deg, #04161d 0 5%, rgba(255,244,207,.20) 5% 6%, transparent 6% 63%, #04161d 63% 66%, rgba(255,244,207,.16) 66% 67%, transparent 67%),
+    repeating-linear-gradient(101deg, rgba(255,244,207,.12) 0 1px, transparent 1px 38px),
+    linear-gradient(180deg, rgba(0,169,224,.10), transparent 54%),
+    linear-gradient(180deg, #04161d 0 18%, #072733 54%, #0a1c22);
+  transition: opacity 2s ease;
+}
+body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::before {
+  opacity: 1;
+  animation: dotful-night-flow 26s ease-in-out infinite alternate;
+}
+@keyframes dotful-night-flow {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 12px 6px, -8px 5px, 16px -10px, -12px 4px, 8px -6px, 6px 8px, 18px -12px; }
+}
+body[data-page-slug="dotful"] .site-wallpaper::after {
+  content: ""; position: absolute; inset: -2% 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgba(255,244,207,.96), rgba(0,169,224,.54) 46%, transparent 92%);
+  clip-path: polygon(47% 0, 58% 0, 51% 33%, 65% 33%, 38% 100%, 44% 56%, 32% 56%);
+  transition: opacity 2s ease;
+}
+body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::after {
+  opacity: .12;
+  animation: dotful-lightning 22s linear 2s infinite;
+}
+@keyframes dotful-lightning {
+  0%, 60.8%, 65.2%, 100% { opacity: .12; }
+  61% { opacity: .82; }
+  61.8% { opacity: .18; }
+  62.6% { opacity: .66; }
+  63.4% { opacity: .12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page-slug="dotful"] .site-wallpaper::before,
+  body[data-page-slug="dotful"] .site-wallpaper::after { transition: none; animation: none; }
+  body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::after { opacity: .12; }
+}
+
+/* Beat-synced night lighting. The same clipped bolt layer is reused: ambient
+   lightning runs while nothing is playing, and each selected beat restarts a
+   bright cream/blue strike that holds, flickers once, then trails out. No
+   colored glow or wallpaper filter. */
+body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-sync .site-wallpaper::after {
+  animation: none;
+  opacity: .12;
+}
+body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on .site-wallpaper::after {
+  animation: dotful-beat-lightning .62s linear both;
+}
+@keyframes dotful-beat-lightning {
+  0% { opacity: .12; }
+  8%, 22% { opacity: 1; }
+  36% { opacity: .3; }
+  48% { opacity: .55; }
+  100% { opacity: .12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on .site-wallpaper::after { animation: none; opacity: .12; }
+}

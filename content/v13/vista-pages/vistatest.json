@@ -50,7 +50,8 @@
   "publishing": {
     "published": false,
     "showInNavigation": false,
-    "navigationLabel": "vistatest"
+    "navigationLabel": "vistatest",
+    "retired": true
   },
   "appearance": {
     "wallpaper": {
@@ -73,11 +74,21 @@
       "respectReducedMotion": true
     },
     "parts": {
-      "siteHeader": { "enabled": true },
-      "siteMenu": { "enabled": true },
-      "pageFooter": { "enabled": true },
-      "pageIntro": { "enabled": true },
-      "wallpaperLayer": { "enabled": true }
+      "siteHeader": {
+        "enabled": true
+      },
+      "siteMenu": {
+        "enabled": true
+      },
+      "pageFooter": {
+        "enabled": true
+      },
+      "pageIntro": {
+        "enabled": true
+      },
+      "wallpaperLayer": {
+        "enabled": true
+      }
     }
   },
   "seo": {

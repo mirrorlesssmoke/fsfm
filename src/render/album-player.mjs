@@ -10,6 +10,14 @@ function publicLyricsPath(value, route = '/') {
   return path.posix.relative(routeDir, `/${encoded}`) || encoded;
 }
 
+function beatLightFor(track) {
+  const bpm = Number(track?.bpm);
+  const rawBeats = Array.isArray(track?.flashBeats) ? track.flashBeats : [];
+  const beats = [...new Set(rawBeats.map((value) => Number(value)))].filter((beat) => Number.isInteger(beat) && beat >= 1 && beat <= 4).sort((a, b) => a - b);
+  if (!Number.isInteger(bpm) || bpm < 40 || bpm > 240 || !beats.length) return null;
+  return { bpm, beats };
+}
+
 export function renderAlbumPlayer(page) {
   const player = page?.templateData?.player || {};
   const album = page?.templateData?.album || {};
@@ -17,12 +25,14 @@ export function renderAlbumPlayer(page) {
   const safeTracks = tracks.map((track) => {
     const audio = track.audioUrl || track.audioFile || '';
     const audioUrl = safeUrl(audio, { allowRelative: true, requireHttps: /^https:/i.test(audio) });
+    const beat = beatLightFor(track);
     return {
       id: String(track.id || ''),
       title: editableText(track.title, ''),
       src: audioUrl || '',
       lyrics: publicLyricsPath(track.lyricsFile, page.identity?.route),
-      instrumental: Boolean(track.instrumental)
+      instrumental: Boolean(track.instrumental),
+      ...(beat ? { bpm: beat.bpm, flashBeats: beat.beats } : {})
     };
   });
   const firstTrack = safeTracks[0];

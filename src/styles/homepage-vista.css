@@ -393,7 +393,7 @@ box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 0 0 1px #eefbff99;
 
 }
 
-.bio-text { font-size: 13px; color: #111; max-width: 54ch; margin: 0 auto; text-align: center; line-height: 1.7; }
+.bio-text { font-family: var(--fsfm-font-body); font-size: 13px; color: #111; max-width: 54ch; margin: 0 auto; text-align: center; line-height: 1.7; }
 .bio-text p { margin: 0; }
 
 .spotify-embed iframe {

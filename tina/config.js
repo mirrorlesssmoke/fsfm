@@ -44,6 +44,20 @@ const trackFields = [
   textField('audioFile', 'Repository audio path', 'Use a path such as /media/audio/track-name.ogg when the file is stored in FSFM.'),
   textField('lyricsFile', 'Lyrics file', 'Repository-relative path to the synchronized .lrc file.'),
   { type: 'boolean', name: 'instrumental', label: 'Instrumental' },
+  {
+    type: 'number',
+    name: 'bpm',
+    label: 'Night-light BPM',
+    description: 'Per-song beat rate for Dotful night lighting. Set this together with Flash on beats.',
+  },
+  {
+    type: 'string',
+    name: 'flashBeats',
+    label: 'Flash on beats (1-4)',
+    list: true,
+    options: ['1', '2', '3', '4'],
+    description: 'Choose one or more beats in the bar. Dotful night lighting flashes on those beats while this song plays.',
+  },
 ];
 
 const fileActions = {
@@ -190,7 +204,9 @@ const appearanceFields = (template) => [
         options: [
           'template-default',
           'album-amber',
+          'early-bird-satellite',
           'dotful-newsprint',
+          'dotful-produce',
           'vista-violet-haze',
           'vista-aqua-glass',
           'vista-solar-flare',

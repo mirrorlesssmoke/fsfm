@@ -16,7 +16,7 @@ test('Vista and Editorial collections create files from the URL slug', () => {
 test('Presentation styles are chosen from the supported renderer variants', () => {
   const presentation = config.slice(config.indexOf('  sectionPresentation:'), config.indexOf('  sectionGroup:'));
   assert.match(presentation, /type: select/);
-  for (const variant of ['vista-window','vista-desktop','editorial','amber-editorial','amber-player','plain']) {
+  for (const variant of ['vista-window','vista-desktop','editorial','amber-editorial','amber-player','early-bird-orbit','early-bird-player','dotful-ad','dotful-player','plain']) {
     assert.match(presentation, new RegExp(`- ${variant}`));
   }
 });

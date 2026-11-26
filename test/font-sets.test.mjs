@@ -63,6 +63,12 @@ test('the stylesheet maps each font set to heading, subheading, body, quote and 
   assert.match(css, /\.album-eyebrow \{[^}]*font-family: var\(--fsfm-font-utility\)/);
 });
 
+test('the homepage bio window uses the Vista body font, not the quote serif', () => {
+  const homepageCss = read('src/styles/homepage-vista.css');
+  assert.match(homepageCss, /\.bio-text \{[^}]*font-family: var\(--fsfm-font-body\)/);
+  assert.match(homepageCss, /\.bio-window-body \.bio-text \{/);
+});
+
 test('unknown font-set IDs are rejected instead of silently changing typography', () => {
   const broken = JSON.parse(JSON.stringify(album));
   broken.appearance.fontSet = 'not-a-font-set';

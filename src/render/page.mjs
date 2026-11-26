@@ -1,5 +1,6 @@
 import { escapeHtml, safeCanonical, safeImageUrl, safeJsonForHtml, safeRoute, safeUrl } from './html.mjs';
 import { fontSetForPage } from '../core/font-sets.mjs';
+import { HEADER_PAINTS } from '../core/parts.mjs';
 import { renderComponentList } from './components.mjs';
 import { renderAtmosphere } from './effects.mjs';
 import { renderInnerPageChrome } from './shell.mjs';
@@ -121,6 +122,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   const atmosphere = renderAtmosphere(page);
   if (atmosphere.scripts.includes('album-atmosphere.js')) scriptsToLoad.add('album-atmosphere.js');
   if (page.template === 'vista-window') scriptsToLoad.add('vista-windows.js');
+  if (!homepageMode && page.identity?.slug === 'dotful') scriptsToLoad.add('dotful-pass.js');
   if (homepageMode) {
     for (const name of scripts) scriptsToLoad.add(name.endsWith('.js') ? name : `${name}.js`);
   }
@@ -138,6 +140,9 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   // The homepage keeps its byte-for-byte body opening and its own Vista CSS.
   const fontSet = homepageMode ? null : fontSetForPage(page);
   const fontSetAttr = fontSet ? ` data-font-set="${escapeHtml(fontSet)}"` : '';
+  const requestedPaint = page?.appearance?.parts?.siteHeader?.content?.paint;
+  const chromePaint = !homepageMode && HEADER_PAINTS.includes(requestedPaint) && requestedPaint !== 'default' ? requestedPaint : '';
+  const chromePaintAttr = chromePaint ? ` data-chrome-paint="${escapeHtml(chromePaint)}"` : '';
   const fontLinks = homepageMode
     ? '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">'
     : fontSet === 'early-bird'
@@ -169,7 +174,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   ${homepageHead}
   <script type="application/ld+json">${safeJsonForHtml(ld)}</script>
 </head>
-<body class="template-${escapeHtml(template)}" data-template="${escapeHtml(template)}"${pageSlugAttr}${fontSetAttr} data-background-effects="${backgroundEffects}" data-page-transition="${pageTransition}" data-respect-reduced-motion="${respectReducedMotion}"${atmosphereModeAttr}>
+<body class="template-${escapeHtml(template)}" data-template="${escapeHtml(template)}"${pageSlugAttr}${fontSetAttr}${chromePaintAttr} data-background-effects="${backgroundEffects}" data-page-transition="${pageTransition}" data-respect-reduced-motion="${respectReducedMotion}"${atmosphereModeAttr}>
   ${wallpaper}
   ${albumAtmosphere}
   ${siteChrome}

@@ -13,7 +13,8 @@
       "title": "The Early Bird....",
       "artistLine": "by Fake Space Fog Machine",
       "eyebrow": "08/21/2026",
-      "artwork": "/media/images/cover.png"
+      "artwork": "/media/images/cover.png",
+      "heroSize": "default"
     },
     "player": {
       "windowTitle": "FSFM Media Player",
@@ -157,16 +158,18 @@
       "siteHeader": {
         "enabled": true,
         "content": {
-          "icon": "🌅",
+          "icon": "🛰️",
           "soundPlayer": {
             "enabled": true,
-            "mode": "music",
+            "mode": "sound-effect",
             "musicUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
             "musicLoop": true,
             "bpm": 82,
-            "effectUrls": [],
+            "effectUrls": [
+              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/is%20this%20really%20what%20you%20wanted.wav"
+            ],
             "shuffle": false,
-            "repeatBehavior": "cut"
+            "repeatBehavior": "overlap"
           }
         }
       },

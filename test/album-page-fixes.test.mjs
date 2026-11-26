@@ -16,8 +16,8 @@ const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
 function otherAlbum() {
   const copy = JSON.parse(JSON.stringify(album));
   copy.identity.name = 'Deals On The Food Ü Love';
-  copy.identity.slug = 'deals-on-the-food-u-love';
-  copy.identity.route = '/albums/deals-on-the-food-u-love/';
+  copy.identity.slug = 'dotful';
+  copy.identity.route = '/albums/dotful/';
   return copy;
 }
 
@@ -25,7 +25,7 @@ test('the dawn flash is keyed to Early Bird identity, not the album template', (
   const earlyHtml = renderPage(album, { site, pages: [album], wallpapers });
   const otherHtml = renderPage(otherAlbum(), { site, pages: [otherAlbum()], wallpapers });
   assert.match(earlyHtml, /data-page-slug="the-early-bird"/);
-  assert.match(otherHtml, /data-page-slug="deals-on-the-food-u-love"/);
+  assert.match(otherHtml, /data-page-slug="dotful"/);
   assert.match(client, /getAttribute\('data-page-slug'\) === 'the-early-bird'/);
   assert.doesNotMatch(client, /classList\.contains\('template-album'\)/);
   assert.match(css, /body\[data-page-slug="the-early-bird"\] \.dawn-flash/);

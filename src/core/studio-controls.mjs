@@ -10,6 +10,7 @@ import {
   CHROME_PARTS,
   EFFECTS,
   GROUP_LAYOUTS,
+  HEADER_PAINTS,
   PAGE_PARTS,
   PART_CATEGORIES,
   PRESENTATION_BACKGROUNDS,
@@ -60,7 +61,8 @@ export function partCatalogue() {
       presentationVariants: [...PRESENTATION_VARIANTS],
       presentationPaddings: [...PRESENTATION_PADDINGS],
       presentationBackgrounds: [...PRESENTATION_BACKGROUNDS],
-      groupLayouts: [...GROUP_LAYOUTS]
+      groupLayouts: [...GROUP_LAYOUTS],
+      headerPaints: [...HEADER_PAINTS]
     },
     fontSets: Object.fromEntries(Object.entries(FONT_SETS).map(([id, set]) => [id, {
       id,

@@ -76,7 +76,7 @@ test('template allowances derive from the parts and are unchanged', () => {
 });
 
 test('shared variant and layout vocabularies replace the old local copies', () => {
-  assert.deepEqual([...PRESENTATION_VARIANTS], ['vista-window','vista-desktop','editorial','amber-editorial','amber-player','plain','']);
+  assert.deepEqual([...PRESENTATION_VARIANTS], ['vista-window','vista-desktop','editorial','amber-editorial','amber-player','early-bird-orbit','early-bird-player','dotful-ad','dotful-player','plain','']);
   assert.deepEqual([...GROUP_LAYOUTS], ['grid','stack','columns']);
 });
 

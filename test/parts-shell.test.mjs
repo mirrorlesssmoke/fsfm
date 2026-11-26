@@ -13,7 +13,20 @@ const site = readJson('content/v13/site.json');
 const wallpapers = readJson('content/v13/wallpapers.json');
 const album = readJson('content/v13/albums/the-early-bird.json');
 const vista = readJson('content/v13/vista-pages/vistatest.json');
-const editorial = readJson('content/v13/editorial-pages/new-editorial-page.json');
+const editorialStarter = readJson('content/v13/page-starters/editorial.json');
+// In-memory editorial shell fixture. The retired content/v13/editorial-pages
+// draft is intentionally absent and is no longer part of the test suite.
+const editorial = (() => {
+  const page = structuredClone(editorialStarter);
+  page.identity = { name: 'Shell Test Editorial', slug: 'shell-test-editorial', route: '/pages/shell-test-editorial/', order: 20 };
+  page.publishing = { published: true, showInNavigation: true, navigationLabel: 'Shell Test Editorial' };
+  page.seo = { title: 'Shell Test Editorial | FSFM', description: 'A test page', canonical: 'https://fsfm.port82.net/pages/shell-test-editorial/', socialImage: '/media/images/cover.png', allowIndexing: true };
+  page.sections = [
+    { id: 'hero', type: 'hero', enabled: true, presentation: {}, content: { eyebrow: 'FAKE SPACE FOG MACHINE', title: 'Shell Test Editorial', subtitle: 'A shell coverage page.' } },
+    { id: 'statement', type: 'artist-statement', enabled: true, presentation: {}, content: { body: 'Editorial shell coverage.' } }
+  ];
+  return page;
+})();
 const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
 const pages = [album, vista, editorial];
 

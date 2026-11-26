@@ -2,12 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { COMPONENTS } from '../components/registry.mjs';
 import { TEMPLATES } from '../templates/registry.mjs';
-import { EFFECTS, PAGE_PARTS, PRESENTATION_VARIANTS as SHARED_VARIANTS, GROUP_LAYOUTS as SHARED_LAYOUTS, PRESENTATION_PADDINGS as SHARED_PADDINGS, PRESENTATION_BACKGROUNDS as SHARED_BACKGROUNDS } from './parts.mjs';
+import { EFFECTS, HEADER_PAINTS, PAGE_PARTS, PRESENTATION_VARIANTS as SHARED_VARIANTS, GROUP_LAYOUTS as SHARED_LAYOUTS, PRESENTATION_PADDINGS as SHARED_PADDINGS, PRESENTATION_BACKGROUNDS as SHARED_BACKGROUNDS } from './parts.mjs';
 import { isFontSet } from './font-sets.mjs';
 import { routeForPage } from './page-routes.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PRESET_IDS = new Set(['vista-violet-haze','vista-aqua-glass','vista-solar-flare','vista-rose-bloom','aurora','album-amber','dotful-newsprint']);
+const PRESET_IDS = new Set(['vista-violet-haze','vista-aqua-glass','vista-solar-flare','vista-rose-bloom','aurora','album-amber','early-bird-satellite','dotful-newsprint','dotful-produce']);
 const PRESENTATION_VARIANTS = new Set(SHARED_VARIANTS);
 const PRESENTATION_PADDINGS = new Set(SHARED_PADDINGS);
 const PRESENTATION_BACKGROUNDS = new Set(SHARED_BACKGROUNDS);
@@ -45,6 +45,8 @@ export function validatePage(page, options = {}) {
     if (!isRecord(appearance) || !isRecord(appearance.wallpaper)) issue(problems, where, 'appearance.wallpaper is required');
     else {
       if (appearance.fontSet !== undefined && !isFontSet(appearance.fontSet)) issue(problems, where, `unknown font set "${appearance.fontSet}"`);
+      const headerPaint = appearance?.parts?.siteHeader?.content?.paint;
+      if (headerPaint !== undefined && !HEADER_PAINTS.includes(headerPaint)) issue(problems, where, `unknown header paint "${headerPaint}"`);
       const wallpaper = appearance.wallpaper;
       if (!['preset','custom','cycle','template-default'].includes(wallpaper.mode)) issue(problems, where, 'wallpaper.mode must be preset, custom, cycle or template-default');
       if (wallpaper.mode === 'preset' && !PRESET_IDS.has(wallpaper.preset)) issue(problems, where, `unknown wallpaper preset "${wallpaper.preset}"`);
@@ -172,6 +174,14 @@ export function validatePage(page, options = {}) {
             if (!track.lyricsFile || path.isAbsolute(track.lyricsFile) || track.lyricsFile.split(/[\/]/).includes('..')) issue(problems, trackWhere, 'lyricsFile must be a safe repository-relative path');
             else if (options.root && !fs.existsSync(path.join(options.root, track.lyricsFile))) issue(problems, trackWhere, `lyrics file does not exist: ${track.lyricsFile}`);
             if (typeof track.instrumental !== 'boolean') issue(problems, trackWhere, 'instrumental flag must be boolean');
+            const hasBpm = track.bpm !== undefined && track.bpm !== null && track.bpm !== '';
+            const hasFlashBeats = Array.isArray(track.flashBeats) && track.flashBeats.length > 0;
+            if (hasBpm !== hasFlashBeats) issue(problems, trackWhere, 'bpm and flashBeats must be set together for beat-synced lighting');
+            if (hasBpm && (!Number.isInteger(Number(track.bpm)) || Number(track.bpm) < 40 || Number(track.bpm) > 240)) issue(problems, trackWhere, 'bpm must be a whole number from 40 to 240');
+            if (hasFlashBeats) {
+              if (track.flashBeats.some((beat) => !Number.isInteger(Number(beat)) || Number(beat) < 1 || Number(beat) > 4)) issue(problems, trackWhere, 'flashBeats may only contain beats 1, 2, 3 or 4');
+              else if (new Set(track.flashBeats.map(Number)).size !== track.flashBeats.length) issue(problems, trackWhere, 'flashBeats must not repeat a beat');
+            }
           });
         }
       }

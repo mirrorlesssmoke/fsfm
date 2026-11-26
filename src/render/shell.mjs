@@ -24,8 +24,22 @@ function siteNavigation(site, pages, currentPage) {
   return `<details class="site-menu"><summary aria-label="Open page menu"><span class="menu-glyph" aria-hidden="true">☰</span><span>Pages</span></summary><nav class="site-menu-panel" aria-label="Site pages">${links || '<span class="site-menu-empty">No published pages yet.</span>'}</nav></details>`;
 }
 
+function headerPaintClass(page) {
+  const paint = page?.appearance?.parts?.siteHeader?.content?.paint;
+  if (!paint || paint === 'default') return '';
+  const token = String(paint).replace(/[^a-z0-9-]/g, '');
+  return token ? ` header-paint-${token}` : '';
+}
+
+// A quiet price-sticker-style control for Dotful only. It reads like another
+// header mark; the client swaps the glyph and paint when it is pressed.
+function dotfulWallpaperToggle(page) {
+  if (page?.identity?.slug !== 'dotful') return '';
+  return '<button class="dotful-wallpaper-toggle" type="button" data-dotful-toggle aria-pressed="false" aria-label="Change wallpaper. Current wallpaper: sunny poster." title="Wallpaper"><span aria-hidden="true">✦</span></button>';
+}
+
 function renderGlobalHeader(site, nav, page) {
-  return `<header class="global-header"><div class="brand-title">${renderHeaderSoundControl(page, { partName: 'siteHeader', extraClass: 'brand-mark' })}<a class="brand-link" href="/" aria-label="${escapeHtml(site.siteName)} home"><span>${escapeHtml(site.siteName)}</span></a></div>${nav}</header>`;
+  return `<header class="global-header${headerPaintClass(page)}"><div class="brand-title">${renderHeaderSoundControl(page, { partName: 'siteHeader', extraClass: 'brand-mark' })}<a class="brand-link" href="/" aria-label="${escapeHtml(site.siteName)} home"><span>${escapeHtml(site.siteName)}</span></a>${dotfulWallpaperToggle(page)}</div>${nav}</header>`;
 }
 
 function renderFooter(site, page) {

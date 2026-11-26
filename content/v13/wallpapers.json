@@ -102,6 +102,35 @@
         "caramel": "#bd8b4e",
         "cream": "#fef5de"
       }
+    },
+    {
+      "id": "early-bird-satellite",
+      "name": "Early Bird Satellite",
+      "family": "album",
+      "colour": "violet",
+      "kind": "css-preset",
+      "palette": {
+        "ink": "#020104",
+        "night": "#0b060a",
+        "earth": "#22160d",
+        "star": "#fef5de",
+        "flash": "#a78bfa"
+      }
+    },
+    {
+      "id": "dotful-produce",
+      "name": "Dotful Produce",
+      "family": "album",
+      "colour": "multi",
+      "kind": "css-preset",
+      "palette": {
+        "cream": "#fff4cf",
+        "red": "#ff3b24",
+        "blue": "#00a9e0",
+        "green": "#2fd15c",
+        "yellow": "#ffd400",
+        "ink": "#17130f"
+      }
     }
   ],
   "customImage": {

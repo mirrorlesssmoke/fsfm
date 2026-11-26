@@ -15,8 +15,13 @@ export const FIELD_TYPES = Object.freeze([
 ]);
 
 export const PRESENTATION_VARIANTS = Object.freeze([
-  'vista-window', 'vista-desktop', 'editorial', 'amber-editorial', 'amber-player', 'plain', ''
+  'vista-window', 'vista-desktop', 'editorial', 'amber-editorial', 'amber-player',
+  'early-bird-orbit', 'early-bird-player', 'dotful-ad', 'dotful-player', 'plain', ''
 ]);
+
+/** Paint choices for the existing site-header shell part. These repaint the
+ *  same header framework; they are not separate header architectures. */
+export const HEADER_PAINTS = Object.freeze(['default', 'early-bird-glow', 'dotful-block']);
 
 export const PRESENTATION_PADDINGS = Object.freeze(['default', 'compact', 'roomy']);
 export const PRESENTATION_BACKGROUNDS = Object.freeze(['default', 'soft', 'glass', 'dark']);
@@ -230,7 +235,10 @@ export const CHROME_PART_NAMES = Object.freeze(Object.keys(CHROME_PARTS));
 /** Inner-page shell pieces are parts too: every template gets the same
  *  composability the homepage desktop now has. */
 const SHELL_SOURCE = {
-  siteHeader: ['Site header', 'The global brand header, header icon, page menu and sound switch at the top of album, Vista and Editorial pages.', ['album', 'vista-window', 'editorial'], headerContentFields()],
+  siteHeader: ['Site header', 'The global brand header, header icon, page menu and sound switch at the top of album, Vista and Editorial pages.', ['album', 'vista-window', 'editorial'], [
+    ...headerContentFields(),
+    select('paint', 'Header paint', HEADER_PAINTS, { description: 'Early Bird Glow and Dotful Block repaint this same header. Default keeps the page template paint.' })
+  ]],
   siteMenu: ['Site menu', 'The published-pages menu in the header.', ['album', 'vista-window', 'editorial']],
   pageFooter: ['Page footer', 'The global footer with site text and social profiles.', ['album', 'vista-window', 'editorial']],
   pageIntro: ['Page intro', 'The fallback title block when a page has no hero or album header.', ['album', 'vista-window', 'editorial']],

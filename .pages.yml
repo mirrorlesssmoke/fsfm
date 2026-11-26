@@ -815,6 +815,10 @@ components:
         - editorial
         - amber-editorial
         - amber-player
+        - early-bird-orbit
+        - early-bird-player
+        - dotful-ad
+        - dotful-player
         - plain
     - name: windowTitle
       label: Window / section title
