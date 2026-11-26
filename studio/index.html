@@ -757,19 +757,9 @@ h1{color:#faf4ff;text-shadow:0 0 20px #ca8dff2b}
 }
 .section-card::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;background:linear-gradient(180deg,transparent,var(--crt-green),transparent);opacity:.34}
 .section-card:hover{border-color:#5b3979;box-shadow:inset 0 1px #ffffff0c,0 12px 30px #000000b,0 0 18px #8800ff13;transform:translateY(-1px)}
-.section-card>summary{min-height:62px;padding:12px 12px 12px 16px}
+.section-card>summary{min-height:62px;padding:12px}
 .section-card>summary:hover{background:#160d1d}
 .section-card[open]>summary{background:linear-gradient(100deg,#1a1023,#0d0811);border-bottom-color:#352344}
-.section-card.dragging{opacity:.58;transform:scale(.99);border-color:var(--crt-cyan);box-shadow:0 0 0 1px var(--crt-cyan),0 0 34px #c27dff55}
-.section-card.drop-before{box-shadow:0 -3px 0 var(--crt-green),0 -10px 22px #8800ff26,0 8px 22px #0000008}
-.section-card.drop-after{box-shadow:0 3px 0 var(--crt-green),0 10px 22px #8800ff26,0 8px 22px #0000008}
-.section-card.drop-before::after,.section-card.drop-after::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--crt-green);box-shadow:0 0 12px var(--crt-green)}
-.section-card.drop-before::after{top:-3px}
-.section-card.drop-after::after{bottom:-3px}
-.section-card[draggable="true"]>summary{cursor:grab}
-.section-card[draggable="true"].dragging>summary{cursor:grabbing}
-.section-grip{flex:none;width:18px;color:#805f9c;font-size:13px;cursor:grab;text-shadow:0 0 10px #8800ff66}
-.section-card.dragging .section-grip{cursor:grabbing;color:var(--crt-cyan)}
 .section-glyph{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid #4a2d64;border-radius:8px;background:linear-gradient(145deg,#1e102a,#0c0711);color:var(--crt-green);font-size:14px;box-shadow:inset 0 1px #ffffff0a,0 0 12px #8800ff1f}
 .section-title{color:#f8efff;letter-spacing:.04em}
 .section-meta{color:#9176a9}
@@ -840,8 +830,6 @@ body.advanced-mode .advanced-drawer>summary{background:linear-gradient(90deg,#24
 body.advanced-mode .advanced-drawer>summary::before{color:var(--crt-amber)}
 .editor-body>.advanced-drawer:last-child{margin-top:2px}
 .section-card[data-section-index]{scroll-margin-top:70px}
-.section-grip[draggable="true"]:hover{color:var(--crt-cyan);text-shadow:0 0 14px var(--crt-cyan)}
-.section-grip[draggable="true"]:active{cursor:grabbing}
 @media(prefers-reduced-motion:reduce){.section-card,.panel,.advanced-drawer>summary{transition:none}}
 
 /* Workflow fit: the editor is the one scroll container; the preview is the last card.
@@ -1004,7 +992,7 @@ import { getPagePublicationState, setPagePublished } from './page-state.mjs';
 const $=(s,r)=> (r||document).querySelector(s);
 const $$=(s,r)=> Array.from((r||document).querySelectorAll(s));
 const api='/__fsfm/api';
-const S={items:[],catalog:null,wallpaperPresets:[],key:null,resource:null,record:null,revision:null,dirty:false,dirtyKeys:new Set(),lastChangeAt:0,saving:false,deploying:false,publishStatus:null,route:'/',toastTimer:null,pageSearch:'',autosaveTimer:null,autosaveMs:30000,autosaveConflict:false,viewMode:'simple',dragSection:null,dragTargetIndex:null,dragAfter:false,pageTool:null,retireKey:null};
+const S={items:[],catalog:null,wallpaperPresets:[],key:null,resource:null,record:null,revision:null,dirty:false,dirtyKeys:new Set(),lastChangeAt:0,saving:false,deploying:false,publishStatus:null,route:'/',toastTimer:null,pageSearch:'',autosaveTimer:null,autosaveMs:30000,autosaveConflict:false,viewMode:'simple',pageTool:null,retireKey:null};
 try{S.viewMode=localStorage.getItem('fsfm_studio_view_mode')==='advanced'?'advanced':'simple';}catch(error){S.viewMode='simple';}
 const body=$('#editorBody');
 const previewWheelDocs=new WeakSet();
@@ -1020,7 +1008,8 @@ const ALBUM_HERO_FIELDS=Object.freeze([
   {name:'title',label:'Hero title',type:'string'},
   {name:'artistLine',label:'Artist line',type:'string'},
   {name:'eyebrow',label:'Date / eyebrow',type:'string'},
-  {name:'artwork',label:'Cover artwork',type:'image'}
+  {name:'artwork',label:'Cover artwork',type:'image'},
+  {name:'heroSize',label:'Hero size',type:'string'}
 ]);
 function componentLabel(type){
   if(type==='album-header')return 'Hero / album header';
@@ -1435,6 +1424,7 @@ function fieldOptions(path){
   const spec=(sound?.fields||[]).find(item=>item.name===name);
   if(spec?.options)return spec.options.map(value=>[value,name==='mode'&&value==='sound-effect'?'Sound effect':human(value)]);
  }
+ if(clean==='templateData.album.heroSize')return [['default','Default · rectangle'],['resize','Resize · full artwork']];
  if(clean.endsWith('.content.style')){
   const match=clean.match(/^sections\.(\d+)\.content\.style$/);
   const type=match?S.record?.sections?.[Number(match[1])]?.type:'';
@@ -1511,37 +1501,6 @@ function pageAdvancedFields(){
   appearancePanel()+
  '<section class="panel"><div class="panel-head"><span class="panel-title">Search &amp; social preview</span><span class="panel-note">SEO</span></div>'+valueEditor(r.seo||{},'seo','SEO')+'</section>';
 }
-function clearSectionDropHints(){
-  $$('.section-card').forEach(card=>card.classList.remove('drop-before','drop-after'));
-  S.dragTargetIndex=null;S.dragAfter=false;
-}
-function clearSectionDrag(){
-  $$('.section-card').forEach(card=>card.classList.remove('dragging','drop-before','drop-after'));
-  S.dragSection=null;S.dragTargetIndex=null;S.dragAfter=false;
-}
-function sectionDropTarget(list,clientY){
-  const cards=$$('.section-card',list);
-  if(!cards.length)return null;
-  for(let index=0;index<cards.length;index+=1){
-    const rect=cards[index].getBoundingClientRect();
-    if(clientY<rect.top+rect.height/2)return {index,after:false};
-  }
-  return {index:cards.length-1,after:true};
-}
-function moveDraggedSection(targetIndex,after){
-  const from=S.dragSection,sections=S.record?.sections;
-  if(from==null||!Array.isArray(sections)||from<0||from>=sections.length||targetIndex<0||targetIndex>=sections.length){clearSectionDrag();return;}
-  if(from===targetIndex&&!after){clearSectionDrag();return;}
-  const [section]=sections.splice(from,1);
-  let insert=targetIndex;
-  if(from<targetIndex)insert-=1;
-  if(after)insert+=1;
-  insert=Math.max(0,Math.min(sections.length,insert));
-  sections.splice(insert,0,section);
-  clearSectionDrag();
-  dirty();
-  renderEditor();
-}
 function renderSections(){
  const sections=S.record.sections||[];
  const blocks=sections.map((section,index)=>{
@@ -1549,11 +1508,16 @@ function renderSections(){
    const move='<button class="mini" data-move-section="'+index+'" data-dir="-1" '+(index===0?'disabled':'')+'>↑</button><button class="mini" data-move-section="'+index+'" data-dir="1" '+(index===sections.length-1?'disabled':'')+'>↓</button>';
    const remove=required?'<button class="mini" disabled title="Required component">×</button>':'<button class="mini" data-remove-section="'+index+'" title="Remove block">×</button>';
    const duplicate='<button class="mini" data-duplicate-section="'+index+'" title="Duplicate block">⧉</button>';
-   return '<details class="section-card" draggable="true"'+(index===0?' open':'')+' data-section-index="'+index+'"><summary><span class="section-grip" data-section-grip="'+index+'" title="Drag to reorder">⠿</span><span class="section-glyph">'+componentGlyph(section.type)+'</span><span class="section-title">'+esc(componentLabel(section.type))+'</span><span class="section-pill">'+esc(section.type)+'</span><span class="section-meta">'+(section.enabled?'Enabled':'Disabled')+'</span><div class="section-actions">'+move+duplicate+remove+'</div></summary></details>';
+   return '<details class="section-card"'+(index===0?' open':'')+' data-section-index="'+index+'"><summary><span class="section-glyph">'+componentGlyph(section.type)+'</span><span class="section-title">'+esc(componentLabel(section.type))+'</span><span class="section-pill">'+esc(section.type)+'</span><span class="section-meta">'+(section.enabled?'Enabled':'Disabled')+'</span><div class="section-actions">'+move+duplicate+remove+'</div></summary></details>';
  }).join('');
- const allowed=(templateMeta().allowedComponentTypes||[]).filter(type=>componentCount(type)<maxComponents(type));
+ // The homepage hero is a chrome part, not a stored section. Show it in the
+ // active list so it matches album pages, but keep it out of the add dropdown.
+ const homeHeroPart=S.record?.appearance?.parts?.desktopHero;
+ const homeHeroEnabled=homeHeroPart===undefined||(homeHeroPart!==false&&homeHeroPart.enabled!==false);
+ const homeHeroCard=S.record?.template==='homepage'?'<details class="section-card" data-hero-part-card><summary><span class="section-glyph">'+componentGlyph('hero')+'</span><span class="section-title">Hero</span><span class="section-pill">desktopHero</span><span class="section-meta">'+(homeHeroEnabled?'Enabled':'Disabled')+'</span><span class="section-meta">PAGE PART</span></summary></details>':'';
+ const allowed=(templateMeta().allowedComponentTypes||[]).filter(type=>type!=='hero'&&componentCount(type)<maxComponents(type));
  const options=allowed.map(type=>'<option value="'+esc(type)+'">'+esc(componentLabel(type))+'</option>').join('');
- return '<section class="panel" data-section-list><div class="panel-head"><span class="panel-title">Page building blocks</span><span class="panel-note">'+sections.length+' BLOCKS · ORDERED</span></div><p class="panel-desc">Drag <strong>⠿</strong> or any block row to reorder. A green line shows where it will land; the ↑/↓ buttons work too. These are the real FSFM building blocks for this page.</p>'+(blocks||'<div class="helper">No building blocks yet. Add one below to start this page.</div>')+(options?'<div class="add-component"><select id="newComponentType"><option value="">Choose a building block…</option>'+options+'</select><button class="btn primary" id="addComponentButton">＋ Add block</button></div>':'<div class="helper">All available blocks are already added or are reserved for this page type.</div>')+'</section>';
+ return '<section class="panel"><div class="panel-head"><span class="panel-title">Page building blocks</span><span class="panel-note">'+(sections.length+(homeHeroCard?1:0))+' BLOCKS · ORDERED</span></div><p class="panel-desc">Use the ↑/↓ buttons to reorder blocks, then edit each block’s content below. These are the real FSFM building blocks for this page.</p>'+homeHeroCard+(blocks||'<div class="helper">No building blocks yet. Add one below to start this page.</div>')+(options?'<div class="add-component"><select id="newComponentType"><option value="">Choose a building block…</option>'+options+'</select><button class="btn primary" id="addComponentButton">＋ Add block</button></div>':'<div class="helper">All available blocks are already added or are reserved for this page type.</div>')+'</section>';
 }
 function renderSectionContent(){
  const sections=S.record.sections||[];
@@ -1986,42 +1950,7 @@ function bindEvents(){
    if(move){moveSection(Number(move.dataset.moveSection),Number(move.dataset.dir));return;}
    if(event.target.closest('#addComponentButton')){addComponent();return;}
  });
- body.addEventListener('dragstart',event=>{
-    const card=event.target.closest('.section-card');
-    if(!card)return;
-    S.dragSection=Number(card.dataset.sectionIndex);
-    if(event.dataTransfer){event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(S.dragSection));}
-    card.classList.add('dragging');
-  });
-  body.addEventListener('dragover',event=>{
-    if(S.dragSection==null)return;
-    const list=event.target.closest('[data-section-list]');
-    if(!list)return;
-    event.preventDefault();
-    const target=sectionDropTarget(list,event.clientY);
-    if(!target)return;
-    clearSectionDropHints();
-    S.dragTargetIndex=target.index;S.dragAfter=target.after;
-    const cards=$$('.section-card',list),card=cards[target.index];
-    if(card)card.classList.add(target.after?'drop-after':'drop-before');
-    if(event.dataTransfer)event.dataTransfer.dropEffect='move';
-  });
-  body.addEventListener('dragleave',event=>{
-    if(S.dragSection==null)return;
-    const list=event.target.closest('[data-section-list]');
-    if(list&&(!event.relatedTarget||!event.relatedTarget.closest||!event.relatedTarget.closest('[data-section-list]')))clearSectionDropHints();
-  });
-  body.addEventListener('drop',event=>{
-    if(S.dragSection==null)return;
-    const list=event.target.closest('[data-section-list]');
-    if(!list)return;
-    event.preventDefault();
-    const target=sectionDropTarget(list,event.clientY)||{index:S.dragTargetIndex,after:S.dragAfter};
-    if(target.index==null)return;
-    moveDraggedSection(target.index,target.after);
-  });
-  body.addEventListener('dragend',clearSectionDrag);
-  $('#pageSearch').addEventListener('input',event=>{S.pageSearch=event.target.value;renderPageList();});
+ $('#pageSearch').addEventListener('input',event=>{S.pageSearch=event.target.value;renderPageList();});
  $('#pageList').addEventListener('click',async event=>{
    const item=event.target.closest('[data-key]');if(!item||item.dataset.key===S.key)return;
    if(S.dirty&&!confirm('Discard unsaved changes and open another page?'))return;

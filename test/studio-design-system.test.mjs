@@ -45,6 +45,6 @@ test('the editor owns scrolling at every width and the header cannot overflow si
 });
 
 test('block editors use progressive disclosure rather than expanding every block at once', () => {
-  assert.match(studio, /class="section-card" draggable="true"\x27\+\(index===0\?\x27 open\x27:\x27\x27\)/);
+  assert.match(studio, /class="section-card"\x27\+\(index===0\?\x27 open\x27:\x27\x27\)/);
   assert.ok(studio.includes("const openAttr=depth<=(options.openDepth??0)?' open':'';"));
 });

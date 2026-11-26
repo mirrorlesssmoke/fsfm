@@ -298,6 +298,14 @@ body[data-page-slug="the-early-bird"] .dawn-flash { position: fixed; inset: 0; z
 .album-eyebrow { display: inline-flex; align-items: center; margin: 0 0 16px; padding: 4px 14px; border: 1px solid rgba(254,245,222,.4); border-radius: 3px; color: #fef5de; background: rgba(254,245,222,.15); backdrop-filter: blur(10px); font-size: 11px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
 .album-hero h1 { margin: 0; color: #fef5de; font-family: 'Segoe UI',Tahoma,Arial,sans-serif; font-size: clamp(3rem,12vw,6.2rem); font-weight: 800; line-height: 1.02; letter-spacing: -.02em; text-shadow: 0 10px 30px rgba(10,8,6,.9),0 0 40px rgba(189,139,78,.45); overflow-wrap: anywhere; }
 .album-artist-line { margin: 16px 0 0; color: #fef5de; font-size: 17px; font-weight: 700; letter-spacing: .08em; }
+/* Resize mode lets the cover set the hero height instead of cropping it into
+   the default rectangle. The text stays pinned to the bottom of the artwork. */
+.album-hero-window[data-hero-size="resize"] .album-hero { min-height: 0; display: block; }
+.album-hero-window[data-hero-size="resize"] .album-hero-art { position: relative; inset: auto; }
+.album-hero-window[data-hero-size="resize"] .album-hero-art img { position: static; display: block; width: 100%; height: auto; object-fit: contain; }
+.album-hero-window[data-hero-size="resize"] .album-hero-art .album-hero-blur { display: none; }
+.album-hero-window[data-hero-size="resize"] .album-hero-shade { background: linear-gradient(180deg,rgba(10,8,6,0) 42%,rgba(10,8,6,.72) 76%,rgba(10,8,6,.96)); }
+.album-hero-window[data-hero-size="resize"] .album-hero-inner { position: absolute; left: 0; right: 0; bottom: 0; }
 .template-album [data-component="artist-statement"], .template-album [data-component="album-header"], .template-album [data-component="album-player"], .template-album [data-component="spotify-embed"] { border: 0; overflow: visible; background: transparent; box-shadow: none; }
 .template-album [data-component="artist-statement"] .component-body { padding: 0; }
 .intro-quote { width: 100%; min-width: 0; padding: clamp(18px,3.4vw,34px); border: 1px solid rgba(254,245,222,.28); background: linear-gradient(142deg,rgba(34,22,13,.94),rgba(10,8,6,.92) 72%,rgba(34,22,13,.88)); box-shadow: 0 18px 54px rgba(10,8,6,.48),inset 0 1px 0 rgba(254,245,222,.12),inset 0 0 34px rgba(34,22,13,.25); }

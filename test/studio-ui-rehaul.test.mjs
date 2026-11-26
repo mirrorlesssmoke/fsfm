@@ -42,23 +42,12 @@ test('quick wallpaper chips write the same fields as the full wallpaper editor',
   assert.match(studio, /dirty\(\);\s*renderEditor\(\);/);
 });
 
-test('section cards reorder through whole-row drag with a visible insertion line', () => {
-  for (const token of [
-    'class="section-card" draggable="true"',
-    '<section class="panel" data-section-list>',
-    "body.addEventListener('dragstart',event=>{",
-    "body.addEventListener('dragover',event=>{",
-    "body.addEventListener('dragleave',event=>{",
-    "body.addEventListener('drop',event=>{",
-    "body.addEventListener('dragend',clearSectionDrag);",
-    'S.dragSection=Number(card.dataset.sectionIndex);',
-    'sectionDropTarget(list,event.clientY)',
-    "card.classList.add(target.after?'drop-after':'drop-before');",
-    'moveDraggedSection(target.index,target.after);'
-  ]) {
-    assert.ok(studio.includes(token), `Missing Studio drag wiring: ${token}`);
-  }
-  assert.match(studio, /\.section-card\.drop-before::after,\.section-card\.drop-after::after/);
-  assert.doesNotMatch(studio, /\.section-card\.dragging \*\{pointer-events:none\}/);
-  assert.match(studio, /clearSectionDrag\(\);\s*dirty\(\);\s*renderEditor\(\);/);
+test('section cards use arrow buttons and expose no drag indicator', () => {
+  assert.match(studio, /class="section-card"\x27\+\(index===0\?\x27 open\x27:\x27\x27\)/);
+  assert.ok(studio.includes("data-move-section=\"'+index+'\" data-dir=\"-1\""));
+  assert.ok(studio.includes("data-move-section=\"'+index+'\" data-dir=\"1\""));
+  assert.match(studio, /function moveSection\(/);
+  assert.doesNotMatch(studio, /⠿/);
+  assert.doesNotMatch(studio, /data-section-grip|sectionDropTarget|moveDraggedSection|clearSectionDrag|dragstart|dragover|dragleave|dragend/);
+  assert.doesNotMatch(studio, /\.section-card\.drop-before|\.section-card\.dragging|\.section-grip/);
 });

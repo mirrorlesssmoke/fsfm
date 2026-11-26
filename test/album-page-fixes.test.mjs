@@ -41,3 +41,14 @@ test('new album pages start with the site copyright footer', () => {
   const starter = readJson('content/v13/page-starters/album.json');
   assert.equal(starter.templateData.footerText, site.footerText);
 });
+
+test('album hero size defaults to the rectangle and can resize to the full artwork', () => {
+  const defaultHtml = renderPage(album, { site, pages: [album], wallpapers });
+  const resized = JSON.parse(JSON.stringify(album));
+  resized.templateData.album.heroSize = 'resize';
+  const resizeHtml = renderPage(resized, { site, pages: [resized], wallpapers });
+  assert.match(defaultHtml, /class="album-hero-window" data-hero-size="default"/);
+  assert.match(resizeHtml, /class="album-hero-window" data-hero-size="resize"/);
+  assert.match(css, /\.album-hero-window\[data-hero-size="resize"\] \.album-hero \{ min-height: 0; display: block/);
+  assert.match(css, /\[data-hero-size="resize"\] \.album-hero-art img \{[^}]*height: auto; object-fit: contain/);
+});

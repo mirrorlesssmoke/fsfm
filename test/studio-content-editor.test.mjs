@@ -127,6 +127,21 @@ test('the album hero block edits the template data the renderer shows', () => {
   assert.ok(studio.includes('Hero / album header'));
   assert.ok(studio.includes('data-add-hero'));
   assert.match(studio, /'album-header':\{source:'templateData\.album'\}/);
+  assert.ok(studio.includes("{name:'heroSize',label:'Hero size',type:'string'}"));
+  assert.ok(studio.includes("clean==='templateData.album.heroSize'"));
+});
+
+test('hero stays out of the addable building-block dropdown', () => {
+  assert.match(studio, /\.filter\(type=>type!=='hero'&&componentCount\(type\)<maxComponents\(type\)\)/);
+  assert.ok(studio.includes('<option value="">Choose a building block'));
+  assert.ok(studio.includes('data-add-hero'));
+});
+
+test('homepage shows its hero page part as an active building block', () => {
+  assert.match(studio, /const homeHeroCard=S\.record\?\.template==='homepage'\?/);
+  assert.match(studio, /data-hero-part-card/);
+  assert.ok(studio.includes('componentGlyph(\'hero\')'));
+  assert.ok(studio.includes('desktopHero'));
 });
 
 test('the editor scrolls from the wheel and keyboard and keeps duplicate fields in sync', () => {
