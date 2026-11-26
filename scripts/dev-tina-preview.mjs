@@ -736,7 +736,7 @@ async function handleApi(request, response, pathname) {
         fs.renameSync(rollback, filePath);
         throw error;
       }
-      scheduleRebuild();
+      await rebuildPreviewForSave();
       sendJson(response, 200, {
         ok: true,
         file: 'lyrics/' + filename,
@@ -790,6 +790,7 @@ async function handleApi(request, response, pathname) {
         published: false,
         showInNavigation: body?.showInNavigation !== false,
       });
+      await rebuildPreviewForSave();
       sendJson(response, 201, created);
     } catch (error) {
       sendJson(response, error.statusCode || 422, { error: error.message || 'Could not create the page.' });
@@ -837,6 +838,7 @@ async function handleApi(request, response, pathname) {
           sourceKey: body.key,
         });
         const retired = await contentAdapter.retirePage({ key: body.key, record, revision: body.revision, name: typedName });
+        await rebuildPreviewForSave();
         sendJson(response, 200, { ...retired, record });
         return;
       }
@@ -857,6 +859,7 @@ async function handleApi(request, response, pathname) {
           sourceKey: body.key,
         });
         const renamed = await contentAdapter.renamePage({ key: body.key, record, revision: body.revision });
+        await rebuildPreviewForSave();
         sendJson(response, 200, { ...renamed, record });
         return;
       }
@@ -868,6 +871,7 @@ async function handleApi(request, response, pathname) {
         ignoreKeys: carcass ? [pageKeyForRecord(carcass)] : [],
       });
       const duplicated = await contentAdapter.duplicatePage({ key: body.key, record });
+      await rebuildPreviewForSave();
       sendJson(response, 201, { ...duplicated, record });
     } catch (error) {
       sendJson(response, error.statusCode || 422, { error: error.message || 'Could not change this page.' });
@@ -947,6 +951,7 @@ async function handleApi(request, response, pathname) {
         }
       }
       const saved = await writeContentFile(resource, currentRaw, record);
+      await rebuildPreviewForSave();
       sendJson(response, 200, { ...saved, record });
     } catch (error) {
       console.error('[FSFM Studio API]', error);
@@ -1056,7 +1061,7 @@ async function handleApi(request, response, pathname) {
       throw error;
     }
 
-    scheduleRebuild();
+    await rebuildPreviewForSave();
     sendJson(response, 200, {
       ok: true,
       revision: hashContent(nextRaw),
@@ -1139,35 +1144,45 @@ const server = http.createServer((request, response) => {
   sendFile(response, filePath, request.method);
 });
 
-let building = false;
 let rebuildPending = false;
 let buildTimer;
+let rebuildInFlight = null;
 
-async function rebuild() {
-  if (building) {
-    rebuildPending = true;
-    return;
-  }
-
-  building = true;
-  do {
-    rebuildPending = false;
-    try {
-      await buildPreview();
-      console.log('[FSFM preview] Rebuilt from the latest content files.');
-    } catch (error) {
-      console.error('[FSFM preview] Keeping the last successful preview:', error.message);
-    }
-  } while (rebuildPending);
-  building = false;
+function runRebuild() {
+  if (rebuildInFlight) return rebuildInFlight;
+  rebuildInFlight = (async () => {
+    do {
+      rebuildPending = false;
+      try {
+        await buildPreview();
+        console.log('[FSFM preview] Rebuilt from the latest content files.');
+      } catch (error) {
+        console.error('[FSFM preview] Keeping the last successful preview:', error.message);
+      }
+    } while (rebuildPending);
+  })().finally(() => {
+    rebuildInFlight = null;
+  });
+  return rebuildInFlight;
 }
 
 function scheduleRebuild() {
   clearTimeout(buildTimer);
   buildTimer = setTimeout(() => {
     rebuildPending = true;
-    void rebuild();
+    void runRebuild();
   }, 300);
+}
+
+/** Studio reloads its iframe as soon as a save response arrives. Rebuild first
+ *  so that iframe cannot load the previous content build. [Jesse + OpenCode, 2026-11-26] */
+async function rebuildPreviewForSave() {
+  clearTimeout(buildTimer);
+  // runRebuild() joins an in-flight build, and this flag makes it loop once
+  // more so the joined build can never be the pre-save version.
+  rebuildPending = true;
+  await runRebuild();
+  clearTimeout(buildTimer);
 }
 
 function startWatchingContent() {

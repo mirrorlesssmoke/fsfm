@@ -294,10 +294,11 @@ test('Sound effect mode exposes shuffle and repeat behavior with sanitized URLs'
 
 test('Album pages own their header icon and sound player instead of inheriting the homepage orb', () => {
   const album = readJson('content/v13/albums/the-early-bird.json');
+  const albumSound = album.appearance.parts.siteHeader.content.soundPlayer;
   const albumHtml = renderPage(album, { site, pages, wallpapers });
   assert.match(albumHtml, /class="global-header"/);
-  assert.match(albumHtml, /class="header-sound-icon" aria-hidden="true">🌅</);
-  assert.match(albumHtml, /id="fsfmHeaderSoundConfig">\{"enabled":true,"mode":"music","musicUrl":/);
+  assert.ok(albumHtml.includes(`class="header-sound-icon" aria-hidden="true">${album.appearance.parts.siteHeader.content.icon}</`), 'Album renders its own header icon.');
+  assert.ok(albumHtml.includes(`id="fsfmHeaderSoundConfig">{"enabled":true,"mode":"${albumSound.mode}"`), 'Album renders its own sound mode.');
   assert.match(albumHtml, /<script src="\/assets\/header-sound-player\.js" defer><\/script>/);
   assert.doesNotMatch(albumHtml, /data-header-sound aria-pressed="false"[^>]*class="[^"]*start-orb/);
 
