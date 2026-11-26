@@ -136,7 +136,13 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   const atmosphereModeAttr = homepageMode ? '' : ` data-atmosphere-mode="${escapeHtml(atmosphere.mode)}"`;
   const pageSlugAttr = homepageMode ? '' : ` data-page-slug="${escapeHtml(page.identity?.slug || '')}"`;
   // The homepage keeps its byte-for-byte body opening and its own Vista CSS.
-  const fontSetAttr = homepageMode ? '' : ` data-font-set="${escapeHtml(fontSetForPage(page))}"`;
+  const fontSet = homepageMode ? null : fontSetForPage(page);
+  const fontSetAttr = fontSet ? ` data-font-set="${escapeHtml(fontSet)}"` : '';
+  const fontLinks = homepageMode
+    ? '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">'
+    : fontSet === 'early-bird'
+      ? '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">'
+      : '';
   const siteChrome = homepageMode ? bodyHtml : `<div class="site-shell">${shell.header}<main id="main-content" class="page-main template-main-${escapeHtml(template)}">${shell.intro}${bodyHtml}</main>${shell.footer}</div>`;
   return `<!doctype html>
 <html lang="en">
@@ -159,7 +165,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   <meta name="twitter:description" content="${escapeHtml(desc)}">
   ${socialImage ? `<meta name="twitter:image" content="${escapeHtml(new URL(socialImage, baseUrl).href)}">` : ''}
   <link rel="stylesheet" href="${escapeHtml(assets)}/v13.css">
-  ${homepageMode ? `<link rel="stylesheet" href="${escapeHtml(assets)}/homepage-vista.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">` : ''}
+  ${homepageMode ? `<link rel="stylesheet" href="${escapeHtml(assets)}/homepage-vista.css">` : ''}${fontLinks}
   ${homepageHead}
   <script type="application/ld+json">${safeJsonForHtml(ld)}</script>
 </head>

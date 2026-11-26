@@ -27,11 +27,11 @@ body[data-font-set="vista"] {
   --fsfm-font-utility: "Roboto Mono", Consolas, monospace;
 }
 body[data-font-set="early-bird"] {
-  --fsfm-font-heading: "Courier New", Courier, monospace;
-  --fsfm-font-subheading: "Courier New", Courier, monospace;
-  --fsfm-font-body: "Courier New", Courier, monospace;
+  --fsfm-font-heading: "Roboto Mono", Consolas, monospace;
+  --fsfm-font-subheading: "Roboto Mono", Consolas, monospace;
+  --fsfm-font-body: "Roboto Mono", Consolas, monospace;
   --fsfm-font-quote: Georgia, "Times New Roman", serif;
-  --fsfm-font-utility: "Courier New", Courier, monospace;
+  --fsfm-font-utility: "Roboto Mono", Consolas, monospace;
 }
 body[data-font-set="dotful"] {
   --fsfm-font-heading: "Comic Sans MS", "Comic Sans", cursive;

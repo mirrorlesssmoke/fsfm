@@ -21,7 +21,7 @@ test('the three font sets keep their distinct Google Docs families', () => {
   assert.equal(DEFAULT_FONT_SET, 'vista');
   assert.match(FONT_SETS.vista.heading, /Segoe UI/);
   assert.match(FONT_SETS.vista.utility, /Roboto Mono/);
-  for (const role of ['heading', 'subheading', 'body', 'utility']) assert.match(FONT_SETS['early-bird'][role], /Courier New/);
+  for (const role of ['heading', 'subheading', 'body', 'utility']) assert.match(FONT_SETS['early-bird'][role], /Roboto Mono/);
   assert.match(FONT_SETS['early-bird'].quote, /Georgia/);
   for (const role of ['heading', 'subheading', 'body', 'quote', 'utility']) assert.match(FONT_SETS.dotful[role], /Comic Sans/);
   assert.equal(fontSetForPage(album), 'early-bird');
@@ -40,14 +40,17 @@ test('font sets are exposed to Studio and Tina as plain choices', () => {
 test('the renderer marks inner pages but leaves the homepage body unchanged', () => {
   const html = renderPage(album, { site, wallpapers });
   assert.match(html, /data-font-set="early-bird"/);
+  assert.match(html, /fonts\.googleapis\.com\/css2\?family=Roboto\+Mono/);
+  assert.doesNotMatch(html, /Roboto\+Serif/);
   const homepage = renderHomepage(readJson('content/v13/homepage.json'), { site, pages: [], wallpapers });
   assert.match(homepage, /<body class="template-homepage" data-template="homepage"/);
   assert.doesNotMatch(homepage, /data-font-set=/);
+  assert.doesNotMatch(homepage, /Roboto\+Serif/);
 });
 
 test('the stylesheet maps each font set to heading, subheading, body, quote and utility roles', () => {
   const css = read('src/styles/v13.css');
-  assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?"Courier New", Courier, monospace/);
+  assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?"Roboto Mono", Consolas, monospace/);
   assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?--fsfm-font-quote: Georgia, "Times New Roman", serif/);
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-family: var\(--fsfm-font-quote\)/);
   assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Comic Sans MS", "Comic Sans", cursive/);
