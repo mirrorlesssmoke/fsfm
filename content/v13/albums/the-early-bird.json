@@ -94,14 +94,14 @@
     },
     {
       "id": "album-statement",
-      "type": "artist-statement",
+      "type": "quote",
       "enabled": true,
       "presentation": {
         "variant": "amber-editorial",
         "windowTitle": ""
       },
       "content": {
-        "body": "\"...I can sometimes overlook the times where my mixing is just shitty because every now and then I listen to this bullshit and I LOVE it and that is MORE than enough for me. I’m sure this is the best thing I’ll have made in a very long time for that exact reason. Goodnight.\""
+        "text": "\"...I can sometimes overlook the times where my mixing is just shitty because every now and then I listen to this bullshit and I LOVE it and that is MORE than enough for me. I’m sure this is the best thing I’ll have made in a very long time for that exact reason. Goodnight.\""
       }
     },
     {

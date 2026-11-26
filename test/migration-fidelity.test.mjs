@@ -74,7 +74,9 @@ test('Album text, palette and public URL are preserved', () => {
   assert.equal(album.templateData.album.artistLine, site.album.artistLine);
   // Canonical album eyebrow includes the year; the legacy fixture was intentionally updated. [OpenCode, 2026-11-24]
   assert.equal(album.templateData.album.eyebrow, '08/21/2026');
-  assert.equal(album.sections.find(section => section.type === 'artist-statement').content.body, site.album.bio);
+  const albumQuote = album.sections.find(section => section.id === 'album-statement');
+  assert.equal(albumQuote.type, 'quote');
+  assert.equal(albumQuote.content.text, site.album.bio);
   assert.deepEqual(wallpapers.presets.find(preset => preset.id === 'album-amber').palette, {
     ink: '#0a0806', dark: '#22160d', earth: '#634123', caramel: '#bd8b4e', cream: '#fef5de'
   });

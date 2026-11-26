@@ -1,7 +1,8 @@
 import { escapeHtml, safeImageUrl, safeJsonForHtml } from './html.mjs';
 
 export const CSS_WALLPAPER_BACKGROUNDS = Object.freeze({
-  aurora: 'radial-gradient(ellipse at 18% 18%, rgba(53, 207, 174, .82), transparent 42%), radial-gradient(ellipse at 77% 23%, rgba(93, 123, 230, .74), transparent 44%), radial-gradient(ellipse at 50% 83%, rgba(25, 116, 139, .8), transparent 45%), linear-gradient(145deg, #06162d, #0b3046 52%, #171a45)'
+  aurora: 'radial-gradient(ellipse at 18% 18%, rgba(53, 207, 174, .82), transparent 42%), radial-gradient(ellipse at 77% 23%, rgba(93, 123, 230, .74), transparent 44%), radial-gradient(ellipse at 50% 83%, rgba(25, 116, 139, .8), transparent 45%), linear-gradient(145deg, #06162d, #0b3046 52%, #171a45)',
+  'dotful-newsprint': 'radial-gradient(ellipse at 18% 12%, rgba(255,236,193,.20), transparent 38%), radial-gradient(ellipse at 82% 78%, rgba(189,139,78,.24), transparent 45%), linear-gradient(140deg, #241a12, #3a2a1b 52%, #1c140e)'
 });
 
 export function wallpaperBackground(preset) {

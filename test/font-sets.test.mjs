@@ -21,10 +21,9 @@ test('the three font sets keep their distinct Google Docs families', () => {
   assert.equal(DEFAULT_FONT_SET, 'vista');
   assert.match(FONT_SETS.vista.heading, /Segoe UI/);
   assert.match(FONT_SETS.vista.utility, /Roboto Mono/);
-  for (const role of ['heading', 'subheading', 'body', 'quote', 'utility']) {
-    assert.match(FONT_SETS['early-bird'][role], /Courier New/);
-    assert.match(FONT_SETS.dotful[role], /Comic Sans/);
-  }
+  for (const role of ['heading', 'subheading', 'body', 'utility']) assert.match(FONT_SETS['early-bird'][role], /Courier New/);
+  assert.match(FONT_SETS['early-bird'].quote, /Georgia/);
+  for (const role of ['heading', 'subheading', 'body', 'quote', 'utility']) assert.match(FONT_SETS.dotful[role], /Comic Sans/);
   assert.equal(fontSetForPage(album), 'early-bird');
   assert.equal(fontSetForPage({ appearance: {} }), 'vista');
 });
@@ -49,6 +48,8 @@ test('the renderer marks inner pages but leaves the homepage body unchanged', ()
 test('the stylesheet maps each font set to heading, subheading, body, quote and utility roles', () => {
   const css = read('src/styles/v13.css');
   assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?"Courier New", Courier, monospace/);
+  assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?--fsfm-font-quote: Georgia, "Times New Roman", serif/);
+  assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-family: var\(--fsfm-font-quote\)/);
   assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Comic Sans MS", "Comic Sans", cursive/);
   assert.match(css, /\.album-hero h1 \{[^}]*font-family: var\(--fsfm-font-heading\)/);
   assert.match(css, /\.album-artist-line \{[^}]*font-family: var\(--fsfm-font-subheading\)/);

@@ -88,6 +88,20 @@
         "caramel": "#bd8b4e",
         "cream": "#fef5de"
       }
+    },
+    {
+      "id": "dotful-newsprint",
+      "name": "Dotful Newsprint",
+      "family": "album",
+      "colour": "amber",
+      "kind": "css-preset",
+      "palette": {
+        "ink": "#1c140e",
+        "dark": "#2b2118",
+        "earth": "#634123",
+        "caramel": "#bd8b4e",
+        "cream": "#fef5de"
+      }
     }
   ],
   "customImage": {

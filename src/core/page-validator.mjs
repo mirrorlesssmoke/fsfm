@@ -7,7 +7,7 @@ import { isFontSet } from './font-sets.mjs';
 import { routeForPage } from './page-routes.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PRESET_IDS = new Set(['vista-violet-haze','vista-aqua-glass','vista-solar-flare','vista-rose-bloom','aurora','album-amber']);
+const PRESET_IDS = new Set(['vista-violet-haze','vista-aqua-glass','vista-solar-flare','vista-rose-bloom','aurora','album-amber','dotful-newsprint']);
 const PRESENTATION_VARIANTS = new Set(SHARED_VARIANTS);
 const PRESENTATION_PADDINGS = new Set(SHARED_PADDINGS);
 const PRESENTATION_BACKGROUNDS = new Set(SHARED_BACKGROUNDS);

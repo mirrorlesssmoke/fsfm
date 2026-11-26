@@ -190,6 +190,7 @@ const appearanceFields = (template) => [
         options: [
           'template-default',
           'album-amber',
+          'dotful-newsprint',
           'vista-violet-haze',
           'vista-aqua-glass',
           'vista-solar-flare',
