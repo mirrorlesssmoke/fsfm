@@ -1,0 +1,58 @@
+/** Page-level typography presets.
+ *
+ *  A font set is content, not a theme file: pages choose one ID and the shared
+ *  stylesheet swaps the heading, subheading, body, quote and utility families.
+ *  The `Vista` set preserves the current FSFM look; Early Bird and Dotful are
+ *  named after the albums Jesse associates with those fonts.
+ *
+ *  [Jesse + OpenCode, 2026-11-26]
+ */
+
+export const DEFAULT_FONT_SET = 'vista';
+
+export const FONT_SETS = Object.freeze({
+  vista: Object.freeze({
+    id: 'vista',
+    label: 'Vista',
+    description: 'The current homepage look: Segoe UI text with Roboto Mono for small labels.',
+    glyph: 'V',
+    heading: '"Segoe UI", Tahoma, Arial, sans-serif',
+    subheading: '"Segoe UI", Tahoma, Arial, sans-serif',
+    body: '"Segoe UI", Tahoma, Arial, sans-serif',
+    quote: 'Georgia, "Times New Roman", serif',
+    utility: '"Roboto Mono", Consolas, monospace'
+  }),
+  'early-bird': Object.freeze({
+    id: 'early-bird',
+    label: 'Early Bird',
+    description: 'Courier New for headings, subheadings, body copy, quotes and player labels.',
+    glyph: 'EB',
+    heading: '"Courier New", Courier, monospace',
+    subheading: '"Courier New", Courier, monospace',
+    body: '"Courier New", Courier, monospace',
+    quote: '"Courier New", Courier, monospace',
+    utility: '"Courier New", Courier, monospace'
+  }),
+  dotful: Object.freeze({
+    id: 'dotful',
+    label: 'Dotful',
+    description: 'Comic Sans for headings, subheadings, body copy, quotes and player labels.',
+    glyph: 'Aa',
+    heading: '"Comic Sans MS", "Comic Sans", cursive',
+    subheading: '"Comic Sans MS", "Comic Sans", cursive',
+    body: '"Comic Sans MS", "Comic Sans", cursive',
+    quote: '"Comic Sans MS", "Comic Sans", cursive',
+    utility: '"Comic Sans MS", "Comic Sans", cursive'
+  })
+});
+
+export const FONT_SET_IDS = Object.freeze(Object.keys(FONT_SETS));
+
+export function isFontSet(id) {
+  return Object.prototype.hasOwnProperty.call(FONT_SETS, id);
+}
+
+export function fontSetForPage(page) {
+  const id = page?.appearance?.fontSet;
+  return isFontSet(id) ? id : DEFAULT_FONT_SET;
+}

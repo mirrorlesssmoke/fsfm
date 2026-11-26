@@ -101,7 +101,7 @@ test('media player settings expose a per-track instrumental switch and shared LR
 });
 
 test('simple view follows page identity, config, blocks, content, advanced and preview', () => {
-  assert.ok(studio.includes("'<div class=\"workflow-heading\"><span>PAGE CONFIG</span><span>HEADER ORB → HERO → WALLPAPER</span></div>'+"));
+  assert.ok(studio.includes("'<div class=\"workflow-heading\"><span>PAGE CONFIG</span><span>HEADER ORB → HERO → FONT SET → WALLPAPER</span></div>'+"));
   assert.ok(studio.includes("'<div class=\"workflow-heading\"><span>PAGE BUILDING</span><span>BLOCKS → BLOCK CONTENT → ADVANCED → LOCAL PREVIEW</span></div>'+"));
   const order = [
     'body.innerHTML=pageFields()+',

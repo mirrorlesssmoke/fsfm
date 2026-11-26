@@ -133,6 +133,7 @@
     "navigationLabel": "The Early Bird...."
   },
   "appearance": {
+    "fontSet": "early-bird",
     "wallpaper": {
       "mode": "preset",
       "preset": "album-amber",

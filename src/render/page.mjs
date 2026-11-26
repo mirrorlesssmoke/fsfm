@@ -1,4 +1,5 @@
 import { escapeHtml, safeCanonical, safeImageUrl, safeJsonForHtml, safeRoute, safeUrl } from './html.mjs';
+import { fontSetForPage } from '../core/font-sets.mjs';
 import { renderComponentList } from './components.mjs';
 import { renderAtmosphere } from './effects.mjs';
 import { renderInnerPageChrome } from './shell.mjs';
@@ -134,6 +135,8 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   // The mode is content-driven, but the homepage body stays byte-for-byte unchanged.
   const atmosphereModeAttr = homepageMode ? '' : ` data-atmosphere-mode="${escapeHtml(atmosphere.mode)}"`;
   const pageSlugAttr = homepageMode ? '' : ` data-page-slug="${escapeHtml(page.identity?.slug || '')}"`;
+  // The homepage keeps its byte-for-byte body opening and its own Vista CSS.
+  const fontSetAttr = homepageMode ? '' : ` data-font-set="${escapeHtml(fontSetForPage(page))}"`;
   const siteChrome = homepageMode ? bodyHtml : `<div class="site-shell">${shell.header}<main id="main-content" class="page-main template-main-${escapeHtml(template)}">${shell.intro}${bodyHtml}</main>${shell.footer}</div>`;
   return `<!doctype html>
 <html lang="en">
@@ -160,7 +163,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   ${homepageHead}
   <script type="application/ld+json">${safeJsonForHtml(ld)}</script>
 </head>
-<body class="template-${escapeHtml(template)}" data-template="${escapeHtml(template)}"${pageSlugAttr} data-background-effects="${backgroundEffects}" data-page-transition="${pageTransition}" data-respect-reduced-motion="${respectReducedMotion}"${atmosphereModeAttr}>
+<body class="template-${escapeHtml(template)}" data-template="${escapeHtml(template)}"${pageSlugAttr}${fontSetAttr} data-background-effects="${backgroundEffects}" data-page-transition="${pageTransition}" data-respect-reduced-motion="${respectReducedMotion}"${atmosphereModeAttr}>
   ${wallpaper}
   ${albumAtmosphere}
   ${siteChrome}

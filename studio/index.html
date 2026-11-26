@@ -269,6 +269,7 @@ h1{margin:7px 0 5px;font-size:clamp(22px,2vw,29px);font-weight:720;letter-spacin
 .panel-title{font-size:12px;font-weight:760;letter-spacing:.015em;color:#f4edfc}
 .panel-note{font-size:8px;letter-spacing:.15em;color:#a391b7}
 .panel-desc{margin:-5px 0 13px;color:#a99ab9;font-size:10px;line-height:1.65}
+.panel-subhead{margin-top:13px;padding-top:11px;border-top:1px solid #3f2854;color:#f5eaff;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
 .json-object{margin:8px 0;border:1px solid #352940;border-radius:11px;background:#181222}
 .json-object>summary{padding:11px 13px;background:linear-gradient(100deg,#21182d,#191322);color:#e7dcf3;font-size:11px}
 .json-object>summary:hover{background:#2a1e3a;color:#fff}
@@ -741,6 +742,8 @@ h1{color:#faf4ff;text-shadow:0 0 20px #ca8dff2b}
 .preset-strip{display:flex;flex-wrap:wrap;gap:8px}
 .preset-chip{padding:7px 10px;border:1px solid #3f2854;border-radius:999px;background:#0e0813;color:#e1c9f6;font:9px "Roboto Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;box-shadow:inset 0 1px #ffffff08}
 .preset-chip b{color:var(--crt-cyan);font-weight:700}
+.font-chip{font-family:"Segoe UI",Tahoma,Arial,sans-serif;letter-spacing:normal}
+.font-chip[aria-pressed="true"]{border-color:var(--crt-cyan);color:#fff;box-shadow:inset 0 0 0 1px #5fffd840,0 0 12px #5fffd820}
 .player-track-setting{margin:8px 0;padding:10px;border:1px solid #3f2854;border-radius:10px;background:#0e0813}
 .player-track-setting.instrumental{border-color:#4f7a63;background:#0b120e}
 .player-track-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -1158,6 +1161,23 @@ function presetStrip(){
   if(!presets.length)return '<div class="helper">No wallpaper presets are available yet.</div>';
   return '<div class="preset-strip">'+presets.map(preset=>'<button class="preset-chip" type="button" data-quick-wallpaper="'+esc(preset.id)+'"><b>▧</b> '+esc(friendlyWallpaperName(preset))+'</button>').join('')+'</div>';
 }
+function fontSetStrip(){
+  const sets=S.catalog?.fontSets||{};
+  const ids=Object.keys(sets);
+  if(!ids.length)return '<div class="helper">No font sets are available yet.</div>';
+  const current=get(S.record,'appearance.fontSet','vista');
+  return '<div class="preset-strip font-set-strip">'+ids.map(id=>{
+   const item=sets[id]||{};
+   return '<button class="preset-chip font-chip" type="button" data-quick-font-set="'+esc(id)+'" aria-pressed="'+(id===current?'true':'false')+'" title="'+esc(item.description||'')+'"><b>'+esc(item.glyph||'Aa')+'</b> '+esc(item.label||human(id))+'</button>';
+  }).join('')+'</div>';
+}
+function applyQuickFontSet(id){
+  if(S.resource!=='page'||!S.record){toast('Open a page first, then pick a font set.',true);return;}
+  const fontSet=(S.catalog?.fontSets||{})[id];
+  if(!fontSet){toast('That font set is not available.',true);return;}
+  set(S.record,'appearance.fontSet',id);
+  dirty();renderEditor();toast('Font set changed to '+fontSet.label+' locally. Save local to keep it.');
+}
 function applyQuickWallpaper(id){
   if(S.resource!=='page'||!S.record){toast('Open a page first, then pick a wallpaper.',true);return;}
   const preset=(S.wallpaperPresets||[]).find(item=>item.id===id);
@@ -1173,7 +1193,13 @@ function pageQuickPanel(){
   const wallpaper=get(S.record,'appearance.wallpaper',{});
   const labels={mode:'Wallpaper mode',preset:'Preset',presets:'Rotation presets',initialSelection:'Initial selection',customImage:'Custom image',customPosition:'Position',customFit:'Image fit',cycle:'Cycle settings'};
   const settings=valueEditor(wallpaper,'appearance.wallpaper','Wallpaper settings',0,{labels,openDepth:0});
-  return quickPanel('Wallpaper','PAGE CONFIG · 3 OF 3','<p class="panel-desc">Choose a colour-first preset, then fine-tune the wallpaper mode, image and position. Changes stay local until you save.</p><span class="helper">Colour-first presets · tap to apply locally</span>'+presetStrip()+settings);
+  const fontSets=S.catalog?.fontSets||{};
+  const currentFont=get(S.record,'appearance.fontSet','vista');
+  const fontNote=fontSets[currentFont]?.label||human(currentFont);
+  const fonts=S.record.template==='homepage'
+    ? '<div class="panel-subhead">Font set</div><p class="panel-desc">The homepage is the Vista reference and keeps its built-in desktop typography. Choose a font set on an album, Vista or editorial page.</p>'
+    : '<div class="panel-subhead">Font set</div><p class="panel-desc">A font set changes headings, subheadings, body copy, quotes and small labels on this page only.</p><span class="helper">Current set · '+esc(fontNote)+'</span>'+fontSetStrip();
+  return quickPanel('Wallpaper &amp; font set','PAGE CONFIG · PAGE ONLY','<p class="panel-desc">Choose a colour-first preset and a typography set, then fine-tune the wallpaper mode, image and position. Changes stay local until you save.</p><span class="helper">Colour-first presets · tap to apply locally</span>'+presetStrip()+fonts+settings);
 }
 function siteQuickPanel(){
   const essentials={siteName:S.record.siteName||'',description:S.record.description||'',favicon:S.record.favicon||''};
@@ -1405,6 +1431,7 @@ function fieldOptions(path){
  if(/(^|\.)appearance\.wallpaper\.mode$/.test(clean))return [
   ['template-default','Use template default'],['preset','Single wallpaper preset'],['custom','Custom image'],['cycle','Rotate between presets']
  ];
+ if(clean==='appearance.fontSet')return Object.entries(S.catalog?.fontSets||{}).map(([id,item])=>[id,item.label||human(id)]);
  if(/(^|\.)appearance\.wallpaper\.cycle\.mode$/.test(clean))return [['sequential','In order'],['random','Random order']];
  if(/(^|\.)appearance\.wallpaper\.(customPosition|position)$/.test(clean))return [
   ['center','Centre'],['top','Top'],['right','Right'],['bottom','Bottom'],['left','Left'],
@@ -1480,12 +1507,12 @@ function appearancePanel(){
    ...Object.values(parts).flatMap(part=>part.fields||[]),
    ...Object.values(effects).flatMap(effect=>effect.fields||[])
   ]);
-  const labels={parts:'Visible parts',effects:'Page effects',mode:'Mode',enabled:'Enabled',content:'Part content',...meta.labels};
-  const descriptions=meta.descriptions,visibility=meta.visibility;
+  const labels={fontSet:'Font set',parts:'Visible parts',effects:'Page effects',mode:'Mode',enabled:'Enabled',content:'Part content',...meta.labels};
+  const descriptions={fontSet:'Changes typography on this page only. The homepage keeps its built-in Vista text.',...meta.descriptions},visibility=meta.visibility;
   for(const [name,part] of Object.entries(parts)){labels[name]=part.label;descriptions[name]=part.description;}
   for(const [name,effect] of Object.entries(effects)){labels[name]=effect.label;descriptions[name]=effect.description;}
   const count=Object.keys(parts).length;
-  return '<section class="panel"><div class="panel-head"><span class="panel-title">Appearance</span><span class="panel-note">WALLPAPER · '+count+' PARTS</span></div><p class="panel-desc">Every visible desktop part owns its own settings. Expand a part to change its content, or switch it off here.</p>'+valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions,visibility})+'</section>';
+  return '<section class="panel"><div class="panel-head"><span class="panel-title">Appearance</span><span class="panel-note">WALLPAPER · FONT SET · '+count+' PARTS</span></div><p class="panel-desc">Every visible desktop part owns its own settings. Expand a part to change its content, or switch it off here.</p>'+valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions,visibility})+'</section>';
 }
 function pageFields(){
  const r=S.record;
@@ -1543,7 +1570,7 @@ function renderPageEditor(){
  const summary=isHome?'Your desktop, homepage gadgets, hero and content windows.':S.record.identity?.name||'Untitled page';
  setHeader(templateName.toUpperCase()+' WORKSPACE',summary,templateName+' · '+(S.record.sections||[]).length+' building blocks',S.route);
  body.innerHTML=pageFields()+
-   '<div class="workflow-heading"><span>PAGE CONFIG</span><span>HEADER ORB → HERO → WALLPAPER</span></div>'+
+   '<div class="workflow-heading"><span>PAGE CONFIG</span><span>HEADER ORB → HERO → FONT SET → WALLPAPER</span></div>'+
   headerSoundQuickPanel()+heroQuickPanel()+albumPlayerQuickPanel()+pageQuickPanel()+
    '<div class="workflow-heading"><span>PAGE BUILDING</span><span>BLOCKS → BLOCK CONTENT → ADVANCED → LOCAL PREVIEW</span></div>'+
  renderSections()+renderSectionContent()+advancedDrawer('page settings',pageAdvancedFields());
@@ -1927,6 +1954,8 @@ function bindEvents(){
  $('.editor').addEventListener('click',event=>{
     const wallpaper=event.target.closest('[data-quick-wallpaper]');
     if(wallpaper){applyQuickWallpaper(wallpaper.dataset.quickWallpaper);return;}
+    const fontSet=event.target.closest('[data-quick-font-set]');
+    if(fontSet){applyQuickFontSet(fontSet.dataset.quickFontSet);return;}
     if(event.target.closest('[data-add-hero]')){addHeroBlock();return;}
     const add=event.target.closest('[data-add-array]');
    const moveArray=event.target.closest('[data-move-array]');

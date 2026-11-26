@@ -3,6 +3,7 @@ import path from 'node:path';
 import { COMPONENTS } from '../components/registry.mjs';
 import { TEMPLATES } from '../templates/registry.mjs';
 import { EFFECTS, PAGE_PARTS, PRESENTATION_VARIANTS as SHARED_VARIANTS, GROUP_LAYOUTS as SHARED_LAYOUTS, PRESENTATION_PADDINGS as SHARED_PADDINGS, PRESENTATION_BACKGROUNDS as SHARED_BACKGROUNDS } from './parts.mjs';
+import { isFontSet } from './font-sets.mjs';
 import { routeForPage } from './page-routes.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -43,6 +44,7 @@ export function validatePage(page, options = {}) {
     const appearance = page.appearance;
     if (!isRecord(appearance) || !isRecord(appearance.wallpaper)) issue(problems, where, 'appearance.wallpaper is required');
     else {
+      if (appearance.fontSet !== undefined && !isFontSet(appearance.fontSet)) issue(problems, where, `unknown font set "${appearance.fontSet}"`);
       const wallpaper = appearance.wallpaper;
       if (!['preset','custom','cycle','template-default'].includes(wallpaper.mode)) issue(problems, where, 'wallpaper.mode must be preset, custom, cycle or template-default');
       if (wallpaper.mode === 'preset' && !PRESET_IDS.has(wallpaper.preset)) issue(problems, where, `unknown wallpaper preset "${wallpaper.preset}"`);

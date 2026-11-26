@@ -5,6 +5,7 @@
  * [OpenCode, 2026-11-24]
  */
 import { effectFields, groupLayoutOptions, pagePartFieldsFor, presentationBackgroundOptions, presentationOptions, presentationPaddingOptions, sectionTypesFor, unionContentFields } from './fields.mjs';
+import { FONT_SET_IDS } from '../src/core/font-sets.mjs';
 const hidden = (name, label, type = 'string') => ({
   type,
   name,
@@ -166,6 +167,13 @@ const publishingFields = () => [
 
 const appearanceFields = (template) => [
   objectField('appearance', 'Appearance', [
+    {
+      type: 'string',
+      name: 'fontSet',
+      label: 'Font set',
+      options: [...FONT_SET_IDS],
+      description: 'Changes headings, subheadings, body copy, quotes and utility labels on this page only.'
+    },
     objectField('wallpaper', 'Wallpaper', [
       hidden('mode', 'Wallpaper mode'),
       hidden('preset', 'Wallpaper preset'),

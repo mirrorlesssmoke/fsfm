@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DEFAULT_FONT_SET, FONT_SETS, fontSetForPage } from '../src/core/font-sets.mjs';
+import { partCatalogue } from '../src/core/studio-controls.mjs';
+import { validatePage } from '../src/core/page-validator.mjs';
+import { renderPage } from '../src/render/page.mjs';
+import { renderHomepage } from '../src/render/homepage.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+const readJson = (name) => JSON.parse(read(name));
+const site = readJson('content/v13/site.json');
+const wallpapers = readJson('content/v13/wallpapers.json');
+const album = readJson('content/v13/albums/the-early-bird.json');
+
+test('the three font sets keep their distinct Google Docs families', () => {
+  assert.deepEqual(Object.keys(FONT_SETS), ['vista', 'early-bird', 'dotful']);
+  assert.equal(DEFAULT_FONT_SET, 'vista');
+  assert.match(FONT_SETS.vista.heading, /Segoe UI/);
+  assert.match(FONT_SETS.vista.utility, /Roboto Mono/);
+  for (const role of ['heading', 'subheading', 'body', 'quote', 'utility']) {
+    assert.match(FONT_SETS['early-bird'][role], /Courier New/);
+    assert.match(FONT_SETS.dotful[role], /Comic Sans/);
+  }
+  assert.equal(fontSetForPage(album), 'early-bird');
+  assert.equal(fontSetForPage({ appearance: {} }), 'vista');
+});
+
+test('font sets are exposed to Studio and Tina as plain choices', () => {
+  const catalogue = partCatalogue();
+  assert.deepEqual(Object.keys(catalogue.fontSets), ['vista', 'early-bird', 'dotful']);
+  assert.equal(catalogue.defaultFontSet, 'vista');
+  assert.equal(catalogue.fontSets['early-bird'].label, 'Early Bird');
+  assert.doesNotMatch(JSON.stringify(catalogue.fontSets), /function\s*\(/);
+  assert.match(read('tina/config.js'), /name: 'fontSet'[\s\S]*?options: \[\.\.\.FONT_SET_IDS\]/);
+});
+
+test('the renderer marks inner pages but leaves the homepage body unchanged', () => {
+  const html = renderPage(album, { site, wallpapers });
+  assert.match(html, /data-font-set="early-bird"/);
+  const homepage = renderHomepage(readJson('content/v13/homepage.json'), { site, pages: [], wallpapers });
+  assert.match(homepage, /<body class="template-homepage" data-template="homepage"/);
+  assert.doesNotMatch(homepage, /data-font-set=/);
+});
+
+test('the stylesheet maps each font set to heading, subheading, body, quote and utility roles', () => {
+  const css = read('src/styles/v13.css');
+  assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?"Courier New", Courier, monospace/);
+  assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Comic Sans MS", "Comic Sans", cursive/);
+  assert.match(css, /\.album-hero h1 \{[^}]*font-family: var\(--fsfm-font-heading\)/);
+  assert.match(css, /\.album-artist-line \{[^}]*font-family: var\(--fsfm-font-subheading\)/);
+  assert.match(css, /\.lyrics-line \{[^}]*font-family: var\(--fsfm-font-body\)/);
+  assert.match(css, /\.bio-text \{[^}]*font-family: var\(--fsfm-font-quote\)/);
+  assert.match(css, /\.album-eyebrow \{[^}]*font-family: var\(--fsfm-font-utility\)/);
+});
+
+test('unknown font-set IDs are rejected instead of silently changing typography', () => {
+  const broken = JSON.parse(JSON.stringify(album));
+  broken.appearance.fontSet = 'not-a-font-set';
+  assert.match(validatePage(broken, { root }).join(' '), /unknown font set "not-a-font-set"/);
+});
+
+test('Studio offers the font set beside wallpaper and stores it on this page only', () => {
+  const studio = read('studio/index.html');
+  assert.ok(studio.includes('data-quick-font-set='));
+  assert.ok(studio.includes('function applyQuickFontSet('));
+  assert.ok(studio.includes("set(S.record,'appearance.fontSet',id);"));
+  assert.ok(studio.includes("clean==='appearance.fontSet'"));
+  assert.ok(studio.includes('fontSet:\'Font set\''));
+  assert.ok(studio.includes('Wallpaper &amp; font set'));
+});

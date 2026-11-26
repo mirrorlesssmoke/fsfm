@@ -133,7 +133,8 @@ test('Studio hides conditional appearance fields such as BPM in sound-effect mod
   assert.ok(studio.includes("function fieldVisible(key,object,visibility={}){"));
   assert.ok(studio.includes("if(rule.equals!==undefined&&object?.[rule.key]!==rule.equals)return false;"));
   assert.ok(studio.includes("if(!fieldVisible(k,value,options.visibility))return '';"));
-  assert.ok(studio.includes('const descriptions=meta.descriptions,visibility=meta.visibility;'));
+  assert.ok(studio.includes('const descriptions={fontSet:'));
+  assert.ok(studio.includes('...meta.descriptions},visibility=meta.visibility;'));
   assert.ok(studio.includes('if(item.visibleWhen)visibility[item.name]=item.visibleWhen;'));
   assert.ok(studio.includes("valueEditor(r.appearance||{},'appearance','Appearance',0,{labels,descriptions,visibility})"));
   assert.ok(studio.includes('appearance\\.wallpaper\\.mode$'));

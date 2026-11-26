@@ -19,6 +19,7 @@ import {
   listParts
 } from './parts.mjs';
 import { TEMPLATES } from '../templates/registry.mjs';
+import { DEFAULT_FONT_SET, FONT_SETS } from './font-sets.mjs';
 
 function plain(part) {
   return {
@@ -61,6 +62,18 @@ export function partCatalogue() {
       presentationBackgrounds: [...PRESENTATION_BACKGROUNDS],
       groupLayouts: [...GROUP_LAYOUTS]
     },
+    fontSets: Object.fromEntries(Object.entries(FONT_SETS).map(([id, set]) => [id, {
+      id,
+      label: set.label,
+      description: set.description,
+      glyph: set.glyph,
+      heading: set.heading,
+      subheading: set.subheading,
+      body: set.body,
+      quote: set.quote,
+      utility: set.utility
+    }])),
+    defaultFontSet: DEFAULT_FONT_SET,
     total: Object.keys(ALL_PARTS).length
   };
 }
