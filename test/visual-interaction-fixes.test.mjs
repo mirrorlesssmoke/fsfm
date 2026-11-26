@@ -121,12 +121,15 @@ test('the live album iframe is paint-contained without being hidden', () => {
   assert.doesNotMatch(albumCss, /\.player-listen \.fsfm-spotify-frame \{[^\n]*content-visibility: hidden/);
 });
 
-test('the album header uses the same inset and control geometry as the homepage taskbar', () => {
-  assert.match(albumCss, /padding: 3px max\(12px, calc\(\(100% - 920px\) \/ 2\)\)/);
-  assert.doesNotMatch(albumCss, /100vw - 880px/);
+test('the album header uses the same overhang and control geometry as the homepage taskbar', () => {
+  assert.match(albumCss, /padding: 3px max\(12px, calc\(\(100% - 960px\) \/ 2\)\)/);
+  assert.doesNotMatch(albumCss, /calc\(\(100% - 920px\) \/ 2\)/);
   assert.match(albumCss, /\.template-album \.header-sound-orb \{ width: 26px; height: 26px/);
   assert.match(albumCss, /\.template-album \.brand-link \{[^}]*font-size: 12px; font-weight: 700; letter-spacing: normal/);
-  assert.match(albumCss, /\.template-album \.site-menu > summary \{\s*min-height: 29px; padding: 3px 13px; letter-spacing: normal; text-transform: none/);
+  assert.match(albumCss, /\.site-menu > summary \{[^}]*min-height: 29px; padding: 3px 13px;[^}]*font-family: var\(--fsfm-font-utility\)/);
+  assert.match(albumCss, /\.site-menu-panel a \{[^}]*min-height: 34px; padding: 9px 10px;[^}]*font-family: var\(--fsfm-font-body\); font-size: 11px; line-height: 14px/);
+  assert.match(albumCss, /\.site-menu-panel a small \{[^}]*font-family: var\(--fsfm-font-utility\)/);
+  assert.doesNotMatch(albumCss, /\.template-album \.site-menu > summary \{[^}]*min-height/);
 });
 
 test('both page menus read [ Pages = ] with the hamburger on the right', () => {
@@ -205,7 +208,7 @@ test('scrollbars stay visible with a frosted-glass treatment on every page', () 
   }
   assert.match(css, /\*::-webkit-scrollbar-track \{[^}]*repeating-linear-gradient/);
   assert.match(css, /\*::-webkit-scrollbar-thumb \{[^}]*rgba\(var\(--glass-rgb\),\.62\)/);
-  assert.match(albumCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 42%, #634123 56%/);
+  assert.match(albumCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*rgba\(189,139,78,\.62\) 42%, rgba\(99,65,35,\.56\) 56%/);
 });
 
 test('the Early Bird hero uses the album cover as its window icon and has no dark corner seams', () => {

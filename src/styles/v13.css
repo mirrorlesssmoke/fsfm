@@ -295,7 +295,10 @@ body[data-page-slug="the-early-bird"] .dawn-flash { position: fixed; inset: 0; z
   animation: dawn-flash 2.025s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .dawn-flash { animation: none; opacity: 0; } }
 .template-album .site-shell { position: relative; z-index: 10; width: min(920px, calc(100% - 32px)); max-width: 920px; margin: 0 auto; padding: 52px 0 30px; }
-.template-album .global-header { position: fixed; top: 0; left: 0; right: 0; z-index: 500; width: 100%; min-height: 38px; height: auto; padding: 3px max(12px, calc((100% - 920px) / 2)); display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-bottom: 1px solid rgba(254,245,222,.42); border-radius: 0; background: linear-gradient(180deg,rgba(189,139,78,.35),rgba(189,139,78,.12) 49%,rgba(189,139,78,.04) 50%,rgba(189,139,78,.20)); box-shadow: 0 4px 18px rgba(10,8,6,.5),inset 0 1px 2px rgba(254,245,222,.95); backdrop-filter: blur(28px) saturate(220%); -webkit-backdrop-filter: blur(28px) saturate(220%); }
+/* The homepage taskbar content is 40px wider than its hero, so the orb sits
+   fully left and the Pages button overhangs the right edge. Album pages use the
+   same 40px overhang around their 920px hero; only the paint changes. */
+.template-album .global-header { position: fixed; top: 0; left: 0; right: 0; z-index: 500; width: 100%; min-height: 38px; height: auto; padding: 3px max(12px, calc((100% - 960px) / 2)); display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-bottom: 1px solid rgba(254,245,222,.42); border-radius: 0; background: linear-gradient(180deg,rgba(189,139,78,.35),rgba(189,139,78,.12) 49%,rgba(189,139,78,.04) 50%,rgba(189,139,78,.20)); box-shadow: 0 4px 18px rgba(10,8,6,.5),inset 0 1px 2px rgba(254,245,222,.95); backdrop-filter: blur(28px) saturate(220%); -webkit-backdrop-filter: blur(28px) saturate(220%); }
 .template-album .brand-link { min-width: 0; gap: 10px; color: #fef5de; font-family: var(--fsfm-font-subheading); font-size: 12px; font-weight: 700; letter-spacing: normal; text-shadow: 0 2px 10px rgba(189,139,78,.7); white-space: nowrap; }
 .template-album .header-sound-orb { width: 26px; height: 26px; flex: 0 0 auto; padding: 0; border-radius: 50%; border-color: #fef5de; background: radial-gradient(circle at 35% 35%,#fef5de 0%,#634123 60%,#22160d 100%); box-shadow: 0 2px 10px rgba(189,139,78,.7),inset 0 1px 3px #fef5de; }
 .template-album .header-sound-icon { font-size: 15px; }
@@ -341,9 +344,9 @@ body[data-page-slug="the-early-bird"] .dawn-flash { position: fixed; inset: 0; z
 .template-album [data-component="quote"], .template-album [data-component="artist-statement"], .template-album [data-component="album-header"], .template-album [data-component="album-player"], .template-album [data-component="spotify-embed"] { border: 0; overflow: visible; background: transparent; box-shadow: none; }
 .template-album [data-component="quote"] .component-body, .template-album [data-component="artist-statement"] .component-body { padding: 0; }
 .intro-quote { width: 100%; min-width: 0; padding: clamp(18px,3.4vw,34px); border: 1px solid rgba(254,245,222,.28); background: linear-gradient(142deg,rgba(34,22,13,.94),rgba(10,8,6,.92) 72%,rgba(34,22,13,.88)); box-shadow: 0 18px 54px rgba(10,8,6,.48),inset 0 1px 0 rgba(254,245,222,.12),inset 0 0 34px rgba(34,22,13,.25); }
-.bio-text { width: 100%; max-width: 66ch; min-width: 0; margin: 0 auto; color: #fef5de; font-family: var(--fsfm-font-quote); font-size: clamp(.94rem,1.55vw,1.075rem); font-weight: 500; line-height: 1.85; text-align: center; overflow-wrap: break-word; word-break: normal; hyphens: auto; text-wrap: pretty; }
+.bio-text { width: 100%; max-width: 66ch; min-width: 0; margin: 0 auto; color: #fef5de; font-family: var(--fsfm-font-quote); font-size: clamp(1rem,1.7vw,1.16rem); font-weight: 500; line-height: 1.85; letter-spacing: .012em; text-align: center; overflow-wrap: break-word; word-break: normal; hyphens: auto; text-wrap: pretty; }
 .bio-text p { margin: 0; }
-.template-album .editorial-quote { width: 100%; min-width: 0; margin: 0; padding: clamp(18px,3.4vw,34px); border: 1px solid rgba(254,245,222,.28); color: #fef5de; background: linear-gradient(142deg,rgba(34,22,13,.94),rgba(10,8,6,.92) 72%,rgba(34,22,13,.88)); box-shadow: 0 18px 54px rgba(10,8,6,.48),inset 0 1px 0 rgba(254,245,222,.12),inset 0 0 34px rgba(34,22,13,.25); font-family: var(--fsfm-font-quote); font-size: clamp(.94rem,1.55vw,1.075rem); line-height: 1.85; text-align: center; }
+.template-album .editorial-quote { width: 100%; min-width: 0; margin: 0; padding: clamp(18px,3.4vw,34px); border: 1px solid rgba(254,245,222,.28); color: #fef5de; background: linear-gradient(142deg,rgba(34,22,13,.94),rgba(10,8,6,.92) 72%,rgba(34,22,13,.88)); box-shadow: 0 18px 54px rgba(10,8,6,.48),inset 0 1px 0 rgba(254,245,222,.12),inset 0 0 34px rgba(34,22,13,.25); font-family: var(--fsfm-font-quote); font-size: clamp(1rem,1.7vw,1.16rem); line-height: 1.85; letter-spacing: .012em; text-align: center; }
 .template-album .editorial-quote p { max-width: 66ch; margin: 0 auto; }
 .template-album .editorial-quote cite { margin-top: 14px; color: rgba(254,245,222,.72); font-family: var(--fsfm-font-utility); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
 .player-window { max-width: 100%; min-width: 0; overflow: hidden; border: 1px solid rgba(254,245,222,.46); border-radius: 7px 7px 4px 4px; color: #fef5de; background: linear-gradient(145deg,rgba(189,139,78,.20),rgba(10,8,6,.58)); box-shadow: 0 22px 72px rgba(10,8,6,.54),0 0 38px rgba(99,65,35,.20),inset 0 1px 2px rgba(254,245,222,.26); backdrop-filter: blur(24px) saturate(145%); -webkit-backdrop-filter: blur(24px) saturate(145%); }
@@ -528,44 +531,67 @@ html, body, * {
   background: linear-gradient(180deg, rgba(190,225,255,.9), rgba(83,146,193,.9));
 }
 *::-webkit-scrollbar-corner { background: rgba(8,18,40,.56); }
-/* Early Bird gets a stockier gold scroller. The document scrollbar lives on
-   <html>, so :has() is used to theme it as well as nested areas. */
+/* Early Bird keeps the homepage's frosted scrollbar geometry, with amber and
+   gold paint instead of Vista blue. The document scrollbar lives on <html>, so
+   :has() is used to theme it as well as nested areas. */
 html:has(body.template-album), html:has(body.template-album) body, html:has(body.template-album) *,
 body.template-album, body.template-album * {
-  scrollbar-width: auto;
-  scrollbar-color: #bd8b4e #080502;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(254,245,222,.66) rgba(8,5,2,.46);
 }
 html:has(body.template-album)::-webkit-scrollbar,
 html:has(body.template-album) body::-webkit-scrollbar,
-body.template-album *::-webkit-scrollbar { width: 14px; height: 14px; }
+body.template-album *::-webkit-scrollbar { width: 12px; height: 12px; }
 html:has(body.template-album)::-webkit-scrollbar-track,
 html:has(body.template-album) body::-webkit-scrollbar-track,
 body.template-album *::-webkit-scrollbar-track {
   background:
-    repeating-linear-gradient(0deg, rgba(254,245,222,.05) 0 1px, transparent 1px 6px),
-    linear-gradient(90deg, #050301, #140c06);
-  box-shadow: inset 1px 0 rgba(254,245,222,.12), inset -1px 0 rgba(0,0,0,.4);
+    repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 6px),
+    linear-gradient(90deg, rgba(8,5,2,.62), rgba(189,139,78,.22) 45%, rgba(8,5,2,.58));
+  box-shadow: inset 1px 0 rgba(255,255,255,.2), inset -1px 0 rgba(0,0,0,.32);
 }
 html:has(body.template-album)::-webkit-scrollbar-thumb,
 html:has(body.template-album) body::-webkit-scrollbar-thumb,
 body.template-album *::-webkit-scrollbar-thumb {
-  border: 1px solid #fef5de; border-radius: 999px;
+  border: 1px solid rgba(254,245,222,.64); border-radius: 999px;
   background:
-    linear-gradient(90deg, rgba(255,255,255,.42), transparent 38%, rgba(255,255,255,.34) 72%, transparent),
-    linear-gradient(180deg, #fef5de, #bd8b4e 42%, #634123 56%, #fef5de);
-  box-shadow: 0 0 12px rgba(189,139,78,.6), inset 0 1px rgba(255,255,255,.9), inset 0 -1px rgba(0,0,0,.32);
+    linear-gradient(90deg, rgba(255,255,255,.38), transparent 38%, rgba(255,255,255,.3) 72%, transparent),
+    linear-gradient(180deg,
+      rgba(255,255,255,.95), rgba(255,255,255,.16) 14%,
+      rgba(189,139,78,.62) 42%, rgba(99,65,35,.56) 56%,
+      rgba(254,245,222,.72) 88%, rgba(255,255,255,.98));
+  box-shadow:
+    inset 0 1px rgba(255,255,255,.96), inset 0 -1px rgba(0,0,0,.3),
+    0 0 14px rgba(189,139,78,.36), 0 0 3px rgba(255,255,255,.5);
   backdrop-filter: blur(8px) saturate(160%);
 }
+html:has(body.template-album)::-webkit-scrollbar-thumb:hover,
+html:has(body.template-album) body::-webkit-scrollbar-thumb:hover,
 body.template-album *::-webkit-scrollbar-thumb:hover {
-  border-color: #fff; background: linear-gradient(180deg, #fff, #d9a865 44%, #8a5a2e 56%, #fff);
+  border-color: rgba(255,255,255,.9);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.5), transparent 40%, rgba(255,255,255,.42) 74%, transparent),
+    linear-gradient(180deg, #fff, rgba(217,168,101,.74) 44%, rgba(189,139,78,.74) 56%, #fff);
+  box-shadow: inset 0 1px #fff, 0 0 18px rgba(189,139,78,.55);
 }
+html:has(body.template-album)::-webkit-scrollbar-thumb:active,
+html:has(body.template-album) body::-webkit-scrollbar-thumb:active,
+body.template-album *::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, rgba(217,168,101,.82), rgba(189,139,78,.82));
+}
+html:has(body.template-album)::-webkit-scrollbar-corner,
+html:has(body.template-album) body::-webkit-scrollbar-corner,
+body.template-album *::-webkit-scrollbar-corner { background: rgba(8,5,2,.52); }
+/* The page menu is the same control as the homepage task menu: same 29px
+   summary, same 290px panel, same 34px links. Only the paint and the page's
+   font set change. [Jesse + OpenCode, 2026-11-26] */
 .site-menu { position: relative; flex: 0 0 auto; z-index: 1000; }
 .site-menu > summary {
   list-style: none; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px;
-  min-height: 34px; padding: 6px 13px; cursor: pointer; user-select: none;
-  border: 1px solid rgba(255,255,255,.42); border-radius: 5px;
-  color: #fff; font: 700 11px/1.2 "Segoe UI", Tahoma, Arial, sans-serif;
-  letter-spacing: .07em; text-transform: uppercase;
+  min-height: 29px; padding: 3px 13px; cursor: pointer; user-select: none;
+  border: 1px solid rgba(255,255,255,.42); border-radius: 3px;
+  color: #fff; font-family: var(--fsfm-font-utility); font-size: 11px; font-weight: 700; line-height: normal;
+  letter-spacing: normal; text-transform: none;
   background: linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.09) 48%,rgba(4,14,34,.48) 52%,rgba(10,22,48,.42));
   box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 2px 7px rgba(0,0,0,.24);
 }
@@ -577,37 +603,39 @@ body.template-album *::-webkit-scrollbar-thumb:hover {
 }
 .menu-glyph { font-size: 14px; line-height: 1; }
 .site-menu-panel {
-  position: absolute; top: calc(100% + 8px); right: 0; z-index: 1001;
-  display: grid; gap: 3px; width: min(300px, calc(100vw - 28px));
-  max-height: min(70vh, 520px); overflow: auto; padding: 8px;
-  border: 1px solid rgba(255,255,255,.55); border-radius: 7px;
-  background: linear-gradient(145deg,rgba(25,48,80,.97),rgba(5,15,34,.98));
-  box-shadow: 0 16px 44px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.24);
-  backdrop-filter: blur(22px) saturate(145%);
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 1001;
+  display: grid; gap: 3px; width: min(290px, calc(100vw - 18px));
+  max-height: min(72vh, 520px); overflow: auto; padding: 7px;
+  border: 1px solid rgba(255,255,255,.55); border-radius: 5px;
+  background: linear-gradient(145deg,rgba(25,48,80,.98),rgba(5,15,34,.99));
+  box-shadow: 0 12px 36px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.4);
+  backdrop-filter: blur(18px) saturate(145%);
 }
 .site-menu-panel a {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  min-width: 0; padding: 10px 11px; border: 1px solid transparent; border-radius: 4px;
-  color: rgba(255,255,255,.92); text-decoration: none; font-size: .88rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-width: 0; min-height: 34px; padding: 9px 10px; border: 1px solid transparent; border-radius: 3px;
+  color: rgba(255,255,255,.92); text-decoration: none;
+  font-family: var(--fsfm-font-body); font-size: 11px; line-height: 14px;
 }
 .site-menu-panel a:hover, .site-menu-panel a[aria-current="page"] {
   border-color: rgba(255,255,255,.34); background: rgba(255,255,255,.14); color: #fff;
 }
-.site-menu-panel a small { flex: 0 0 auto; opacity: .64; font: 700 9px "Roboto Mono", Consolas, monospace; letter-spacing: .12em; }
-.site-menu-empty { padding: 12px; color: rgba(255,255,255,.7); font-size: .84rem; }
+.site-menu-panel a small {
+  flex: 0 0 auto; opacity: .68; font-family: var(--fsfm-font-utility); font-size: 9px;
+  font-weight: 700; letter-spacing: .12em;
+}
+.site-menu-empty { padding: 10px; color: rgba(255,255,255,.8); font-family: var(--fsfm-font-body); font-size: 11px; }
 .template-album .site-menu > summary {
-  min-height: 29px; padding: 3px 13px; letter-spacing: normal; text-transform: none; border-color: rgba(254,245,222,.45); border-radius: 3px;
-  color: #fef5de; background: linear-gradient(180deg,rgba(254,245,222,.24),rgba(189,139,78,.10) 48%,rgba(10,8,6,.48) 52%,rgba(34,22,13,.38));
+  border-color: rgba(254,245,222,.45); color: #fef5de;
+  background: linear-gradient(180deg,rgba(254,245,222,.24),rgba(189,139,78,.10) 48%,rgba(10,8,6,.48) 52%,rgba(34,22,13,.38));
 }
 .template-album .site-menu-panel {
   border-color: rgba(254,245,222,.48);
   background: linear-gradient(145deg,rgba(53,35,20,.98),rgba(10,8,6,.99));
 }
-.template-album .site-menu-panel { gap: 6px; }
 .template-album .site-menu-panel a {
-  padding: 4px 14px; border: 1px solid rgba(189,139,78,.3); border-radius: 3px; color: #fef5de;
+  border-color: rgba(189,139,78,.3); color: #fef5de;
   background: linear-gradient(rgba(254,245,222,.22),rgba(254,245,222,.12) 44%,rgba(10,8,6,.5) 50%,rgba(34,22,13,.32));
-  font-size: 11px; font-weight: 700; text-shadow: 0 1px 1px #0a0806;
 }
 .template-album .site-menu-panel a:hover, .template-album .site-menu-panel a[aria-current="page"] {
   color: #fef5de; border-color: rgba(254,245,222,.85);

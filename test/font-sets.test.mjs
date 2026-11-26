@@ -53,6 +53,8 @@ test('the stylesheet maps each font set to heading, subheading, body, quote and 
   assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?"Roboto Mono", Consolas, monospace/);
   assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?--fsfm-font-quote: Georgia, "Times New Roman", serif/);
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-family: var\(--fsfm-font-quote\)/);
+  assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-size: clamp\(1rem,1\.7vw,1\.16rem\);[^}]*letter-spacing: \.012em/);
+  assert.match(css, /\.bio-text \{[^}]*font-size: clamp\(1rem,1\.7vw,1\.16rem\);[^}]*letter-spacing: \.012em/);
   assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Comic Sans MS", "Comic Sans", cursive/);
   assert.match(css, /\.album-hero h1 \{[^}]*font-family: var\(--fsfm-font-heading\)/);
   assert.match(css, /\.album-artist-line \{[^}]*font-family: var\(--fsfm-font-subheading\)/);

@@ -239,7 +239,9 @@ test('Homepage and reusable page templates share an always-on frosted scrollbar'
   assert.doesNotMatch(runtime, /scrollbar-visible|pointermove/);
   assert.match(homepageCss, /\*::-webkit-scrollbar-thumb \{[^}]*rgba\(var\(--glass-rgb\),\.62\)[^}]*rgba\(var\(--deep-rgb\),\.56\)/);
   assert.match(pageCss, /html:has\(body\.template-album\)::-webkit-scrollbar/);
-  assert.match(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 42%, #634123 56%/);
+  assert.match(pageCss, /html:has\(body\.template-album\)::-webkit-scrollbar,[\s\S]*?width: 12px; height: 12px;/);
+  assert.match(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*rgba\(189,139,78,\.62\) 42%, rgba\(99,65,35,\.56\) 56%[^}]*backdrop-filter: blur\(8px\) saturate\(160%\)/);
+  assert.doesNotMatch(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 42%, #634123 56%/);
 });
 
 test('Homepage header renders a centred emoji orb with a validated sound player', () => {
