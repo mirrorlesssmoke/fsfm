@@ -42,18 +42,21 @@ test('the wallpaper renderer paints Dotful Produce without needing an image', ()
 });
 
 test('the day and night wallpapers are Dotful-only CSS variants with a two-second crossfade', () => {
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*linear-gradient\(145deg, #fff4cf, #ffd400 46%, #00a9e0\) !important/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*repeating-conic-gradient\(from 4deg at 78% 18%/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*background-image:\s*radial-gradient\(circle at center, rgba\(0,169,224,\.24\) 1\.4px/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*background-size: 18px 18px, auto, auto, auto, auto !important/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*background-position: 0 0, 0 0, 0 0, 0 0, 0 0 !important/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*linear-gradient\(145deg, #fff4cf 0 30%, #ffd400 30% 64%, #00a9e0 64%\) !important/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at center, #ffd400 0 8%, transparent 8\.3%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*repeating-conic-gradient\(from -4deg at center, rgba\(255,212,0,\.72\) 0deg 9deg, transparent 9deg 22deg\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at 12% 76%, rgba\(47,209,92,\.38\) 0 3\.4%, transparent 3\.7%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*background-size: 720px 720px, 840px 840px, auto, auto, auto, auto !important/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*background-position: calc\(78% - 360px\) calc\(16% - 360px\), calc\(78% - 420px\) calc\(16% - 420px\), 0 0, 0 0, 0 0, 0 0 !important/);
   const dayWallpaper = css.match(/body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*\}/)?.[0] || '';
-  assert.doesNotMatch(dayWallpaper, /rgba\(255,59,36,\.82\) 64% 69%/);
+  assert.doesNotMatch(dayWallpaper, /520px 520px|600px 600px|#ffd400 0 7\.5%|rgba\(255,212,0,\.64\)/);
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*opacity: 0;[^}]*transition: opacity 2s ease/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*radial-gradient\(circle at 77% 23%/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*linear-gradient\(180deg, #04161d 0 18%, #072733 54%, #0a1c22\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*radial-gradient\(circle at center, rgba\(255,244,207,\.92\) 0 5\.5%, transparent 5\.8%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*radial-gradient\(circle at 18% 30%, rgba\(255,244,207,\.72\) 0 1px, transparent 1\.6px\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*linear-gradient\(180deg, #04161d 0 16%, #072733 56%, #0a1c22\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*background-size: 380px 380px, auto, auto, auto, auto, auto, auto, auto, auto, auto/);
   assert.match(css, /body\[data-page-slug="dotful"\]\[data-dotful-time="night"\] \.site-wallpaper::before \{[^}]*opacity: 1;[^}]*dotful-night-flow/);
-  assert.match(css, /@keyframes dotful-night-flow \{[\s\S]*?to \{ background-position: 12px 6px, -8px 5px, 16px -10px, -12px 4px, 8px -6px, 6px 8px, 18px -12px; \}/);
+  assert.match(css, /@keyframes dotful-night-flow \{[\s\S]*?to \{ background-position: calc\(76% - 190px\) calc\(22% - 186px\), -3px 2px, 2px -1px, -2px 1px, 4px -2px, -3px 2px, 4px -2px, -3px 3px, 2px 3px, 5px -4px; \}/);
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::after \{[^}]*clip-path: polygon[^}]*transition: opacity 2s ease/);
   assert.match(css, /body\[data-page-slug="dotful"\]\[data-dotful-time="night"\] \.site-wallpaper::after \{[^}]*opacity: \.12;[^}]*dotful-lightning 22s linear 2s infinite/);
   assert.match(css, /@keyframes dotful-lightning \{[\s\S]*?61% \{ opacity: \.82; \}/);

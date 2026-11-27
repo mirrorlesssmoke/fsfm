@@ -97,11 +97,14 @@ test('the quiet wallpaper toggle is rendered only on Dotful', () => {
   assert.match(shellRenderer, /\$\{dotfulWallpaperToggle\(page\)\}/);
 });
 
-test('the 🍎 click drops price stickers and lands a removable carrots coupon', () => {
+test('the 🍎 click or keyboard press drops stickers and peels rail coupons', () => {
   assert.match(eggClient, /getAttribute\('data-page-slug'\) !== 'dotful'/);
   assert.match(eggClient, /getAttribute\('data-chrome-paint'\) !== 'dotful-block'/);
   assert.match(eggClient, /querySelector\('\[data-header-sound\]\.brand-mark'\)/);
   assert.match(eggClient, /orb\.addEventListener\('click', launch\)/);
+  assert.match(eggClient, /orb\.addEventListener\('keydown', function \(event\)/);
+  assert.match(eggClient, /event\.key !== 'Enter' && event\.key !== ' ' && event\.key !== 'Spacebar'/);
+  assert.match(eggClient, /event\.preventDefault\(\);\s*launch\(\);/);
   assert.match(eggClient, /className = 'dotful-egg'/);
   assert.match(eggClient, /className = 'dotful-price'/);
   assert.match(eggClient, /textContent = 'Intertwined carrots\.jpg'/);
@@ -109,6 +112,19 @@ test('the 🍎 click drops price stickers and lands a removable carrots coupon',
   assert.match(eggClient, /textContent = 'I LOVED AGAIN'/);
   assert.match(eggClient, /animationName !== 'dotful-sign-drop'/);
   assert.match(eggClient, /animationName === 'dotful-egg-out'\) egg\.remove\(\)/);
+
+  assert.match(eggClient, /var couponText = \['FREE', 'NO REFUNDS', 'LOVED AGAIN', '50¢ OFF', 'HOT DEAL'\]/);
+  assert.match(eggClient, /selector: '\[data-component="quote"\]'/);
+  assert.match(eggClient, /selector: '\.global-footer'/);
+  assert.match(eggClient, /querySelector\('\.site-shell ' \+ site\.selector\)/);
+  assert.match(eggClient, /coupon\.type = 'button'/);
+  assert.match(eggClient, /className = 'dotful-coupon'/);
+  assert.match(eggClient, /setAttribute\('aria-label', 'Peel off '/);
+  assert.match(eggClient, /classList\.add\('is-peeled'\)/);
+  assert.match(css, /\.dotful-coupon \{[^}]*pointer-events: auto;\s*cursor: pointer/);
+  assert.match(css, /\.dotful-coupon\.is-peeled \{[^}]*opacity: 0/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{[\s\S]*?\.dotful-coupon \{ animation: none/);
+
   assert.doesNotMatch(eggClient, /textContent = 'DOTFUL!'/);
   assert.doesNotMatch(studio, /dotful-egg|dotful-shelf-sign/);
 });

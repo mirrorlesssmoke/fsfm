@@ -17,16 +17,61 @@
       "heroSize": "default"
     },
     "player": {
-      "windowTitle": "FSFM Media Player",
+      "windowTitle": "DOTFUL RECEIPT",
       "artistName": "Fake Space Fog Machine",
       "tracks": [
         {
           "id": "track-01",
-          "title": "New track",
+          "title": "lemonade / bass after bass",
           "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
+          "duration": "2:43",
+          "bpm": 82,
+          "flashBeats": ["1", "3"]
+        },
+        {
+          "id": "track-02",
+          "title": "PENDULUM SUMMON!",
+          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/07-cleveland-z.lrc",
+          "instrumental": true,
+          "duration": "2:43",
+          "bpm": 82,
+          "flashBeats": ["1", "3"]
+        },
+        {
+          "id": "track-03",
+          "title": "loved*",
+          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/07-cleveland-z.lrc",
+          "instrumental": true,
+          "duration": "2:43",
+          "bpm": 82,
+          "flashBeats": ["1", "3"]
+        },
+        {
+          "id": "track-04",
+          "title": "DO WHAT YOU WISH",
+          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/3.%20DO%20WHAT%20YOU%20WISH.ogg",
+          "audioFile": "",
+          "lyricsFile": "lyrics/03-do-what-you-wish.lrc",
+          "instrumental": false,
+          "duration": "4:40",
+          "bpm": 77,
+          "flashBeats": ["1", "3"]
+        },
+        {
+          "id": "track-05",
+          "title": "Intertwined carrots.jpg",
+          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/07-cleveland-z.lrc",
+          "instrumental": true,
+          "duration": "2:43",
           "bpm": 82,
           "flashBeats": ["1", "3"]
         }

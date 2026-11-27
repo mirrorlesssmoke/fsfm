@@ -208,6 +208,33 @@
     albumAudio.addEventListener('loadedmetadata', syncBeatLighting);
   }
   if (toggle) toggle.addEventListener('click', applyManualWallpaper);
+
+  /* TEMP DEBUG ONLY — remove this whole block when wallpaper work is done.
+     Two plain header buttons: one reveals the bare wallpaper, one retriggers
+     the existing clipped lightning layer. Neither touches audio or content. */
+  var debugHideButton = body.querySelector('[data-dotful-debug-hide]');
+  var debugFlashButton = body.querySelector('[data-dotful-debug-flash]');
+  var debugFlashTimer = null;
+  if (debugHideButton) {
+    debugHideButton.addEventListener('click', function () {
+      var hidden = body.classList.toggle('dotful-debug-hide-foreground');
+      debugHideButton.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+      debugHideButton.textContent = hidden ? 'Show foreground' : 'Hide foreground';
+    });
+  }
+  if (debugFlashButton) {
+    debugFlashButton.addEventListener('click', function () {
+      body.classList.remove('dotful-debug-lightning');
+      void body.offsetWidth;
+      body.classList.add('dotful-debug-lightning');
+      if (debugFlashTimer) window.clearTimeout(debugFlashTimer);
+      debugFlashTimer = window.setTimeout(function () {
+        body.classList.remove('dotful-debug-lightning');
+        debugFlashTimer = null;
+      }, 640);
+    });
+  }
+
   applyTimeWallpaper();
 
   /* ---------- 🍎 easter egg: Intertwined carrots.jpg price-sticker reveal -- */
@@ -227,16 +254,28 @@
     'FRESH!'
   ];
 
+  // Coupon avalanche: peelable stickers land on the rail blocks themselves.
+  // They are real buttons so a coupon can be peeled by click, tap or keyboard.
+  // [Jesse + OpenCode, 2026-11-27]
+  var couponText = ['FREE', 'NO REFUNDS', 'LOVED AGAIN', '50¢ OFF', 'HOT DEAL'];
+  var couponSites = [
+    { selector: '[data-component="quote"]', x: -12, y: -12, rotate: -8 },
+    { selector: '[data-component="spotify-embed"]', x: -24, y: -14, rotate: 6 },
+    { selector: '[data-component="divider"]', x: 14, y: -14, rotate: -4 },
+    { selector: '[data-component="link-button"]', x: -20, y: -16, rotate: 5 },
+    { selector: '.global-footer', x: -34, y: 2, rotate: -6 }
+  ];
+
   function launch() {
     var old = body.querySelector('.dotful-egg');
     if (old) old.remove();
 
     var egg = document.createElement('div');
     egg.className = 'dotful-egg';
-    egg.setAttribute('aria-hidden', 'true');
 
     var rain = document.createElement('div');
     rain.className = 'dotful-egg__rain';
+    rain.setAttribute('aria-hidden', 'true');
     for (var i = 0; i < 18; i += 1) {
       var price = document.createElement('span');
       price.className = 'dotful-price';
@@ -251,6 +290,7 @@
 
     var sign = document.createElement('div');
     sign.className = 'dotful-shelf-sign';
+    sign.setAttribute('aria-hidden', 'true');
 
     var file = document.createElement('span');
     file.className = 'dotful-shelf-sign__file';
@@ -272,6 +312,28 @@
     sign.appendChild(oldLine);
     sign.appendChild(newLine);
     sign.appendChild(stamp);
+
+    couponSites.forEach(function (site, index) {
+      var anchor = body.querySelector('.site-shell ' + site.selector);
+      if (!anchor) return;
+      var rect = anchor.getBoundingClientRect();
+      var coupon = document.createElement('button');
+      coupon.type = 'button';
+      coupon.className = 'dotful-coupon';
+      coupon.textContent = couponText[index % couponText.length];
+      coupon.setAttribute('aria-label', 'Peel off ' + coupon.textContent + ' coupon');
+      coupon.style.setProperty('--r', site.rotate + 'deg');
+      coupon.style.setProperty('--coupon-delay', (0.1 + (index * 0.07)).toFixed(2) + 's');
+      coupon.style.left = Math.max(8, Math.min(window.innerWidth - 116, rect.left + site.x)) + 'px';
+      coupon.style.top = Math.max(8, Math.min(window.innerHeight - 48, rect.top + site.y)) + 'px';
+      coupon.addEventListener('click', function () {
+        if (coupon.classList.contains('is-peeled')) return;
+        coupon.classList.add('is-peeled');
+        coupon.setAttribute('aria-hidden', 'true');
+      });
+      egg.appendChild(coupon);
+    });
+
     egg.appendChild(rain);
     egg.appendChild(sign);
     body.appendChild(egg);
@@ -295,4 +357,9 @@
   }
 
   orb.addEventListener('click', launch);
+  orb.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
+    event.preventDefault();
+    launch();
+  });
 })();

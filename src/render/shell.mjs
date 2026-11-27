@@ -38,8 +38,18 @@ function dotfulWallpaperToggle(page) {
   return '<button class="dotful-wallpaper-toggle" type="button" data-dotful-toggle aria-pressed="false" aria-label="Change wallpaper. Current wallpaper: sunny poster." title="Wallpaper"><span aria-hidden="true">✦</span></button>';
 }
 
+// TEMP DEBUG ONLY — remove this function and its call in renderGlobalHeader
+// when the Dotful wallpaper work is done. These are plain HTML buttons on purpose.
+function dotfulDebugButtons(page) {
+  if (page?.identity?.slug !== 'dotful') return '';
+  return '<div class="dotful-debug-controls" data-dotful-debug-controls>'
+    + '<button type="button" data-dotful-debug-hide aria-pressed="false">Hide foreground</button>'
+    + '<button type="button" data-dotful-debug-flash>Flash lightning</button>'
+    + '</div>';
+}
+
 function renderGlobalHeader(site, nav, page) {
-  return `<header class="global-header${headerPaintClass(page)}"><div class="brand-title">${renderHeaderSoundControl(page, { partName: 'siteHeader', extraClass: 'brand-mark' })}<a class="brand-link" href="/" aria-label="${escapeHtml(site.siteName)} home"><span>${escapeHtml(site.siteName)}</span></a>${dotfulWallpaperToggle(page)}</div>${nav}</header>`;
+  return `<header class="global-header${headerPaintClass(page)}"><div class="brand-title">${renderHeaderSoundControl(page, { partName: 'siteHeader', extraClass: 'brand-mark' })}<a class="brand-link" href="/" aria-label="${escapeHtml(site.siteName)} home"><span>${escapeHtml(site.siteName)}</span></a>${dotfulWallpaperToggle(page)}</div>${nav}${dotfulDebugButtons(page)}</header>`;
 }
 
 function renderFooter(site, page) {

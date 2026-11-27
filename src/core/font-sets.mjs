@@ -36,13 +36,13 @@ export const FONT_SETS = Object.freeze({
   dotful: Object.freeze({
     id: 'dotful',
     label: 'Dotful',
-    description: 'Comic Sans for headings, subheadings, body copy, quotes and player labels.',
+    description: 'Arial Black posters, Arial Narrow receipts and crisp Consolas labels.',
     glyph: 'Aa',
-    heading: '"Comic Sans MS", "Comic Sans", cursive',
-    subheading: '"Comic Sans MS", "Comic Sans", cursive',
-    body: '"Comic Sans MS", "Comic Sans", cursive',
-    quote: '"Comic Sans MS", "Comic Sans", cursive',
-    utility: '"Comic Sans MS", "Comic Sans", cursive'
+    heading: '"Arial Black", "Arial", sans-serif',
+    subheading: '"Arial Narrow", "Arial", sans-serif',
+    body: '"Arial Narrow", "Arial", sans-serif',
+    quote: '"Arial Black", "Arial", sans-serif',
+    utility: '"Consolas", "Lucida Console", monospace'
   })
 });
 

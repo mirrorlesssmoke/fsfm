@@ -37,6 +37,14 @@ class FakeElement {
   addEventListener(type, callback) { (this.handlers[type] ||= []).push(callback); }
   dispatch(type) { for (const callback of this.handlers[type] || []) callback({ target: this }); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
+  querySelector(selector) {
+    if (selector.startsWith('#')) return this.children.find((child) => child.id === selector.slice(1)) || null;
+    if (selector.startsWith('.')) return this.children.find((child) => child.className === selector.slice(1)) || null;
+    return null;
+  }
+  querySelectorAll(selector) {
+    return selector.startsWith('.') ? this.children.filter((child) => child.className === selector.slice(1)) : [];
+  }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = [...nodes]; }
   load() { this.currentTime = 0; this.ended = false; }
@@ -87,6 +95,19 @@ test('player initialises the first track and builds accessible track buttons', a
   assert.equal(elements.trackList.children[0].attributes['aria-pressed'], 'true');
   assert.deepEqual(fetchCalls, ['lyrics/one.lrc']);
   assert.equal(elements.lyricCurrent.textContent, 'FIRST LINE');
+});
+
+test('receipt rows carry authored durations and refresh from real metadata', async () => {
+  const withDurations = tracks.map((track, index) => ({ ...track, duration: index === 0 ? '2:43' : '4:40' }));
+  const { elements } = makePlayer({ tracks: withDurations });
+  await tick();
+  const firstRow = elements.trackList.children[0];
+  assert.equal(firstRow.querySelector('.track-number').textContent, '01');
+  assert.equal(firstRow.querySelector('.track-name').textContent, 'FIRST TRACK');
+  assert.equal(firstRow.querySelector('.track-duration').textContent, '2:43');
+  elements.albumAudio.duration = 95.6;
+  elements.albumAudio.dispatch('loadedmetadata');
+  assert.equal(firstRow.querySelector('.track-duration').textContent, '1:35');
 });
 
 test('seeking time updates the active synchronised lyric line', async () => {

@@ -185,6 +185,11 @@ test('one shared header orb replaces the radio gadget on every template', () => 
   assert.match(soundPlayer, /repeat==='cut'\) stopEffects\(\)/);
   assert.match(soundPlayer, /repeat==='do-nothing'&&activeEffects\.length/);
   assert.match(soundPlayer, /shuffle\?effectUrls\[Math\.floor\(Math\.random\(\)\*effectUrls\.length\)\]/);
+  assert.match(soundPlayer, /function preloadEffects\(\)/);
+  assert.match(soundPlayer, /if\(soundMode==='sound-effect'\) preloadEffects\(\)/);
+  assert.match(soundPlayer, /orb\.addEventListener\('pointerdown',function\(event\)/);
+  assert.match(soundPlayer, /lastPointerEffectAt=Date\.now\(\)/);
+  assert.match(soundPlayer, /event\.type==='click'&&lastPointerEffectAt&&Date\.now\(\)-lastPointerEffectAt<500/);
   assert.doesNotMatch(interactions, /homeRuntime\.soundPlayer|gadget-radio/);
   assert.match(css, /\.header-sound-orb\.is-playing \{ box-shadow: 0 0 10px rgba\(var\(--hi-rgb\),\.32\)/);
   assert.match(css, /\.header-sound-orb\.on-beat \{[\s\S]*?animation: fsfm-orb-stab var\(--stab-seconds, 1\.4634s\) ease-out both;/);

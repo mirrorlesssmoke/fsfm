@@ -32,6 +32,7 @@ export function renderAlbumPlayer(page) {
       src: audioUrl || '',
       lyrics: publicLyricsPath(track.lyricsFile, page.identity?.route),
       instrumental: Boolean(track.instrumental),
+      duration: editableText(track.duration, ''),
       ...(beat ? { bpm: beat.bpm, flashBeats: beat.beats } : {})
     };
   });
@@ -67,15 +68,15 @@ export function renderAlbumPlayer(page) {
       <div class="player-transport">
         <div class="transport-row">
           <div class="transport-buttons">
-            <button class="transport-button" id="previousTrack" type="button" aria-label="Previous track" title="Previous track">|◀</button>
+            <button class="transport-button" id="previousTrack" type="button" aria-label="Previous track" title="Previous track"><span class="transport-glyph" aria-hidden="true"><span class="transport-bar"></span><span class="transport-arrow">◀</span></span></button>
             <button class="transport-button primary" id="playPause" type="button" aria-label="Play" title="Play">▶</button>
-            <button class="transport-button" id="nextTrack" type="button" aria-label="Next track" title="Next track">▶|</button>
+            <button class="transport-button" id="nextTrack" type="button" aria-label="Next track" title="Next track"><span class="transport-glyph" aria-hidden="true"><span class="transport-arrow">▶</span><span class="transport-bar"></span></span></button>
           </div>
           <div class="timeline"><time id="currentTime">0:00</time><input id="seekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within track"><time id="trackDuration">--:--</time></div>
         </div>
         <p class="player-status" id="playerStatus" role="status">Select a track to begin playback.</p>
       </div>
-      <div class="track-list" id="trackList" aria-label="Choose a track"></div>
+      <div class="track-list" id="trackList" data-track-total="${safeTracks.length}" aria-label="Choose a track"></div>
       <audio class="player-audio" id="albumAudio" preload="${preload}"></audio>
       <script type="application/json" id="albumPlayerData">${safeJsonForHtml(config)}</script>
     </div>

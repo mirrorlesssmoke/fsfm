@@ -12,7 +12,8 @@ const readJson = (name) => JSON.parse(read(name));
 
 const css = read('src/styles/v13.css');
 const skinCss = css.slice(css.indexOf('/* ---------- DOTFUL DAY/NIGHT BLOCK SKINS'), css.indexOf('/* ---------- DOTFUL LOCAL-TIME WALLPAPERS'));
-const flashCss = css.slice(css.indexOf('/* Beat-synced night lighting'));
+const flashCss = css.slice(css.indexOf('/* Beat-synced night lighting'), css.indexOf('/* ---------- TEMP DEBUG BUTTONS'));
+const overlayCss = css.slice(css.indexOf('/* ---------- DOTFUL VISIBLE LIGHTNING OVERLAY'), css.indexOf('/* ---------- DOTFUL POSTER LAYOUT'));
 const client = read('src/client/dotful-pass.js');
 const playerRenderer = read('src/render/album-player.mjs');
 const sharedPlayer = read('src/client/album-player.js');
@@ -107,16 +108,20 @@ test('Dotful beat lighting is album-player-only and read-only', () => {
   assert.doesNotMatch(sharedPlayer, /requestAnimationFrame|dotful-beat|flashBeats|data-dotful-beat/);
 });
 
-test('beat flashes reuse the lightning layer instead of a colored glow', () => {
+test('beat flashes reuse the lightning layer and paint above the foreground', () => {
   assert.match(flashCss, /data-dotful-time="night"\]\.dotful-beat-sync \.site-wallpaper::after \{[\s\S]*?animation: none/);
   assert.match(flashCss, /data-dotful-time="night"\]\.dotful-beat-on \.site-wallpaper::after \{[\s\S]*?animation: dotful-beat-lightning \.62s linear both/);
   assert.match(flashCss, /@keyframes dotful-beat-lightning \{[\s\S]*?8%, 22% \{ opacity: 1; \}[\s\S]*?36% \{ opacity: \.3; \}[\s\S]*?48% \{ opacity: \.55; \}/);
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::after \{[^}]*clip-path: polygon[^}]*transition: opacity 2s ease/);
   assert.match(css, /@keyframes dotful-lightning/);
   assert.match(css, /@keyframes dotful-night-flow/);
+  assert.match(overlayCss, /body\[data-chrome-paint="dotful-block"\]\[data-page-slug="dotful"\]::after \{[^}]*position: fixed;[^}]*z-index: 2147483647;[^}]*pointer-events: none;[^}]*opacity: 0;/);
+  assert.match(overlayCss, /body\[data-chrome-paint="dotful-block"\]\[data-page-slug="dotful"\]\[data-dotful-time="night"\]\.dotful-beat-on::after \{[^}]*animation: dotful-beat-lightning \.62s linear both/);
+  assert.match(overlayCss, /clip-path: polygon/);
   assert.match(client, /\}, 640\);/);
   assert.doesNotMatch(flashCss, /(box-shadow|filter):|data-dotful-beat="[234]"/);
   assert.doesNotMatch(flashCss, /background[^;]*(255,59,36|47,209,92)/);
+  assert.doesNotMatch(overlayCss, /(box-shadow|filter):|background[^;]*(255,59,36|47,209,92)/);
 });
 
 test('beat settings validate as a paired 40-240 BPM and beats 1-4', () => {
@@ -142,11 +147,14 @@ test('beat settings validate as a paired 40-240 BPM and beats 1-4', () => {
 test('the renderer emits sanitized beat settings and omits invalid ones', () => {
   const html = renderAlbumPlayer(structuredClone(dotful));
   assert.match(html, /"bpm":82/);
+  assert.match(html, /"bpm":77/);
   assert.match(html, /"flashBeats":\[1,3\]/);
 
   const invalid = structuredClone(dotful);
-  invalid.templateData.player.tracks[0].bpm = 5;
-  invalid.templateData.player.tracks[0].flashBeats = [1, 9, 1];
+  for (const track of invalid.templateData.player.tracks) {
+    track.bpm = 5;
+    track.flashBeats = [1, 9, 1];
+  }
   const invalidHtml = renderAlbumPlayer(invalid);
   assert.doesNotMatch(invalidHtml, /"bpm":5/);
   assert.doesNotMatch(invalidHtml, /"flashBeats":\[/);
@@ -167,8 +175,8 @@ test('Studio and Tina expose per-song beat controls, never an on-page picker', (
   assert.doesNotMatch(css, /beat-picker|beat-toggle/);
 });
 
-test('the JETSET rebrand is fully reverted and Early Bird is isolated', () => {
-  assert.equal(dotful.templateData.player.windowTitle, 'FSFM Media Player');
+test('the JETSET rebrand is reverted and Dotful reads as a receipt', () => {
+  assert.equal(dotful.templateData.player.windowTitle, 'DOTFUL RECEIPT');
   assert.equal(earlyBird.templateData.player.windowTitle, 'FSFM Media Player');
   assert.doesNotMatch(read('src/render/album-player.mjs'), /JETSET RADIO/);
   assert.doesNotMatch(client, /JETSET RADIO/);

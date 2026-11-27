@@ -23,7 +23,9 @@ test('the three font sets keep their distinct Google Docs families', () => {
   assert.match(FONT_SETS.vista.utility, /Roboto Mono/);
   for (const role of ['heading', 'subheading', 'body', 'utility']) assert.match(FONT_SETS['early-bird'][role], /Roboto Mono/);
   assert.match(FONT_SETS['early-bird'].quote, /Georgia/);
-  for (const role of ['heading', 'subheading', 'body', 'quote', 'utility']) assert.match(FONT_SETS.dotful[role], /Comic Sans/);
+  for (const role of ['heading', 'quote']) assert.match(FONT_SETS.dotful[role], /Arial Black/);
+  for (const role of ['subheading', 'body']) assert.match(FONT_SETS.dotful[role], /Arial Narrow/);
+  assert.match(FONT_SETS.dotful.utility, /Consolas/);
   assert.equal(fontSetForPage(album), 'early-bird');
   assert.equal(fontSetForPage({ appearance: {} }), 'vista');
 });
@@ -55,7 +57,9 @@ test('the stylesheet maps each font set to heading, subheading, body, quote and 
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-family: var\(--fsfm-font-quote\)/);
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-size: clamp\(1rem,1\.7vw,1\.16rem\);[^}]*letter-spacing: \.012em/);
   assert.match(css, /\.bio-text \{[^}]*font-size: clamp\(1rem,1\.7vw,1\.16rem\);[^}]*letter-spacing: \.012em/);
-  assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Comic Sans MS", "Comic Sans", cursive/);
+  assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Arial Black", "Arial", sans-serif/);
+  assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Arial Narrow", "Arial", sans-serif/);
+  assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Consolas", "Lucida Console", monospace/);
   assert.match(css, /\.album-hero h1 \{[^}]*font-family: var\(--fsfm-font-heading\)/);
   assert.match(css, /\.album-artist-line \{[^}]*font-family: var\(--fsfm-font-subheading\)/);
   assert.match(css, /\.lyrics-line \{[^}]*font-family: var\(--fsfm-font-body\)/);

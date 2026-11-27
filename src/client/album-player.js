@@ -42,6 +42,10 @@
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   };
   const setStatus = (message) => { playerStatus.textContent = message; };
+  const updateDurationCell = () => {
+    const durationCell = trackList.querySelectorAll('.track-link')[currentIndex]?.querySelector('.track-duration');
+    if (durationCell && Number.isFinite(audio.duration)) durationCell.textContent = formatTime(audio.duration);
+  };
 
   function parseLrc(text) {
     const parsed = [];
@@ -138,7 +142,10 @@
       const name = document.createElement('span');
       name.className = 'track-name';
       name.textContent = track.title;
-      button.append(number, name);
+      const duration = document.createElement('span');
+      duration.className = 'track-duration';
+      duration.textContent = track.duration || '--:--';
+      button.append(number, name, duration);
       button.addEventListener('click', () => selectTrack(index, !audio.paused));
       trackList.append(button);
     });
@@ -217,7 +224,7 @@
     if (config.autoAdvance !== false && currentIndex < tracks.length - 1) selectTrack(currentIndex + 1, true);
     else { updatePlayButton(); setStatus('ALBUM PLAYBACK COMPLETE'); }
   });
-  audio.addEventListener('loadedmetadata', () => { durationLabel.textContent = formatTime(audio.duration); syncLyrics(); });
+  audio.addEventListener('loadedmetadata', () => { durationLabel.textContent = formatTime(audio.duration); updateDurationCell(); syncLyrics(); });
   audio.addEventListener('timeupdate', () => {
     currentTimeLabel.textContent = formatTime(audio.currentTime);
     if (!isSeeking && Number.isFinite(audio.duration) && audio.duration > 0) seekBar.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
