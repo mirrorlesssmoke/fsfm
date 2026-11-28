@@ -166,8 +166,13 @@
   }
 
   function renderTrackList() {
-    trackList.replaceChildren();
-    tracks.forEach((track, index) => {
+    /* The Dotful receipt keeps its transport and total row after the track
+       buttons. Rebuild only the buttons; the static receipt children survive
+       every track change. Other players keep the original empty rebuild. */
+    const receiptExtras = receiptPlayer
+      ? [...trackList.children].filter((child) => child.className !== 'track-link')
+      : [];
+    const buttons = tracks.map((track, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'track-link';
@@ -187,8 +192,9 @@
       }
       button.append(...cells);
       button.addEventListener('click', () => selectTrack(index, !audio.paused));
-      trackList.append(button);
+      return button;
     });
+    trackList.replaceChildren(...buttons, ...receiptExtras);
   }
   function updateTrackDisplay() {
     const track = tracks[currentIndex];

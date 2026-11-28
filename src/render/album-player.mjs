@@ -70,9 +70,31 @@ export function renderAlbumPlayer(page) {
     lineWideLyricHighlight: player.behaviour?.lineWideLyricHighlight !== false
   };
   const preload = ['none', 'metadata', 'auto'].includes(player.behaviour?.preload) ? player.behaviour.preload : 'metadata';
+  const albumTotal = escapeHtml(totalDuration(safeTracks));
+  const dotfulReceipt = page?.identity?.slug === 'dotful';
   const artLayer = art
     ? `<img class="player-artwork" src="${escapeHtml(art)}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
     : '';
+  const indentBlock = (markup, spaces) => markup
+    .split('\n')
+    .map((line) => `${' '.repeat(spaces)}${line}`)
+    .join('\n');
+  const transportMarkup = `<div class="player-transport">
+  <div class="transport-row">
+    <div class="transport-buttons">
+      <button class="transport-button" id="previousTrack" type="button" aria-label="Previous track" title="Previous track"><span class="transport-glyph" aria-hidden="true"><span class="transport-bar"></span><span class="transport-arrow">◀</span></span></button>
+      <button class="transport-button primary" id="playPause" type="button" aria-label="Play" title="Play">▶</button>
+      <button class="transport-button" id="nextTrack" type="button" aria-label="Next track" title="Next track"><span class="transport-glyph" aria-hidden="true"><span class="transport-arrow">▶</span><span class="transport-bar"></span></span></button>
+    </div>
+    <div class="timeline"><time id="currentTime">0:00</time><input id="seekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within track"><time id="trackDuration">--:--</time></div>
+  </div>
+  <p class="player-status" id="playerStatus" role="status">Select a track to begin playback.</p>
+</div>`;
+  const dotfulReceiptMarkup = `${transportMarkup}
+<div class="track-total">
+  <span class="track-total-label">Total</span>
+  <span class="track-total-value">${albumTotal}</span>
+</div>`;
 
   return `<div class="player-window" data-album-player>
     <div class="player-titlebar"><span>${escapeHtml(editableText(player.windowTitle, 'FSFM Media Player'))}</span><small>FAKE SPACE FOG MACHINE</small></div>
@@ -91,18 +113,7 @@ export function renderAlbumPlayer(page) {
           <p class="lyrics-note" id="lyricStatus">${firstTrack?.instrumental ? 'INSTRUMENTAL TRACK' : ' '}</p>
         </div>
       </div>
-      <div class="player-transport">
-        <div class="transport-row">
-          <div class="transport-buttons">
-            <button class="transport-button" id="previousTrack" type="button" aria-label="Previous track" title="Previous track"><span class="transport-glyph" aria-hidden="true"><span class="transport-bar"></span><span class="transport-arrow">◀</span></span></button>
-            <button class="transport-button primary" id="playPause" type="button" aria-label="Play" title="Play">▶</button>
-            <button class="transport-button" id="nextTrack" type="button" aria-label="Next track" title="Next track"><span class="transport-glyph" aria-hidden="true"><span class="transport-arrow">▶</span><span class="transport-bar"></span></span></button>
-          </div>
-          <div class="timeline"><time id="currentTime">0:00</time><input id="seekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within track"><time id="trackDuration">--:--</time></div>
-        </div>
-        <p class="player-status" id="playerStatus" role="status">Select a track to begin playback.</p>
-      </div>
-      <div class="track-list" id="trackList" data-track-total="${escapeHtml(totalDuration(safeTracks))}" aria-label="Choose a track"></div>
+${dotfulReceipt ? '' : `${indentBlock(transportMarkup, 6)}\n`}      <div class="track-list" id="trackList" data-track-total="${albumTotal}" aria-label="Choose a track">${dotfulReceipt ? `\n${indentBlock(dotfulReceiptMarkup, 8)}\n      ` : ''}</div>
       <audio class="player-audio" id="albumAudio" preload="${preload}"></audio>
       <script type="application/json" id="albumPlayerData">${safeJsonForHtml(config)}</script>
     </div>

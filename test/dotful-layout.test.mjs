@@ -120,7 +120,7 @@ test('the receipt player is opaque and each skin is finished day or night', () =
 test('a full square cover and an equal-height receipt share the top row', () => {
   const inner = ruleBody(`${scope} .variant-dotful-player .player-inner`);
   assert.match(inner, /grid-template-columns:\s*320px minmax\(0,\s*1fr\)/);
-  assert.match(inner, /grid-template-rows:\s*320px 64px minmax\(210px,\s*auto\)/);
+  assert.match(inner, /grid-template-rows:\s*320px 312px/);
   assert.match(inner, /column-gap:\s*28px/);
   assert.match(inner, /row-gap:\s*24px/);
   assert.match(inner, /padding:\s*24px 24px 20px/);
@@ -148,24 +148,31 @@ test('a full square cover and an equal-height receipt share the top row', () => 
   const skinStart = layoutCss.indexOf(`${scope} :is(`);
   const skinSelectors = layoutCss.slice(skinStart, layoutCss.indexOf(') {', skinStart));
   assert.doesNotMatch(skinSelectors, /\.variant-dotful-player \.track-link/);
-  assert.match(ruleBody(`${scope} .variant-dotful-player .track-link:last-child`), /border-bottom:\s*2px dashed var\(--dotful-blue\)/);
+  assert.match(ruleBody(`${scope} .variant-dotful-player .track-link:last-of-type`), /border-bottom:\s*2px dashed var\(--dotful-blue\)/);
   assert.match(ruleBody(`${scope} .variant-dotful-player .track-duration`), /justify-self:\s*end/);
   assert.match(ruleBody(`${scope} .variant-dotful-player .track-duration`), /font-variant-numeric:\s*tabular-nums/);
   /* Two extra spaces after # nudge ITEM ~12px right in total; the long run
      still puts TIME flush with the right edge of the 524px receipt column. */
   assert.match(ruleBody(`${scope} .variant-dotful-player .track-list::before`), /content:\s*"#\s{4}ITEM\s{70,}TIME"/);
 
-  const total = ruleBody(`${scope} .variant-dotful-player .track-list::after`);
-  assert.match(total, /content:\s*"Total · "\s*attr\(data-track-total\)/);
-  assert.doesNotMatch(total, /tracks/);
+  const total = ruleBody(`${scope} .variant-dotful-player .track-total`);
+  assert.doesNotMatch(layoutCss, /content:\s*"Total ·/);
+  assert.match(total, /display:\s*grid/);
+  assert.match(total, /grid-template-columns:\s*22px minmax\(0,\s*1fr\) 48px/);
   assert.match(total, /margin-top:\s*auto/);
   assert.match(total, /border-top:\s*2px dashed var\(--dotful-blue\)/);
   assert.match(total, /box-sizing:\s*border-box/);
   assert.match(total, /max-width:\s*100%/);
   assert.match(total, /white-space:\s*nowrap/);
   assert.doesNotMatch(total, /background-image|background-size|var\(--dotful-progress/);
+  assert.match(ruleBody(`${scope} .variant-dotful-player .track-total-label`), /grid-column:\s*1/);
+  const totalValue = ruleBody(`${scope} .variant-dotful-player .track-total-value`);
+  assert.match(totalValue, /grid-column:\s*3/);
+  assert.match(totalValue, /justify-self:\s*end/);
+  assert.match(totalValue, /text-align:\s*right/);
 
   const transportRule = ruleBody(`${scope} .variant-dotful-player .player-transport`);
+  assert.match(transportRule, /align-self:\s*center/);
   assert.match(transportRule, /border:\s*0/);
   assert.doesNotMatch(transportRule, /border-top:\s*2px dashed/);
   assert.doesNotMatch(transportRule, /border-bottom:\s*2px dashed/);
@@ -185,6 +192,7 @@ test('a full square cover and an equal-height receipt share the top row', () => 
      yellow by day and red by night, with no radius or glow. */
   const plateStart = layoutCss.lastIndexOf(`${scope}[data-dotful-time] .variant-dotful-player .player-transport {`);
   const plate = layoutCss.slice(plateStart);
+  assert.match(plate, /align-self:\s*center/);
   assert.match(plate, /justify-self:\s*center/);
   assert.match(plate, /width:\s*max-content/);
   assert.match(plate, /padding:\s*10px/);
@@ -220,6 +228,22 @@ test('the receipt total sums authored durations instead of counting tracks', () 
   assert.doesNotMatch(html, /data-track-total="3"/);
 });
 
+test('the transport sits in the receipt just above a dotless right-aligned total', () => {
+  const html = renderAlbumPlayer(structuredClone(page));
+  assert.match(html, /class="track-list"[\s\S]*class="player-transport"[\s\S]*class="track-total"/);
+  assert.match(html, /<span class="track-total-label">Total<\/span>\s*<span class="track-total-value">15:32<\/span>/);
+  assert.doesNotMatch(html, /Total ·/);
+  assert.equal(html.indexOf('class="player-transport"') < html.indexOf('class="track-total"'), true);
+
+  const earlyBird = renderAlbumPlayer(structuredClone(readJson('content/v13/albums/the-early-bird.json')));
+  assert.match(earlyBird, /class="player-transport"[\s\S]*class="track-list"/);
+  assert.doesNotMatch(earlyBird, /class="track-total"/);
+
+  assert.match(playerClient, /receiptExtras[\s\S]*?child\.className !== 'track-link'/);
+  assert.match(playerClient, /replaceChildren\(\.\.\.buttons, \.\.\.receiptExtras\)/);
+  assert.doesNotMatch(playerClient, /trackList\.replaceChildren\(\);/);
+});
+
 test('the Spotify and deals rail sections have a real divider in their gap', () => {
   const spotify = ruleBody(`${scope} .variant-dotful-ad[data-component="spotify-embed"]`);
   assert.match(spotify, /position:\s*relative/);
@@ -248,7 +272,7 @@ test('the Spotify and deals rail sections have a real divider in their gap', () 
 test('the lower lyrics screen is full width and the dead playback indicators are gone', () => {
   const lyrics = ruleBody(`${scope} .variant-dotful-player .lyrics-screen`);
   assert.match(lyrics, /grid-column:\s*1\s*\/\s*-1/);
-  assert.match(lyrics, /grid-row:\s*3/);
+  assert.match(lyrics, /grid-row:\s*2/);
   assert.match(lyrics, /grid-template-columns:\s*minmax\(0,\s*1fr\) minmax\(0,\s*2fr\) minmax\(0,\s*1fr\)/);
   assert.match(lyrics, /row-gap:\s*14px/);
   assert.match(lyrics, /min-height:\s*224px/);

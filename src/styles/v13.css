@@ -2245,13 +2245,14 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   --dotful-duration-fill: var(--dotful-yellow);
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
-  grid-template-rows: 320px 64px minmax(210px, auto);
+  grid-template-rows: 320px 312px;
   column-gap: 28px;
   row-gap: 24px;
   padding: 24px 24px 20px;
 }
 /* The existing main grid becomes a transparent layout wrapper so the cover
-   square, receipt, transport and lower lyric screen can share one receipt grid. */
+   square, receipt and lower lyric screen share one grid; the transport lives
+   inside the receipt, between the last track and the total row. */
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-main-grid {
   display: contents;
 }
@@ -2285,7 +2286,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen {
   grid-column: 1 / -1;
-  grid-row: 3;
+  grid-row: 2;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -2472,11 +2473,10 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
   body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.current.line-enter { animation: none; }
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-transport {
-  grid-column: 1 / -1;
-  grid-row: 2;
   display: flex;
   align-items: center;
   justify-content: center;
+  align-self: center;
   min-height: 64px;
   margin: 0;
   padding: 0;
@@ -2583,7 +2583,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   background: rgba(255,212,0,.42);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link:last-child {
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link:last-of-type {
   border-bottom: 2px dashed var(--dotful-blue);
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-number {
@@ -2611,10 +2611,12 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   text-align: right;
   white-space: nowrap;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list::after {
-  content: "Total · " attr(data-track-total);
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-total {
   flex: 0 0 auto;
-  display: block;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 48px;
+  gap: 10px;
+  align-items: center;
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -2627,6 +2629,15 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   text-transform: uppercase;
   white-space: nowrap;
 }
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-total-label {
+  grid-column: 1;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-total-value {
+  grid-column: 3;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link,
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link:hover,
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link:focus-visible,
@@ -2636,7 +2647,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-duration {
   color: rgba(255,244,207,.66);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-list::after {
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-total {
   color: var(--dotful-cream);
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-inner::after {
@@ -2715,6 +2726,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
 /* A compact coupon plate hugs the three buttons with a 10px bezel. Flat
    yellow by day, flat red by night; no radius, halo or extra pseudo-layer. */
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport {
+  align-self: center;
   justify-self: center;
   width: max-content;
   padding: 10px;
