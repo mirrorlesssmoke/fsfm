@@ -82,6 +82,11 @@ test('the Pages control and copyright share the small receipt voice and edge', (
   assert.match(ruleBody(`${scope} .global-footer`), /text-align:\s*right/);
 });
 
+test('the Pages menu interior speaks in the mono body voice', () => {
+  const menuFont = ruleBody(`${scope} .site-menu-panel,\n${scope} .site-menu-panel a,\n${scope} .site-menu-panel a small,\n${scope} .site-menu-empty`);
+  assert.match(menuFont, /font-family:\s*var\(--fsfm-font-utility\)/);
+});
+
 test('the wallpaper toggle star is nudged into the optical centre of its square', () => {
   const glyph = ruleBody(`${scope} .dotful-wallpaper-toggle span`);
   assert.match(glyph, /display:\s*block/);

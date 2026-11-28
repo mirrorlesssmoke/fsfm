@@ -60,5 +60,11 @@ export function renderWallpaperLayer(page, catalogue) {
   const controls = config.cycle.manualControl && config.mode === 'cycle'
     ? '<button class="wallpaper-next" type="button" data-wallpaper-next aria-label="Change wallpaper">Change wallpaper</button>'
     : '';
-  return `<div class="site-wallpaper" data-wallpaper-layer${inlineStyle} data-wallpaper-config="${escapeHtml(safeJsonForHtml(data))}" data-active-preset="${escapeHtml(initial)}" aria-hidden="true"></div>${controls}`;
+  const depthLayers = page?.identity?.slug === 'dotful'
+    ? '<span class="dotful-wallpaper-beams" aria-hidden="true"></span>'
+      + '<span class="dotful-wallpaper-dots" aria-hidden="true"></span>'
+      + '<span class="dotful-wallpaper-stars" aria-hidden="true"></span>'
+      + '<span class="dotful-wallpaper-depth" aria-hidden="true"></span>'
+    : '';
+  return `<div class="site-wallpaper" data-wallpaper-layer${inlineStyle} data-wallpaper-config="${escapeHtml(safeJsonForHtml(data))}" data-active-preset="${escapeHtml(initial)}" aria-hidden="true">${depthLayers}</div>${controls}`;
 }

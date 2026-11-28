@@ -1740,22 +1740,22 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
    data-dotful-time. Both skins drift slowly; a broad full-sky wash replaces
    the old clipped bolt for ambient and beat flashes.
    [Jesse + OpenCode, 2026-11-27] */
-/* Day is one oversized flat poster: a giant ringed sun with broad rays, two
-   green produce circles, a blue ground disc, a red sale band, and a
-   cream/yellow/blue field. The solid disc sits above the rays, so the sun
-   never reads as a crescent moon. No fine grid or scratch detail stays. */
+/* Day is one oversized flat poster: a hotter ringed sun, hard comic beams,
+   two green produce circles, a blue ground disc and a red sale slash. The
+   sun, rays and halftone sit on separate layers below, so this base stays a
+   clean print field and the foreground never fights texture. */
 body[data-page-slug="dotful"] .site-wallpaper {
   inset: -2%;
   background-color: var(--dotful-cream);
   background-image:
-    radial-gradient(circle at center, rgba(255,244,207,.92) 0 9%, rgba(255,212,0,.42) 9.4% 14%, transparent 14.4%),
-    radial-gradient(circle at center, #ffd400 0 13%, transparent 13.4%),
-    repeating-conic-gradient(from -7deg at center, rgba(255,212,0,.62) 0deg 12deg, transparent 12deg 26deg),
-    radial-gradient(circle at 8% 78%, rgba(47,209,92,.42) 0 4.6%, transparent 5%),
-    radial-gradient(circle at 19% 86%, rgba(47,209,92,.30) 0 5.4%, transparent 5.8%),
-    radial-gradient(ellipse at 13% 86%, rgba(0,169,224,.36) 0 24%, transparent 24.4%),
-    linear-gradient(118deg, transparent 0 30%, rgba(255,59,36,.24) 30% 50%, transparent 50%),
-    linear-gradient(145deg, #fff4cf 0 24%, #ffd400 24% 60%, #00a9e0 60%) !important;
+    radial-gradient(circle at center, rgba(255,244,207,.96) 0 8%, rgba(255,59,36,.95) 8.4% 10%, rgba(255,212,0,.62) 10.4% 15%, transparent 15.4%),
+    radial-gradient(circle at center, #ffd400 0 12%, transparent 12.4%),
+    repeating-conic-gradient(from -7deg at center, rgba(255,244,207,.86) 0deg 8deg, rgba(255,212,0,.72) 8deg 12deg, transparent 12deg 26deg),
+    radial-gradient(circle at 8% 78%, rgba(47,209,92,.52) 0 5.2%, transparent 5.6%),
+    radial-gradient(circle at 19% 86%, rgba(47,209,92,.38) 0 6%, transparent 6.4%),
+    radial-gradient(ellipse at 13% 86%, rgba(0,169,224,.50) 0 25%, transparent 25.4%),
+    linear-gradient(118deg, transparent 0 28%, rgba(255,59,36,.42) 28% 50%, transparent 50%),
+    linear-gradient(145deg, #fff4cf 0 22%, #ffd400 22% 58%, #00a9e0 58%) !important;
   /* The renderer writes inline `background-size: cover`, so every Dotful
      layer has to win at the same level. The sun, ring and rays are sized
      together and the wallpaper is overscanned for the slow transform drift. */
@@ -1771,24 +1771,26 @@ body[data-page-slug="dotful"][data-dotful-time="day"] .site-wallpaper {
   from { transform: translate3d(-.35%, -.25%, 0) scale(1.01); }
   to { transform: translate3d(.35%, .25%, 0) scale(1.025); }
 }
-/* Night is a window: a larger round moon with a soft halo, six restrained
-   stars, two broad window bars, a low cloud wash, blue top haze, a horizon
-   and the deep field. Only a few pixels of slow drift, no fine texture. */
+/* Night is an earth window: a large cream moon with a cool halo, a small
+   six-star field, blue window mullions, a low horizon glow and layered
+   navy/teal air. No amber or gold enters this skin; the star-dot layer and
+   depth veil below give it the same kind of richness as the night work on
+   Early Bird, but in earth-night colors. */
 body[data-page-slug="dotful"] .site-wallpaper::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background-color: #04161d;
   background-image:
-    radial-gradient(circle at center, rgba(255,244,207,.94) 0 6.5%, transparent 6.9%),
-    radial-gradient(ellipse at 76% 22%, rgba(255,244,207,.26) 0 9%, rgba(255,244,207,.08) 17%, transparent 25%),
-    radial-gradient(circle at 16% 26%, rgba(255,244,207,.76) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 58% 14%, rgba(255,244,207,.58) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 89% 54%, rgba(255,244,207,.52) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 32% 64%, rgba(255,244,207,.60) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 70% 78%, rgba(255,244,207,.44) 0 1px, transparent 1.6px),
-    linear-gradient(90deg, transparent 0 20%, rgba(255,244,207,.30) 20% 21.4%, transparent 21.4% 73%, rgba(255,244,207,.22) 73% 74.4%, transparent 74.4%),
-    linear-gradient(0deg, transparent 0 34%, rgba(255,244,207,.20) 34% 35.4%, transparent 35.4%),
-    radial-gradient(ellipse at 22% 48%, rgba(0,169,224,.14), transparent 46%),
-    linear-gradient(180deg, rgba(0,169,224,.28), transparent 54%),
+    radial-gradient(circle at center, rgba(255,244,207,.96) 0 6.5%, transparent 6.9%),
+    radial-gradient(ellipse at 76% 22%, rgba(255,244,207,.30) 0 9%, rgba(0,169,224,.14) 18%, transparent 27%),
+    radial-gradient(circle at 16% 26%, rgba(255,244,207,.80) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 58% 14%, rgba(255,244,207,.62) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 89% 54%, rgba(255,244,207,.56) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 32% 64%, rgba(255,244,207,.64) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 78%, rgba(255,244,207,.48) 0 1px, transparent 1.6px),
+    linear-gradient(90deg, transparent 0 20%, rgba(255,244,207,.32) 20% 21.4%, transparent 21.4% 73%, rgba(255,244,207,.24) 73% 74.4%, transparent 74.4%),
+    linear-gradient(0deg, transparent 0 32%, rgba(0,169,224,.22) 32% 34%, rgba(47,209,92,.10) 34% 35%, transparent 35%),
+    radial-gradient(ellipse at 22% 48%, rgba(0,169,224,.20), transparent 48%),
+    linear-gradient(180deg, rgba(0,169,224,.34), transparent 56%),
     linear-gradient(180deg, #04161d 0 14%, #072733 56%, #0a1c22);
   background-size: 420px 420px, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto;
   background-position: calc(76% - 210px) calc(22% - 210px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
@@ -2734,4 +2736,250 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
 /* The small dashed receipt notch belongs only to the instrumental notice. */
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-note:not(.instrumental) {
   display: none;
+}
+
+/* ---------- DOTFUL TYPE + CONTRAST POLISH ----------
+   Dotful only. No new shapes, no new textures, no new layers, no geometry
+   changes. This pass only makes the existing print read better: slightly more
+   open tracking on small labels, calmer display tracking, and cleaner contrast
+   on the fine type that was getting lost. Wallpapers, boxes, gaps, shapes,
+   playback, debug controls and every other page are untouched.
+   [Jesse + OpenCode, 2026-11-28] */
+
+/* Header and rail voice. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .brand-link {
+  letter-spacing: .005em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu > summary,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
+  letter-spacing: .12em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
+  line-height: 1.1;
+}
+
+/* Hero poster labels breathe; the big title keeps its exact line height. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-window-titlebar {
+  letter-spacing: .06em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-eyebrow {
+  letter-spacing: .14em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-hero h1 {
+  letter-spacing: -.015em;
+}
+
+/* Quote and rail card copy read one step cleaner without moving any text box. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p {
+  line-height: 1.15;
+  letter-spacing: -.01em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote cite {
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label {
+  line-height: 1.1;
+  letter-spacing: .14em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .component-fallback,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .embed-preview {
+  line-height: 1.45;
+  letter-spacing: .01em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad .component-button.button-text {
+  letter-spacing: .02em;
+}
+
+/* Receipt heading and rows. The column header spacing is deliberately left
+   alone so the authored ITEM/TIME columns stay exactly where they are. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-titlebar {
+  letter-spacing: .04em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-titlebar small {
+  letter-spacing: .14em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-name {
+  line-height: 1.15;
+  letter-spacing: .005em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link[aria-pressed="true"] .track-name {
+  font-weight: 900;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-duration {
+  color: rgba(23,19,15,.72);
+  letter-spacing: .02em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list::after {
+  letter-spacing: .06em;
+}
+
+/* Lyric window: the same torn sheet and tape, just easier to read. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen-heading {
+  color: rgba(23,19,15,.82);
+  letter-spacing: .16em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.previous,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.next {
+  color: rgba(23,19,15,.78);
+  line-height: 1.4;
+  letter-spacing: .02em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.current {
+  letter-spacing: -.01em;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-note {
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+/* Night keeps the same refinement with cream-on-blue contrast. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-duration {
+  color: rgba(255,244,207,.72);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-screen-heading {
+  color: rgba(255,244,207,.82);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-line.previous,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-line.next {
+  color: rgba(255,244,207,.78);
+}
+
+/* ---------- DOTFUL WALLPAPER DEPTH + HALFTONE ----------
+   Four Dotful-only wallpaper layers stack over the poster/night base: a hard
+   beam sheet, a three-scale halftone, an earth-night star grid and a final
+   atmospheric veil that crossfades between day and night. They drift by CSS
+   only, share the wallpaper's 2s skin transition, and never read, pause,
+   reload or replace audio. The other two pages receive no new nodes.
+   [Jesse + OpenCode, 2026-11-28] */
+
+/* The beam sheet makes the day poster feel lit from one hot source. It sits
+   above the base rays rather than replacing them, so the sun keeps its place
+   and the extra light reads as depth instead of a second pattern. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-beams {
+  position: absolute;
+  inset: -3%;
+  opacity: .9;
+  background-image:
+    repeating-conic-gradient(from -7deg at 78% 16%, rgba(255,244,207,.72) 0deg 7deg, transparent 7deg 26deg),
+    radial-gradient(ellipse at 78% 16%, rgba(255,212,0,.55) 0 12%, rgba(255,59,36,.18) 24%, transparent 46%);
+  mix-blend-mode: screen;
+  transition: opacity 2s ease;
+  animation: dotful-beam-breathe 70s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+@keyframes dotful-beam-breathe {
+  from { transform: translate3d(-.2%, .1%, 0) scale(1.01); }
+  to { transform: translate3d(.2%, -.1%, 0) scale(1.03); }
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-beams {
+  opacity: 0;
+}
+
+/* The halftone is masked away near the sun and builds toward the edges. Three
+   dot scales replace the old even matrix: fine ink, medium blue and occasional
+   red hits. The slow position shift keeps it alive without touching playback. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-dots {
+  position: absolute;
+  inset: -1%;
+  opacity: .86;
+  background-image:
+    radial-gradient(circle at center, rgba(23,19,15,.24) 0 1.2px, transparent 1.7px),
+    radial-gradient(circle at center, rgba(0,169,224,.22) 0 2.2px, transparent 2.8px),
+    radial-gradient(circle at center, rgba(255,59,36,.18) 0 3.4px, transparent 4px);
+  background-size: 13px 13px, 37px 37px, 79px 79px;
+  background-position: 0 0, 6px 11px, 21px 17px;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse at 78% 16%, transparent 0 14%, rgba(0,0,0,.55) 38%, rgba(0,0,0,.95) 68%, transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse at 78% 16%, transparent 0 14%, rgba(0,0,0,.55) 38%, rgba(0,0,0,.95) 68%, transparent 96%);
+  transition: opacity 2s ease;
+  animation: dotful-halftone-shift 88s ease-in-out infinite alternate;
+  will-change: opacity, background-position;
+}
+@keyframes dotful-halftone-shift {
+  from { background-position: 0 0, 6px 11px, 21px 17px; }
+  to { background-position: 4px -3px, 12px 16px, 29px 11px; }
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-dots {
+  opacity: 0;
+}
+
+/* The night grid borrows the Early Bird idea but stays earth-bound: cream,
+   blue and a trace of green on deep navy, with screen blending for starlight. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-stars {
+  position: absolute;
+  inset: -2%;
+  opacity: 0;
+  background-image:
+    radial-gradient(circle at center, rgba(255,244,207,.42) 0 1px, transparent 1.5px),
+    radial-gradient(circle at center, rgba(0,169,224,.28) 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at center, rgba(47,209,92,.20) 0 2.4px, transparent 3px);
+  background-size: 23px 23px, 61px 61px, 97px 97px;
+  background-position: 0 0, 11px 7px, 29px 37px;
+  mix-blend-mode: screen;
+  transition: opacity 2s ease;
+  animation: dotful-star-drift 80s ease-in-out infinite alternate;
+}
+@keyframes dotful-star-drift {
+  from { background-position: 0 0, 11px 7px, 29px 37px; }
+  to { background-position: -3px 2px, 7px 13px, 24px 31px; }
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-stars {
+  opacity: .74;
+}
+
+/* A final veil gives both skins a foreground/background falloff. Its two
+   pseudo-layers crossfade instead of swapping background images, so a wallpaper
+   toggle never pops. Day keeps a clean sun bloom; night stays cool and deep. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth {
+  position: absolute;
+  inset: 0;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::before,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity 2s ease;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::before {
+  opacity: 1;
+  background-image:
+    radial-gradient(ellipse at 78% 16%, rgba(255,244,207,.34), transparent 34%),
+    linear-gradient(180deg, transparent 0 56%, rgba(0,169,224,.18) 100%),
+    radial-gradient(ellipse at 50% 116%, rgba(255,59,36,.18), transparent 56%);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::after {
+  opacity: 0;
+  background-image:
+    radial-gradient(ellipse at 76% 22%, rgba(255,244,207,.16), transparent 28%),
+    radial-gradient(ellipse at 50% 102%, rgba(0,169,224,.26), transparent 56%),
+    linear-gradient(180deg, rgba(4,22,29,.06) 0 44%, rgba(4,22,29,.60) 100%);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-depth::before {
+  opacity: 0;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-depth::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-beams,
+  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-dots,
+  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-stars,
+  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::before,
+  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::after {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* The Pages menu interior uses the same mono voice as its control and the
+   footer. Only the family changes; row size, colour and spacing stay exact. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-panel,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-panel a,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-panel a small,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-empty {
+  font-family: var(--fsfm-font-utility);
 }

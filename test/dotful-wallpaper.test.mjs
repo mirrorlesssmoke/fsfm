@@ -10,9 +10,31 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const readJson = (name) => JSON.parse(read(name));
 
-const css = read('src/styles/v13.css');
+const css = read('src/styles/v13.css').replace(/\r\n/g, '\n');
 const client = read('src/client/dotful-pass.js');
 const catalogue = readJson('content/v13/wallpapers.json');
+
+function ruleFor(selector) {
+  const marker = `${selector} {`;
+  const at = css.indexOf(marker);
+  assert.notEqual(at, -1, `missing rule: ${selector}`);
+  const open = css.indexOf('{', at);
+  const close = css.indexOf('}', open);
+  return css.slice(open + 1, close);
+}
+
+function ruleForWith(selector, token) {
+  const marker = `${selector} {`;
+  let at = css.indexOf(marker);
+  while (at !== -1) {
+    const open = css.indexOf('{', at);
+    const close = css.indexOf('}', open);
+    const body = css.slice(open + 1, close);
+    if (body.includes(token)) return body;
+    at = css.indexOf(marker, at + 1);
+  }
+  assert.fail(`missing rule with ${token}: ${selector}`);
+}
 
 test('Dotful Produce is a declared CSS wallpaper preset', () => {
   const preset = catalogue.presets.find((item) => item.id === 'dotful-produce');
@@ -41,24 +63,78 @@ test('the wallpaper renderer paints Dotful Produce without needing an image', ()
   assert.doesNotMatch(html, /background-image:url/);
 });
 
+test('the wallpaper depth stack is Dotful-only and crossfades with the skin', () => {
+  const dotfulPage = {
+    template: 'album',
+    identity: { slug: 'dotful' },
+    appearance: { wallpaper: { mode: 'preset', preset: 'dotful-produce' } }
+  };
+  const otherPage = {
+    template: 'album',
+    identity: { slug: 'the-early-bird' },
+    appearance: { wallpaper: { mode: 'preset', preset: 'album-amber' } }
+  };
+  const dotfulHtml = renderWallpaperLayer(dotfulPage, catalogue);
+  assert.match(dotfulHtml, /<span class="dotful-wallpaper-beams" aria-hidden="true"><\/span><span class="dotful-wallpaper-dots" aria-hidden="true"><\/span><span class="dotful-wallpaper-stars" aria-hidden="true"><\/span><span class="dotful-wallpaper-depth" aria-hidden="true"><\/span><\/div>/);
+  assert.doesNotMatch(renderWallpaperLayer(otherPage, catalogue), /dotful-wallpaper-(beams|dots|stars|depth)/);
+
+  const scope = 'body[data-chrome-paint="dotful-block"][data-page-slug="dotful"]';
+  const beamRule = ruleFor(`${scope} .dotful-wallpaper-beams`);
+  assert.match(beamRule, /repeating-conic-gradient\(from -7deg at 78% 16%, rgba\(255,244,207,\.72\) 0deg 7deg, transparent 7deg 26deg\)/);
+  assert.match(beamRule, /mix-blend-mode: screen/);
+  assert.match(beamRule, /animation: dotful-beam-breathe 70s/);
+
+  const dotRule = ruleFor(`${scope} .dotful-wallpaper-dots`);
+  assert.match(dotRule, /position:\s*absolute;\s*inset:\s*-1%;\s*opacity:\s*\.86;/);
+  assert.match(dotRule, /radial-gradient\(circle at center, rgba\(23,19,15,\.24\) 0 1\.2px, transparent 1\.7px\)/);
+  assert.match(dotRule, /radial-gradient\(circle at center, rgba\(0,169,224,\.22\) 0 2\.2px, transparent 2\.8px\)/);
+  assert.match(dotRule, /radial-gradient\(circle at center, rgba\(255,59,36,\.18\) 0 3\.4px, transparent 4px\)/);
+  assert.match(dotRule, /background-size: 13px 13px, 37px 37px, 79px 79px/);
+  assert.match(dotRule, /mask-image: radial-gradient\(ellipse at 78% 16%, transparent 0 14%/);
+  assert.match(dotRule, /mix-blend-mode: multiply/);
+  assert.match(dotRule, /animation: dotful-halftone-shift 88s/);
+
+  const starRule = ruleFor(`${scope} .dotful-wallpaper-stars`);
+  assert.match(starRule, /radial-gradient\(circle at center, rgba\(255,244,207,\.42\) 0 1px, transparent 1\.5px\)/);
+  assert.match(starRule, /radial-gradient\(circle at center, rgba\(47,209,92,\.20\) 0 2\.4px, transparent 3px\)/);
+  assert.match(starRule, /mix-blend-mode: screen/);
+  assert.match(starRule, /animation: dotful-star-drift 80s/);
+
+  const depthDay = ruleForWith(`${scope} .dotful-wallpaper-depth::before`, 'background-image');
+  const depthNight = ruleForWith(`${scope} .dotful-wallpaper-depth::after`, 'background-image');
+  assert.match(depthDay, /radial-gradient\(ellipse at 78% 16%, rgba\(255,244,207,\.34\), transparent 34%\)/);
+  assert.match(depthNight, /radial-gradient\(ellipse at 76% 22%, rgba\(255,244,207,\.16\), transparent 28%\)/);
+  assert.match(depthNight, /linear-gradient\(180deg, rgba\(4,22,29,\.06\) 0 44%, rgba\(4,22,29,\.60\) 100%\)/);
+  assert.doesNotMatch(depthNight, /255,212,0|189,139,78|bd8b4e/);
+
+  assert.match(ruleFor(`${scope}[data-dotful-time="night"] .dotful-wallpaper-beams`), /opacity:\s*0/);
+  assert.match(ruleFor(`${scope}[data-dotful-time="night"] .dotful-wallpaper-dots`), /opacity:\s*0/);
+  assert.match(ruleFor(`${scope}[data-dotful-time="night"] .dotful-wallpaper-stars`), /opacity:\s*\.74/);
+  assert.match(ruleFor(`${scope}[data-dotful-time="night"] .dotful-wallpaper-depth::before`), /opacity:\s*0/);
+  assert.match(ruleFor(`${scope}[data-dotful-time="night"] .dotful-wallpaper-depth::after`), /opacity:\s*1/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.dotful-wallpaper-beams,[\s\S]*?\.dotful-wallpaper-dots,[\s\S]*?\.dotful-wallpaper-stars,[\s\S]*?animation: none;\s*transition: none/);
+});
+
 test('the day and night wallpapers are Dotful-only CSS variants with a two-second crossfade', () => {
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*inset: -2%;/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at center, rgba\(255,244,207,\.92\) 0 9%, rgba\(255,212,0,\.42\) 9\.4% 14%, transparent 14\.4%\)/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at center, #ffd400 0 13%, transparent 13\.4%\)/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*repeating-conic-gradient\(from -7deg at center, rgba\(255,212,0,\.62\) 0deg 12deg, transparent 12deg 26deg\)/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at 8% 78%, rgba\(47,209,92,\.42\) 0 4\.6%, transparent 5%\)/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at 19% 86%, rgba\(47,209,92,\.30\) 0 5\.4%, transparent 5\.8%\)/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*linear-gradient\(145deg, #fff4cf 0 24%, #ffd400 24% 60%, #00a9e0 60%\) !important/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at center, rgba\(255,244,207,\.96\) 0 8%, rgba\(255,59,36,\.95\) 8\.4% 10%, rgba\(255,212,0,\.62\) 10\.4% 15%, transparent 15\.4%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at center, #ffd400 0 12%, transparent 12\.4%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*repeating-conic-gradient\(from -7deg at center, rgba\(255,244,207,\.86\) 0deg 8deg, rgba\(255,212,0,\.72\) 8deg 12deg, transparent 12deg 26deg\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at 8% 78%, rgba\(47,209,92,\.52\) 0 5\.2%, transparent 5\.6%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*radial-gradient\(circle at 19% 86%, rgba\(47,209,92,\.38\) 0 6%, transparent 6\.4%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*linear-gradient\(145deg, #fff4cf 0 22%, #ffd400 22% 58%, #00a9e0 58%\) !important/);
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*background-size: 900px 900px, 900px 900px, 1040px 1040px, auto, auto, auto, auto, auto !important/);
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*background-position: calc\(78% - 450px\) calc\(16% - 450px\), calc\(78% - 450px\) calc\(16% - 450px\), calc\(78% - 520px\) calc\(16% - 520px\)/);
   assert.match(css, /body\[data-page-slug="dotful"\]\[data-dotful-time="day"\] \.site-wallpaper \{[^}]*animation: dotful-day-drift 48s ease-in-out infinite alternate/);
   assert.match(css, /@keyframes dotful-day-drift \{[\s\S]*?translate3d\(-?\.35%, -?\.25%, 0\) scale\(1\.01\)[\s\S]*?translate3d\(\.35%, \.25%, 0\) scale\(1\.025\)/);
   const dayWallpaper = css.match(/body\[data-page-slug="dotful"\] \.site-wallpaper \{[^}]*\}/)?.[0] || '';
-  assert.doesNotMatch(dayWallpaper, /720px 720px|840px 840px|#ffd400 0 8%|rgba\(255,212,0,\.72\)/);
+  assert.doesNotMatch(dayWallpaper, /720px 720px|840px 840px|#ffd400 0 13%|rgba\(255,244,207,\.92\) 0 9%/);
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*opacity: 0;[^}]*transition: opacity 2s ease/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*radial-gradient\(circle at center, rgba\(255,244,207,\.94\) 0 6\.5%, transparent 6\.9%\)/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*radial-gradient\(circle at 16% 26%, rgba\(255,244,207,\.76\) 0 1\.4px, transparent 2px\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*radial-gradient\(circle at center, rgba\(255,244,207,\.96\) 0 6\.5%, transparent 6\.9%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*radial-gradient\(ellipse at 76% 22%, rgba\(255,244,207,\.30\) 0 9%, rgba\(0,169,224,\.14\) 18%, transparent 27%\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*radial-gradient\(circle at 16% 26%, rgba\(255,244,207,\.80\) 0 1\.4px, transparent 2px\)/);
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*linear-gradient\(180deg, #04161d 0 14%, #072733 56%, #0a1c22\)/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*rgba\(47,209,92,\.10\) 34% 35%/);
   assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::before \{[^}]*background-size: 420px 420px, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto/);
   assert.match(css, /body\[data-page-slug="dotful"\]\[data-dotful-time="night"\] \.site-wallpaper::before \{[^}]*opacity: 1;[^}]*dotful-night-flow 30s/);
   assert.match(css, /@keyframes dotful-night-flow \{[\s\S]*?to \{ background-position: calc\(76% - 210px\) calc\(22% - 206px\)/);
