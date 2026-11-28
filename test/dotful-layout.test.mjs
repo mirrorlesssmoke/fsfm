@@ -221,9 +221,14 @@ test('the Spotify and deals rail sections have a real divider in their gap', () 
   const divider = ruleBody(`${scope} .variant-dotful-ad[data-component="spotify-embed"]::after`);
   assert.match(divider, /content:\s*""/);
   assert.match(divider, /position:\s*absolute/);
-  assert.match(divider, /bottom:\s*-20px/);
-  assert.match(divider, /border-top:\s*2px solid var\(--dotful-blue\)/);
-  assert.match(ruleBody(`${scope}[data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"]::after`), /border-top-color:\s*var\(--dotful-yellow\)/);
+  /* The card sits 150px into the row and the deal button starts 194px in.
+     A 2px rule at -23px leaves 21px on each side. */
+  assert.match(divider, /bottom:\s*-23px/);
+  assert.match(divider, /box-sizing:\s*border-box/);
+  assert.match(divider, /height:\s*2px/);
+  assert.match(divider, /background-color:\s*var\(--dotful-blue\)/);
+  assert.doesNotMatch(divider, /border-top/);
+  assert.match(ruleBody(`${scope}[data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"]::after`), /background-color:\s*var\(--dotful-yellow\)/);
   assert.doesNotMatch(layoutCss, /link-button"\]\s*::before/);
 
   const spotifyContainment = layoutCss.slice(layoutCss.indexOf(`${scope} .variant-dotful-ad[data-component="spotify-embed"] .player-listen,`), layoutCss.indexOf(`${scope} .variant-dotful-ad[data-component="divider"] .content-divider`));
@@ -284,6 +289,25 @@ test('the lower lyrics screen is full width and the dead playback indicators are
   assert.match(bar, /height:\s*13px/);
   assert.match(bar, /background:\s*currentColor/);
   assert.doesNotMatch(layoutCss, /beats 1|beat-picker|data-beat-picker/);
+});
+
+test('the bottom strip is a duration fill and the receipt notch is instrumental-only', () => {
+  assert.match(ruleBody(`${scope} .variant-dotful-player .player-inner`), /--dotful-duration-fill:\s*var\(--dotful-yellow\)/);
+  assert.match(ruleBody(`${scope}[data-dotful-time="night"] .variant-dotful-player .player-inner`), /--dotful-duration-fill:\s*var\(--dotful-blue\)/);
+
+  const stripBox = ruleBody(`${scope} .variant-dotful-player .player-inner::after`);
+  assert.match(stripBox, /height:\s*8px/);
+  assert.match(stripBox, /margin:\s*24px -24px -20px/);
+  assert.doesNotMatch(stripBox, /pointer-events|cursor:\s*pointer/);
+
+  const stripStart = layoutCss.lastIndexOf(`${scope} .variant-dotful-player .player-inner::after {`);
+  assert.notEqual(stripStart, -1);
+  const stripFill = layoutCss.slice(stripStart);
+  assert.match(stripFill, /background:\s*linear-gradient\(90deg, var\(--dotful-duration-fill\) 0 var\(--dotful-duration-progress, 0%\), transparent var\(--dotful-duration-progress, 0%\) 100%\)/);
+  assert.doesNotMatch(stripFill, /pointer-events|cursor:\s*pointer/);
+
+  assert.match(ruleBody(`${scope} .variant-dotful-player .lyrics-note:not(.instrumental)`), /display:\s*none/);
+  assert.doesNotMatch(ruleBody(`${scope} .variant-dotful-player .lyrics-note.instrumental`), /display:\s*none/);
 });
 
 test('the appended Dotful CSS avoids the retired literal palette colors', () => {

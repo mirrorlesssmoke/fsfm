@@ -1960,17 +1960,20 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   height: 150px;
   padding-top: 0;
 }
-/* A real rule in the 12px rail gap, not a border stuck to the button. */
+/* A real 2px rule centred in the rail gap: 21px from the Spotify card and
+   21px from the deals button, so neither side owns the divider. */
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"]::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -20px;
-  border-top: 2px solid var(--dotful-blue);
+  bottom: -23px;
+  box-sizing: border-box;
+  height: 2px;
+  background-color: var(--dotful-blue);
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"]::after {
-  border-top-color: var(--dotful-yellow);
+  background-color: var(--dotful-yellow);
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="link-button"] {
   grid-column: 2;
@@ -2237,6 +2240,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
   background: #0b2a33;
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-inner {
+  --dotful-duration-fill: var(--dotful-yellow);
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
   grid-template-rows: 320px 64px minmax(210px, auto);
@@ -2640,8 +2644,8 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   margin: 24px -24px -20px;
   background: var(--dotful-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-inner::after {
-  background: var(--dotful-blue);
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-inner {
+  --dotful-duration-fill: var(--dotful-blue);
 }
 
 /* Collapse the rail only on narrow screens; keep the same DOM and paint. */
@@ -2721,4 +2725,13 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-transport {
   background: var(--dotful-red);
+}
+/* The bottom strip keeps its exact rectangle; only its colored portion
+   grows with the track's elapsed duration. No handle and no seek affordance. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-inner::after {
+  background: linear-gradient(90deg, var(--dotful-duration-fill) 0 var(--dotful-duration-progress, 0%), transparent var(--dotful-duration-progress, 0%) 100%);
+}
+/* The small dashed receipt notch belongs only to the instrumental notice. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-note:not(.instrumental) {
+  display: none;
 }

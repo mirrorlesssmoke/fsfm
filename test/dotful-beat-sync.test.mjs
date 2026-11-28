@@ -104,7 +104,8 @@ test('Dotful beat lighting is album-player-only and read-only', () => {
   assert.match(client, /body\.setAttribute\('data-dotful-beat', String\(beat\)\)/);
   assert.match(client, /body\.classList\.add\('dotful-beat-on'\)/);
   assert.match(client, /prefers-reduced-motion: reduce/);
-  assert.doesNotMatch(sharedPlayer, /requestAnimationFrame|dotful-beat|flashBeats|data-dotful-beat/);
+  assert.match(sharedPlayer, /function startDurationLoop/);
+  assert.doesNotMatch(sharedPlayer, /requestAnimationFrame\(paintBeat\)|dotful-beat|flashBeats|data-dotful-beat/);
 });
 
 test('beat flashes trigger the white wallpaper wash behind the foreground', () => {

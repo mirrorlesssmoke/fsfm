@@ -35,6 +35,8 @@
   let currentLyricIndex = -1;
   let isSeeking = false;
   let lyricRequestId = 0;
+  let durationFrame = 0;
+  let durationFinished = false;
 
   const formatTime = (seconds) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
@@ -45,6 +47,37 @@
   /* The duration column belongs to the Dotful receipt only. Other album
      players keep the original number + title rows. */
   const receiptPlayer = Boolean(root.closest?.('.variant-dotful-player') || document.body?.getAttribute('data-page-slug') === 'dotful');
+  /* The receipt's bottom strip is a readout only: the same rectangle fills as
+     the track plays, with no handle or clickable playback bar. timeupdate is
+     too coarse for a smooth fill, so playback advances it once per frame;
+     only the real ended event is allowed to reach 100%. */
+  const setDurationProgress = (timeOverride) => {
+    if (!receiptPlayer) return;
+    if (durationFinished) {
+      root.style.setProperty('--dotful-duration-progress', '100.000%');
+      return;
+    }
+    const elapsed = Number.isFinite(timeOverride) ? timeOverride : (audio.currentTime || 0);
+    const ratio = Number.isFinite(audio.duration) && audio.duration > 0
+      ? Math.min(0.999, Math.max(0, elapsed / audio.duration))
+      : 0;
+    root.style.setProperty('--dotful-duration-progress', `${(ratio * 100).toFixed(3)}%`);
+  };
+  function stopDurationLoop() {
+    if (!durationFrame) return;
+    window.cancelAnimationFrame?.(durationFrame);
+    durationFrame = 0;
+  }
+  function startDurationLoop() {
+    if (!receiptPlayer || durationFrame) return;
+    const advance = () => {
+      durationFrame = 0;
+      if (audio.paused || durationFinished) return;
+      setDurationProgress();
+      durationFrame = window.requestAnimationFrame?.(advance) || 0;
+    };
+    durationFrame = window.requestAnimationFrame?.(advance) || 0;
+  }
   const updateDurationCell = () => {
     const durationCell = trackList.querySelectorAll('.track-link')[currentIndex]?.querySelector('.track-duration');
     if (durationCell && Number.isFinite(audio.duration)) durationCell.textContent = formatTime(audio.duration);
@@ -164,6 +197,9 @@
     durationLabel.textContent = formatTime(audio.duration);
     currentTimeLabel.textContent = '0:00';
     seekBar.value = '0';
+    stopDurationLoop();
+    durationFinished = false;
+    setDurationProgress(0);
     currentLyricIndex = -1;
     syncLyrics();
     renderTrackList();
@@ -193,6 +229,7 @@
     }
   }
   function startPlayback() {
+    if (audio.ended) { durationFinished = false; setDurationProgress(0); }
     const attempt = audio.play();
     if (attempt && typeof attempt.then === 'function') {
       attempt.then(() => setStatus(`PLAYING · ${tracks[currentIndex].title}`))
@@ -221,33 +258,46 @@
 
   playButton.addEventListener('click', () => { if (audio.paused) startPlayback(); else audio.pause(); });
   previousButton.addEventListener('click', () => {
-    if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+    if (audio.currentTime > 3) {
+      audio.currentTime = 0;
+      durationFinished = false;
+      setDurationProgress(0);
+      return;
+    }
     selectTrack(currentIndex - 1, !audio.paused);
   });
   nextButton.addEventListener('click', () => selectTrack(currentIndex + 1, !audio.paused));
-  audio.addEventListener('play', updatePlayButton);
-  audio.addEventListener('pause', updatePlayButton);
+  audio.addEventListener('play', () => { updatePlayButton(); startDurationLoop(); });
+  audio.addEventListener('pause', () => { stopDurationLoop(); updatePlayButton(); setDurationProgress(); });
   audio.addEventListener('ended', () => {
+    stopDurationLoop();
     if (config.autoAdvance !== false && currentIndex < tracks.length - 1) selectTrack(currentIndex + 1, true);
-    else { updatePlayButton(); setStatus('ALBUM PLAYBACK COMPLETE'); }
+    else { durationFinished = true; setDurationProgress(); updatePlayButton(); setStatus('ALBUM PLAYBACK COMPLETE'); }
   });
-  audio.addEventListener('loadedmetadata', () => { durationLabel.textContent = formatTime(audio.duration); updateDurationCell(); syncLyrics(); });
+  audio.addEventListener('loadedmetadata', () => { durationLabel.textContent = formatTime(audio.duration); updateDurationCell(); setDurationProgress(); syncLyrics(); });
   audio.addEventListener('timeupdate', () => {
     currentTimeLabel.textContent = formatTime(audio.currentTime);
     if (!isSeeking && Number.isFinite(audio.duration) && audio.duration > 0) seekBar.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+    setDurationProgress();
     syncLyrics();
   });
   audio.addEventListener('error', () => setStatus('AUDIO COULD NOT LOAD · CHECK THE REPOSITORY URL'));
   seekBar.addEventListener('input', () => {
     isSeeking = true;
+    durationFinished = false;
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       const seconds = (Number(seekBar.value) / 1000) * audio.duration;
       currentTimeLabel.textContent = formatTime(seconds);
+      setDurationProgress(seconds);
       syncLyrics(seconds);
     }
   });
   seekBar.addEventListener('change', () => {
-    if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = (Number(seekBar.value) / 1000) * audio.duration;
+    durationFinished = false;
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = (Number(seekBar.value) / 1000) * audio.duration;
+      setDurationProgress(audio.currentTime);
+    }
     isSeeking = false;
   });
 

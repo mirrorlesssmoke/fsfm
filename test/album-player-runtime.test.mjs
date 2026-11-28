@@ -65,10 +65,12 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
     createElement: (tag) => new FakeElement(tag)
   };
   let rafId = 0;
+  const frames = new Map();
+  const cancelled = new Set();
   const window = {
     matchMedia: () => ({ matches: true }),
-    requestAnimationFrame: () => ++rafId,
-    cancelAnimationFrame: () => {}
+    requestAnimationFrame: (callback) => { const id = ++rafId; frames.set(id, callback); return id; },
+    cancelAnimationFrame: (id) => { cancelled.add(id); frames.delete(id); }
   };
   const fetchCalls = [];
   const fetch = async (url) => {
@@ -76,7 +78,7 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
     return { ok: true, text: async () => lrcText };
   };
   vm.runInNewContext(playerSource, { document, window, fetch, Promise, Number, String, Math, JSON });
-  return { root, elements, fetchCalls };
+  return { root, elements, fetchCalls, frames, cancelled };
 }
 
 const tracks = [
@@ -133,6 +135,66 @@ test('seeking time updates the active synchronised lyric line', async () => {
   assert.equal(elements.lyricPrevious.textContent, 'FIRST LINE');
 });
 
+test('the Dotful duration strip fills with elapsed time and resets per track', async () => {
+  const { root, elements } = makePlayer({ tracks });
+  await tick();
+  assert.equal(root.style.values['--dotful-duration-progress'], '0.000%');
+
+  elements.albumAudio.duration = 60;
+  elements.albumAudio.currentTime = 15;
+  elements.albumAudio.dispatch('timeupdate');
+  assert.equal(root.style.values['--dotful-duration-progress'], '25.000%');
+
+  elements.seekBar.value = '500';
+  elements.seekBar.dispatch('input');
+  assert.equal(root.style.values['--dotful-duration-progress'], '50.000%');
+  elements.seekBar.dispatch('change');
+  assert.equal(root.style.values['--dotful-duration-progress'], '50.000%');
+
+  elements.trackList.children[1].dispatch('click');
+  await tick();
+  assert.equal(root.style.values['--dotful-duration-progress'], '0.000%');
+
+  const earlyBird = makePlayer({ tracks, pageSlug: 'the-early-bird' });
+  await tick();
+  assert.equal(earlyBird.root.style.values['--dotful-duration-progress'], undefined);
+});
+
+test('the duration fill advances frame-by-frame and only completes on ended', async () => {
+  const { root, elements, frames, cancelled } = makePlayer({ tracks });
+  await tick();
+  elements.trackList.children[2].dispatch('click');
+  await tick();
+  elements.albumAudio.duration = 60;
+  elements.albumAudio.currentTime = 15;
+  elements.playPause.dispatch('click');
+  await tick();
+  assert.equal(frames.size, 1);
+
+  const runFrame = () => {
+    const [id, callback] = frames.entries().next().value;
+    frames.delete(id);
+    callback();
+  };
+  runFrame();
+  assert.equal(root.style.values['--dotful-duration-progress'], '25.000%');
+  assert.equal(frames.size, 1);
+
+  elements.albumAudio.currentTime = 45;
+  runFrame();
+  assert.equal(root.style.values['--dotful-duration-progress'], '75.000%');
+
+  elements.albumAudio.currentTime = 60;
+  runFrame();
+  assert.equal(root.style.values['--dotful-duration-progress'], '99.900%');
+
+  elements.albumAudio.dispatch('ended');
+  await tick();
+  assert.equal(root.style.values['--dotful-duration-progress'], '100.000%');
+  assert.equal(frames.size, 0);
+  assert.ok(cancelled.size >= 1);
+});
+
 test('track selection changes the audio and associated lyric file', async () => {
   const { elements, fetchCalls } = makePlayer({ tracks });
   await tick();
@@ -182,7 +244,8 @@ test('play, next and automatic progression update player state', async () => {
 
 test('lyric lines glow once per line change without a karaoke frame loop', () => {
   const css = fs.readFileSync(path.join(rootDir, 'src/styles/v13.css'), 'utf8');
-  assert.doesNotMatch(playerSource, /requestAnimationFrame|cancelAnimationFrame|karaokeFrame|--fill/);
+  assert.match(playerSource, /function startDurationLoop/);
+  assert.doesNotMatch(playerSource, /karaokeFrame|lyricFrame|--fill/);
   assert.doesNotMatch(css, /var\(--fill|background-clip:\s*text|@keyframes lyric-arrive/);
   assert.match(css, /\.lyrics-line\.current \{ color: #fef5de;/);
   assert.match(css, /\.lyrics-line\.current\.line-enter \{ animation: lyric-glow \.72s ease-out both/);
