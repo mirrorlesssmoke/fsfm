@@ -52,7 +52,7 @@ class FakeElement {
   play() { this.paused = false; this.dispatch('play'); return Promise.resolve(); }
 }
 
-function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE' }) {
+function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE', pageSlug = 'dotful' }) {
   const root = new FakeElement('root');
   const ids = ['albumAudio','trackList','playPause','seekBar','currentTrackTitle','playerTrackCount','currentTime','trackDuration','playerStatus','lyricPrevious','lyricCurrent','lyricNext','lyricStatus','previousTrack','nextTrack','albumPlayerData'];
   const elements = Object.fromEntries(ids.map((id) => [id, new FakeElement(id)]));
@@ -60,6 +60,7 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
   root.querySelector = (selector) => elements[selector.replace(/^#/, '')] || null;
   elements.albumAudio.paused = true;
   const document = {
+    body: { getAttribute: (name) => name === 'data-page-slug' ? pageSlug : null },
     querySelector: (selector) => selector === '[data-album-player]' ? root : null,
     createElement: (tag) => new FakeElement(tag)
   };
@@ -108,6 +109,19 @@ test('receipt rows carry authored durations and refresh from real metadata', asy
   elements.albumAudio.duration = 95.6;
   elements.albumAudio.dispatch('loadedmetadata');
   assert.equal(firstRow.querySelector('.track-duration').textContent, '1:35');
+});
+
+test('non-Dotful players keep plain number and title rows with no duration marker', async () => {
+  const withDurations = tracks.map((track) => ({ ...track, duration: '4:40' }));
+  const { elements } = makePlayer({ tracks: withDurations, pageSlug: 'the-early-bird' });
+  await tick();
+  assert.equal(elements.trackList.children.length, 3);
+  assert.deepEqual(elements.trackList.children.map((row) => row.children.map((cell) => cell.className)), [
+    ['track-number', 'track-name'],
+    ['track-number', 'track-name'],
+    ['track-number', 'track-name']
+  ]);
+  assert.equal(elements.trackList.children.every((row) => row.querySelector('.track-duration') === null), true);
 });
 
 test('seeking time updates the active synchronised lyric line', async () => {

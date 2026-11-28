@@ -18,6 +18,32 @@ function beatLightFor(track) {
   return { bpm, beats };
 }
 
+function durationSeconds(value) {
+  const match = /^(\d{1,3}):([0-5]\d)$/.exec(String(value || '').trim());
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function formatDuration(total) {
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const pad = (value) => String(value).padStart(2, '0');
+  return hours ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
+}
+
+function totalDuration(tracks) {
+  let total = 0;
+  let counted = 0;
+  for (const track of tracks) {
+    const seconds = durationSeconds(track?.duration);
+    if (seconds === null) continue;
+    total += seconds;
+    counted += 1;
+  }
+  return counted ? formatDuration(total) : '--:--';
+}
+
 export function renderAlbumPlayer(page) {
   const player = page?.templateData?.player || {};
   const album = page?.templateData?.album || {};
@@ -76,7 +102,7 @@ export function renderAlbumPlayer(page) {
         </div>
         <p class="player-status" id="playerStatus" role="status">Select a track to begin playback.</p>
       </div>
-      <div class="track-list" id="trackList" data-track-total="${safeTracks.length}" aria-label="Choose a track"></div>
+      <div class="track-list" id="trackList" data-track-total="${escapeHtml(totalDuration(safeTracks))}" aria-label="Choose a track"></div>
       <audio class="player-audio" id="albumAudio" preload="${preload}"></audio>
       <script type="application/json" id="albumPlayerData">${safeJsonForHtml(config)}</script>
     </div>

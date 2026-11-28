@@ -25,12 +25,12 @@ export const FONT_SETS = Object.freeze({
   'early-bird': Object.freeze({
     id: 'early-bird',
     label: 'Early Bird',
-    description: 'Roboto Mono for headings, subheadings, body copy and player labels, with Georgia for quotes.',
+    description: 'Roboto Mono for headings, subheadings, body copy, quotes and player labels.',
     glyph: 'EB',
     heading: '"Roboto Mono", Consolas, monospace',
     subheading: '"Roboto Mono", Consolas, monospace',
     body: '"Roboto Mono", Consolas, monospace',
-    quote: 'Georgia, "Times New Roman", serif',
+    quote: '"Roboto Mono", Consolas, monospace',
     utility: '"Roboto Mono", Consolas, monospace'
   }),
   dotful: Object.freeze({

@@ -29,10 +29,10 @@ function ruleBody(selector) {
 test('the poster layout stays a Dotful-only two-column rail and stage', () => {
   const shell = ruleBody(`${scope} .site-shell`);
   assert.match(shell, /grid-template-columns:\s*minmax\(0,\s*\d+px\)\s+minmax\(\d+px,\s*1fr\)/);
-  assert.match(shell, /grid-template-rows:\s*156px 2px 150px 46px auto auto auto/);
+  assert.match(shell, /grid-template-rows:\s*120px 2px 172px 46px auto auto auto/);
   assert.match(shell, /column-gap:\s*\d+px/);
   assert.match(shell, /row-gap:\s*20px/);
-  assert.match(shell, /padding:\s*64px 0 32px/);
+  assert.match(shell, /padding:\s*74\.4px 0 32px/);
 
   assert.match(ruleBody(`${scope} .page-main,\n${scope} .page-content`), /display:\s*contents/);
   assert.match(ruleBody(`${scope} .brand-link`), /white-space:\s*nowrap/);
@@ -59,12 +59,15 @@ test('the poster layout stays a Dotful-only two-column rail and stage', () => {
   assert.match(player, /grid-row:\s*6/);
 
   for (const block of [quote, spotify, deal]) assert.match(block, /width:\s*100%/);
+  assert.match(quote, /height:\s*120px/);
+  assert.match(quote, /padding-top:\s*0/);
   assert.match(divider, /height:\s*2px/);
   assert.match(divider, /margin:\s*0/);
   assert.match(spotify, /height:\s*150px/);
   assert.match(spotify, /padding-top:\s*0/);
   assert.match(deal, /height:\s*46px/);
   assert.match(deal, /padding-top:\s*2px/);
+  assert.match(player, /margin-top:\s*11px/);
   assert.match(ruleBody(`${scope} .variant-dotful-ad .component-button.button-text`), /height:\s*44px/);
   assert.ok(layoutCss.includes('@media (max-width: 820px)'));
 });
@@ -143,10 +146,13 @@ test('a full square cover and an equal-height receipt share the top row', () => 
   assert.match(ruleBody(`${scope} .variant-dotful-player .track-link:last-child`), /border-bottom:\s*2px dashed var\(--dotful-blue\)/);
   assert.match(ruleBody(`${scope} .variant-dotful-player .track-duration`), /justify-self:\s*end/);
   assert.match(ruleBody(`${scope} .variant-dotful-player .track-duration`), /font-variant-numeric:\s*tabular-nums/);
-  assert.match(ruleBody(`${scope} .variant-dotful-player .track-list::before`), /content:\s*"#\s+ITEM\s+TIME"/);
+  /* Two extra spaces after # nudge ITEM ~12px right in total; the long run
+     still puts TIME flush with the right edge of the 524px receipt column. */
+  assert.match(ruleBody(`${scope} .variant-dotful-player .track-list::before`), /content:\s*"#\s{4}ITEM\s{70,}TIME"/);
 
   const total = ruleBody(`${scope} .variant-dotful-player .track-list::after`);
   assert.match(total, /content:\s*"Total · "\s*attr\(data-track-total\)/);
+  assert.doesNotMatch(total, /tracks/);
   assert.match(total, /margin-top:\s*auto/);
   assert.match(total, /border-top:\s*2px dashed var\(--dotful-blue\)/);
   assert.match(total, /box-sizing:\s*border-box/);
@@ -155,8 +161,31 @@ test('a full square cover and an equal-height receipt share the top row', () => 
   assert.doesNotMatch(total, /background-image|background-size|var\(--dotful-progress/);
 
   const transportRule = ruleBody(`${scope} .variant-dotful-player .player-transport`);
-  assert.match(transportRule, /border-top:\s*2px dashed var\(--dotful-blue\)/);
-  assert.match(transportRule, /border-bottom:\s*2px dashed var\(--dotful-blue\)/);
+  assert.match(transportRule, /border:\s*0/);
+  assert.doesNotMatch(transportRule, /border-top:\s*2px dashed/);
+  assert.doesNotMatch(transportRule, /border-bottom:\s*2px dashed/);
+
+  /* The day/night skin plate and halo are overridden in a late,
+     equally-specific appended rule so the playback strip is seamless. */
+  const seamless = ruleBody(`${scope}[data-dotful-time] .variant-dotful-player .player-transport`);
+  assert.match(seamless, /border:\s*0/);
+  assert.match(seamless, /background:\s*transparent/);
+  assert.match(seamless, /box-shadow:\s*none/);
+  const seamlessLayers = ruleBody(`${scope}[data-dotful-time] .variant-dotful-player .player-transport::before,\n${scope}[data-dotful-time] .variant-dotful-player .player-transport::after`);
+  assert.match(seamlessLayers, /content:\s*none/);
+  assert.match(seamlessLayers, /background:\s*none/);
+  assert.match(seamlessLayers, /box-shadow:\s*none/);
+
+  /* A tight flat plate replaces the halo: 10px bezel around the buttons,
+     yellow by day and red by night, with no radius or glow. */
+  const plateStart = layoutCss.lastIndexOf(`${scope}[data-dotful-time] .variant-dotful-player .player-transport {`);
+  const plate = layoutCss.slice(plateStart);
+  assert.match(plate, /justify-self:\s*center/);
+  assert.match(plate, /width:\s*max-content/);
+  assert.match(plate, /padding:\s*10px/);
+  assert.match(ruleBody(`${scope}[data-dotful-time] .variant-dotful-player .transport-row`), /width:\s*auto/);
+  assert.match(ruleBody(`${scope}[data-dotful-time="day"] .variant-dotful-player .player-transport`), /background:\s*var\(--dotful-yellow\)/);
+  assert.match(ruleBody(`${scope}[data-dotful-time="night"] .variant-dotful-player .player-transport`), /background:\s*var\(--dotful-red\)/);
 });
 
 test('the receipt title, duration column and row timing match the real tracks', () => {
@@ -174,13 +203,25 @@ test('the receipt title, duration column and row timing match the real tracks', 
   assert.match(playerClient, /loadedmetadata[\s\S]*?updateDurationCell\(\)/);
 });
 
+test('the receipt total sums authored durations instead of counting tracks', () => {
+  const draft = structuredClone(page);
+  draft.templateData.player.tracks = [
+    { id: 'a', title: 'A', audioUrl: 'https://example.com/a.mp3', duration: '0:59' },
+    { id: 'b', title: 'B', audioUrl: 'https://example.com/b.mp3', duration: '1:01' },
+    { id: 'c', title: 'C', audioUrl: 'https://example.com/c.mp3', duration: '2:03' }
+  ];
+  const html = renderAlbumPlayer(draft);
+  assert.match(html, /data-track-total="4:03"/);
+  assert.doesNotMatch(html, /data-track-total="3"/);
+});
+
 test('the Spotify and deals rail sections have a real divider in their gap', () => {
   const spotify = ruleBody(`${scope} .variant-dotful-ad[data-component="spotify-embed"]`);
   assert.match(spotify, /position:\s*relative/);
   const divider = ruleBody(`${scope} .variant-dotful-ad[data-component="spotify-embed"]::after`);
   assert.match(divider, /content:\s*""/);
   assert.match(divider, /position:\s*absolute/);
-  assert.match(divider, /bottom:\s*-7px/);
+  assert.match(divider, /bottom:\s*-20px/);
   assert.match(divider, /border-top:\s*2px solid var\(--dotful-blue\)/);
   assert.match(ruleBody(`${scope}[data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"]::after`), /border-top-color:\s*var\(--dotful-yellow\)/);
   assert.doesNotMatch(layoutCss, /link-button"\]\s*::before/);
@@ -278,7 +319,7 @@ test('the five authored tracks keep Jesse’s order with one temporary real-song
   assert.equal(page.publishing.navigationLabel, 'Deals On The Food Ü Love');
 
   const html = renderAlbumPlayer(structuredClone(page));
-  assert.match(html, /data-track-total="5"/);
+  assert.match(html, /data-track-total="15:32"/);
   assert.match(html, /class="transport-glyph"/);
   assert.match(html, /class="transport-bar"/);
   assert.doesNotMatch(html, /\|◀|▶\|/);

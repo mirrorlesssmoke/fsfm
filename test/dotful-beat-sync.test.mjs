@@ -13,7 +13,6 @@ const readJson = (name) => JSON.parse(read(name));
 const css = read('src/styles/v13.css');
 const skinCss = css.slice(css.indexOf('/* ---------- DOTFUL DAY/NIGHT BLOCK SKINS'), css.indexOf('/* ---------- DOTFUL LOCAL-TIME WALLPAPERS'));
 const flashCss = css.slice(css.indexOf('/* Beat-synced night lighting'), css.indexOf('/* ---------- TEMP DEBUG BUTTONS'));
-const overlayCss = css.slice(css.indexOf('/* ---------- DOTFUL VISIBLE LIGHTNING OVERLAY'), css.indexOf('/* ---------- DOTFUL POSTER LAYOUT'));
 const client = read('src/client/dotful-pass.js');
 const playerRenderer = read('src/render/album-player.mjs');
 const sharedPlayer = read('src/client/album-player.js');
@@ -108,20 +107,19 @@ test('Dotful beat lighting is album-player-only and read-only', () => {
   assert.doesNotMatch(sharedPlayer, /requestAnimationFrame|dotful-beat|flashBeats|data-dotful-beat/);
 });
 
-test('beat flashes reuse the lightning layer and paint above the foreground', () => {
-  assert.match(flashCss, /data-dotful-time="night"\]\.dotful-beat-sync \.site-wallpaper::after \{[\s\S]*?animation: none/);
-  assert.match(flashCss, /data-dotful-time="night"\]\.dotful-beat-on \.site-wallpaper::after \{[\s\S]*?animation: dotful-beat-lightning \.62s linear both/);
-  assert.match(flashCss, /@keyframes dotful-beat-lightning \{[\s\S]*?8%, 22% \{ opacity: 1; \}[\s\S]*?36% \{ opacity: \.3; \}[\s\S]*?48% \{ opacity: \.55; \}/);
-  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::after \{[^}]*clip-path: polygon[^}]*transition: opacity 2s ease/);
-  assert.match(css, /@keyframes dotful-lightning/);
+test('beat flashes trigger the white wallpaper wash behind the foreground', () => {
+  assert.match(flashCss, /data-dotful-time="night"\]\.dotful-beat-sync \.site-wallpaper::after \{[\s\S]*?animation: none;[\s\S]*?opacity: \.06;/);
+  assert.match(flashCss, /data-dotful-time="night"\]\.dotful-beat-on \.site-wallpaper::after \{[\s\S]*?animation: dotful-general-flash \.62s linear both/);
+  assert.match(flashCss, /@keyframes dotful-general-flash \{[\s\S]*?8%, 22% \{ opacity: \.88; \}[\s\S]*?36% \{ opacity: \.14; \}[\s\S]*?48% \{ opacity: \.46; \}/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::after \{[^}]*inset: 0;[^}]*opacity: 0;[^}]*radial-gradient\(circle at 50% 16%, rgba\(255,255,255,\.95\)[^}]*clip-path: none;[^}]*transition: opacity 2s ease/);
+  assert.doesNotMatch(css, /clip-path: polygon\(58% 0, 68% 0/);
+  assert.match(css, /@keyframes dotful-night-flash/);
   assert.match(css, /@keyframes dotful-night-flow/);
-  assert.match(overlayCss, /body\[data-chrome-paint="dotful-block"\]\[data-page-slug="dotful"\]::after \{[^}]*position: fixed;[^}]*z-index: 2147483647;[^}]*pointer-events: none;[^}]*opacity: 0;/);
-  assert.match(overlayCss, /body\[data-chrome-paint="dotful-block"\]\[data-page-slug="dotful"\]\[data-dotful-time="night"\]\.dotful-beat-on::after \{[^}]*animation: dotful-beat-lightning \.62s linear both/);
-  assert.match(overlayCss, /clip-path: polygon/);
+  assert.doesNotMatch(css, /body\[data-chrome-paint="dotful-block"\]\[data-page-slug="dotful"\]::after/);
+  assert.doesNotMatch(css.slice(css.indexOf('/* ---------- DOTFUL LOCAL-TIME')), /z-index:\s*2147483647/);
   assert.match(client, /\}, 640\);/);
   assert.doesNotMatch(flashCss, /(box-shadow|filter):|data-dotful-beat="[234]"/);
-  assert.doesNotMatch(flashCss, /background[^;]*(255,59,36|47,209,92)/);
-  assert.doesNotMatch(overlayCss, /(box-shadow|filter):|background[^;]*(255,59,36|47,209,92)/);
+  assert.doesNotMatch(flashCss, /background[^;]*(255,59,36|47,209,92|255,244,207|255,212,0|0,169,224)/);
 });
 
 test('beat settings validate as a paired 40-240 BPM and beats 1-4', () => {

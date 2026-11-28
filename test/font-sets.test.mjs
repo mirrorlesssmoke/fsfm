@@ -21,8 +21,8 @@ test('the three font sets keep their distinct Google Docs families', () => {
   assert.equal(DEFAULT_FONT_SET, 'vista');
   assert.match(FONT_SETS.vista.heading, /Segoe UI/);
   assert.match(FONT_SETS.vista.utility, /Roboto Mono/);
-  for (const role of ['heading', 'subheading', 'body', 'utility']) assert.match(FONT_SETS['early-bird'][role], /Roboto Mono/);
-  assert.match(FONT_SETS['early-bird'].quote, /Georgia/);
+  for (const role of ['heading', 'subheading', 'body', 'quote', 'utility']) assert.match(FONT_SETS['early-bird'][role], /Roboto Mono/);
+  assert.equal(FONT_SETS['early-bird'].quote, FONT_SETS['early-bird'].body);
   for (const role of ['heading', 'quote']) assert.match(FONT_SETS.dotful[role], /Arial Black/);
   for (const role of ['subheading', 'body']) assert.match(FONT_SETS.dotful[role], /Arial Narrow/);
   assert.match(FONT_SETS.dotful.utility, /Consolas/);
@@ -53,7 +53,7 @@ test('the renderer marks inner pages but leaves the homepage body unchanged', ()
 test('the stylesheet maps each font set to heading, subheading, body, quote and utility roles', () => {
   const css = read('src/styles/v13.css');
   assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?"Roboto Mono", Consolas, monospace/);
-  assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?--fsfm-font-quote: Georgia, "Times New Roman", serif/);
+  assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?--fsfm-font-quote: "Roboto Mono", Consolas, monospace/);
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-family: var\(--fsfm-font-quote\)/);
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-size: clamp\(1rem,1\.7vw,1\.16rem\);[^}]*letter-spacing: \.012em/);
   assert.match(css, /\.bio-text \{[^}]*font-size: clamp\(1rem,1\.7vw,1\.16rem\);[^}]*letter-spacing: \.012em/);

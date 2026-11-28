@@ -42,6 +42,9 @@
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   };
   const setStatus = (message) => { playerStatus.textContent = message; };
+  /* The duration column belongs to the Dotful receipt only. Other album
+     players keep the original number + title rows. */
+  const receiptPlayer = Boolean(root.closest?.('.variant-dotful-player') || document.body?.getAttribute('data-page-slug') === 'dotful');
   const updateDurationCell = () => {
     const durationCell = trackList.querySelectorAll('.track-link')[currentIndex]?.querySelector('.track-duration');
     if (durationCell && Number.isFinite(audio.duration)) durationCell.textContent = formatTime(audio.duration);
@@ -142,10 +145,14 @@
       const name = document.createElement('span');
       name.className = 'track-name';
       name.textContent = track.title;
-      const duration = document.createElement('span');
-      duration.className = 'track-duration';
-      duration.textContent = track.duration || '--:--';
-      button.append(number, name, duration);
+      const cells = [number, name];
+      if (receiptPlayer) {
+        const duration = document.createElement('span');
+        duration.className = 'track-duration';
+        duration.textContent = track.duration || '--:--';
+        cells.push(duration);
+      }
+      button.append(...cells);
       button.addEventListener('click', () => selectTrack(index, !audio.paused));
       trackList.append(button);
     });

@@ -211,7 +211,7 @@
 
   /* TEMP DEBUG ONLY — remove this whole block when wallpaper work is done.
      Two plain header buttons: one reveals the bare wallpaper, one retriggers
-     the existing clipped lightning layer. Neither touches audio or content. */
+     the existing wallpaper flash. Neither touches audio or content. */
   var debugHideButton = body.querySelector('[data-dotful-debug-hide]');
   var debugFlashButton = body.querySelector('[data-dotful-debug-flash]');
   var debugFlashTimer = null;

@@ -30,7 +30,7 @@ body[data-font-set="early-bird"] {
   --fsfm-font-heading: "Roboto Mono", Consolas, monospace;
   --fsfm-font-subheading: "Roboto Mono", Consolas, monospace;
   --fsfm-font-body: "Roboto Mono", Consolas, monospace;
-  --fsfm-font-quote: Georgia, "Times New Roman", serif;
+  --fsfm-font-quote: "Roboto Mono", Consolas, monospace;
   --fsfm-font-utility: "Roboto Mono", Consolas, monospace;
 }
 body[data-font-set="dotful"] {
@@ -1734,104 +1734,123 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
 }
 
 /* ---------- DOTFUL LOCAL-TIME WALLPAPERS ----------
-   Dotful only. 08:00-19:59 is a sunny desktop poster; 20:00-07:59 is a
-   desolate window with rare lightning. The day art is the permanent base.
-   The night art is a covering layer that fades in/out over two seconds when
-   the client swaps data-dotful-time; a second pseudo-element is the bolt.
-   [Jesse + OpenCode, 2026-11-26] */
-/* Day is one flat poster: a larger round yellow sun with broad rays, a quiet
-   green produce mark, a blue ground disc, a red band, and a cream/yellow/blue
-   field. The disc is a separate solid layer above the rays, so the sun never
-   reads as a crescent moon. No fine grid or scratch detail stays. */
+   Dotful only. 08:00-19:59 is a huge flat produce poster; 20:00-07:59 is a
+   desolate window. The day art is the permanent base. The night art is a
+   covering layer that fades in/out over two seconds when the client swaps
+   data-dotful-time. Both skins drift slowly; a broad full-sky wash replaces
+   the old clipped bolt for ambient and beat flashes.
+   [Jesse + OpenCode, 2026-11-27] */
+/* Day is one oversized flat poster: a giant ringed sun with broad rays, two
+   green produce circles, a blue ground disc, a red sale band, and a
+   cream/yellow/blue field. The solid disc sits above the rays, so the sun
+   never reads as a crescent moon. No fine grid or scratch detail stays. */
 body[data-page-slug="dotful"] .site-wallpaper {
+  inset: -2%;
   background-color: var(--dotful-cream);
   background-image:
-    radial-gradient(circle at center, #ffd400 0 8%, transparent 8.3%),
-    repeating-conic-gradient(from -4deg at center, rgba(255,212,0,.72) 0deg 9deg, transparent 9deg 22deg),
-    radial-gradient(circle at 12% 76%, rgba(47,209,92,.38) 0 3.4%, transparent 3.7%),
-    radial-gradient(ellipse at 15% 82%, rgba(0,169,224,.30) 0 20%, transparent 20.3%),
-    linear-gradient(118deg, transparent 0 34%, rgba(255,59,36,.20) 34% 52%, transparent 52%),
-    linear-gradient(145deg, #fff4cf 0 30%, #ffd400 30% 64%, #00a9e0 64%) !important;
+    radial-gradient(circle at center, rgba(255,244,207,.92) 0 9%, rgba(255,212,0,.42) 9.4% 14%, transparent 14.4%),
+    radial-gradient(circle at center, #ffd400 0 13%, transparent 13.4%),
+    repeating-conic-gradient(from -7deg at center, rgba(255,212,0,.62) 0deg 12deg, transparent 12deg 26deg),
+    radial-gradient(circle at 8% 78%, rgba(47,209,92,.42) 0 4.6%, transparent 5%),
+    radial-gradient(circle at 19% 86%, rgba(47,209,92,.30) 0 5.4%, transparent 5.8%),
+    radial-gradient(ellipse at 13% 86%, rgba(0,169,224,.36) 0 24%, transparent 24.4%),
+    linear-gradient(118deg, transparent 0 30%, rgba(255,59,36,.24) 30% 50%, transparent 50%),
+    linear-gradient(145deg, #fff4cf 0 24%, #ffd400 24% 60%, #00a9e0 60%) !important;
   /* The renderer writes inline `background-size: cover`, so every Dotful
-     layer has to win at the same level. The sun and rays are sized together. */
-  background-size: 720px 720px, 840px 840px, auto, auto, auto, auto !important;
-  background-position: calc(78% - 360px) calc(16% - 360px), calc(78% - 420px) calc(16% - 420px), 0 0, 0 0, 0 0, 0 0 !important;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+     layer has to win at the same level. The sun, ring and rays are sized
+     together and the wallpaper is overscanned for the slow transform drift. */
+  background-size: 900px 900px, 900px 900px, 1040px 1040px, auto, auto, auto, auto, auto !important;
+  background-position: calc(78% - 450px) calc(16% - 450px), calc(78% - 450px) calc(16% - 450px), calc(78% - 520px) calc(16% - 520px), 0 0, 0 0, 0 0, 0 0, 0 0 !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
   opacity: 1;
 }
-/* Night is a window: a bigger round moon, a halo, four restrained stars, wide
-   vertical and horizontal mullions, a blue top haze, a horizon and the deep
-   field. Only slow drift; no fine grid texture. */
+body[data-page-slug="dotful"][data-dotful-time="day"] .site-wallpaper {
+  animation: dotful-day-drift 48s ease-in-out infinite alternate;
+}
+@keyframes dotful-day-drift {
+  from { transform: translate3d(-.35%, -.25%, 0) scale(1.01); }
+  to { transform: translate3d(.35%, .25%, 0) scale(1.025); }
+}
+/* Night is a window: a larger round moon with a soft halo, six restrained
+   stars, two broad window bars, a low cloud wash, blue top haze, a horizon
+   and the deep field. Only a few pixels of slow drift, no fine texture. */
 body[data-page-slug="dotful"] .site-wallpaper::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background-color: #04161d;
   background-image:
-    radial-gradient(circle at center, rgba(255,244,207,.92) 0 5.5%, transparent 5.8%),
-    radial-gradient(ellipse at 76% 22%, rgba(255,244,207,.24) 0 10%, transparent 20%),
-    radial-gradient(circle at 18% 30%, rgba(255,244,207,.72) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 61% 12%, rgba(255,244,207,.56) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 88% 58%, rgba(255,244,207,.48) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 34% 66%, rgba(255,244,207,.52) 0 1px, transparent 1.6px),
-    linear-gradient(90deg, transparent 0 18%, rgba(255,244,207,.30) 18% 19.4%, transparent 19.4% 72%, rgba(255,244,207,.22) 72% 73.4%, transparent 73.4%),
-    linear-gradient(0deg, transparent 0 32%, rgba(255,244,207,.20) 32% 33.4%, transparent 33.4%),
-    linear-gradient(180deg, rgba(0,169,224,.26), transparent 52%),
-    linear-gradient(180deg, #04161d 0 16%, #072733 56%, #0a1c22);
-  background-size: 380px 380px, auto, auto, auto, auto, auto, auto, auto, auto, auto;
-  background-position: calc(76% - 190px) calc(22% - 190px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    radial-gradient(circle at center, rgba(255,244,207,.94) 0 6.5%, transparent 6.9%),
+    radial-gradient(ellipse at 76% 22%, rgba(255,244,207,.26) 0 9%, rgba(255,244,207,.08) 17%, transparent 25%),
+    radial-gradient(circle at 16% 26%, rgba(255,244,207,.76) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 58% 14%, rgba(255,244,207,.58) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 89% 54%, rgba(255,244,207,.52) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 32% 64%, rgba(255,244,207,.60) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 78%, rgba(255,244,207,.44) 0 1px, transparent 1.6px),
+    linear-gradient(90deg, transparent 0 20%, rgba(255,244,207,.30) 20% 21.4%, transparent 21.4% 73%, rgba(255,244,207,.22) 73% 74.4%, transparent 74.4%),
+    linear-gradient(0deg, transparent 0 34%, rgba(255,244,207,.20) 34% 35.4%, transparent 35.4%),
+    radial-gradient(ellipse at 22% 48%, rgba(0,169,224,.14), transparent 46%),
+    linear-gradient(180deg, rgba(0,169,224,.28), transparent 54%),
+    linear-gradient(180deg, #04161d 0 14%, #072733 56%, #0a1c22);
+  background-size: 420px 420px, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto, auto;
+  background-position: calc(76% - 210px) calc(22% - 210px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   transition: opacity 2s ease;
 }
 body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::before {
   opacity: 1;
-  animation: dotful-night-flow 26s ease-in-out infinite alternate;
+  animation: dotful-night-flow 30s ease-in-out infinite alternate;
 }
 @keyframes dotful-night-flow {
-  from { background-position: calc(76% - 190px) calc(22% - 190px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
-  to { background-position: calc(76% - 190px) calc(22% - 186px), -3px 2px, 2px -1px, -2px 1px, 4px -2px, -3px 2px, 4px -2px, -3px 3px, 2px 3px, 5px -4px; }
+  from { background-position: calc(76% - 210px) calc(22% - 210px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: calc(76% - 210px) calc(22% - 206px), -2px 1px, 1px -1px, 2px -2px, -2px 1px, 2px -1px, -1px 2px, 3px -2px, -2px 2px, 1px -2px, 2px 2px, 3px -3px; }
 }
+/* Ambient night light is a broad wash, not a narrow bolt. It stays almost
+   invisible at rest and fills the whole sky for a pair of short pulses. */
 body[data-page-slug="dotful"] .site-wallpaper::after {
-  content: ""; position: absolute; inset: -2% 0; pointer-events: none; opacity: 0;
-  background: linear-gradient(180deg, rgba(255,244,207,.96), rgba(0,169,224,.54) 46%, transparent 92%);
-  clip-path: polygon(58% 0, 68% 0, 59% 35%, 72% 35%, 41% 100%, 48% 58%, 37% 58%);
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(circle at 50% 16%, rgba(255,255,255,.95) 0 10%, rgba(255,255,255,.52) 24%, rgba(255,255,255,.26) 52%, transparent 82%),
+    linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,.14) 58%, transparent);
+  clip-path: none;
   transition: opacity 2s ease;
 }
 body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::after {
-  opacity: .12;
-  animation: dotful-lightning 22s linear 2s infinite;
+  opacity: .06;
+  animation: dotful-night-flash 22s linear 2s infinite;
 }
-@keyframes dotful-lightning {
-  0%, 60.8%, 65.2%, 100% { opacity: .12; }
-  61% { opacity: .82; }
-  61.8% { opacity: .18; }
-  62.6% { opacity: .66; }
-  63.4% { opacity: .12; }
+@keyframes dotful-night-flash {
+  0%, 60.8%, 65.2%, 100% { opacity: .06; }
+  61% { opacity: .5; }
+  61.8% { opacity: .1; }
+  62.6% { opacity: .38; }
+  63.4% { opacity: .06; }
 }
 @media (prefers-reduced-motion: reduce) {
+  body[data-page-slug="dotful"] .site-wallpaper,
   body[data-page-slug="dotful"] .site-wallpaper::before,
   body[data-page-slug="dotful"] .site-wallpaper::after { transition: none; animation: none; }
-  body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::after { opacity: .12; }
+  body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::after { opacity: .06; }
 }
 
-/* Beat-synced night lighting. The same clipped bolt layer is reused: ambient
-   lightning runs while nothing is playing, and each selected beat restarts a
-   bright cream/blue strike that holds, flickers once, then trails out. No
-   colored glow or wallpaper filter. */
+/* Beat-synced night lighting. A full-sky wash replaces the old clipped bolt:
+   ambient nights use a rare slow flash, and each selected beat restarts a
+   brighter two-pulse wash that holds, dips once, then trails out. No colored
+   glow, wallpaper filter, beat picker or visible beat count. */
 body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-sync .site-wallpaper::after {
   animation: none;
-  opacity: .12;
+  opacity: .06;
 }
 body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on .site-wallpaper::after {
-  animation: dotful-beat-lightning .62s linear both;
+  animation: dotful-general-flash .62s linear both;
 }
-@keyframes dotful-beat-lightning {
-  0% { opacity: .12; }
-  8%, 22% { opacity: 1; }
-  36% { opacity: .3; }
-  48% { opacity: .55; }
-  100% { opacity: .12; }
+@keyframes dotful-general-flash {
+  0% { opacity: .06; }
+  8%, 22% { opacity: .88; }
+  36% { opacity: .14; }
+  48% { opacity: .46; }
+  100% { opacity: .06; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on .site-wallpaper::after { animation: none; opacity: .12; }
+  body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on .site-wallpaper::after { animation: none; opacity: .06; }
 }
 
 /* ---------- TEMP DEBUG BUTTONS: REMOVE THIS WHOLE BLOCK ------------------
@@ -1865,44 +1884,12 @@ body[data-page-slug="dotful"].dotful-debug-hide-foreground .global-header::after
   content: none !important;
 }
 /* Do not pin opacity with !important here: it outranks the animation
-   keyframes and freezes the bolt at .12. The keyframes own opacity. */
+   keyframes and freezes the wash at its dim rest state. The keyframes own it. */
 body[data-page-slug="dotful"].dotful-debug-lightning .site-wallpaper::after {
-  animation: dotful-beat-lightning .62s linear both !important;
+  animation: dotful-general-flash .62s linear both !important;
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-page-slug="dotful"].dotful-debug-lightning .site-wallpaper::after {
-    animation: none !important;
-    opacity: .7 !important;
-  }
-}
-
-/* ---------- DOTFUL VISIBLE LIGHTNING OVERLAY -----------------------------
-   The wallpaper bolt stays behind the poster by design; this Dotful-only
-   fixed layer puts the same strike above the foreground so the debug button
-   and beat sync are actually visible. It is pointer-transparent and paints
-   nothing while idle. [Jesse + OpenCode, 2026-11-27] */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"]::after {
-  content: "";
-  position: fixed;
-  inset: -8vh 0;
-  z-index: 2147483647;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(180deg, rgba(255,244,207,.96), rgba(0,169,224,.54) 46%, transparent 92%);
-  clip-path: polygon(58% 0, 68% 0, 59% 35%, 72% 35%, 41% 100%, 48% 58%, 37% 58%);
-}
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on::after {
-  animation: dotful-beat-lightning .62s linear both;
-}
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"].dotful-debug-lightning::after {
-  animation: dotful-beat-lightning .62s linear both !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on::after {
-    animation: none;
-    opacity: 0;
-  }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"].dotful-debug-lightning::after {
     animation: none !important;
     opacity: .7 !important;
   }
@@ -1918,11 +1905,11 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"].dotful-debug-lig
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-shell {
   display: grid;
   grid-template-columns: minmax(0, 640px) minmax(160px, 1fr);
-  grid-template-rows: 156px 2px 150px 46px auto auto auto;
+  grid-template-rows: 120px 2px 172px 46px auto auto auto;
   column-gap: 24px;
   row-gap: 20px;
   align-items: start;
-  padding: 64px 0 32px;
+  padding: 74.4px 0 32px;
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .page-main,
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .page-content {
@@ -1954,8 +1941,8 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   grid-column: 2;
   grid-row: 1;
   width: 100%;
-  height: 156px;
-  padding-top: 36px;
+  height: 120px;
+  padding-top: 0;
   overflow: visible;
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="divider"] {
@@ -1979,7 +1966,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -7px;
+  bottom: -20px;
   border-top: 2px solid var(--dotful-blue);
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"]::after {
@@ -1996,7 +1983,9 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   grid-column: 1 / -1;
   grid-row: 6;
   width: 100%;
-  margin-top: 18px;
+  /* Row 6 already carries the 20px grid gap; 11px matches the widened
+     31px header-to-hero gap on desktop. */
+  margin-top: 11px;
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
   grid-column: 2;
@@ -2486,8 +2475,6 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   margin: 0;
   padding: 0;
   border: 0;
-  border-top: 2px dashed var(--dotful-blue);
-  border-bottom: 2px dashed var(--dotful-blue);
   background: transparent;
   box-shadow: none;
 }
@@ -2549,7 +2536,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   overflow: hidden;
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list::before {
-  content: "#  ITEM                         TIME";
+  content: "#    ITEM                                                                          TIME";
   flex: 0 0 auto;
   display: block;
   padding-bottom: 4px;
@@ -2619,7 +2606,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   white-space: nowrap;
 }
 body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list::after {
-  content: "Total · " attr(data-track-total) " tracks";
+  content: "Total · " attr(data-track-total);
   flex: 0 0 auto;
   display: block;
   box-sizing: border-box;
@@ -2702,4 +2689,36 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
   }
   body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list { margin-top: 18px; }
   body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen { min-height: 210px; }
+}
+
+/* The transport sits on the receipt, not in another window. These late,
+   equally-specific rules strip the skin layer's cream plate, inset highlight
+   and blue halo; the tight flat coupon plate is added below. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport::before,
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport::after {
+  content: none;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+/* A compact coupon plate hugs the three buttons with a 10px bezel. Flat
+   yellow by day, flat red by night; no radius, halo or extra pseudo-layer. */
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport {
+  justify-self: center;
+  width: max-content;
+  padding: 10px;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .transport-row {
+  width: auto;
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-transport {
+  background: var(--dotful-yellow);
+}
+body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-transport {
+  background: var(--dotful-red);
 }

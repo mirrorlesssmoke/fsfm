@@ -37,14 +37,16 @@ test('temporary hide button leaves only the wallpaper and its own controls visib
   assert.match(dotfulClient, /hidden \? 'Show foreground' : 'Hide foreground'/);
 });
 
-test('temporary lightning button retriggers the Dotful bolt layers above the foreground', () => {
+test('temporary lightning button retriggers the existing white wallpaper flash', () => {
   assert.match(dotfulClient, /querySelector\('\[data-dotful-debug-flash\]'\)/);
   assert.match(dotfulClient, /classList\.add\('dotful-debug-lightning'\)/);
   assert.match(dotfulClient, /dotful-debug-lightning'\);[\s\S]*?\}, 640\)/);
-  assert.match(css, /body\[data-page-slug="dotful"\]\.dotful-debug-lightning \.site-wallpaper::after \{[^}]*animation: dotful-beat-lightning \.62s linear both !important/);
+  assert.match(css, /body\[data-page-slug="dotful"\]\.dotful-debug-lightning \.site-wallpaper::after \{[^}]*animation: dotful-general-flash \.62s linear both !important/);
   const flashStart = css.indexOf('body[data-page-slug="dotful"].dotful-debug-lightning .site-wallpaper::after {');
   const flashCss = css.slice(flashStart, css.indexOf('@media (prefers-reduced-motion: reduce) {', flashStart));
   assert.doesNotMatch(flashCss, /opacity/);
-  assert.match(css, /body\[data-chrome-paint="dotful-block"\]\[data-page-slug="dotful"\]\.dotful-debug-lightning::after \{[^}]*animation: dotful-beat-lightning \.62s linear both !important/);
+  assert.doesNotMatch(css, /body\[data-chrome-paint="dotful-block"\]\[data-page-slug="dotful"\]\.dotful-debug-lightning::after/);
+  assert.doesNotMatch(css, /FULL-SKY FLASH OVERLAY/);
+  assert.match(css, /body\[data-page-slug="dotful"\] \.site-wallpaper::after \{[^}]*rgba\(255,255,255,\.95\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?dotful-debug-lightning[\s\S]*?opacity: \.7 !important/);
 });
