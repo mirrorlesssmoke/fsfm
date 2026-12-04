@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,12 +38,14 @@ test('the client reads the same palette, beat and tempo fields the renderer emit
     assert.match(track.color2, /^#[0-9a-f]{6}$/i);
     assert.deepEqual(track.flashBeats, ['1', '3']);
   }
-  const loved = tuhu.templateData.player.tracks.find((track) => track.id === 'track-03');
+  const loved = tuhu.templateData.player.tracks.find((track) => track.title === 'loved*');
   assert.equal(loved.bpm, 122.486);
   assert.deepEqual(loved.modulations, [{ at: '00:20', bpm: 122.486 }]);
   assert.equal(loved.audioUrl, 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/loved-test.mp3');
-  const others = tuhu.templateData.player.tracks.filter((track) => track.id !== 'track-03');
-  assert.ok(others.every((track) => track.bpm === 82));
+  const blood = tuhu.templateData.player.tracks.find((track) => track.title === 'BLOOD ON MY JEANS');
+  assert.equal(blood.bpm, 165);
+  const others = tuhu.templateData.player.tracks.filter((track) => track.title !== 'loved*');
+  assert.ok(others.filter((track) => track.title !== 'BLOOD ON MY JEANS').every((track) => track.bpm === 82));
   assert.ok(others.every((track) => Array.isArray(track.modulations) && track.modulations.length === 0));
 });
 

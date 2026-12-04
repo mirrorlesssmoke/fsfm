@@ -282,24 +282,25 @@ test('the appended Tuhu CSS avoids the retired literal palette colors', () => {
 test('the five authored tracks and the 26:37 receipt match the final album', () => {
   const tracks = page.templateData.player.tracks;
   const expectedTitles = [
-    'lemonade / bass after bass',
-    'PENDULUM SUMMON!',
     'loved*',
+    'PENDULUM SUMMON!',
+    'BLOOD ON MY JEANS',
     'looking like friends',
     'Intertwined carrots.jpg'
   ];
-  const expectedDurations = ['4:50', '9:21', '6:19', '3:10', '2:57'];
+  const expectedDurations = ['6:19', '9:21', '4:50', '3:10', '2:57'];
   const expectedColors = [
-    ['#ffd400', '#2fd15c'],
-    ['#2fd15c', '#ff5cc8'],
     ['#ff3b24', '#ff9d8a'],
+    ['#2fd15c', '#ff5cc8'],
+    ['#ffd400', '#2fd15c'],
     ['#2f7bff', '#4b2fbf'],
     ['#4b2fbf', '#fff4cf']
   ];
   const groovy = 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
   const lovedAudio = 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/loved-test.mp3';
-  const loved = tracks.find((track) => track.id === 'track-03');
-  const others = tracks.filter((track) => track.id !== 'track-03');
+  const loved = tracks.find((track) => track.title === 'loved*');
+  const blood = tracks.find((track) => track.title === 'BLOOD ON MY JEANS');
+  const others = tracks.filter((track) => track.title !== 'loved*');
 
   assert.equal(tracks.length, 5);
   assert.deepEqual(tracks.map((track) => track.title), expectedTitles);
@@ -307,12 +308,14 @@ test('the five authored tracks and the 26:37 receipt match the final album', () 
   assert.ok(tracks.every((track) => !/\[(writing|mastering|recording|✓)/.test(track.title)));
   assert.ok(others.every((track) => track.audioUrl === groovy));
   assert.equal(loved.audioUrl, lovedAudio);
-  assert.ok(others.every((track) => track.bpm === 82));
   assert.equal(loved.bpm, 122.486);
+  assert.equal(blood.bpm, 165);
+  assert.ok(others.filter((track) => track.title !== 'BLOOD ON MY JEANS').every((track) => track.bpm === 82));
   assert.ok(tracks.every((track) => JSON.stringify(track.flashBeats) === '["1","3"]'));
   assert.ok(tracks.every((track) => track.instrumental === true));
-  assert.ok(others.every((track) => Array.isArray(track.modulations) && track.modulations.length === 0));
+  assert.ok(tracks.every((track) => Array.isArray(track.modulations)));
   assert.deepEqual(loved.modulations, [{ at: '00:20', bpm: 122.486 }]);
+  assert.ok(others.every((track) => track.modulations.length === 0));
   assert.deepEqual(tracks.map((track) => [track.color1, track.color2]), expectedColors);
   assert.equal(page.templateData.spotify.embedUrl, '');
   assert.equal(page.publishing.navigationLabel, "Tuh'u");
