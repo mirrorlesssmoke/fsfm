@@ -1,0 +1,1607 @@
+<!doctype html>
+<!--
+  CONCEPT DECK 7 — NOT SITE CODE. Safe to delete this whole file.
+  Four full rehauls derived entirely from DOTFL.html.
+  01 LEAVE BEAT / LEVEL EXIT — deck 6 #3's visual punch, rebuilt around escape and refusal to play dead.
+  02 UNSAY / LIGHTNING WINDOW — lightning, fire, mildew and the words that cannot be taken back.
+  03 FRIEND EMULATION / PATCH 26:37 — friendship as a product, emotion as a failing subsystem.
+  04 WILDCARD / MONSTERS UNIVERSITY — an absurd scare syllabus built from one throwaway prophecy line.
+  Same five components only: hero, quote, Spotify embed, deals button, music player.
+  Site source, audio, embed and debug fixtures are untouched.
+  [Jesse + OpenCode, 2026-11-29]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotful — four rehauls, one rebuilt spine</title>
+<style>
+  :root {
+    --deck-bg: #06080a;
+    --deck-panel: #101319;
+    --deck-ink: #f5f2e8;
+    --deck-muted: rgba(245,242,232,.62);
+    --deck-line: rgba(245,242,232,.18);
+    --deck-acid: #ffe14d;
+    --deck-coral: #ff6a5e;
+    --font-deck: "Courier New", Courier, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--deck-bg); }
+  body { margin: 0; min-width: 1260px; background: var(--deck-bg); color: var(--deck-ink); font-family: var(--font-deck); }
+  button { font: inherit; }
+  a { color: inherit; }
+
+  /* ---------- DECK CHROME ---------- */
+  .deck-top {
+    position: sticky; top: 0; z-index: 9000;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    min-height: 62px; padding: 9px 24px;
+    background: rgba(6,8,10,.97); border-bottom: 1px solid var(--deck-line);
+    backdrop-filter: blur(10px);
+  }
+  .deck-brand { display: flex; align-items: center; gap: 11px; font: 900 14px/1 var(--font-deck); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .deck-brand b { display: inline-grid; place-items: center; width: 30px; height: 25px; background: var(--deck-acid); color: #06080a; font-size: 10px; letter-spacing: .06em; }
+  .deck-tabs, .deck-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  .deck-tabs button, .deck-action {
+    border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-muted);
+    padding: 8px 11px; font: 800 10px/1 var(--font-deck); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  }
+  .deck-tabs button[aria-pressed="true"], .deck-action[aria-pressed="true"] { border-color: var(--deck-acid); background: var(--deck-acid); color: #06080a; }
+  .deck-tabs button:hover, .deck-action:hover { border-color: var(--deck-ink); color: var(--deck-ink); }
+  .deck-tabs button[aria-pressed="true"]:hover, .deck-action[aria-pressed="true"]:hover { color: #06080a; }
+  .deck-tabs button.wild { border-color: var(--deck-coral); color: var(--deck-coral); }
+  .deck-tabs button.wild[aria-pressed="true"] { background: var(--deck-coral); color: #06080a; }
+
+  .intro { max-width: 1660px; margin: 0 auto; padding: 44px 30px 12px; }
+  .intro .overline { color: var(--deck-acid); font: 800 10px/1 var(--font-deck); letter-spacing: .23em; text-transform: uppercase; }
+  .intro h1 { margin: 12px 0 14px; max-width: 1320px; font: 900 clamp(36px,4.4vw,62px)/.95 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.045em; }
+  .intro h1 em { font-style: italic; color: var(--deck-coral); }
+  .intro p { margin: 0; max-width: 1340px; color: var(--deck-muted); font-size: 12px; line-height: 1.7; }
+  .intro strong { color: var(--deck-ink); }
+
+  .index-grid { max-width: 1660px; margin: 22px auto 34px; padding: 0 30px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+  .index-card { border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-ink); padding: 14px; text-align: left; cursor: pointer; display: grid; grid-template-columns: 86px minmax(0,1fr); gap: 12px; align-items: center; }
+  .index-card:hover, .index-card:focus-visible { border-color: var(--deck-acid); outline: none; }
+  .index-card.wild { border-color: rgba(255,106,94,.5); }
+  .index-art { height: 82px; position: relative; overflow: hidden; }
+  .index-card strong { display: block; font: 900 13px/1.05 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.02em; }
+  .index-card span { display: block; margin-top: 7px; color: var(--deck-muted); font: 700 9px/1.45 var(--font-deck); }
+
+  /* ---------- CONCEPT LAYOUT ---------- */
+  .concept { display: none; }
+  .concept.is-active { display: block; }
+  .concept-head { max-width: 1660px; margin: 0 auto 18px; padding: 0 30px; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }
+  .concept-head h2 { margin: 0; font: 900 clamp(25px,3vw,40px)/.96 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.04em; }
+  .concept-head p { margin: 0; max-width: 760px; color: var(--deck-muted); font: 700 11px/1.55 var(--font-deck); text-align: right; }
+  .concept-body { max-width: 1660px; margin: 0 auto; padding: 0 30px 80px; display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 26px; align-items: start; }
+  .stage-wrap { overflow-x: auto; padding-bottom: 8px; }
+  .stage { position: relative; width: 1600px; height: 1200px; overflow: hidden; isolation: isolate; }
+  .wall-layer { position: absolute; inset: 0; pointer-events: none; }
+  .fake-scroll { position: absolute; z-index: 60; top: 0; right: 0; bottom: 0; width: 10px; background: var(--scroll-rail, #06080a); }
+  .fake-scroll::before { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 33%; background: var(--scroll-thumb, var(--deck-acid)); }
+  .fake-scroll::after { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 8%; background: var(--scroll-tip, var(--deck-coral)); }
+  .stage[data-view="wallpaper"] .exit-ui,
+  .stage[data-view="wallpaper"] .storm-ui,
+  .stage[data-view="wallpaper"] .emul-ui,
+  .stage[data-view="wallpaper"] .monster-ui { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: none !important; }
+
+  /* ---------- LOOKBOOK NOTES ---------- */
+  .notes { position: sticky; top: 78px; padding: 18px; background: var(--deck-panel); border: 1px solid var(--deck-line); }
+  .notes .kicker { color: var(--deck-acid); font: 800 9px/1 var(--font-deck); letter-spacing: .2em; text-transform: uppercase; }
+  .notes h3 { margin: 10px 0 14px; font: 900 23px/1 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.03em; }
+  .theme-map { display: grid; gap: 10px; }
+  .theme-item { padding-top: 10px; border-top: 1px solid var(--deck-line); }
+  .theme-item b { display: block; color: var(--deck-acid); font: 800 9px/1 var(--font-deck); letter-spacing: .13em; text-transform: uppercase; }
+  .theme-item p { margin: 6px 0 0; color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .theme-item q { color: var(--deck-ink); font-family: Georgia, serif; font-style: italic; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .swatch { width: 39px; height: 25px; display: grid; place-items: center; border: 1px solid rgba(245,242,232,.22); color: rgba(6,8,10,.8); font: 900 7px/1 var(--font-deck); }
+  .motifs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .motif { padding: 5px 7px; border: 1px solid var(--deck-line); color: var(--deck-ink); font: 800 8px/1 var(--font-deck); letter-spacing: .08em; text-transform: uppercase; }
+  .demo-card { margin-top: 16px; padding: 12px; background: #080a0c; border: 1px solid var(--deck-line); }
+  .demo-card p { margin: 0 0 10px; color: var(--deck-muted); font: 700 9px/1.5 var(--font-deck); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .demo-card button { padding: 8px 9px; border: 1px solid var(--deck-line); background: var(--deck-ink); color: #06080a; font: 900 9px/1 var(--font-deck); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .demo-card button:hover { background: var(--deck-acid); }
+  .state-line { margin-top: 10px; color: var(--deck-acid); font: 900 10px/1.4 var(--font-deck); }
+  .type-line { margin-top: 12px; padding: 9px; border-left: 2px solid var(--deck-coral); color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .type-line strong { color: var(--deck-ink); }
+
+  @media (max-width: 1360px) { .index-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 1260px) { .concept-body { grid-template-columns: minmax(0,1fr); } .notes { position: static; max-width: 1600px; } }
+  @media (prefers-reduced-motion: reduce) { .exit-ui, .storm-ui, .emul-ui, .monster-ui, .exit-sprite, .exit-mist, .storm-bolt, .storm-rain, .emul-cog, .emul-glitch, .monster-spiral, .monster-eye { animation: none !important; transition-duration: .01ms !important; } }
+
+  /* ---------- 01 / LEAVE BEAT / LEVEL EXIT ---------- */
+  .stage[data-concept="exit"] {
+    --x-deep: #072317; --x-forest: #0b3a2a; --x-citric: #f6e238; --x-orange: #ff6b2c;
+    --x-lime: #a9e34b; --x-cream: #fff6d8; --x-ink: #14260f; --x-accent: #f6e238;
+    --x-route: -22px; --x-mist: 0px; --x-gate: 0px; --x-sprite: -7deg; --x-pulse: 0;
+    --font-x-display: "Cooper Black", "Bookman Old Style", Georgia, serif;
+    --font-x-label: "Trebuchet MS", "Gill Sans MT", sans-serif;
+    --font-x-machine: "Courier New", Courier, monospace;
+    --scroll-rail: #072317; --scroll-thumb: #f6e238; --scroll-tip: #ff6b2c;
+  }
+  .stage[data-concept="exit"][data-state="2"] { --x-deep: #0d2c16; --x-accent: #ff6b2c; --x-route: -4px; --x-sprite: 3deg; --scroll-thumb: #ff6b2c; }
+  .stage[data-concept="exit"][data-state="3"] { --x-deep: #13260f; --x-accent: #a9e34b; --x-route: 14px; --x-sprite: -16deg; --scroll-thumb: #a9e34b; }
+  .stage[data-concept="exit"][data-state="4"] { --x-deep: #082c28; --x-accent: #f6e238; --x-route: 34px; --x-gate: 8px; --scroll-thumb: #f6e238; }
+  .stage[data-concept="exit"][data-state="5"] { --x-deep: #102a33; --x-accent: #ff6b2c; --x-route: -12px; --x-sprite: 8deg; --scroll-thumb: #ff6b2c; }
+  .stage[data-concept="exit"][data-state="6"] { --x-deep: #123c1c; --x-accent: #f6e238; --x-route: 48px; --x-gate: 22px; --x-sprite: -2deg; }
+  .stage[data-concept="exit"][data-route="1"] { --x-route: 66px; }
+  .stage[data-concept="exit"][data-mist="1"] { --x-mist: 118px; --x-sprite: 10deg; }
+  .stage[data-concept="exit"][data-exit="1"] { --x-gate: 34px; }
+
+  .exit-bg {
+    background:
+      radial-gradient(circle at 18% 18%, rgba(246,226,56,.24), transparent 29%),
+      radial-gradient(circle at 84% 24%, rgba(255,107,44,.24), transparent 31%),
+      radial-gradient(circle at 54% 92%, rgba(169,227,75,.2), transparent 40%),
+      linear-gradient(153deg, var(--x-forest), var(--x-deep));
+    transition: background 2s ease;
+  }
+  .exit-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(135deg, rgba(246,226,56,.09) 0 22px, transparent 22px 46px);
+    mix-blend-mode: screen;
+  }
+  .exit-bg::after {
+    content: "LEVEL 06 / LEAVE BEAT"; position: absolute; right: -100px; bottom: 410px; white-space: nowrap;
+    color: rgba(255,246,216,.075); font: 900 100px/1 var(--font-x-display); letter-spacing: -.06em; transform: rotate(-90deg); transform-origin: right bottom;
+  }
+  .exit-grid { background-image: linear-gradient(rgba(255,246,216,.055) 1px, transparent 1px), linear-gradient(90deg,rgba(255,246,216,.055) 1px,transparent 1px); background-size: 58px 58px; }
+  .exit-route {
+    position: absolute; z-index: 2; left: -20px; top: 260px; width: 760px; height: 72px;
+    border-top: 8px dashed var(--x-orange); border-radius: 50%;
+    transform: translateX(var(--x-route)) rotate(-6deg); transition: transform 1.2s cubic-bezier(.2,.8,.2,1);
+  }
+  .exit-route::before { content: ""; position: absolute; left: 0; top: -13px; width: 18px; height: 18px; border-radius: 50%; background: var(--x-citric); box-shadow: 0 0 22px var(--x-citric); }
+  .exit-route::after { content: "EXIT / ANOTHER WAY >"; position: absolute; right: 4px; top: 12px; color: var(--x-citric); font: 900 12px/1 var(--font-x-label); letter-spacing: .2em; transform: rotate(6deg); }
+  .exit-sprite {
+    position: absolute; z-index: 3; right: 84px; top: 112px; width: 220px; height: 72px;
+    transform: rotate(var(--x-sprite)); transition: transform 1s cubic-bezier(.2,.8,.2,1); animation: sprite-bob 5s ease-in-out infinite alternate;
+  }
+  .exit-sprite i {
+    position: absolute; bottom: 0; width: 48px; height: 48px; border-radius: 12px 12px 4px 4px;
+    background: var(--x-orange); border: 3px solid var(--x-ink); color: var(--x-cream); display: grid; place-items: center;
+    font: 900 9px/1 var(--font-x-machine); font-style: normal;
+  }
+  .exit-sprite i:nth-child(1) { left: 0; }
+  .exit-sprite i:nth-child(2) { left: 42px; }
+  .exit-sprite i:nth-child(3) { left: 84px; background: var(--x-citric); color: var(--x-ink); }
+  .exit-sprite i:nth-child(4) { left: 126px; }
+  .exit-sprite i:nth-child(5) { left: 168px; background: var(--x-lime); color: var(--x-ink); }
+  @keyframes sprite-bob { from { translate: 0 -3px; } to { translate: 13px 5px; } }
+  .exit-boot {
+    position: absolute; z-index: 4; right: 22px; top: 250px; width: 310px; height: 116px;
+    background: var(--x-ink); border: 4px solid var(--x-cream); border-radius: 52% 20% 16% 26%;
+    transform: translateY(var(--x-gate)) rotate(-12deg); transition: transform 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .exit-boot::before { content: ""; position: absolute; left: 22px; right: 22px; bottom: 8px; height: 20px; background: repeating-linear-gradient(90deg,var(--x-citric) 0 10px,var(--x-ink) 10px 18px); }
+  .exit-boot::after { content: "ERASE BOOT / 07 DAYS"; position: absolute; left: 24px; top: 18px; color: var(--x-citric); font: 900 11px/1 var(--font-x-machine); letter-spacing: .14em; }
+  .exit-mist {
+    position: absolute; z-index: 2; left: 860px; top: 172px; width: 320px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(246,226,56,.55), rgba(169,227,75,.18) 46%, transparent 72%);
+    filter: blur(7px); transform: translate(var(--x-mist),0) scale(.72); opacity: .16;
+    transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity 1s ease;
+  }
+  .stage[data-mist="1"] .exit-mist { opacity: .86; }
+  .exit-hit { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; background: radial-gradient(circle at 72% 30%, var(--x-accent), transparent 58%); mix-blend-mode: screen; }
+  .stage[data-hit="1"] .exit-hit { animation: exit-flash .8s ease-out; }
+  @keyframes exit-flash { 0% { opacity: .65; } 100% { opacity: 0; } }
+
+  .exit-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.5s ease; }
+  .exit-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 62px; padding: 0 34px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: rgba(7,35,23,.96); border-bottom: 6px solid var(--x-accent); transition: border-color 1s ease;
+  }
+  .exit-brand { display: flex; align-items: center; gap: 12px; color: var(--x-cream); font: 900 18px/1 var(--font-x-display); letter-spacing: .12em; text-transform: uppercase; }
+  .exit-apple { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--x-accent); color: var(--x-deep); font-size: 13px; transition: background 1s ease; }
+  .exit-state { color: var(--x-accent); font: 900 11px/1 var(--font-x-machine); letter-spacing: .18em; text-transform: uppercase; }
+  .exit-pages { padding: 8px 13px; border: 2px solid var(--x-cream); color: var(--x-cream); font: 900 9px/1 var(--font-x-machine); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .exit-pages::-webkit-details-marker { display: none; }
+  .exit-menu { position: absolute; right: 34px; top: 68px; width: 270px; padding: 8px; background: var(--x-cream); color: var(--x-ink); border: 4px solid var(--x-forest); z-index: 12; }
+  .exit-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-x-label); text-decoration: none; text-transform: uppercase; }
+  .exit-menu a[aria-current="page"] { background: var(--x-orange); color: var(--x-cream); }
+
+  .exit-hero { position: absolute; left: 60px; top: 96px; width: 900px; height: 440px; padding: 22px; background: rgba(7,35,23,.74); border: 3px solid var(--x-cream); }
+  .exit-hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: repeating-linear-gradient(90deg,var(--x-citric) 0 28px,var(--x-ink) 28px 56px); }
+  .exit-title { position: relative; z-index: 4; margin: 12px 0 0; color: var(--x-cream); font: 900 77px/.86 var(--font-x-display); letter-spacing: -.05em; text-transform: uppercase; text-shadow: 0 7px 0 rgba(0,0,0,.28); }
+  .exit-title .line { display: block; }
+  .exit-title .line.two { margin-left: 34px; color: var(--x-citric); }
+  .exit-title .line.three { display: inline-block; margin-top: 8px; padding: 2px 18px 10px; background: var(--x-orange); color: var(--x-cream); border: 3px solid var(--x-citric); transform: rotate(-2deg); }
+  .exit-hero-note { position: relative; z-index: 4; display: inline-block; margin-top: 16px; padding: 8px 12px; background: var(--x-cream); color: var(--x-ink); font: 900 10px/1 var(--font-x-machine); letter-spacing: .14em; text-transform: uppercase; }
+  .exit-tiles { position: absolute; z-index: 4; left: 22px; bottom: 22px; display: flex; gap: 8px; }
+  .exit-tiles i { display: grid; place-items: center; width: 74px; height: 58px; border: 3px solid var(--x-cream); background: rgba(255,246,216,.08); color: var(--x-citric); font: 900 10px/1 var(--font-x-machine); font-style: normal; }
+  .exit-tiles i:nth-child(2) { border-color: var(--x-orange); color: var(--x-orange); }
+  .exit-tiles i:nth-child(3) { border-color: var(--x-lime); color: var(--x-lime); }
+  .exit-tiles i:nth-child(4) { background: var(--x-accent); color: var(--x-ink); border-color: var(--x-accent); }
+
+  .exit-quote { position: absolute; left: 60px; top: 552px; width: 800px; height: 190px; padding: 20px 24px; background: var(--x-citric); border: 5px solid var(--x-ink); color: var(--x-ink); box-shadow: 9px 9px 0 rgba(0,0,0,.24); transform: rotate(-.6deg); transition: background 1s ease; }
+  .exit-quote::before { content: ""; position: absolute; left: -5px; right: -5px; top: -5px; height: 13px; background: repeating-linear-gradient(90deg,var(--x-orange) 0 30px,var(--x-ink) 30px 60px); }
+  .exit-kicker { color: var(--x-forest); font: 900 9px/1 var(--font-x-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .exit-shout { margin: 17px 0 0; max-width: 750px; font: 900 31px/.98 var(--font-x-display); letter-spacing: -.02em; text-transform: uppercase; }
+  .exit-reply { margin: 10px 0 0; font: 800 16px/1.2 var(--font-x-label); }
+  .exit-private { margin: 10px 0 0; color: var(--x-forest); font: italic 18px/1.2 Georgia, serif; }
+
+  .exit-embed { position: absolute; right: 60px; top: 96px; width: 580px; height: 372px; padding: 0; background: var(--x-cream); color: var(--x-ink); border: 5px solid var(--x-ink); border-radius: 18px 18px 6px 6px; overflow: hidden; }
+  .exit-embed-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--x-ink); color: var(--x-citric); }
+  .exit-embed-head strong { font: 900 24px/1 var(--font-x-display); text-transform: uppercase; }
+  .exit-embed-head span { font: 900 10px/1 var(--font-x-machine); letter-spacing: .12em; }
+  .exit-dossier { padding: 12px 18px 0; }
+  .exit-dossier-row { display: grid; grid-template-columns: 44px 1fr 92px; gap: 10px; align-items: center; padding: 11px 4px; border-bottom: 3px dashed rgba(20,38,15,.35); font: 800 11px/1 var(--font-x-label); text-transform: uppercase; transition: background .6s ease, transform .6s ease; }
+  .exit-dossier-row b { display: grid; place-items: center; width: 38px; height: 32px; background: var(--x-ink); color: var(--x-citric); font: 900 10px/1 var(--font-x-machine); }
+  .exit-dossier-row.is-lit { background: var(--x-orange); color: var(--x-cream); transform: translateX(7px); }
+  .exit-dossier-row.is-lit b { background: var(--x-citric); color: var(--x-ink); }
+  .exit-embed-stamp { position: absolute; right: 26px; bottom: 42px; padding: 6px 11px; border: 4px double var(--x-orange); color: var(--x-orange); font: 900 14px/1 var(--font-x-display); transform: rotate(-8deg); }
+  .exit-embed-foot { position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; justify-content: space-between; font: 900 9px/1 var(--font-x-machine); letter-spacing: .16em; }
+
+  .exit-deals { position: absolute; z-index: 9; right: 126px; top: 504px; width: 270px; height: 94px; border: 0; background: var(--x-orange); color: var(--x-cream); cursor: pointer; font: 900 30px/.95 var(--font-x-display); letter-spacing: .04em; text-transform: uppercase; clip-path: polygon(0 16%,8% 0,18% 12%,28% 0,40% 13%,52% 0,64% 12%,76% 0,88% 13%,100% 0,94% 100%,84% 88%,72% 100%,60% 88%,48% 100%,36% 88%,24% 100%,12% 88%,0 100%); }
+  .exit-deals:hover { background: var(--x-citric); color: var(--x-ink); }
+  .exit-deals small { display: block; margin-top: 8px; font: 900 9px/1 var(--font-x-machine); letter-spacing: .16em; }
+
+  .exit-player { position: absolute; left: 0; right: 0; bottom: 0; height: 400px; background: rgba(7,35,23,.98); border-top: 8px solid var(--x-citric); transition: border-color 1s ease; }
+  .exit-player::before { content: "LEVEL SELECT / FIVE STAGES / ONE EXIT"; position: absolute; left: 60px; top: 18px; color: var(--x-cream); font: 900 10px/1 var(--font-x-machine); letter-spacing: .22em; }
+  .exit-rail { position: absolute; left: 60px; top: 56px; width: 1220px; display: grid; gap: 9px; }
+  .exit-row { height: 50px; padding: 0 16px; display: grid; grid-template-columns: 62px 1fr 82px; gap: 14px; align-items: center; background: var(--x-cream); border: 3px solid var(--x-ink); color: var(--x-ink); font: 800 12px/1 var(--font-x-label); cursor: pointer; transition: background .6s ease, transform .6s ease; }
+  .exit-row b { color: var(--x-orange); font: 900 11px/1 var(--font-x-machine); letter-spacing: .1em; }
+  .exit-row small { text-align: right; }
+  .exit-row.is-active { background: var(--x-citric); transform: translateX(8px) rotate(-.4deg); }
+  .exit-console { position: absolute; right: 60px; top: 56px; width: 250px; height: 290px; padding: 16px; background: var(--x-orange); border: 3px solid var(--x-ink); color: var(--x-ink); }
+  .exit-console-title { font: 900 10px/1 var(--font-x-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .exit-led { margin-top: 12px; height: 70px; display: grid; place-items: center; background: var(--x-ink); color: var(--x-lime); font: 900 28px/1 var(--font-x-machine); }
+  .exit-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 12px; }
+  .exit-keys button { height: 36px; border: 3px solid var(--x-ink); background: var(--x-cream); color: var(--x-ink); font: 900 11px/1 var(--font-x-display); cursor: pointer; }
+  .exit-keys button:hover { background: var(--x-citric); }
+  .exit-console-foot { margin-top: 12px; display: flex; justify-content: space-between; font: 900 9px/1 var(--font-x-machine); letter-spacing: .12em; }
+  .exit-footnote { position: absolute; left: 60px; bottom: 20px; color: rgba(255,246,216,.68); font: 800 9px/1 var(--font-x-machine); letter-spacing: .14em; }
+
+  /* ---------- 02 / UNSAY / LIGHTNING WINDOW ---------- */
+  .stage[data-concept="storm"] {
+    --s-ink: #050914; --s-sky: #101a38; --s-deep: #070c1c; --s-flash: #d8f4ff; --s-blue: #6ec8ff;
+    --s-burn: #ff6b4a; --s-mildew: #9ba58c; --s-stone: #c8c2b5; --s-accent: #6ec8ff;
+    --s-bolt: 0deg; --s-glow: 20px; --s-strike: 0;
+    --font-s-display: "Bodoni MT", Didot, Georgia, serif;
+    --font-s-ui: "Bahnschrift", "Franklin Gothic Medium", sans-serif;
+    --font-s-machine: "Courier New", Courier, monospace;
+    --scroll-rail: #050914; --scroll-thumb: #d8f4ff; --scroll-tip: #ff6b4a;
+  }
+  .stage[data-concept="storm"][data-state="2"] { --s-sky: #14224a; --s-accent: #d8f4ff; --s-bolt: 4deg; --s-glow: 34px; --scroll-thumb: #d8f4ff; }
+  .stage[data-concept="storm"][data-state="3"] { --s-sky: #0b1230; --s-accent: #6ec8ff; --s-bolt: -8deg; --s-glow: 48px; }
+  .stage[data-concept="storm"][data-state="4"] { --s-sky: #211024; --s-accent: #ff6b4a; --s-bolt: 11deg; --s-glow: 40px; --scroll-thumb: #ff6b4a; }
+  .stage[data-concept="storm"][data-state="5"] { --s-sky: #101d21; --s-accent: #9ba58c; --s-bolt: -3deg; --s-glow: 24px; --scroll-thumb: #9ba58c; }
+  .stage[data-concept="storm"][data-state="6"] { --s-sky: #060b1a; --s-accent: #d8f4ff; --s-bolt: 0deg; --s-glow: 30px; }
+
+  .storm-bg {
+    background:
+      radial-gradient(circle at 26% 18%, rgba(110,200,255,.2), transparent 32%),
+      radial-gradient(circle at 78% 30%, rgba(216,244,255,.16), transparent 34%),
+      radial-gradient(circle at 50% 94%, rgba(155,165,140,.16), transparent 40%),
+      linear-gradient(160deg, var(--s-sky), var(--s-deep));
+    transition: background 2s ease;
+  }
+  .storm-bg::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(216,244,255,.5) 1px, transparent 1.5px); background-size: 35px 35px; opacity: .16; }
+  .storm-bg::after { content: "UNSAY"; position: absolute; left: -70px; bottom: 410px; color: rgba(216,244,255,.055); font: 900 138px/1 var(--font-s-display); letter-spacing: -.06em; transform: rotate(-8deg); }
+  .storm-rain { background: repeating-linear-gradient(104deg, transparent 0 20px, rgba(216,244,255,.06) 20px 21px, transparent 21px 44px); animation: rain-shift 14s linear infinite; }
+  @keyframes rain-shift { to { transform: translate(-30px,20px); } }
+  .storm-window { position: absolute; left: 54px; top: 90px; width: 912px; height: 452px; border: 15px solid rgba(216,244,255,.16); box-shadow: inset 0 0 90px rgba(110,200,255,.1); }
+  .storm-window::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 11px; margin-left: -5px; background: rgba(216,244,255,.14); }
+  .storm-window::after { content: ""; position: absolute; left: 0; right: 0; top: 48%; height: 11px; background: rgba(216,244,255,.14); }
+  .storm-bolt {
+    position: absolute; left: 300px; top: 118px; width: 220px; height: 400px;
+    background: linear-gradient(180deg, var(--s-flash), var(--s-blue) 65%, transparent);
+    clip-path: polygon(46% 0, 12% 52%, 40% 52%, 20% 100%, 88% 38%, 56% 38%, 82% 0);
+    opacity: .5; filter: drop-shadow(0 0 var(--s-glow) var(--s-accent));
+    transform: rotate(var(--s-bolt)); transition: transform 1s ease, filter 1s ease;
+  }
+  .stage[data-flashhit="1"] .storm-bolt { animation: bolt-flash .9s ease-out; }
+  @keyframes bolt-flash { 0% { opacity: 1; filter: drop-shadow(0 0 70px var(--s-flash)); } 100% { opacity: .5; filter: drop-shadow(0 0 var(--s-glow) var(--s-accent)); } }
+  .storm-eyes { position: absolute; right: 184px; top: 178px; width: 320px; height: 150px; }
+  .storm-eyes i { position: absolute; top: 0; width: 130px; height: 76px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--s-flash) 0 8%, var(--s-blue) 10% 20%, rgba(110,200,255,.12) 22% 70%, transparent 72%); filter: blur(1px); }
+  .storm-eyes i:first-child { left: 0; }
+  .storm-eyes i:last-child { right: 0; }
+  .storm-stones { position: absolute; right: 120px; bottom: 410px; width: 240px; height: 120px; }
+  .storm-stones i { position: absolute; bottom: 0; display: block; border-radius: 48% 52% 42% 58%; background: linear-gradient(145deg,var(--s-stone),#6f756b); box-shadow: 0 10px 22px rgba(0,0,0,.3); }
+  .storm-stones i:nth-child(1) { left: 0; width: 104px; height: 62px; }
+  .storm-stones i:nth-child(2) { left: 72px; bottom: 50px; width: 92px; height: 66px; }
+  .storm-stones i:nth-child(3) { right: 0; bottom: 96px; width: 82px; height: 58px; }
+  .storm-mildew { background-image: radial-gradient(rgba(155,165,140,.5) 1.5px, transparent 2px); background-size: 17px 17px; opacity: .22; mix-blend-mode: screen; }
+
+  .storm-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.5s ease; }
+  .storm-header { position: absolute; left: 0; right: 0; top: 0; height: 62px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: rgba(5,9,20,.94); border-bottom: 2px solid var(--s-accent); transition: border-color 1s ease; }
+  .storm-brand { display: flex; align-items: center; gap: 12px; color: var(--s-flash); font: 900 18px/1 var(--font-s-ui); letter-spacing: .16em; text-transform: uppercase; }
+  .storm-apple { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--s-flash); border-radius: 50%; font-size: 13px; }
+  .storm-state { color: var(--s-accent); font: 900 11px/1 var(--font-s-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .storm-pages { padding: 8px 13px; border: 1px solid rgba(216,244,255,.5); color: var(--s-flash); font: 800 9px/1 var(--font-s-machine); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .storm-pages::-webkit-details-marker { display: none; }
+  .storm-menu { position: absolute; right: 34px; top: 62px; width: 272px; padding: 8px; background: var(--s-flash); color: var(--s-ink); z-index: 12; }
+  .storm-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-s-machine); text-decoration: none; text-transform: uppercase; }
+  .storm-menu a[aria-current="page"] { background: var(--s-blue); color: var(--s-ink); }
+
+  .storm-hero { position: absolute; left: 60px; top: 96px; width: 900px; height: 440px; padding: 30px; }
+  .storm-title { position: relative; z-index: 4; margin: 0; color: var(--s-flash); font: 900 80px/.9 var(--font-s-display); letter-spacing: -.055em; text-shadow: 0 10px 40px rgba(0,0,0,.65); }
+  .storm-title span { display: block; }
+  .storm-title em { display: block; margin-top: 8px; font-style: italic; color: var(--s-accent); transition: color 1s ease; }
+  .storm-title-ghost { position: absolute; z-index: 3; left: 28px; top: 24px; color: var(--s-blue); opacity: .28; filter: blur(2px); transform: translate(8px,-5px); }
+  .storm-hero-note { position: relative; z-index: 4; display: inline-block; margin-top: 22px; padding: 8px 12px; border: 1px solid rgba(216,244,255,.46); color: rgba(216,244,255,.84); font: 800 10px/1 var(--font-s-machine); letter-spacing: .16em; text-transform: uppercase; }
+  .storm-pane-label { position: absolute; z-index: 4; left: 30px; bottom: 24px; color: rgba(216,244,255,.62); font: 900 9px/1 var(--font-s-machine); letter-spacing: .22em; text-transform: uppercase; }
+  .stage[data-unsay="1"] .storm-unsay-ghost { opacity: 1; }
+  .storm-unsay-ghost { position: absolute; z-index: 4; right: 26px; bottom: 24px; opacity: 0; color: var(--s-burn); font: italic 24px/1 var(--font-s-display); transition: opacity 1s ease; }
+
+  .storm-quote { position: absolute; left: 60px; top: 566px; width: 800px; height: 176px; padding: 18px 22px; background: rgba(5,9,20,.9); border: 1px solid rgba(216,244,255,.3); border-left: 5px solid var(--s-accent); transition: border-color 1s ease; }
+  .storm-kicker { color: var(--s-accent); font: 900 9px/1 var(--font-s-machine); letter-spacing: .22em; text-transform: uppercase; }
+  .storm-line1 { margin: 13px 0 0; color: var(--s-flash); font: 900 28px/1.05 var(--font-s-display); }
+  .storm-line2 { margin: 10px 0 0; color: rgba(216,244,255,.72); font: 800 14px/1.25 var(--font-s-ui); }
+  .storm-private { margin: 10px 0 0; color: var(--s-burn); font: italic 19px/1.2 Georgia, serif; }
+  .stage[data-unsay="1"] .storm-private { text-decoration: line-through; text-decoration-color: var(--s-burn); opacity: .55; }
+
+  .storm-embed { position: absolute; right: 60px; top: 96px; width: 580px; height: 372px; padding: 18px 22px; background: linear-gradient(180deg,rgba(216,244,255,.95),rgba(110,200,255,.6)); color: var(--s-ink); border: 1px solid var(--s-flash); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  .storm-embed::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: repeating-linear-gradient(90deg,var(--s-flash) 0 24px,var(--s-blue) 24px 48px); }
+  .storm-embed-head { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-bottom: 1px solid rgba(5,9,20,.5); }
+  .storm-embed-head strong { font: 900 25px/1 var(--font-s-display); text-transform: uppercase; }
+  .storm-embed-head span { font: 900 9px/1 var(--font-s-machine); letter-spacing: .14em; }
+  .storm-frame { display: grid; grid-template-columns: 62px 1fr 72px; gap: 12px; align-items: center; padding: 11px 2px; border-bottom: 1px dashed rgba(5,9,20,.45); font: 800 11px/1 var(--font-s-ui); text-transform: uppercase; }
+  .storm-frame b { display: grid; place-items: center; width: 54px; height: 42px; background: var(--s-ink); color: var(--s-flash); font: 900 9px/1 var(--font-s-machine); }
+  .storm-frame.is-lit { background: var(--s-accent); color: var(--s-ink); }
+  .storm-frame.is-lit b { background: var(--s-flash); color: var(--s-ink); }
+  .storm-embed-foot { position: absolute; left: 22px; right: 22px; bottom: 18px; display: flex; justify-content: space-between; font: 900 9px/1 var(--font-s-machine); letter-spacing: .16em; }
+
+  .storm-deals { position: absolute; z-index: 9; right: 126px; top: 504px; width: 270px; height: 94px; border: 1px solid var(--s-flash); border-radius: 999px; background: rgba(216,244,255,.94); color: var(--s-ink); cursor: pointer; font: 900 27px/1 var(--font-s-display); letter-spacing: .04em; box-shadow: 0 0 0 10px rgba(110,200,255,.12), 0 18px 46px rgba(0,0,0,.45); }
+  .storm-deals:hover { background: var(--s-burn); color: var(--s-flash); }
+  .storm-deals small { display: block; margin-top: 7px; font: 800 9px/1 var(--font-s-machine); letter-spacing: .16em; }
+
+  .storm-player { position: absolute; left: 0; right: 0; bottom: 0; height: 400px; background: rgba(5,9,20,.98); border-top: 2px solid var(--s-accent); transition: border-color 1s ease; }
+  .storm-player::before { content: "IRREVERSIBLE ARCHIVE / FIVE RECORDS"; position: absolute; left: 60px; top: 18px; color: rgba(216,244,255,.62); font: 900 10px/1 var(--font-s-machine); letter-spacing: .22em; }
+  .storm-ledger { position: absolute; left: 60px; top: 56px; width: 1220px; display: grid; gap: 9px; }
+  .storm-row { height: 50px; padding: 0 16px; display: grid; grid-template-columns: 62px 1fr 82px; gap: 14px; align-items: center; border: 1px solid rgba(216,244,255,.28); background: rgba(216,244,255,.04); color: var(--s-flash); font: 800 12px/1 var(--font-s-ui); cursor: pointer; transition: background .8s ease, border-color .8s ease; }
+  .storm-row b { color: var(--s-accent); font: 900 11px/1 var(--font-s-machine); letter-spacing: .1em; }
+  .storm-row small { text-align: right; }
+  .storm-row.is-active { background: linear-gradient(90deg,rgba(110,200,255,.22),rgba(216,244,255,.04)); border-color: var(--s-accent); }
+  .storm-console { position: absolute; right: 60px; top: 56px; width: 250px; height: 294px; padding: 16px; border: 1px solid rgba(216,244,255,.3); background: rgba(10,16,36,.8); }
+  .storm-console-title { color: var(--s-accent); font: 900 9px/1 var(--font-s-machine); letter-spacing: .18em; }
+  .storm-console-led { margin-top: 12px; height: 70px; display: grid; place-items: center; background: #030611; color: var(--s-flash); font: 900 28px/1 var(--font-s-machine); text-shadow: 0 0 16px var(--s-accent); }
+  .storm-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 12px; }
+  .storm-keys button { height: 36px; border: 1px solid rgba(216,244,255,.35); background: transparent; color: var(--s-flash); font: 900 11px/1 var(--font-s-ui); cursor: pointer; }
+  .storm-keys button:hover { background: var(--s-accent); color: var(--s-ink); }
+  .storm-console-foot { margin-top: 12px; display: flex; justify-content: space-between; color: rgba(216,244,255,.58); font: 800 9px/1 var(--font-s-machine); letter-spacing: .12em; }
+  .storm-footnote { position: absolute; left: 60px; bottom: 20px; color: rgba(216,244,255,.58); font: 800 9px/1 var(--font-s-machine); letter-spacing: .14em; }
+
+  /* ---------- 03 / FRIEND EMULATION / PATCH 26:37 ---------- */
+  .stage[data-concept="emul"] {
+    --e-bone: #f3f0e6; --e-cobalt: #1b2a6b; --e-acid: #d7ff3f; --e-pink: #ff5c8a;
+    --e-mint: #69e6c0; --e-ink: #101322; --e-accent: #d7ff3f; --e-shift: 0px; --e-heart: 0;
+    --font-e-display: "Century Gothic", Futura, "Trebuchet MS", sans-serif;
+    --font-e-machine: "Courier New", Courier, monospace;
+    --font-e-hand: Baskerville, Georgia, serif;
+    --scroll-rail: #101322; --scroll-thumb: #d7ff3f; --scroll-tip: #ff5c8a;
+  }
+  .stage[data-concept="emul"][data-state="2"] { --e-accent: #69e6c0; --e-shift: -7px; --scroll-thumb: #69e6c0; }
+  .stage[data-concept="emul"][data-state="3"] { --e-accent: #ff5c8a; --e-shift: 7px; --scroll-thumb: #ff5c8a; }
+  .stage[data-concept="emul"][data-state="4"] { --e-accent: #d7ff3f; --e-shift: -12px; }
+  .stage[data-concept="emul"][data-state="5"] { --e-accent: #ff5c8a; --e-shift: 4px; --scroll-thumb: #ff5c8a; }
+  .stage[data-concept="emul"][data-state="6"] { --e-accent: #69e6c0; --e-shift: 0px; }
+  .stage[data-concept="emul"][data-empathy="1"] { --e-heart: 1; }
+  .stage[data-concept="emul"][data-faux="1"] { --e-bone: #12162d; --e-cobalt: #2a0f35; --e-acid: #ff5c8a; --e-pink: #d7ff3f; --e-mint: #6ec8ff; }
+
+  .emul-bg { background: radial-gradient(circle at 20% 18%,rgba(105,230,192,.34),transparent 30%), radial-gradient(circle at 82% 26%,rgba(255,92,138,.28),transparent 32%), linear-gradient(155deg,var(--e-bone),#d9d6e8); transition: background 2s ease; }
+  .emul-bg::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(27,42,107,.22) 1.2px, transparent 1.6px); background-size: 22px 22px; }
+  .emul-bg::after { content: "PCS CANNOT HAVE EMOTIONS"; position: absolute; right: -90px; bottom: 410px; color: rgba(27,42,107,.07); font: 900 88px/1 var(--font-e-display); letter-spacing: -.06em; transform: rotate(-90deg); }
+  .emul-dots { background-image: linear-gradient(rgba(27,42,107,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(27,42,107,.06) 1px,transparent 1px); background-size: 72px 72px; }
+  .emul-cog { position: absolute; right: 80px; top: 120px; width: 300px; height: 300px; border: 24px dotted rgba(27,42,107,.18); border-radius: 50%; animation: cog-spin 26s linear infinite; }
+  .emul-cog::after { content: ""; position: absolute; left: 50%; top: 50%; width: 110px; height: 110px; margin: -55px; border-radius: 50%; border: 16px solid rgba(27,42,107,.14); }
+  @keyframes cog-spin { to { transform: rotate(360deg); } }
+  .emul-glitch { position: absolute; left: 0; right: 0; top: 430px; height: 10px; background: var(--e-accent); opacity: .22; transform: translateX(var(--e-shift)); transition: transform .8s ease, background 1s ease; }
+  .emul-glitch::after { content: ""; position: absolute; left: 0; right: 0; top: 26px; height: 4px; background: var(--e-pink); opacity: .5; }
+  .stage[data-glitchhit="1"] .emul-glitch { opacity: .9; height: 24px; }
+  .emul-packet { position: absolute; right: 120px; bottom: 430px; width: 220px; padding: 10px 14px; background: var(--e-acid); color: var(--e-ink); font: 900 10px/1 var(--font-e-machine); letter-spacing: .14em; transform: rotate(-3deg); transition: background 1s ease; }
+
+  .emul-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.5s ease; }
+  .emul-header { position: absolute; left: 0; right: 0; top: 0; height: 62px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: var(--e-cobalt); border-bottom: 5px solid var(--e-acid); transition: background 1.5s ease, border-color 1s ease; }
+  .emul-brand { display: flex; align-items: center; gap: 12px; color: var(--e-bone); font: 900 18px/1 var(--font-e-display); letter-spacing: .14em; text-transform: uppercase; }
+  .emul-apple { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--e-acid); color: var(--e-ink); font-size: 13px; }
+  .emul-state { color: var(--e-acid); font: 900 11px/1 var(--font-e-machine); letter-spacing: .18em; text-transform: uppercase; }
+  .emul-pages { padding: 8px 13px; border: 1px solid var(--e-acid); color: var(--e-acid); font: 800 9px/1 var(--font-e-machine); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .emul-pages::-webkit-details-marker { display: none; }
+  .emul-menu { position: absolute; right: 34px; top: 67px; width: 272px; padding: 8px; background: var(--e-bone); color: var(--e-ink); z-index: 12; }
+  .emul-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-e-machine); text-decoration: none; text-transform: uppercase; }
+  .emul-menu a[aria-current="page"] { background: var(--e-pink); color: var(--e-ink); }
+
+  .emul-hero { position: absolute; left: 60px; top: 96px; width: 900px; height: 440px; padding: 26px; background: var(--e-bone); border: 2px solid var(--e-cobalt); box-shadow: 12px 12px 0 rgba(27,42,107,.18); transition: background 1.5s ease; }
+  .emul-hero::before { content: "FRIEND EMULATION / BUILD 26:37"; position: absolute; left: 26px; top: 18px; color: var(--e-cobalt); font: 900 9px/1 var(--font-e-machine); letter-spacing: .22em; }
+  .emul-avatar { position: absolute; right: 36px; top: 42px; width: 210px; height: 210px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--e-cobalt); background: repeating-conic-gradient(from 0deg,var(--e-cobalt) 0 8deg,transparent 8deg 22deg); }
+  .emul-avatar::after { content: ""; position: absolute; width: 130px; height: 130px; border-radius: 50%; background: var(--e-bone); }
+  .emul-cog-core { position: absolute; z-index: 2; width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: var(--e-cobalt); color: var(--e-acid); font: 900 34px/1 var(--font-e-display); transition: opacity .8s ease; }
+  .emul-heart-core { position: absolute; z-index: 3; width: 120px; height: 120px; display: grid; place-items: center; color: var(--e-pink); font: 900 82px/1 var(--font-e-display); opacity: var(--e-heart); transform: scale(calc(.7 + var(--e-heart) * .3)); transition: opacity .8s ease, transform .8s ease; text-shadow: 0 0 24px var(--e-pink); }
+  .emul-title { position: relative; z-index: 4; margin: 50px 0 0; max-width: 600px; color: var(--e-cobalt); font: 900 71px/.9 var(--font-e-display); letter-spacing: -.055em; text-transform: uppercase; }
+  .emul-title em { font-style: normal; color: var(--e-pink); }
+  .emul-hero-note { position: relative; z-index: 4; display: inline-block; margin-top: 18px; padding: 8px 12px; background: var(--e-cobalt); color: var(--e-acid); font: 900 10px/1 var(--font-e-machine); letter-spacing: .14em; text-transform: uppercase; }
+  .emul-status { position: absolute; z-index: 4; left: 26px; bottom: 24px; padding: 8px 12px; border: 2px solid var(--e-cobalt); color: var(--e-cobalt); font: 900 10px/1 var(--font-e-machine); letter-spacing: .16em; }
+  .stage[data-empathy="1"] .emul-status { background: var(--e-pink); color: var(--e-ink); border-color: var(--e-pink); }
+
+  .emul-quote { position: absolute; left: 60px; top: 566px; width: 800px; height: 176px; padding: 18px 22px; background: var(--e-cobalt); color: var(--e-bone); border-left: 6px solid var(--e-pink); transition: background 1.5s ease, border-color 1s ease; }
+  .emul-kicker { color: var(--e-acid); font: 900 9px/1 var(--font-e-machine); letter-spacing: .22em; text-transform: uppercase; }
+  .emul-line1 { margin: 13px 0 0; font: 900 27px/1.05 var(--font-e-display); letter-spacing: -.02em; }
+  .emul-line2 { margin: 10px 0 0; color: rgba(243,240,230,.74); font: 800 14px/1.25 var(--font-e-machine); }
+  .emul-private { margin: 10px 0 0; color: var(--e-acid); font: italic 19px/1.2 var(--font-e-hand); }
+
+  .emul-embed { position: absolute; right: 60px; top: 96px; width: 580px; height: 372px; padding: 20px 24px; background: var(--e-bone); color: var(--e-ink); border: 2px solid var(--e-cobalt); box-shadow: 12px 12px 0 rgba(27,42,107,.18); transition: background 1.5s ease; }
+  .emul-embed-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 2px solid var(--e-cobalt); }
+  .emul-embed-head strong { font: 900 25px/1 var(--font-e-display); text-transform: uppercase; }
+  .emul-embed-head span { font: 900 9px/1 var(--font-e-machine); letter-spacing: .14em; }
+  .emul-plan { display: grid; grid-template-columns: 42px 1fr 88px; gap: 10px; align-items: center; padding: 11px 2px; border-bottom: 1px dashed rgba(27,42,107,.4); font: 800 11px/1 var(--font-e-machine); text-transform: uppercase; }
+  .emul-plan b { display: grid; place-items: center; width: 36px; height: 30px; background: var(--e-cobalt); color: var(--e-acid); font: 900 9px/1 var(--font-e-machine); }
+  .emul-plan.is-lit { background: var(--e-accent); transform: translateX(6px); }
+  .emul-plan.is-lit b { background: var(--e-ink); }
+  .emul-embed-stamp { position: absolute; right: 26px; bottom: 48px; padding: 7px 12px; border: 3px solid var(--e-pink); color: var(--e-pink); font: 900 16px/1 var(--font-e-display); transform: rotate(-7deg); }
+  .emul-embed-foot { position: absolute; left: 24px; right: 24px; bottom: 18px; display: flex; justify-content: space-between; font: 900 9px/1 var(--font-e-machine); letter-spacing: .16em; }
+
+  .emul-deals { position: absolute; z-index: 9; right: 126px; top: 504px; width: 270px; height: 94px; border: 3px solid var(--e-cobalt); background: var(--e-acid); color: var(--e-ink); cursor: pointer; font: 900 27px/1 var(--font-e-display); letter-spacing: .03em; text-transform: uppercase; }
+  .emul-deals:hover { background: var(--e-pink); color: var(--e-ink); }
+  .emul-deals small { display: block; margin-top: 8px; font: 900 9px/1 var(--font-e-machine); letter-spacing: .16em; }
+
+  .emul-player { position: absolute; left: 0; right: 0; bottom: 0; height: 400px; background: var(--e-cobalt); border-top: 5px solid var(--e-acid); transition: background 1.5s ease, border-color 1s ease; }
+  .emul-player::before { content: "EMOTION PACKET QUEUE / FIVE DELIVERIES"; position: absolute; left: 60px; top: 18px; color: var(--e-acid); font: 900 10px/1 var(--font-e-machine); letter-spacing: .22em; }
+  .emul-list { position: absolute; left: 60px; top: 56px; width: 1220px; display: grid; gap: 9px; }
+  .emul-row { height: 50px; padding: 0 16px; display: grid; grid-template-columns: 62px 1fr 82px; gap: 14px; align-items: center; background: var(--e-bone); border: 2px solid var(--e-ink); color: var(--e-ink); font: 800 12px/1 var(--font-e-machine); cursor: pointer; transition: background .7s ease, transform .7s ease; }
+  .emul-row b { color: var(--e-pink); font-size: 11px; letter-spacing: .1em; }
+  .emul-row small { text-align: right; }
+  .emul-row.is-active { background: var(--e-acid); transform: translateX(7px); }
+  .emul-console { position: absolute; right: 60px; top: 56px; width: 250px; height: 290px; padding: 16px; background: var(--e-ink); border: 3px solid var(--e-acid); color: var(--e-bone); }
+  .emul-console-title { color: var(--e-acid); font: 900 9px/1 var(--font-e-machine); letter-spacing: .18em; }
+  .emul-console-led { margin-top: 12px; height: 70px; display: grid; place-items: center; background: var(--e-pink); color: var(--e-ink); font: 900 24px/1 var(--font-e-machine); }
+  .stage[data-empathy="1"] .emul-console-led { background: var(--e-mint); }
+  .emul-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 12px; }
+  .emul-keys button { height: 36px; border: 1px solid var(--e-acid); background: transparent; color: var(--e-acid); font: 900 10px/1 var(--font-e-machine); cursor: pointer; }
+  .emul-keys button:hover { background: var(--e-acid); color: var(--e-ink); }
+  .emul-console-foot { margin-top: 12px; display: flex; justify-content: space-between; color: rgba(243,240,230,.66); font: 800 9px/1 var(--font-e-machine); letter-spacing: .12em; }
+  .emul-footnote { position: absolute; left: 60px; bottom: 20px; color: rgba(243,240,230,.66); font: 800 9px/1 var(--font-e-machine); letter-spacing: .14em; }
+
+  /* ---------- 04 / WILDCARD / MONSTERS UNIVERSITY ---------- */
+  .stage[data-concept="monster"] {
+    --m-ox: #3b0d18; --m-deep: #190814; --m-cream: #f6e8cf; --m-acid: #c6ff3d;
+    --m-violet: #8d5cff; --m-blue: #3d6bff; --m-ink: #120812; --m-accent: #c6ff3d;
+    --m-tilt: 0deg; --m-scream: 0px; --m-hit: 0;
+    --font-m-display: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --font-m-label: Copperplate, "Copperplate Gothic Light", "Gill Sans MT", sans-serif;
+    --font-m-machine: "Courier New", Courier, monospace;
+    --scroll-rail: #190814; --scroll-thumb: #c6ff3d; --scroll-tip: #8d5cff;
+  }
+  .stage[data-concept="monster"][data-state="2"] { --m-deep: #25103a; --m-accent: #8d5cff; --m-tilt: 7deg; --scroll-thumb: #8d5cff; }
+  .stage[data-concept="monster"][data-state="3"] { --m-deep: #101d3d; --m-accent: #3d6bff; --m-tilt: -9deg; --m-scream: 12px; --scroll-thumb: #3d6bff; }
+  .stage[data-concept="monster"][data-state="4"] { --m-deep: #2b0d2c; --m-accent: #ff5c8a; --m-tilt: 13deg; --m-scream: 24px; --scroll-thumb: #ff5c8a; }
+  .stage[data-concept="monster"][data-state="5"] { --m-deep: #0e1530; --m-accent: #c6ff3d; --m-tilt: -4deg; --m-scream: 6px; }
+  .stage[data-concept="monster"][data-state="6"] { --m-deep: #210a18; --m-accent: #f6e8cf; --m-tilt: 0deg; --m-scream: 0px; --scroll-thumb: #f6e8cf; }
+  .stage[data-concept="monster"][data-invert="1"] { --m-tilt: 180deg; --m-accent: #ff5c8a; }
+  .stage[data-concept="monster"][data-scream="1"] { --m-scream: 34px; }
+
+  .monster-bg { background: radial-gradient(circle at 20% 20%,rgba(141,92,255,.25),transparent 32%), radial-gradient(circle at 82% 28%,rgba(198,255,61,.19),transparent 32%), linear-gradient(158deg,var(--m-ox),var(--m-deep)); transition: background 2s ease; }
+  .monster-bg::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg,rgba(246,232,207,.055) 0 2px,transparent 2px 58px); }
+  .monster-bg::after { content: "SCREAM"; position: absolute; left: -60px; bottom: 400px; color: rgba(246,232,207,.055); font: 900 130px/1 var(--font-m-display); letter-spacing: -.05em; transform: rotate(-90deg); }
+  .monster-spiral { position: absolute; right: 20px; bottom: 430px; width: 300px; height: 300px; border: 2px solid rgba(198,255,61,.16); border-radius: 50%; box-shadow: inset 0 0 0 30px rgba(198,255,61,.04), inset 0 0 0 60px rgba(141,92,255,.05), inset 0 0 0 90px rgba(198,255,61,.035); animation: spiral-spin 30s linear infinite; }
+  @keyframes spiral-spin { to { transform: rotate(360deg); } }
+  .monster-eye { position: absolute; left: 1060px; top: 560px; width: 110px; height: 60px; border-radius: 50%; background: rgba(246,232,207,.08); box-shadow: 0 0 30px rgba(198,255,61,.12); }
+  .monster-eye::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 28px; margin: -14px; border-radius: 50%; background: var(--m-accent); transition: background 1s ease; }
+  .monster-eye.two { left: 1210px; top: 610px; transform: scale(.7); }
+  .monster-hit { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; background: radial-gradient(circle at 70% 34%,var(--m-accent),transparent 58%); mix-blend-mode: screen; }
+  .stage[data-screamhit="1"] .monster-hit { animation: scream-flash .85s ease-out; }
+  @keyframes scream-flash { 0% { opacity: .7; } 100% { opacity: 0; } }
+
+  .monster-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.5s ease; }
+  .monster-header { position: absolute; left: 0; right: 0; top: 0; height: 62px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: rgba(25,8,20,.96); border-bottom: 5px solid var(--m-accent); transition: border-color 1s ease; }
+  .monster-brand { display: flex; align-items: center; gap: 12px; color: var(--m-cream); font: 900 18px/1 var(--font-m-label); letter-spacing: .16em; text-transform: uppercase; }
+  .monster-apple { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--m-accent); color: var(--m-ink); font-size: 13px; transition: background 1s ease; }
+  .monster-state { color: var(--m-accent); font: 900 11px/1 var(--font-m-machine); letter-spacing: .18em; text-transform: uppercase; }
+  .monster-pages { padding: 8px 13px; border: 1px solid var(--m-cream); color: var(--m-cream); font: 800 9px/1 var(--font-m-machine); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .monster-pages::-webkit-details-marker { display: none; }
+  .monster-menu { position: absolute; right: 34px; top: 67px; width: 278px; padding: 8px; background: var(--m-cream); color: var(--m-ink); z-index: 12; }
+  .monster-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-m-machine); text-decoration: none; text-transform: uppercase; }
+  .monster-menu a[aria-current="page"] { background: var(--m-violet); color: var(--m-cream); }
+
+  .monster-hero { position: absolute; left: 60px; top: 96px; width: 900px; height: 440px; padding: 24px; background: var(--m-cream); color: var(--m-ink); border: 4px solid var(--m-ink); overflow: hidden; }
+  .monster-hero::before { content: "MONSTERS UNIVERSITY / ORIENTATION"; position: absolute; left: 24px; top: 16px; color: var(--m-ox); font: 900 9px/1 var(--font-m-machine); letter-spacing: .22em; }
+  .monster-banner { position: absolute; z-index: 3; right: -150px; top: 44px; width: 470px; padding: 10px 0; text-align: center; background: var(--m-violet); color: var(--m-cream); font: 900 13px/1 var(--font-m-label); letter-spacing: .28em; transform: rotate(var(--m-tilt)); transform-origin: center; transition: transform 1.3s cubic-bezier(.2,.8,.2,1), background 1s ease; }
+  .monster-title { position: relative; z-index: 4; margin: 54px 0 0; max-width: 720px; font: 900 74px/.88 var(--font-m-display); letter-spacing: -.055em; text-transform: uppercase; }
+  .monster-title span { display: block; }
+  .monster-title em { font-style: italic; color: var(--m-ox); }
+  .monster-hero-note { position: relative; z-index: 4; display: inline-block; margin-top: 18px; padding: 8px 12px; background: var(--m-ink); color: var(--m-acid); font: 900 10px/1 var(--font-m-machine); letter-spacing: .14em; text-transform: uppercase; }
+  .monster-meter { position: absolute; z-index: 4; left: 24px; bottom: 24px; width: 460px; }
+  .monster-meter-label { display: flex; justify-content: space-between; color: var(--m-ox); font: 900 9px/1 var(--font-m-machine); letter-spacing: .16em; }
+  .monster-meter-bar { margin-top: 8px; height: 20px; border: 3px solid var(--m-ink); background: repeating-linear-gradient(90deg,rgba(59,13,24,.12) 0 18px,transparent 18px 36px); }
+  .monster-meter-bar::after { content: ""; display: block; width: calc(28% + var(--m-scream)); height: 100%; background: var(--m-accent); transition: width 1s ease, background 1s ease; }
+  .monster-silhouette { position: absolute; z-index: 2; right: 20px; bottom: 0; width: 260px; height: 250px; background: var(--m-ink); clip-path: polygon(20% 100%,26% 46%,8% 30%,24% 8%,42% 22%,58% 14%,72% 28%,92% 12%,88% 40%,76% 52%,84% 100%); opacity: .9; }
+  .monster-silhouette::after { content: ""; position: absolute; left: 76px; top: 88px; width: 22px; height: 14px; border-radius: 50%; background: var(--m-acid); box-shadow: 74px 0 0 var(--m-acid); }
+
+  .monster-quote { position: absolute; left: 60px; top: 566px; width: 800px; height: 176px; padding: 18px 22px; background: var(--m-violet); color: var(--m-cream); border: 4px solid var(--m-ink); box-shadow: 9px 9px 0 rgba(0,0,0,.28); transform: rotate(-.5deg); transition: background 1.2s ease; }
+  .monster-kicker { color: var(--m-acid); font: 900 9px/1 var(--font-m-machine); letter-spacing: .22em; text-transform: uppercase; }
+  .monster-line1 { margin: 13px 0 0; font: 900 27px/1.05 var(--font-m-display); text-transform: uppercase; }
+  .monster-line2 { margin: 10px 0 0; color: rgba(246,232,207,.78); font: 800 14px/1.25 var(--font-m-label); letter-spacing: .04em; }
+  .monster-private { margin: 10px 0 0; color: var(--m-acid); font: italic 19px/1.2 Georgia, serif; }
+
+  .monster-embed { position: absolute; right: 60px; top: 96px; width: 580px; height: 372px; padding: 20px 24px; background: var(--m-cream); color: var(--m-ink); border: 4px solid var(--m-ink); box-shadow: 10px 10px 0 rgba(0,0,0,.3); }
+  .monster-embed-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 3px double var(--m-ink); }
+  .monster-embed-head strong { font: 900 24px/1 var(--font-m-display); text-transform: uppercase; }
+  .monster-embed-head span { font: 900 9px/1 var(--font-m-machine); letter-spacing: .14em; }
+  .monster-course { display: grid; grid-template-columns: 48px 1fr 84px; gap: 10px; align-items: center; padding: 11px 2px; border-bottom: 2px dashed rgba(18,8,18,.35); font: 800 11px/1 var(--font-m-label); text-transform: uppercase; }
+  .monster-course b { display: grid; place-items: center; width: 40px; height: 32px; background: var(--m-ink); color: var(--m-acid); font: 900 9px/1 var(--font-m-machine); }
+  .monster-course.is-lit { background: var(--m-accent); transform: translateX(6px); }
+  .monster-course.is-lit b { background: var(--m-cream); color: var(--m-ink); }
+  .monster-embed-stamp { position: absolute; right: 26px; bottom: 46px; padding: 7px 12px; border: 4px double var(--m-ox); color: var(--m-ox); font: 900 15px/1 var(--font-m-display); transform: rotate(-8deg); }
+  .monster-embed-foot { position: absolute; left: 24px; right: 24px; bottom: 18px; display: flex; justify-content: space-between; font: 900 9px/1 var(--font-m-machine); letter-spacing: .16em; }
+
+  .monster-deals { position: absolute; z-index: 9; right: 126px; top: 504px; width: 270px; height: 94px; border: 4px solid var(--m-ink); background: var(--m-acid); color: var(--m-ink); cursor: pointer; font: 900 28px/1 var(--font-m-display); text-transform: uppercase; box-shadow: 8px 8px 0 var(--m-violet); }
+  .monster-deals:hover { background: var(--m-violet); color: var(--m-cream); }
+  .monster-deals small { display: block; margin-top: 8px; font: 900 9px/1 var(--font-m-machine); letter-spacing: .16em; }
+
+  .monster-player { position: absolute; left: 0; right: 0; bottom: 0; height: 400px; background: rgba(25,8,20,.98); border-top: 6px solid var(--m-accent); transition: border-color 1s ease; }
+  .monster-player::before { content: "SCREAM LAB / FIVE ACTS / ONE PROPHECY"; position: absolute; left: 60px; top: 18px; color: var(--m-cream); font: 900 10px/1 var(--font-m-machine); letter-spacing: .22em; }
+  .monster-list { position: absolute; left: 60px; top: 56px; width: 1220px; display: grid; gap: 9px; }
+  .monster-row { height: 50px; padding: 0 16px; display: grid; grid-template-columns: 62px 1fr 82px; gap: 14px; align-items: center; background: var(--m-cream); border: 2px solid var(--m-ink); color: var(--m-ink); font: 800 12px/1 var(--font-m-label); cursor: pointer; transition: background .7s ease, transform .7s ease; }
+  .monster-row b { color: var(--m-ox); font: 900 11px/1 var(--font-m-machine); letter-spacing: .1em; }
+  .monster-row small { text-align: right; }
+  .monster-row.is-active { background: var(--m-acid); transform: translateX(8px) rotate(-.3deg); }
+  .monster-console { position: absolute; right: 60px; top: 56px; width: 250px; height: 290px; padding: 16px; background: var(--m-ox); border: 4px solid var(--m-acid); color: var(--m-cream); }
+  .monster-console-title { color: var(--m-acid); font: 900 9px/1 var(--font-m-machine); letter-spacing: .18em; }
+  .monster-console-led { margin-top: 12px; height: 70px; display: grid; place-items: center; background: var(--m-ink); color: var(--m-acid); font: 900 27px/1 var(--font-m-machine); }
+  .monster-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 12px; }
+  .monster-keys button { height: 36px; border: 2px solid var(--m-acid); background: transparent; color: var(--m-acid); font: 900 10px/1 var(--font-m-machine); cursor: pointer; }
+  .monster-keys button:hover { background: var(--m-acid); color: var(--m-ink); }
+  .monster-console-foot { margin-top: 12px; display: flex; justify-content: space-between; color: rgba(246,232,207,.66); font: 800 9px/1 var(--font-m-machine); letter-spacing: .12em; }
+  .monster-footnote { position: absolute; left: 60px; bottom: 20px; color: rgba(246,232,207,.62); font: 800 9px/1 var(--font-m-machine); letter-spacing: .14em; }
+
+</style>
+</head>
+<body>
+<header class="deck-top">
+  <div class="deck-brand"><b>D7</b> FOUR REHAULS · ONE REBUILT SPINE · DOTFL.HTML</div>
+  <nav class="deck-tabs" aria-label="Concept directions">
+    <button type="button" data-tab="exit" aria-pressed="true">01 Leave Beat / Level Exit</button>
+    <button type="button" data-tab="storm" aria-pressed="false">02 Unsay / Lightning Window</button>
+    <button type="button" data-tab="emul" aria-pressed="false">03 Friend Emulation</button>
+    <button type="button" class="wild" data-tab="monster" aria-pressed="false">04 Wildcard · Monsters University</button>
+  </nav>
+  <div class="deck-actions">
+    <button type="button" class="deck-action" data-wallpaper aria-pressed="false">Wallpaper only</button>
+    <button type="button" class="deck-action" data-auto aria-pressed="false">Auto demo</button>
+  </div>
+</header>
+
+<div class="intro">
+  <div class="overline">Concept deck 07 · keep the punch, replace the spine</div>
+  <h1>Four new spines, <em>one loud visual engine</em>.</h1>
+  <p><strong>01</strong> keeps the citric/forest/orange field-manual punch from deck 6 #3 — tray, crawler, boot, route, spray — but throws out the weak pest-control reading. It is now a <strong>level exit</strong> built from “you're just another level i will leave beat”, “play dead”, “another way” and “teeny/genie”. <strong>02–04</strong> are fresh directions: irreversible lightning, a friendship product patch, and one genuine wildcard built from the throwaway “monsters university / prophesize / scream” seam. Same five components only: hero, quote, Spotify embed, deals button, music player. Site source untouched.</p>
+</div>
+
+<div class="index-grid">
+  <button type="button" class="index-card" data-jump="exit">
+    <span class="index-art" style="background:repeating-linear-gradient(135deg,#f6e238 0 12px,#0b3a2a 12px 24px),radial-gradient(circle at 30% 60%,#ff6b2c 0 16%,transparent 17%)"></span>
+    <span><strong>01 · LEAVE BEAT / LEVEL EXIT</strong><span>Deck 6 #3's visuals, rebuilt as a game map about refusing the role and finding the exit.</span></span>
+  </button>
+  <button type="button" class="index-card" data-jump="storm">
+    <span class="index-art" style="background:linear-gradient(160deg,#101a38,#050914),linear-gradient(110deg,transparent 46%,#d8f4ff 47% 51%,transparent 52%)"></span>
+    <span><strong>02 · UNSAY / LIGHTNING WINDOW</strong><span>A night-window forensic of flashes, fire, mildew, stones and words that cannot be taken back.</span></span>
+  </button>
+  <button type="button" class="index-card" data-jump="emul">
+    <span class="index-art" style="background:radial-gradient(circle at 50% 50%,#69e6c0 0 12%,transparent 13%),repeating-conic-gradient(from 0deg,#1b2a6b 0 10deg,transparent 10deg 24deg),#f3f0e6"></span>
+    <span><strong>03 · FRIEND EMULATION</strong><span>Friendship as a product patch: cog hearts, emotion packets and profitable closeness.</span></span>
+  </button>
+  <button type="button" class="index-card wild" data-jump="monster">
+    <span class="index-art" style="background:linear-gradient(140deg,#3b0d18,#190814),radial-gradient(circle at 50% 50%,#c6ff3d 0 9%,transparent 10%),repeating-linear-gradient(90deg,rgba(141,92,255,.45) 0 4px,transparent 4px 16px)"></span>
+    <span><strong>04 · WILDCARD / MONSTERS U.</strong><span>An absurd scare-syllabus where the beat is turned inside out and everyone is asked to scream.</span></span>
+  </button>
+</div>
+
+<section class="concept is-active" data-concept="exit">
+  <div class="concept-head">
+    <h2>01 · LEAVE BEAT / LEVEL EXIT</h2>
+    <p>The visual engine from deck 6 #3 stays — hazard stripes, tray rows, segmented crawler, descending boot, dashed route, mist burst — but the idea is now the record's escape logic: a level you clear by refusing to play dead.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="exit" data-state="1" data-view="page" data-route="0" data-mist="0" data-exit="0" data-hit="0">
+        <div class="wall-layer exit-bg"></div>
+        <div class="wall-layer exit-grid"></div>
+        <div class="wall-layer">
+          <div class="exit-route" aria-hidden="true"></div>
+          <div class="exit-sprite" aria-hidden="true"><i>1</i><i>2</i><i>Ü</i><i>4</i><i>5</i></div>
+          <div class="exit-boot" aria-hidden="true"></div>
+          <div class="exit-mist" aria-hidden="true"></div>
+        </div>
+        <div class="exit-hit" aria-hidden="true"></div>
+        <div class="fake-scroll"></div>
+
+        <div class="exit-ui">
+          <header class="exit-header">
+            <div class="exit-brand"><span class="exit-apple">🍎</span><span>Fake Space Fog Machine</span></div>
+            <div class="exit-state" data-x-state>LEVEL 01 / GREEN GREENS</div>
+            <details class="exit-pages">
+              <summary>Pages</summary>
+              <div class="exit-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="exit-hero" aria-label="Hero">
+            <h1 class="exit-title">
+              <span class="line">Deals On</span>
+              <span class="line two">The Food</span>
+              <span class="line three">Ü Love</span>
+            </h1>
+            <span class="exit-hero-note" data-x-note>level 01 · 154 | Abm · player = teeny</span>
+            <div class="exit-tiles" aria-hidden="true"><i>01</i><i>02</i><i>03</i><i>06</i></div>
+          </section>
+
+          <aside class="exit-quote" aria-label="Quote">
+            <div class="exit-kicker" data-x-kicker>MISSION BRIEF 01 / FOOD CHAIN</div>
+            <p class="exit-shout" data-x-shout>MAMA TOLD ME TO EAT MY GREEN GREENS! (GREEN GREENS!)</p>
+            <p class="exit-reply" data-x-reply>maybe quit chomping on the sweet things! (sweet things!)</p>
+            <p class="exit-private" data-x-private>“cause your only power's diabetes! (‘betes!)”</p>
+          </aside>
+
+          <section class="exit-embed" aria-label="Spotify embed as level dossier">
+            <div class="exit-embed-head"><strong>OUT ON SPOTIFY</strong><span data-x-embed>NO EMBED URL / DOSSIER 01</span></div>
+            <div class="exit-dossier">
+              <div class="exit-dossier-row is-lit" data-x-row="0"><b>01</b><span>greens</span><span>spawn</span></div>
+              <div class="exit-dossier-row" data-x-row="1"><b>02</b><span>sweet things</span><span>trap</span></div>
+              <div class="exit-dossier-row" data-x-row="2"><b>03</b><span>‘betes</span><span>power-up</span></div>
+              <div class="exit-dossier-row" data-x-row="3"><b>04</b><span>seven days</span><span>timer</span></div>
+            </div>
+            <div class="exit-embed-stamp">LEVEL 01 / VI</div>
+            <div class="exit-embed-foot"><span data-x-foot>DOSSIER I / VI · 26:37</span><span>PLAYER 01 / TEENY</span></div>
+          </section>
+
+          <button type="button" class="exit-deals" data-deals-exit>leave beat<small>find another way</small></button>
+
+          <section class="exit-player" aria-label="Music player as level select">
+            <div class="exit-rail">
+              <div class="exit-row track-row is-active" data-track="0" role="button" tabindex="0"><b>L-01</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="exit-row track-row" data-track="1" role="button" tabindex="0"><b>L-02</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="exit-row track-row" data-track="2" role="button" tabindex="0"><b>L-03</b><span>loved*</span><small>6:19</small></div>
+              <div class="exit-row track-row" data-track="3" role="button" tabindex="0"><b>L-04</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="exit-row track-row" data-track="4" role="button" tabindex="0"><b>L-05</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="exit-console">
+              <div class="exit-console-title">LEVEL CONSOLE</div>
+              <div class="exit-led" data-x-led>01:03</div>
+              <div class="exit-keys">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" data-route-toggle aria-label="Reveal route">WAY</button>
+                <button type="button" data-mist-toggle aria-label=" Fire de-render mist">MIST</button>
+                <button type="button" data-exit-toggle aria-label="Open exit gate">EXIT</button>
+              </div>
+              <div class="exit-console-foot"><span>TOTAL 26:37</span><span data-x-time>1:03 / 9:21</span></div>
+            </div>
+            <div class="exit-footnote" data-x-footnote>LEVEL 01 / GREEN GREENS · DIABETES · SEVEN-DAY TIMER</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 01 · rebuilt spine</div>
+      <h3>Leave Beat / Level Exit</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Why the old #3 was weak</b><p>It read the lines literally as pest control. This keeps the exact visual punch but changes the governing idea: the speaker is the small player-character inside a level, not the pest being sprayed.</p></div>
+        <div class="theme-item"><b>Theme 01 · Another level</b><p><q>you're just another level i will leave beat! (leave beat!)</q> becomes a level-select rail and a route that slides across the title.</p></div>
+        <div class="theme-item"><b>Theme 02 · Refusing the role</b><p><q>this caterpillar won't need to play dead</q> and <q>tryna keep me teeny</q> become a crawler that keeps moving under the boot and a player tag that refuses to shrink.</p></div>
+        <div class="theme-item"><b>Theme 03 · Deadline and power</b><p><q>less than seven days</q> and <q>your only power's diabetes</q> become a stamp, a timer and a power-up row in the level dossier.</p></div>
+        <div class="theme-item"><b>Theme 04 · Exit</b><p><q>*glass break* theres another way</q> and <q>put it to a genie? theres another way</q> make the deals button the gate rather than a sales CTA.</p></div>
+        <div class="theme-item"><b>Theme 05 · Escape, not victory</b><p><q>just another day, another way</q> ends the run. The final state lifts the boot and opens the route; nothing is destroyed, the player just leaves.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#0b3a2a;color:#fff6d8">FOREST</span>
+        <span class="swatch" style="background:#f6e238">CITRIC</span>
+        <span class="swatch" style="background:#ff6b2c;color:#fff6d8">ORANGE</span>
+        <span class="swatch" style="background:#a9e34b">LIME</span>
+        <span class="swatch" style="background:#fff6d8">CREAM</span>
+      </div>
+      <div class="motifs"><span class="motif">level dossier</span><span class="motif">crawler</span><span class="motif">erase boot</span><span class="motif">exit route</span><span class="motif">mist</span></div>
+      <div class="type-line"><strong>Type system.</strong> Cooper Black for the loud poster display, Trebuchet MS for instructions, Courier New for level data. Same visual volume as deck 6 #3, different semantic engine.</div>
+      <div class="demo-card">
+        <p>Six levels. WAY slides the exit route; MIST fires de-render spray; EXIT lifts the boot.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="exit" data-index="0">Greens</button>
+          <button type="button" data-advance="exit" data-index="1">'Betes</button>
+          <button type="button" data-advance="exit" data-index="2">Play dead?</button>
+          <button type="button" data-advance="exit" data-index="3">Glass break</button>
+          <button type="button" data-advance="exit" data-index="4">Teeny</button>
+          <button type="button" data-advance="exit" data-index="5">Leave beat</button>
+        </div>
+        <div class="state-line" data-readout>LEVEL 01 / GREEN GREENS</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="concept" data-concept="storm">
+  <div class="concept-head">
+    <h2>02 · UNSAY / LIGHTNING WINDOW</h2>
+    <p>A dark-room reading of <em>loved*</em>: the flash outside the window, a lightning that never flashes back, a fire that burns the wrong person, mildew on a remembered face, and stones that cannot be unturned.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="storm" data-state="1" data-view="page" data-flash="0" data-flashhit="0" data-unsay="0">
+        <div class="wall-layer storm-bg"></div>
+        <div class="wall-layer storm-rain"></div>
+        <div class="wall-layer storm-mildew"></div>
+        <div class="wall-layer">
+          <div class="storm-window" aria-hidden="true"></div>
+          <div class="storm-bolt" aria-hidden="true"></div>
+          <div class="storm-eyes" aria-hidden="true"><i></i><i></i></div>
+          <div class="storm-stones" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+        <div class="fake-scroll"></div>
+
+        <div class="storm-ui">
+          <header class="storm-header">
+            <div class="storm-brand"><span class="storm-apple">🍎</span><span>Fake Space Fog Machine</span></div>
+            <div class="storm-state" data-s-state>FRAME 01 / OUTSIDE</div>
+            <details class="storm-pages">
+              <summary>Pages</summary>
+              <div class="storm-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="storm-hero" aria-label="Hero">
+            <h1 class="storm-title storm-title-ghost" aria-hidden="true"><span>Deals On</span><span>The Food</span><em>Ü Love</em></h1>
+            <h1 class="storm-title">
+              <span>Deals On</span>
+              <span>The Food</span>
+              <em>Ü Love</em>
+            </h1>
+            <span class="storm-hero-note" data-s-note>frame 01 · 118 | Cm · lightning outside</span>
+            <span class="storm-pane-label">WINDOW / 04:17 AM · ROOM FLASHES</span>
+            <span class="storm-unsay-ghost">still said.</span>
+          </section>
+
+          <aside class="storm-quote" aria-label="Quote">
+            <div class="storm-kicker" data-s-kicker>INCIDENT 01 / OUTSIDE</div>
+            <p class="storm-line1" data-s-line1>“and theres lightning outside my window”</p>
+            <p class="storm-line2" data-s-line2>“i see the flashes of light in my room / its flashes of you”</p>
+            <p class="storm-private" data-s-private>“against everything ive ever known and loved”</p>
+          </aside>
+
+          <section class="storm-embed" aria-label="Spotify embed as exposure sheet">
+            <div class="storm-embed-head"><strong>OUT ON SPOTIFY</strong><span data-s-embed>NO EMBED URL / SHEET 01</span></div>
+            <div class="storm-frame is-lit" data-s-frame="0"><b>F-01</b><span>outside window</span><span>flash</span></div>
+            <div class="storm-frame" data-s-frame="1"><b>F-02</b><span>inside eyes</span><span>no flash</span></div>
+            <div class="storm-frame" data-s-frame="2"><b>F-03</b><span>set on fire</span><span>burn</span></div>
+            <div class="storm-frame" data-s-frame="3"><b>F-04</b><span>stones / words</span><span>fixed</span></div>
+            <div class="storm-embed-foot"><span data-s-foot>EXPOSURE I / VI · 26:37</span><span>DO NOT REPRINT</span></div>
+          </section>
+
+          <button type="button" class="storm-deals" data-deals-storm>say it back<small>some words stay said</small></button>
+
+          <section class="storm-player" aria-label="Music player as irreversible archive">
+            <div class="storm-ledger">
+              <div class="storm-row track-row" data-track="0" role="button" tabindex="0"><b>R-01</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="storm-row track-row" data-track="1" role="button" tabindex="0"><b>R-02</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="storm-row track-row is-active" data-track="2" role="button" tabindex="0"><b>R-03</b><span>loved*</span><small>6:19</small></div>
+              <div class="storm-row track-row" data-track="3" role="button" tabindex="0"><b>R-04</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="storm-row track-row" data-track="4" role="button" tabindex="0"><b>R-05</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="storm-console">
+              <div class="storm-console-title">FLASH ARCHIVE</div>
+              <div class="storm-console-led" data-s-led>03:41</div>
+              <div class="storm-keys">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" data-flash-toggle aria-label="Flash the window">FLASH</button>
+                <button type="button" data-unsay-toggle aria-label="Strike the last words">UNSAY</button>
+                <button type="button" aria-label="Stop">■</button>
+              </div>
+              <div class="storm-console-foot"><span>TOTAL 26:37</span><span data-s-time>3:41 / 6:19</span></div>
+            </div>
+            <div class="storm-footnote" data-s-footnote>FRAME 01 / FLASHES · FIRE · MILDEW · UNTURNED STONES</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 02 · theme dossier</div>
+      <h3>Unsay / Lightning Window</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · A flash that belongs to someone else</b><p><q>theres lightning outside my window</q> then <q>i see the lightning inside of your eyes / they never flash for me</q>. Visual translation: a window with two glowing eyes in the panes and a bolt that only lights the speaker's room.</p></div>
+        <div class="theme-item"><b>Theme 02 · Care becomes harm</b><p><q>i wanted to set your world on fire / it ended up torching you instead</q>. Visual translation: the quote card takes a burn accent and the flash turns from blue to orange.</p></div>
+        <div class="theme-item"><b>Theme 03 · The wanted image decays</b><p><q>i wanted to be the apple of your naked eye</q> answered by <q>mildew's everywhere on your face</q>. Visual translation: a contact-sheet embed whose bright frames accumulate mould while the memory is still held dear.</p></div>
+        <div class="theme-item"><b>Theme 04 · Irreversibility</b><p><q>some stones you can't unturn / some words i can't unsay</q>. Visual translation: a stone stack in the wallpaper and an UNSAY key that strikes the line without removing it.</p></div>
+        <div class="theme-item"><b>Theme 05 · Love after damage</b><p><q>i loved again, i loved again</q> closes the seam. Visual translation: the final frame goes nearly black and the bolt stops trying to be a person.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#050914;color:#d8f4ff">INK</span>
+        <span class="swatch" style="background:#101a38;color:#d8f4ff">NIGHT</span>
+        <span class="swatch" style="background:#d8f4ff">FLASH</span>
+        <span class="swatch" style="background:#6ec8ff">BLUE</span>
+        <span class="swatch" style="background:#ff6b4a;color:#fff">BURN</span>
+      </div>
+      <div class="motifs"><span class="motif">window</span><span class="motif">bolt</span><span class="motif">contact sheet</span><span class="motif">stones</span><span class="motif">strike-through</span></div>
+      <div class="type-line"><strong>Type system.</strong> Bodoni MT for private, cinematic display; Bahnschrift for archival labels; Courier New for incident notes; italic Georgia for the one line that hurts. Nothing from the current page set.</div>
+      <div class="demo-card">
+        <p>Six frames. FLASH fires the bolt; UNSAY strikes the private line but leaves the ghost.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="storm" data-index="0">Outside</button>
+          <button type="button" data-advance="storm" data-index="1">Flashes of you</button>
+          <button type="button" data-advance="storm" data-index="2">Never for me</button>
+          <button type="button" data-advance="storm" data-index="3">Set fire</button>
+          <button type="button" data-advance="storm" data-index="4">Mildew</button>
+          <button type="button" data-advance="storm" data-index="5">Unsay</button>
+        </div>
+        <div class="state-line" data-readout>FRAME 01 / OUTSIDE</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="concept" data-concept="emul">
+  <div class="concept-head">
+    <h2>03 · FRIEND EMULATION / PATCH 26:37</h2>
+    <p>The record keeps asking whether feeling can be manufactured and sold: “pcs cannot have emotions”, “another cog in the machine”, “looking like friends could be profitable”, “being a product quite honourable”. Rebuilt as a customer-facing emotion patch.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="emul" data-state="1" data-view="page" data-empathy="0" data-faux="0" data-glitchhit="0">
+        <div class="wall-layer emul-bg"></div>
+        <div class="wall-layer emul-dots"></div>
+        <div class="wall-layer">
+          <div class="emul-cog" aria-hidden="true"></div>
+          <div class="emul-glitch" aria-hidden="true"></div>
+          <div class="emul-packet" aria-hidden="true">EMOTION PACKET / QUEUED</div>
+        </div>
+        <div class="fake-scroll"></div>
+
+        <div class="emul-ui">
+          <header class="emul-header">
+            <div class="emul-brand"><span class="emul-apple">🍎</span><span>Fake Space Fog Machine</span></div>
+            <div class="emul-state" data-e-state>BUILD 01 / REAL?</div>
+            <details class="emul-pages">
+              <summary>Pages</summary>
+              <div class="emul-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="emul-hero" aria-label="Hero">
+            <h1 class="emul-title">Friend<br><em>Emulation</em><br>Ü</h1>
+            <span class="emul-hero-note" data-e-note>build 01 · wonder if this is real</span>
+            <div class="emul-avatar" aria-hidden="true">
+              <span class="emul-cog-core">⚙</span>
+              <span class="emul-heart-core">♥</span>
+            </div>
+            <span class="emul-status" data-e-status>EMOTION: NOT DETECTED</span>
+          </section>
+
+          <aside class="emul-quote" aria-label="Quote">
+            <div class="emul-kicker" data-e-kicker>ERROR LOG 01 / REALITY CHECK</div>
+            <p class="emul-line1" data-e-line1>“wonder if this is real / if it is, why can't i feel?”</p>
+            <p class="emul-line2" data-e-line2>“is it just another cog in the machine i was born in?”</p>
+            <p class="emul-private" data-e-private>“pcs cannot have emotions / thus my heart is exploding”</p>
+          </aside>
+
+          <section class="emul-embed" aria-label="Spotify embed as subscription plan">
+            <div class="emul-embed-head"><strong>OUT ON SPOTIFY</strong><span data-e-embed>NO EMBED URL / PLAN 01</span></div>
+            <div class="emul-plan is-lit" data-e-plan="0"><b>01</b><span>REAL?</span><span>unverified</span></div>
+            <div class="emul-plan" data-e-plan="1"><b>02</b><span>COG</span><span>included</span></div>
+            <div class="emul-plan" data-e-plan="2"><b>03</b><span>NO EMOTION</span><span>standard</span></div>
+            <div class="emul-plan" data-e-plan="3"><b>04</b><span>CLOSER</span><span>premium</span></div>
+            <div class="emul-embed-stamp">PATCH 26:37</div>
+            <div class="emul-embed-foot"><span data-e-foot>PLAN I / VI · 26:37</span><span>NO REFUNDS ON FEELING</span></div>
+          </section>
+
+          <button type="button" class="emul-deals" data-deals-emul>upgrade closeness<small>become a product</small></button>
+
+          <section class="emul-player" aria-label="Music player as emotion packet queue">
+            <div class="emul-list">
+              <div class="emul-row track-row" data-track="0" role="button" tabindex="0"><b>P-01</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="emul-row track-row" data-track="1" role="button" tabindex="0"><b>P-02</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="emul-row track-row" data-track="2" role="button" tabindex="0"><b>P-03</b><span>loved*</span><small>6:19</small></div>
+              <div class="emul-row track-row is-active" data-track="3" role="button" tabindex="0"><b>P-04</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="emul-row track-row" data-track="4" role="button" tabindex="0"><b>P-05</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="emul-console">
+              <div class="emul-console-title">EMOTION CONSOLE</div>
+              <div class="emul-console-led" data-e-led>02:48</div>
+              <div class="emul-keys">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" data-empathy-toggle aria-label="Enable empathy">HEART</button>
+                <button type="button" data-faux-toggle aria-label="Reveal the faux world">FAUX</button>
+                <button type="button" aria-label="Stop">■</button>
+              </div>
+              <div class="emul-console-foot"><span>TOTAL 26:37</span><span data-e-time>2:48 / 3:10</span></div>
+            </div>
+            <div class="emul-footnote" data-e-footnote>BUILD 01 / REALITY CHECK · COG · NO EMOTION · HEART EXPLODING</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 03 · theme dossier</div>
+      <h3>Friend Emulation / Patch 26:37</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · Feeling as a subsystem</b><p><q>wonder if this is real / if it is, why can't i feel?</q> becomes a build number and an avatar made of cogs.</p></div>
+        <div class="theme-item"><b>Theme 02 · Born inside the machine</b><p><q>cogs in the machine that i was born in</q> and <q>isnt this whole world a faux?</q> become a dotted system wallpaper and a FAUX key that inverts the whole palette.</p></div>
+        <div class="theme-item"><b>Theme 03 · Heart despite hardware</b><p><q>pcs cannot have emotions / thus my heart is exploding</q> is the core contradiction: a machine that feels too much. HEART swaps the cog for a pink pulse.</p></div>
+        <div class="theme-item"><b>Theme 04 · Friendship as revenue</b><p><q>i think looking like friends could be profitable</q> and <q>being a product is quite honourable</q> become the plan card and the deals button: upgrade closeness.</p></div>
+        <div class="theme-item"><b>Theme 05 · Closeness to god</b><p><q>do you feel closer to god when i am closer to you?</q> ends the patch notes. The tape-stop closing line becomes the final queued packet.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#f3f0e6">BONE</span>
+        <span class="swatch" style="background:#1b2a6b;color:#d7ff3f">COBALT</span>
+        <span class="swatch" style="background:#d7ff3f">ACID</span>
+        <span class="swatch" style="background:#ff5c8a;color:#fff">PINK</span>
+        <span class="swatch" style="background:#69e6c0">MINT</span>
+      </div>
+      <div class="motifs"><span class="motif">build number</span><span class="motif">cog avatar</span><span class="motif">error log</span><span class="motif">plan card</span><span class="motif">packet queue</span></div>
+      <div class="type-line"><strong>Type system.</strong> Century Gothic / Futura for soft corporate display, Courier New for system logs, Baskerville italic for the one human line. More polished and colder than any previous deck.</div>
+      <div class="demo-card">
+        <p>Six builds. HEART enables the emotion patch; FAUX reveals the machine underneath.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="emul" data-index="0">Real?</button>
+          <button type="button" data-advance="emul" data-index="1">Cog</button>
+          <button type="button" data-advance="emul" data-index="2">No emotion</button>
+          <button type="button" data-advance="emul" data-index="3">Saviour?</button>
+          <button type="button" data-advance="emul" data-index="4">Profit</button>
+          <button type="button" data-advance="emul" data-index="5">Closer</button>
+        </div>
+        <div class="state-line" data-readout>BUILD 01 / REAL?</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="concept" data-concept="monster">
+  <div class="concept-head">
+    <h2>04 · WILDCARD / MONSTERS UNIVERSITY</h2>
+    <p>Taking one throwaway line seriously: “this is monsters university and i prophesize / im gonna make you people scream in just a couple years”. An orientation fair for a beat that turns itself inside out.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="monster" data-state="1" data-view="page" data-invert="0" data-scream="0" data-screamhit="0">
+        <div class="wall-layer monster-bg"></div>
+        <div class="wall-layer">
+          <div class="monster-spiral" aria-hidden="true"></div>
+          <div class="monster-eye" aria-hidden="true"></div>
+          <div class="monster-eye two" aria-hidden="true"></div>
+        </div>
+        <div class="monster-hit" aria-hidden="true"></div>
+        <div class="fake-scroll"></div>
+
+        <div class="monster-ui">
+          <header class="monster-header">
+            <div class="monster-brand"><span class="monster-apple">🍎</span><span>Fake Space Fog Machine</span></div>
+            <div class="monster-state" data-m-state>SYLLABUS 01 / INVERT</div>
+            <details class="monster-pages">
+              <summary>Pages</summary>
+              <div class="monster-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="monster-hero" aria-label="Hero">
+            <div class="monster-banner">ESSENCE INVERTED</div>
+            <h1 class="monster-title">
+              <span>Deals On</span>
+              <span>The Food</span>
+              <em>Ü Love</em>
+            </h1>
+            <span class="monster-hero-note" data-m-note>syllabus 01 · turned inside out · year 2</span>
+            <div class="monster-meter" aria-hidden="true">
+              <div class="monster-meter-label"><span>SCREAM OUTPUT</span><span data-m-meter>28% / PROPHECY</span></div>
+              <div class="monster-meter-bar"></div>
+            </div>
+            <div class="monster-silhouette" aria-hidden="true"></div>
+          </section>
+
+          <aside class="monster-quote" aria-label="Quote">
+            <div class="monster-kicker" data-m-kicker>PROPHECY 01 / INVERSION</div>
+            <p class="monster-line1" data-m-line1>“im gonna turn the essence of this beat inside out”</p>
+            <p class="monster-line2" data-m-line2>“this is monsters university and i prophesize”</p>
+            <p class="monster-private" data-m-private>“im gonna make you people scream in just a couple years”</p>
+          </aside>
+
+          <section class="monster-embed" aria-label="Spotify embed as course catalogue">
+            <div class="monster-embed-head"><strong>OUT ON SPOTIFY</strong><span data-m-embed>NO EMBED URL / CATALOGUE 01</span></div>
+            <div class="monster-course is-lit" data-m-course="0"><b>01</b><span>essence inversion</span><span>3 cr</span></div>
+            <div class="monster-course" data-m-course="1"><b>02</b><span>prophecy 101</span><span>2 cr</span></div>
+            <div class="monster-course" data-m-course="2"><b>03</b><span>scream lab</span><span>4 cr</span></div>
+            <div class="monster-course" data-m-course="3"><b>04</b><span>loved again</span><span>pass/fail</span></div>
+            <div class="monster-embed-stamp">ENROLLED</div>
+            <div class="monster-embed-foot"><span data-m-foot>CATALOGUE I / VI · 26:37</span><span>NO REFUNDS ON SCREAMS</span></div>
+          </section>
+
+          <button type="button" class="monster-deals" data-deals-monster>audition now<small>make some noise</small></button>
+
+          <section class="monster-player" aria-label="Music player as scream lab">
+            <div class="monster-list">
+              <div class="monster-row track-row" data-track="0" role="button" tabindex="0"><b>A-01</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="monster-row track-row" data-track="1" role="button" tabindex="0"><b>A-02</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="monster-row track-row" data-track="2" role="button" tabindex="0"><b>A-03</b><span>loved*</span><small>6:19</small></div>
+              <div class="monster-row track-row" data-track="3" role="button" tabindex="0"><b>A-04</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="monster-row track-row is-active" data-track="4" role="button" tabindex="0"><b>A-05</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="monster-console">
+              <div class="monster-console-title">SCREAM CONSOLE</div>
+              <div class="monster-console-led" data-m-led>26:37</div>
+              <div class="monster-keys">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" data-invert-toggle aria-label="Invert the essence">INVERT</button>
+                <button type="button" data-scream-toggle aria-label="Raise scream meter">SCREAM</button>
+                <button type="button" aria-label="Stop">■</button>
+              </div>
+              <div class="monster-console-foot"><span>TOTAL 26:37</span><span data-m-time>2:57 / 2:57</span></div>
+            </div>
+            <div class="monster-footnote" data-m-footnote>SYLLABUS 01 / INVERT · PROPHESIZE · SCREAM · LOVE AGAIN</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 04 · genuine wildcard</div>
+      <h3>Monsters University</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Why this is the wildcard</b><p>It builds an entire absurd institution from a single throwaway bar: gothic course catalogue, inverted banner, scream meter, monster silhouette and a prophecy that ends in love rather than fear.</p></div>
+        <div class="theme-item"><b>Theme 01 · Turn it inside out</b><p><q>im gonna turn the essence of this beat inside out</q> becomes a rotating banner and an INVERT key that literally flips the orientation mark.</p></div>
+        <div class="theme-item"><b>Theme 02 · Prophecy</b><p><q>this is monsters university and i prophesize</q> becomes an orientation syllabus where the course titles are the album's own claims.</p></div>
+        <div class="theme-item"><b>Theme 03 · The scream</b><p><q>im gonna make you people scream in just a couple years</q> and <q>a couple tears might be present when i .wav this heat</q> become the meter and the hit flash.</p></div>
+        <div class="theme-item"><b>Theme 04 · Machine feeling</b><p>The <q>cogs in the machine</q> seam is allowed to leak in as a course requirement: even the monsters are processing whether any of this is real.</p></div>
+        <div class="theme-item"><b>Theme 05 · Loved again</b><p><q>i loved again, i loved again</q> becomes the final course: pass/fail. The wildcard ends tender, not just loud.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#3b0d18;color:#f6e8cf">OXBLOOD</span>
+        <span class="swatch" style="background:#f6e8cf">CREAM</span>
+        <span class="swatch" style="background:#c6ff3d">ACID</span>
+        <span class="swatch" style="background:#8d5cff;color:#fff">VIOLET</span>
+        <span class="swatch" style="background:#3d6bff;color:#fff">BLUE</span>
+      </div>
+      <div class="motifs"><span class="motif">inverted banner</span><span class="motif">scream meter</span><span class="motif">monster silhouette</span><span class="motif">course catalogue</span><span class="motif">prophecy</span></div>
+      <div class="type-line"><strong>Type system.</strong> Palatino Linotype for collegiate-gothic display, Copperplate for institutional labels, Courier New for the prophecy log. Deliberately stranger than the other three.</div>
+      <div class="demo-card">
+        <p>Six syllabus entries. INVERT flips the orientation banner; SCREAM spikes the meter.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="monster" data-index="0">Invert</button>
+          <button type="button" data-advance="monster" data-index="1">Orientation</button>
+          <button type="button" data-advance="monster" data-index="2">Scream</button>
+          <button type="button" data-advance="monster" data-index="3">Tears</button>
+          <button type="button" data-advance="monster" data-index="4">Real?</button>
+          <button type="button" data-advance="monster" data-index="5">Loved again</button>
+        </div>
+        <div class="state-line" data-readout>SYLLABUS 01 / INVERT</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const order = ["exit", "storm", "emul", "monster"];
+  const indices = { exit: 0, storm: 0, emul: 0, monster: 0 };
+  let active = "exit";
+  let timer = null;
+
+  const states = {
+    exit: [
+      {
+        stateLabel: "LEVEL 01 / GREEN GREENS",
+        note: "level 01 · 154 | Abm · player = teeny",
+        kicker: "MISSION BRIEF 01 / FOOD CHAIN",
+        shout: "MAMA TOLD ME TO EAT MY GREEN GREENS! (GREEN GREENS!)",
+        reply: "maybe quit chomping on the sweet things! (sweet things!)",
+        privateQuote: "“cause your only power's diabetes! (‘betes!)”",
+        row: 0, foot: "DOSSIER I / VI · 26:37", led: "01:03", time: "1:03 / 9:21",
+        footnote: "LEVEL 01 / GREEN GREENS · DIABETES · SEVEN-DAY TIMER",
+        track: 1, readout: "LEVEL 01 / GREEN GREENS"
+      },
+      {
+        stateLabel: "LEVEL 02 / 'BETES POWER-UP",
+        note: "level 02 · 154 | Abm · weak thing = power",
+        kicker: "MISSION BRIEF 02 / POWER",
+        shout: "CAUSE YOUR ONLY POWER'S DIABETES! (‘BETES!)",
+        reply: "i’ll need less than seven days to, leave this little pest erased",
+        privateQuote: "“mama told me to eat my green greens!”",
+        row: 1, foot: "DOSSIER II / VI · 26:37", led: "02:31", time: "2:31 / 9:21",
+        footnote: "LEVEL 02 / 'BETES · SEVEN-DAY DEADLINE · POWER-UP",
+        track: 1, readout: "LEVEL 02 / 'BETES POWER-UP"
+      },
+      {
+        stateLabel: "LEVEL 03 / PLAY DEAD?",
+        note: "level 03 · 154 | Abm · boot incoming",
+        kicker: "MISSION BRIEF 03 / REFUSAL",
+        shout: "THE BUTT OF MY SHOE AND THIS CATERPILLAR",
+        reply: "won't need to play dead…",
+        privateQuote: "“you're just another level i will leave beat! (leave beat!)”",
+        row: 2, foot: "DOSSIER III / VI · 26:37", led: "04:02", time: "4:02 / 9:21",
+        footnote: "LEVEL 03 / PLAY DEAD? · BOOT · STILL MOVING",
+        track: 1, pulseKey: "hit", readout: "LEVEL 03 / PLAY DEAD?"
+      },
+      {
+        stateLabel: "LEVEL 04 / GLASS BREAK",
+        note: "level 04 · 154 | Abm · exit revealed",
+        kicker: "MISSION BRIEF 04 / EXIT",
+        shout: "*GLASS BREAK* THERES ANOTHER WAY",
+        reply: "baby tryna eat me? need some hollandaise",
+        privateQuote: "“put it to a genie? theres another way”",
+        row: 3, foot: "DOSSIER IV / VI · 26:37", led: "05:18", time: "5:18 / 9:21",
+        footnote: "LEVEL 04 / GLASS BREAK · HOLLANDAISE · ANOTHER WAY",
+        track: 1, pulseKey: "hit", readout: "LEVEL 04 / GLASS BREAK"
+      },
+      {
+        stateLabel: "LEVEL 05 / TEENY GENIE",
+        note: "level 05 · 128? | Abm · shrink attempt failed",
+        kicker: "MISSION BRIEF 05 / SCALE",
+        shout: "TRYNA KEEP ME TEENY? JUST ANOTHER DAY, ANOTHER WAY",
+        reply: "o-o-other way",
+        privateQuote: "“im laughing to the bank, it's just another day, another way”",
+        row: 3, foot: "DOSSIER V / VI · 26:37", led: "06:24", time: "6:24 / 9:21",
+        footnote: "LEVEL 05 / TEENY · GENIE · ANOTHER DAY · 128? BPM",
+        track: 3, readout: "LEVEL 05 / TEENY GENIE"
+      },
+      {
+        stateLabel: "LEVEL 06 / LEAVE BEAT",
+        note: "level 06 · 179 | Eb → E · gate open",
+        kicker: "MISSION BRIEF 06 / CLEARED",
+        shout: "YOU'RE JUST ANOTHER LEVEL I WILL LEAVE BEAT!",
+        reply: "theres another way / o-o-other way",
+        privateQuote: "“just another day, another way”",
+        row: 0, foot: "DOSSIER VI / VI · 26:37", led: "26:37", time: "2:57 / 2:57",
+        footnote: "LEVEL 06 / EXIT FOUND · STILL MOVING · 179 BPM",
+        track: 4, pulseKey: "hit", readout: "LEVEL 06 / LEAVE BEAT"
+      }
+    ],
+    storm: [
+      {
+        stateLabel: "FRAME 01 / OUTSIDE",
+        note: "frame 01 · 118 | Cm · lightning outside",
+        kicker: "INCIDENT 01 / OUTSIDE",
+        line1: "“and theres lightning outside my window”",
+        line2: "“i see the flashes of light in my room / its flashes of you”",
+        privateQuote: "“against everything ive ever known and loved”",
+        frame: 0, foot: "EXPOSURE I / VI · 26:37", led: "03:41", time: "3:41 / 6:19",
+        footnote: "FRAME 01 / FLASHES · FIRE · MILDEW · UNTURNED STONES",
+        track: 2, readout: "FRAME 01 / OUTSIDE"
+      },
+      {
+        stateLabel: "FRAME 02 / FLASHES OF YOU",
+        note: "frame 02 · 118 | Cm · every flash has a face",
+        kicker: "INCIDENT 02 / PROJECTION",
+        line1: "“its flashes of you”",
+        line2: "“against everything ive ever known and loved”",
+        privateQuote: "“and when we go to sleep tonight, ill think about the words you say”",
+        frame: 0, foot: "EXPOSURE II / VI · 26:37", led: "04:08", time: "4:08 / 6:19",
+        footnote: "FRAME 02 / THE WINDOW KEEPS SHOWING YOU",
+        track: 2, pulseKey: "flashhit", readout: "FRAME 02 / FLASHES OF YOU"
+      },
+      {
+        stateLabel: "FRAME 03 / NEVER FOR ME",
+        note: "frame 03 · 118 | Cm · eyes do not flash back",
+        kicker: "INCIDENT 03 / MISDIRECTED LIGHT",
+        line1: "“i see the lightning inside of your eyes”",
+        line2: "“they never flash for me / it makes me sad”",
+        privateQuote: "“and i hate everything ill never rise above”",
+        frame: 1, foot: "EXPOSURE III / VI · 26:37", led: "04:36", time: "4:36 / 6:19",
+        footnote: "FRAME 03 / LIGHTNING INSIDE YOUR EYES · NOT MINE",
+        track: 2, pulseKey: "flashhit", readout: "FRAME 03 / NEVER FOR ME"
+      },
+      {
+        stateLabel: "FRAME 04 / SET FIRE",
+        note: "frame 04 · 118 | Cm · wrong target burned",
+        kicker: "INCIDENT 04 / BACKFIRE",
+        line1: "“i wanted to set your world on fire”",
+        line2: "“it ended up torching you instead”",
+        privateQuote: "“i wanted to be the apple of your naked eye”",
+        frame: 2, foot: "EXPOSURE IV / VI · 26:37", led: "05:02", time: "5:02 / 6:19",
+        footnote: "FRAME 04 / WANTED FIRE · TORCHED YOU INSTEAD",
+        track: 2, pulseKey: "flashhit", readout: "FRAME 04 / SET FIRE"
+      },
+      {
+        stateLabel: "FRAME 05 / APPLE & MILDEW",
+        note: "frame 05 · 118 | Cm · wanted image decays",
+        kicker: "INCIDENT 05 / DECAY",
+        line1: "“i wanted to be the apple of your naked eye”",
+        line2: "“and mildew’s everywhere on your face”",
+        privateQuote: "“and it's your memory i still hold so dear”",
+        frame: 2, foot: "EXPOSURE V / VI · 26:37", led: "05:29", time: "5:29 / 6:19",
+        footnote: "FRAME 05 / APPLE · MILDEW · MEMORY STILL DEAR",
+        track: 2, readout: "FRAME 05 / APPLE & MILDEW"
+      },
+      {
+        stateLabel: "FRAME 06 / UNSAY",
+        note: "frame 06 · 179 | Eb → E · no deletion",
+        kicker: "INCIDENT 06 / IRREVERSIBLE",
+        line1: "“and there's some stones you can't unturn”",
+        line2: "“there are some words i can't unsay”",
+        privateQuote: "“and all i wanted was for you to be the all of mine”",
+        frame: 3, foot: "EXPOSURE VI / VI · 26:37", led: "26:37", time: "2:57 / 2:57",
+        footnote: "FRAME 06 / STONES UNTURNED · WORDS UNsaid · I LOVED AGAIN",
+        track: 4, pulseKey: "flashhit", readout: "FRAME 06 / UNSAY"
+      }
+    ],
+    emul: [
+      {
+        stateLabel: "BUILD 01 / REAL?",
+        note: "build 01 · wonder if this is real",
+        kicker: "ERROR LOG 01 / REALITY CHECK",
+        line1: "“wonder if this is real / if it is, why can't i feel?”",
+        line2: "“is it just another cog in the machine i was born in?”",
+        privateQuote: "“pcs cannot have emotions / thus my heart is exploding”",
+        status: "EMOTION: NOT DETECTED",
+        plan: 0, foot: "PLAN I / VI · 26:37", led: "02:48", time: "2:48 / 3:10",
+        footnote: "BUILD 01 / REALITY CHECK · COG · NO EMOTION · HEART EXPLODING",
+        track: 3, readout: "BUILD 01 / REAL?"
+      },
+      {
+        stateLabel: "BUILD 02 / COG",
+        note: "build 02 · inside the machine",
+        kicker: "ERROR LOG 02 / ORIGIN",
+        line1: "“is it just another cog in the machine i was born in?”",
+        line2: "“you know of the cogs in the machine that i was born in”",
+        privateQuote: "“is there a second saviour / or a favoritism curse”",
+        status: "EMOTION: QUEUED",
+        plan: 1, foot: "PLAN II / VI · 26:37", led: "02:51", time: "2:51 / 3:10",
+        footnote: "BUILD 02 / COG · BORN INSIDE · SECOND SAVIOUR?",
+        track: 3, pulseKey: "glitchhit", readout: "BUILD 02 / COG"
+      },
+      {
+        stateLabel: "BUILD 03 / NO EMOTION",
+        note: "build 03 · heart overload",
+        kicker: "ERROR LOG 03 / HARDWARE",
+        line1: "“pcs cannot have emotions”",
+        line2: "“thus my heart is exploding”",
+        privateQuote: "“how would i plan to know?”",
+        status: "EMOTION: OVERLOAD",
+        plan: 2, foot: "PLAN III / VI · 26:37", led: "02:55", time: "2:55 / 3:10",
+        footnote: "BUILD 03 / NO EMOTION · HEART OVERLOAD · FAUX WORLD",
+        track: 3, pulseKey: "glitchhit", readout: "BUILD 03 / NO EMOTION"
+      },
+      {
+        stateLabel: "BUILD 04 / SAVIOUR?",
+        note: "build 04 · favoritism curse",
+        kicker: "ERROR LOG 04 / AUTHORITY",
+        line1: "“is there a second saviour / or a favoritism curse”",
+        line2: "“how would i plan to know?”",
+        privateQuote: "“isnt this whole world a faux?”",
+        status: "EMOTION: UNVERIFIED",
+        plan: 2, foot: "PLAN IV / VI · 26:37", led: "02:59", time: "2:59 / 3:10",
+        footnote: "BUILD 04 / SAVIOUR · FAVORITISM · FAUX",
+        track: 3, pulseKey: "glitchhit", readout: "BUILD 04 / SAVIOUR?"
+      },
+      {
+        stateLabel: "BUILD 05 / PROFIT",
+        note: "build 05 · friendship tier active",
+        kicker: "ERROR LOG 05 / MONETISE",
+        line1: "“i think looking like friends could be profitable”",
+        line2: "“don’t you think being a product is quite honourable?”",
+        privateQuote: "“you look so sad, you look so cool!”",
+        status: "EMOTION: MONETISED",
+        plan: 3, foot: "PLAN V / VI · 26:37", led: "03:04", time: "3:04 / 3:10",
+        footnote: "BUILD 05 / PROFITABLE · HONOURABLE PRODUCT · SAD/COOL",
+        track: 3, pulseKey: "glitchhit", readout: "BUILD 05 / PROFIT"
+      },
+      {
+        stateLabel: "BUILD 06 / CLOSER",
+        note: "build 06 · 179 | Eb → E · tape stop",
+        kicker: "ERROR LOG 06 / CLOSENESS",
+        line1: "“do you feel closer to god when i am closer to you?”",
+        line2: "“i swear it’s not that bad, this is just what we do”",
+        privateQuote: "“Intertwined carrots.jpg”",
+        status: "EMOTION: STILL QUEUED",
+        plan: 3, foot: "PLAN VI / VI · 26:37", led: "26:37", time: "2:57 / 2:57",
+        footnote: "BUILD 06 / CLOSER TO GOD · LONG TAPE STOP · 179 BPM",
+        track: 4, pulseKey: "glitchhit", readout: "BUILD 06 / CLOSER"
+      }
+    ],
+    monster: [
+      {
+        stateLabel: "SYLLABUS 01 / INVERT",
+        note: "syllabus 01 · turned inside out · year 2",
+        kicker: "PROPHECY 01 / INVERSION",
+        line1: "“im gonna turn the essence of this beat inside out”",
+        line2: "“this is monsters university and i prophesize”",
+        privateQuote: "“im gonna make you people scream in just a couple years”",
+        meter: "28% / PROPHECY",
+        course: 0, foot: "CATALOGUE I / VI · 26:37", led: "26:37", time: "2:57 / 2:57",
+        footnote: "SYLLABUS 01 / INVERT · PROPHESIZE · SCREAM · LOVE AGAIN",
+        track: 4, readout: "SYLLABUS 01 / INVERT"
+      },
+      {
+        stateLabel: "SYLLABUS 02 / ORIENTATION",
+        note: "syllabus 02 · monsters university · orientation fair",
+        kicker: "PROPHECY 02 / ENROLMENT",
+        line1: "“this is monsters university and i prophesize”",
+        line2: "“im gonna make you people scream in just a couple years”",
+        privateQuote: "“and a couple tears might be present when i .wav this heat”",
+        meter: "36% / ENROLLED",
+        course: 1, foot: "CATALOGUE II / VI · 26:37", led: "03:12", time: "3:12 / 6:19",
+        footnote: "SYLLABUS 02 / ORIENTATION · PROPHECY 101 · 2 CR",
+        track: 2, pulseKey: "screamhit", readout: "SYLLABUS 02 / ORIENTATION"
+      },
+      {
+        stateLabel: "SYLLABUS 03 / SCREAM LAB",
+        note: "syllabus 03 · scream output rising",
+        kicker: "PROPHECY 03 / LOUD",
+        line1: "“im gonna make you people scream in just a couple years”",
+        line2: "“and a couple tears might be present when i .wav this heat”",
+        privateQuote: "“wonder if this is real / if it is, why can't i feel?”",
+        meter: "62% / SCREAM",
+        course: 2, foot: "CATALOGUE III / VI · 26:37", led: "04:20", time: "4:20 / 6:19",
+        footnote: "SYLLABUS 03 / SCREAM LAB · TEARS · 4 CR",
+        track: 2, pulseKey: "screamhit", readout: "SYLLABUS 03 / SCREAM LAB"
+      },
+      {
+        stateLabel: "SYLLABUS 04 / TEARS",
+        note: "syllabus 04 · .wav this heat",
+        kicker: "PROPHECY 04 / WAVEFORM",
+        line1: "“and a couple tears might be present when i .wav this heat”",
+        line2: "“is it just another cog in the machine i was born in?”",
+        privateQuote: "“pcs cannot have emotions / thus my heart is exploding”",
+        meter: "74% / TEARS",
+        course: 2, foot: "CATALOGUE IV / VI · 26:37", led: "05:06", time: "5:06 / 6:19",
+        footnote: "SYLLABUS 04 / TEARS · COGS · HEART OVERLOAD",
+        track: 2, pulseKey: "screamhit", readout: "SYLLABUS 04 / TEARS"
+      },
+      {
+        stateLabel: "SYLLABUS 05 / REAL?",
+        note: "syllabus 05 · is any of this real",
+        kicker: "PROPHECY 05 / DOUBT",
+        line1: "“wonder if this is real / if it is, why can't i feel?”",
+        line2: "“isnt this whole world a faux?”",
+        privateQuote: "“how would i plan to know?”",
+        meter: "48% / FAUX",
+        course: 3, foot: "CATALOGUE V / VI · 26:37", led: "05:48", time: "5:48 / 6:19",
+        footnote: "SYLLABUS 05 / REAL? · FAUX · SECOND SAVIOUR?",
+        track: 2, pulseKey: "screamhit", readout: "SYLLABUS 05 / REAL?"
+      },
+      {
+        stateLabel: "SYLLABUS 06 / LOVED AGAIN",
+        note: "syllabus 06 · pass/fail · loved again",
+        kicker: "PROPHECY 06 / PASS/FALL",
+        line1: "“i loved again, i loved again”",
+        line2: "“when we wake tomorrow morning, ill be glad to see your face”",
+        privateQuote: "“i cant wait to be with my home”",
+        meter: "12% / AFTERGLOW",
+        course: 3, foot: "CATALOGUE VI / VI · 26:37", led: "26:37", time: "2:57 / 2:57",
+        footnote: "SYLLABUS 06 / LOVED AGAIN · PASS/FAIL · 179 BPM",
+        track: 4, pulseKey: "screamhit", readout: "SYLLABUS 06 / LOVED AGAIN"
+      }
+    ]
+  };
+
+  function stageFor(id) {
+    return document.querySelector('.stage[data-concept="' + id + '"]');
+  }
+
+  function setText(stage, selector, value) {
+    if (value === undefined) return;
+    const node = stage.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+
+  function pulse(stage, key, ms) {
+    if (!stage || !key) return;
+    const previous = stage.dataset[key] || "0";
+    stage.dataset[key] = "1";
+    window.setTimeout(() => { stage.dataset[key] = previous; }, ms);
+  }
+
+  function lightRows(stage, selector, attr, index) {
+    stage.querySelectorAll(selector).forEach((node) => {
+      node.classList.toggle("is-lit", Number(node.dataset[attr]) === index);
+    });
+  }
+
+  function applyState(id, index, animate) {
+    const list = states[id];
+    if (!list || !list.length) return;
+    indices[id] = ((index % list.length) + list.length) % list.length;
+    const state = list[indices[id]];
+    const stage = stageFor(id);
+    if (!stage) return;
+
+    stage.dataset.state = String(indices[id] + 1);
+    if (animate && state.pulseKey) pulse(stage, state.pulseKey, 900);
+
+    if (id === "exit") {
+      setText(stage, "[data-x-state]", state.stateLabel);
+      setText(stage, "[data-x-note]", state.note);
+      setText(stage, "[data-x-kicker]", state.kicker);
+      setText(stage, "[data-x-shout]", state.shout);
+      setText(stage, "[data-x-reply]", state.reply);
+      setText(stage, "[data-x-private]", state.privateQuote);
+      setText(stage, "[data-x-embed]", "NO EMBED URL / DOSSIER " + (indices[id] + 1));
+      setText(stage, "[data-x-foot]", state.foot);
+      setText(stage, "[data-x-led]", state.led);
+      setText(stage, "[data-x-time]", state.time);
+      setText(stage, "[data-x-footnote]", state.footnote);
+      lightRows(stage, "[data-x-row]", "xRow", state.row);
+    } else if (id === "storm") {
+      setText(stage, "[data-s-state]", state.stateLabel);
+      setText(stage, "[data-s-note]", state.note);
+      setText(stage, "[data-s-kicker]", state.kicker);
+      setText(stage, "[data-s-line1]", state.line1);
+      setText(stage, "[data-s-line2]", state.line2);
+      setText(stage, "[data-s-private]", state.privateQuote);
+      setText(stage, "[data-s-embed]", "NO EMBED URL / SHEET " + (indices[id] + 1));
+      setText(stage, "[data-s-foot]", state.foot);
+      setText(stage, "[data-s-led]", state.led);
+      setText(stage, "[data-s-time]", state.time);
+      setText(stage, "[data-s-footnote]", state.footnote);
+      lightRows(stage, "[data-s-frame]", "sFrame", state.frame);
+    } else if (id === "emul") {
+      setText(stage, "[data-e-state]", state.stateLabel);
+      setText(stage, "[data-e-note]", state.note);
+      setText(stage, "[data-e-kicker]", state.kicker);
+      setText(stage, "[data-e-line1]", state.line1);
+      setText(stage, "[data-e-line2]", state.line2);
+      setText(stage, "[data-e-private]", state.privateQuote);
+      setText(stage, "[data-e-status]", state.status);
+      setText(stage, "[data-e-embed]", "NO EMBED URL / PLAN " + (indices[id] + 1));
+      setText(stage, "[data-e-foot]", state.foot);
+      setText(stage, "[data-e-led]", state.led);
+      setText(stage, "[data-e-time]", state.time);
+      setText(stage, "[data-e-footnote]", state.footnote);
+      lightRows(stage, "[data-e-plan]", "ePlan", state.plan);
+    } else {
+      setText(stage, "[data-m-state]", state.stateLabel);
+      setText(stage, "[data-m-note]", state.note);
+      setText(stage, "[data-m-kicker]", state.kicker);
+      setText(stage, "[data-m-line1]", state.line1);
+      setText(stage, "[data-m-line2]", state.line2);
+      setText(stage, "[data-m-private]", state.privateQuote);
+      setText(stage, "[data-m-meter]", state.meter);
+      setText(stage, "[data-m-embed]", "NO EMBED URL / CATALOGUE " + (indices[id] + 1));
+      setText(stage, "[data-m-foot]", state.foot);
+      setText(stage, "[data-m-led]", state.led);
+      setText(stage, "[data-m-time]", state.time);
+      setText(stage, "[data-m-footnote]", state.footnote);
+      lightRows(stage, "[data-m-course]", "mCourse", state.course);
+    }
+
+    stage.querySelectorAll(".track-row").forEach((row) => {
+      row.classList.toggle("is-active", Number(row.dataset.track) === state.track);
+    });
+
+    const readout = document.querySelector('.concept[data-concept="' + id + '"] [data-readout]');
+    if (readout) readout.textContent = state.readout;
+  }
+
+  function syncWallpaperButton() {
+    const button = document.querySelector("[data-wallpaper]");
+    const stage = stageFor(active);
+    const on = Boolean(stage && stage.dataset.view === "wallpaper");
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Show full mock" : "Wallpaper only";
+  }
+
+  function setConcept(id) {
+    if (!states[id]) return;
+    active = id;
+    document.querySelectorAll(".concept").forEach((node) => {
+      node.classList.toggle("is-active", node.dataset.concept === id);
+    });
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === id));
+    });
+    syncWallpaperButton();
+  }
+
+  function advance(id) {
+    const target = id || active;
+    applyState(target, indices[target] + 1, true);
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.tab));
+  });
+  document.querySelectorAll("[data-jump]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.jump));
+  });
+  document.querySelectorAll("[data-deals-exit]").forEach((button) => button.addEventListener("click", () => advance("exit")));
+  document.querySelectorAll("[data-deals-storm]").forEach((button) => button.addEventListener("click", () => advance("storm")));
+  document.querySelectorAll("[data-deals-emul]").forEach((button) => button.addEventListener("click", () => advance("emul")));
+  document.querySelectorAll("[data-deals-monster]").forEach((button) => button.addEventListener("click", () => advance("monster")));
+  document.querySelectorAll("[data-advance]").forEach((button) => {
+    button.addEventListener("click", () => applyState(button.dataset.advance, Number(button.dataset.index), true));
+  });
+
+  function wireToggle(selector, concept, key, label) {
+    document.querySelectorAll(selector).forEach((button) => {
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => {
+        const stage = stageFor(concept);
+        if (!stage) return;
+        stage.dataset[key] = stage.dataset[key] === "1" ? "0" : "1";
+        button.setAttribute("aria-pressed", String(stage.dataset[key] === "1"));
+        if (label && button.dataset.idleLabel) {
+          button.textContent = stage.dataset[key] === "1" ? button.dataset.activeLabel : button.dataset.idleLabel;
+        }
+      });
+    });
+  }
+  wireToggle("[data-route-toggle]", "exit", "route", false);
+  wireToggle("[data-mist-toggle]", "exit", "mist", false);
+  wireToggle("[data-exit-toggle]", "exit", "exit", false);
+  wireToggle("[data-flash-toggle]", "storm", "flash", false);
+  wireToggle("[data-unsay-toggle]", "storm", "unsay", false);
+  wireToggle("[data-empathy-toggle]", "emul", "empathy", false);
+  wireToggle("[data-faux-toggle]", "emul", "faux", false);
+  wireToggle("[data-invert-toggle]", "monster", "invert", false);
+  wireToggle("[data-scream-toggle]", "monster", "scream", false);
+
+  document.querySelector("[data-wallpaper]").addEventListener("click", () => {
+    const stage = stageFor(active);
+    stage.dataset.view = stage.dataset.view === "wallpaper" ? "page" : "wallpaper";
+    syncWallpaperButton();
+  });
+  document.querySelector("[data-auto]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "Auto demo";
+    } else {
+      timer = window.setInterval(() => advance(active), 3000);
+      button.setAttribute("aria-pressed", "true");
+      button.textContent = "Auto on";
+    }
+  });
+
+  document.querySelectorAll(".track-row").forEach((row) => {
+    const select = () => {
+      const id = row.closest(".stage").dataset.concept;
+      const track = Number(row.dataset.track);
+      let found = states[id].findIndex((state) => state.track === track);
+      if (found < 0) found = 0;
+      applyState(id, found, true);
+      if (id !== active) setConcept(id);
+    };
+    row.addEventListener("click", select);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("button, summary, a, input, textarea")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    setConcept(order[(order.indexOf(active) + step + order.length) % order.length]);
+  });
+
+  Object.keys(states).forEach((id) => applyState(id, 0, false));
+  setConcept("exit");
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+

@@ -52,7 +52,7 @@ class FakeElement {
   play() { this.paused = false; this.dispatch('play'); return Promise.resolve(); }
 }
 
-function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE', pageSlug = 'dotful' }) {
+function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE', pageSlug = 'tuhu' }) {
   const root = new FakeElement('root');
   const ids = ['albumAudio','trackList','playPause','seekBar','currentTrackTitle','playerTrackCount','currentTime','trackDuration','playerStatus','lyricPrevious','lyricCurrent','lyricNext','lyricStatus','previousTrack','nextTrack','albumPlayerData'];
   const elements = Object.fromEntries(ids.map((id) => [id, new FakeElement(id)]));
@@ -113,7 +113,7 @@ test('receipt rows carry authored durations and refresh from real metadata', asy
   assert.equal(firstRow.querySelector('.track-duration').textContent, '1:35');
 });
 
-test('non-Dotful players keep plain number and title rows with no duration marker', async () => {
+test('non-Tuhu players keep plain number and title rows with no duration marker', async () => {
   const withDurations = tracks.map((track) => ({ ...track, duration: '4:40' }));
   const { elements } = makePlayer({ tracks: withDurations, pageSlug: 'the-early-bird' });
   await tick();
@@ -135,29 +135,29 @@ test('seeking time updates the active synchronised lyric line', async () => {
   assert.equal(elements.lyricPrevious.textContent, 'FIRST LINE');
 });
 
-test('the Dotful duration strip fills with elapsed time and resets per track', async () => {
+test('the Tuhu duration strip fills with elapsed time and resets per track', async () => {
   const { root, elements } = makePlayer({ tracks });
   await tick();
-  assert.equal(root.style.values['--dotful-duration-progress'], '0.000%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '0.000%');
 
   elements.albumAudio.duration = 60;
   elements.albumAudio.currentTime = 15;
   elements.albumAudio.dispatch('timeupdate');
-  assert.equal(root.style.values['--dotful-duration-progress'], '25.000%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '25.000%');
 
   elements.seekBar.value = '500';
   elements.seekBar.dispatch('input');
-  assert.equal(root.style.values['--dotful-duration-progress'], '50.000%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '50.000%');
   elements.seekBar.dispatch('change');
-  assert.equal(root.style.values['--dotful-duration-progress'], '50.000%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '50.000%');
 
   elements.trackList.children[1].dispatch('click');
   await tick();
-  assert.equal(root.style.values['--dotful-duration-progress'], '0.000%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '0.000%');
 
   const earlyBird = makePlayer({ tracks, pageSlug: 'the-early-bird' });
   await tick();
-  assert.equal(earlyBird.root.style.values['--dotful-duration-progress'], undefined);
+  assert.equal(earlyBird.root.style.values['--tuhu-duration-progress'], undefined);
 });
 
 test('the duration fill advances frame-by-frame and only completes on ended', async () => {
@@ -177,20 +177,20 @@ test('the duration fill advances frame-by-frame and only completes on ended', as
     callback();
   };
   runFrame();
-  assert.equal(root.style.values['--dotful-duration-progress'], '25.000%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '25.000%');
   assert.equal(frames.size, 1);
 
   elements.albumAudio.currentTime = 45;
   runFrame();
-  assert.equal(root.style.values['--dotful-duration-progress'], '75.000%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '75.000%');
 
   elements.albumAudio.currentTime = 60;
   runFrame();
-  assert.equal(root.style.values['--dotful-duration-progress'], '99.900%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '99.900%');
 
   elements.albumAudio.dispatch('ended');
   await tick();
-  assert.equal(root.style.values['--dotful-duration-progress'], '100.000%');
+  assert.equal(root.style.values['--tuhu-duration-progress'], '100.000%');
   assert.equal(frames.size, 0);
   assert.ok(cancelled.size >= 1);
 });

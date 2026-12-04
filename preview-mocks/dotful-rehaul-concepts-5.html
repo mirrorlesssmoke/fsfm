@@ -1,0 +1,1329 @@
+<!doctype html>
+<!--
+  CONCEPT DECK 5 — NOT SITE CODE. Safe to delete this whole file.
+  Three theme-built full rehauls derived entirely from DOTFL.html.
+  01 KEBAB TAPE — noisy / jagged / huge contrast.
+  02 SOFT KNOT — composed / saturated but not bright.
+  03 ALTAR OF THE SUPER BOWL — ceremonial / monumental.
+  Same basic components only: hero, quote, Spotify embed, deals button, music player.
+  Site source, audio, embed and debug fixtures are untouched.
+  [Jesse + OpenCode, 2026-11-29]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotful — three contrasting rehauls</title>
+<style>
+  :root {
+    --deck-bg: #090b0a;
+    --deck-panel: #12150f;
+    --deck-ink: #f2eddc;
+    --deck-muted: rgba(242,237,220,.62);
+    --deck-line: rgba(242,237,220,.18);
+    --deck-acid: #d8ff3e;
+    --deck-ember: #ff6a3d;
+    --font-deck: "Courier New", Courier, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--deck-bg); }
+  body { margin: 0; min-width: 1180px; background: var(--deck-bg); color: var(--deck-ink); font-family: var(--font-deck); }
+  button { font: inherit; }
+  a { color: inherit; }
+
+  /* ---------- DECK CHROME ---------- */
+  .deck-top {
+    position: sticky; top: 0; z-index: 9000;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    min-height: 60px; padding: 9px 24px;
+    background: rgba(9,11,10,.97); border-bottom: 1px solid var(--deck-line);
+    backdrop-filter: blur(10px);
+  }
+  .deck-brand { display: flex; align-items: center; gap: 11px; font: 900 14px/1 var(--font-deck); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .deck-brand b { display: inline-grid; place-items: center; width: 28px; height: 24px; background: var(--deck-acid); color: #090b0a; font-size: 10px; letter-spacing: .06em; }
+  .deck-tabs, .deck-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  .deck-tabs button, .deck-action {
+    border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-muted);
+    padding: 8px 11px; font: 800 10px/1 var(--font-deck); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  }
+  .deck-tabs button[aria-pressed="true"], .deck-action[aria-pressed="true"] { border-color: var(--deck-acid); background: var(--deck-acid); color: #090b0a; }
+  .deck-tabs button:hover, .deck-action:hover { border-color: var(--deck-ink); color: var(--deck-ink); }
+  .deck-tabs button[aria-pressed="true"]:hover, .deck-action[aria-pressed="true"]:hover { color: #090b0a; }
+
+  .intro { max-width: 1560px; margin: 0 auto; padding: 42px 30px 12px; }
+  .intro .overline { color: var(--deck-acid); font: 800 10px/1 var(--font-deck); letter-spacing: .23em; text-transform: uppercase; }
+  .intro h1 { margin: 12px 0 14px; max-width: 1180px; font: 900 clamp(34px,4.4vw,60px)/.96 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.045em; }
+  .intro h1 em { font-style: italic; color: var(--deck-ember); }
+  .intro p { margin: 0; max-width: 1180px; color: var(--deck-muted); font-size: 12px; line-height: 1.7; }
+  .intro strong { color: var(--deck-ink); }
+
+  .index-grid { max-width: 1560px; margin: 22px auto 34px; padding: 0 30px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .index-card { border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-ink); padding: 14px; text-align: left; cursor: pointer; display: grid; grid-template-columns: 118px minmax(0,1fr); gap: 14px; align-items: center; }
+  .index-card:hover, .index-card:focus-visible { border-color: var(--deck-acid); outline: none; }
+  .index-art { height: 78px; position: relative; overflow: hidden; }
+  .index-card strong { display: block; font: 900 15px/1.05 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.02em; }
+  .index-card span { display: block; margin-top: 7px; color: var(--deck-muted); font: 700 10px/1.45 var(--font-deck); }
+
+  /* ---------- CONCEPT LAYOUT ---------- */
+  .concept { display: none; }
+  .concept.is-active { display: block; }
+  .concept-head { max-width: 1560px; margin: 0 auto 18px; padding: 0 30px; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }
+  .concept-head h2 { margin: 0; font: 900 clamp(26px,3.1vw,40px)/.96 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.04em; }
+  .concept-head p { margin: 0; max-width: 700px; color: var(--deck-muted); font: 700 11px/1.55 var(--font-deck); text-align: right; }
+  .concept-body { max-width: 1560px; margin: 0 auto; padding: 0 30px 80px; display: grid; grid-template-columns: minmax(0,1fr) 330px; gap: 26px; align-items: start; }
+  .stage-wrap { overflow-x: auto; padding-bottom: 8px; }
+  .stage { position: relative; width: 1440px; height: 1120px; overflow: hidden; isolation: isolate; }
+  .wall-layer { position: absolute; inset: 0; pointer-events: none; }
+  .fake-scroll { position: absolute; z-index: 60; top: 0; right: 0; bottom: 0; width: 9px; background: var(--scroll-rail, #090b0a); }
+  .fake-scroll::before { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 34%; background: var(--scroll-thumb, var(--deck-acid)); }
+  .fake-scroll::after { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 9%; background: var(--scroll-tip, var(--deck-ember)); }
+  .stage[data-view="wallpaper"] .noise-ui,
+  .stage[data-view="wallpaper"] .knot-ui,
+  .stage[data-view="wallpaper"] .altar-ui { opacity: 0 !important; pointer-events: none !important; }
+
+  /* ---------- LOOKBOOK NOTES ---------- */
+  .notes { position: sticky; top: 76px; padding: 18px; background: var(--deck-panel); border: 1px solid var(--deck-line); }
+  .notes .kicker { color: var(--deck-acid); font: 800 9px/1 var(--font-deck); letter-spacing: .2em; text-transform: uppercase; }
+  .notes h3 { margin: 10px 0 14px; font: 900 23px/1 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.03em; }
+  .theme-map { display: grid; gap: 10px; }
+  .theme-item { padding-top: 10px; border-top: 1px solid var(--deck-line); }
+  .theme-item b { display: block; color: var(--deck-acid); font: 800 9px/1 var(--font-deck); letter-spacing: .13em; text-transform: uppercase; }
+  .theme-item p { margin: 6px 0 0; color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .theme-item q { color: var(--deck-ink); font-family: Georgia, serif; font-style: italic; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .swatch { width: 38px; height: 25px; display: grid; place-items: center; border: 1px solid rgba(242,237,220,.22); color: rgba(9,11,10,.8); font: 900 7px/1 var(--font-deck); }
+  .motifs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .motif { padding: 5px 7px; border: 1px solid var(--deck-line); color: var(--deck-ink); font: 800 8px/1 var(--font-deck); letter-spacing: .08em; text-transform: uppercase; }
+  .demo-card { margin-top: 16px; padding: 12px; background: #080908; border: 1px solid var(--deck-line); }
+  .demo-card p { margin: 0 0 10px; color: var(--deck-muted); font: 700 9px/1.5 var(--font-deck); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .demo-card button { padding: 8px 9px; border: 1px solid var(--deck-line); background: var(--deck-ink); color: #090b0a; font: 900 9px/1 var(--font-deck); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .demo-card button:hover { background: var(--deck-acid); }
+  .state-line { margin-top: 10px; color: var(--deck-acid); font: 900 10px/1.4 var(--font-deck); }
+  .type-line { margin-top: 12px; padding: 9px; border-left: 2px solid var(--deck-ember); color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .type-line strong { color: var(--deck-ink); }
+
+  @media (max-width: 1320px) { .index-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 1180px) { .concept-body { grid-template-columns: minmax(0,1fr); } .notes { position: static; max-width: 1440px; } }
+  @media (prefers-reduced-motion: reduce) { .wall-layer, .noise-ui, .knot-ui, .altar-ui, .reel, .stutter-line, .tear-strip, .braid-thread, .light-beam, .halo, .scanline { animation: none !important; transition-duration: .01ms !important; } }
+
+  /* ---------- 01 / KEBAB TAPE ---------- */
+  .stage[data-concept="noise"] {
+    --n-black: #050505; --n-paper: #f2f0e6; --n-red: #ff1f1f; --n-acid: #f6ff00; --n-grey: #8a8a82;
+    --n-accent: #ff1f1f; --n-cut: 0px; --n-reel-speed: 7s; --n-tilt: -1deg;
+    --font-n-impact: "Impact", "Haettenschweiler", sans-serif;
+    --font-n-machine: "Courier New", Courier, monospace;
+    --font-n-confess: "Times New Roman", Times, serif;
+    --scroll-rail: #050505; --scroll-thumb: #f2f0e6; --scroll-tip: #ff1f1f;
+  }
+  .stage[data-concept="noise"][data-state="2"] { --n-accent: #f6ff00; --n-cut: 26px; --n-reel-speed: 2.4s; --n-tilt: 2deg; --scroll-thumb: #f6ff00; }
+  .stage[data-concept="noise"][data-state="3"] { --n-accent: #ff1f1f; --n-cut: -18px; --n-reel-speed: 1.4s; --n-tilt: -3deg; }
+  .stage[data-concept="noise"][data-state="4"] { --n-accent: #f2f0e6; --n-cut: 44px; --n-reel-speed: 12s; --n-tilt: 1.6deg; --scroll-thumb: #f2f0e6; }
+  .stage[data-concept="noise"][data-state="5"] { --n-accent: #ff1f1f; --n-cut: -34px; --n-reel-speed: 3.6s; --n-tilt: -2.2deg; }
+  .stage[data-concept="noise"][data-state="6"] { --n-accent: #f6ff00; --n-cut: 0px; --n-reel-speed: 9s; --n-tilt: .7deg; --scroll-thumb: #f6ff00; }
+
+  .noise-bg { background: var(--n-black); transition: filter .45s ease; }
+  .noise-bg::before {
+    content: ""; position: absolute; inset: -10%;
+    background: repeating-linear-gradient(-45deg, transparent 0 28px, rgba(242,240,230,.09) 28px 31px, transparent 31px 58px);
+    transform: translateX(var(--n-cut)); transition: transform .6s steps(4,end);
+  }
+  .noise-bg::after {
+    content: "SIDE A / SIDE A / SIDE A"; position: absolute; left: -70px; top: 320px;
+    color: rgba(242,240,230,.055); font: 900 112px/1 var(--font-n-impact); letter-spacing: -.04em;
+    white-space: nowrap; transform: rotate(-13deg);
+  }
+  .noise-halftone {
+    background-image: radial-gradient(rgba(242,240,230,.7) 1px, transparent 1.4px);
+    background-size: 9px 9px; opacity: .13; mix-blend-mode: screen;
+  }
+  .noise-scan {
+    background: repeating-linear-gradient(0deg, rgba(242,240,230,.06) 0 1px, transparent 1px 5px);
+    animation: noise-scan 4.5s linear infinite;
+  }
+  @keyframes noise-scan { to { transform: translateY(38px); } }
+  .tear-strip {
+    position: absolute; height: 26px; background: var(--n-paper); color: var(--n-black);
+    font: 900 10px/1 var(--font-n-machine); letter-spacing: .16em; padding: 7px 12px 0;
+    clip-path: polygon(0 18%, 4% 0, 10% 22%, 17% 2%, 25% 20%, 33% 0, 42% 24%, 51% 3%, 60% 21%, 69% 0, 78% 23%, 87% 2%, 95% 20%, 100% 4%, 100% 82%, 94% 100%, 86% 78%, 77% 100%, 68% 79%, 59% 100%, 50% 76%, 41% 99%, 32% 78%, 23% 100%, 15% 77%, 7% 100%, 0 80%);
+    animation: tear-drift var(--d, 8s) steps(6,end) infinite alternate;
+  }
+  .tear-strip.red { background: var(--n-red); color: var(--n-paper); }
+  .tear-strip.dark { background: var(--n-black); color: var(--n-acid); border: 1px solid var(--n-paper); }
+  @keyframes tear-drift { from { translate: -12px 0; } to { translate: 16px 9px; } }
+  .stutter-line {
+    position: absolute; white-space: nowrap; font: 900 13px/1 var(--font-n-machine);
+    color: var(--n-red); letter-spacing: .08em; animation: stutter 1.7s steps(2,end) infinite;
+  }
+  @keyframes stutter { 0%,74% { opacity: .55; transform: translateX(0); } 75% { opacity: 0; transform: translateX(9px); } 76% { opacity: 1; transform: translateX(-4px); } 100% { opacity: .55; transform: translateX(0); } }
+  .stage[data-negative="1"] .noise-bg { filter: invert(1) hue-rotate(180deg) contrast(1.15); }
+  .stage[data-negative="1"] .noise-halftone { opacity: .08; }
+
+  .noise-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.2s ease; }
+  .noise-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 58px; padding: 0 30px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: var(--n-paper); color: var(--n-black); border-bottom: 6px solid var(--n-red);
+  }
+  .noise-brand { display: flex; align-items: center; gap: 12px; font: 900 22px/1 var(--font-n-impact); letter-spacing: .08em; text-transform: uppercase; }
+  .noise-apple { width: 28px; height: 28px; display: grid; place-items: center; background: var(--n-red); color: var(--n-paper); border-radius: 50%; font-size: 13px; }
+  .noise-pages { padding: 7px 11px; border: 2px solid var(--n-black); font: 900 10px/1 var(--font-n-machine); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .noise-pages::-webkit-details-marker { display: none; }
+  .noise-menu { position: absolute; right: 30px; top: 62px; width: 270px; padding: 8px; background: var(--n-black); color: var(--n-paper); z-index: 12; border: 2px solid var(--n-red); }
+  .noise-menu a { display: block; padding: 6px; font: 800 10px/1 var(--font-n-machine); text-decoration: none; text-transform: uppercase; }
+  .noise-menu a[aria-current="page"] { background: var(--n-red); color: var(--n-paper); }
+  .noise-rec { display: flex; align-items: center; gap: 8px; font: 900 11px/1 var(--font-n-machine); letter-spacing: .14em; }
+  .noise-rec i { width: 11px; height: 11px; border-radius: 50%; background: var(--n-red); animation: rec-blink 1s steps(2,end) infinite; }
+  @keyframes rec-blink { 50% { opacity: .15; } }
+
+  .noise-hero { position: absolute; left: 36px; top: 88px; width: 720px; height: 432px; }
+  .hero-strip {
+    position: absolute; display: block; padding: 12px 20px 8px; white-space: nowrap;
+    font: 900 76px/.84 var(--font-n-impact); text-transform: uppercase; letter-spacing: -.025em;
+    clip-path: polygon(0 8%, 3% 0, 8% 7%, 14% 0, 20% 9%, 27% 1%, 34% 8%, 41% 0, 49% 9%, 56% 1%, 64% 8%, 71% 0, 79% 9%, 87% 1%, 94% 8%, 100% 0, 100% 88%, 93% 100%, 86% 89%, 78% 100%, 70% 90%, 62% 100%, 54% 88%, 46% 100%, 38% 89%, 30% 100%, 22% 88%, 14% 100%, 7% 89%, 0 100%);
+    transform: rotate(var(--n-tilt));
+  }
+  .hero-strip.one { left: 0; top: 0; background: var(--n-paper); color: var(--n-black); }
+  .hero-strip.two { left: 38px; top: 94px; background: var(--n-red); color: var(--n-paper); transform: rotate(calc(var(--n-tilt) - 2deg)); }
+  .hero-strip.three { left: 12px; top: 188px; background: var(--n-black); color: var(--n-acid); border: 3px solid var(--n-paper); transform: rotate(calc(var(--n-tilt) + 2.4deg)); }
+  .hero-strip.three em { font-style: normal; color: var(--n-red); }
+  .hero-byline { position: absolute; left: 8px; top: 300px; color: var(--n-paper); font: 900 13px/1 var(--font-n-machine); letter-spacing: .12em; text-transform: uppercase; }
+  .hero-stutter { position: absolute; left: 8px; top: 330px; width: 610px; color: var(--n-acid); font: 900 12px/1.35 var(--font-n-machine); letter-spacing: .06em; }
+  .reel-rig { position: absolute; right: 14px; top: 104px; width: 360px; height: 230px; }
+  .reel {
+    position: absolute; width: 190px; height: 190px; border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, var(--n-paper) 0deg 12deg, var(--n-black) 12deg 24deg);
+    border: 7px solid var(--n-red); animation: reel-spin var(--n-reel-speed) linear infinite;
+    box-shadow: inset 0 0 0 18px var(--n-black), inset 0 0 0 22px var(--n-paper);
+  }
+  .reel::after { content: ""; position: absolute; inset: 40%; border-radius: 50%; background: var(--n-acid); border: 4px solid var(--n-black); }
+  .reel.one { right: 0; top: 0; }
+  .reel.two { right: 170px; top: 36px; width: 128px; height: 128px; animation-direction: reverse; border-color: var(--n-acid); }
+  @keyframes reel-spin { to { transform: rotate(360deg); } }
+  .tape-span { position: absolute; left: 92px; top: 92px; width: 190px; height: 64px; background: var(--n-black); border-top: 3px solid var(--n-paper); border-bottom: 3px solid var(--n-paper); transform: rotate(-11deg); }
+
+  .noise-quote {
+    position: absolute; left: 36px; top: 550px; width: 720px; height: 154px;
+    background: var(--n-accent); color: var(--n-paper); border: 5px solid var(--n-paper);
+    transform: rotate(-1deg); padding: 14px 18px; overflow: hidden;
+  }
+  .noise-quote::before {
+    content: "STRIKE 1 · STRIKE 2 · STRIKE 3 · STRIKE 4 · STRIKE 5 · STRIKE 6 · ";
+    position: absolute; left: 0; top: 3px; white-space: nowrap;
+    font: 900 11px/1 var(--font-n-machine); letter-spacing: .16em; opacity: .8;
+  }
+  .strike-marks { position: absolute; right: 14px; top: 10px; font: 900 30px/1 var(--font-n-impact); letter-spacing: .12em; }
+  .noise-quote p { margin: 26px 0 0; max-width: 650px; font: 900 36px/.96 var(--font-n-impact); text-transform: uppercase; }
+  .noise-quote p s { text-decoration-thickness: 5px; text-decoration-color: var(--n-paper); }
+  .noise-quote .private-line { margin-top: 8px; font: italic 20px/1 var(--font-n-confess); text-transform: none; }
+
+  .noise-embed {
+    position: absolute; right: 36px; top: 92px; width: 560px; height: 350px; padding: 18px 20px;
+    background: var(--n-paper); color: var(--n-black); transform: rotate(1.5deg);
+    clip-path: polygon(0 0, 100% 0, 100% 92%, 96% 100%, 90% 93%, 84% 100%, 78% 93%, 72% 100%, 66% 93%, 60% 100%, 54% 93%, 48% 100%, 42% 93%, 36% 100%, 30% 93%, 24% 100%, 18% 93%, 12% 100%, 6% 93%, 0 100%);
+  }
+  .embed-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 6px solid var(--n-black); padding-bottom: 7px; }
+  .embed-head strong { font: 900 34px/1 var(--font-n-impact); text-transform: uppercase; }
+  .embed-head span { font: 900 9px/1 var(--font-n-machine); letter-spacing: .14em; }
+  .tape-row { display: grid; grid-template-columns: 54px 1fr 72px; gap: 8px; align-items: center; padding: 9px 4px; border-bottom: 2px dashed rgba(5,5,5,.42); font: 900 11px/1 var(--font-n-machine); }
+  .tape-row b { background: var(--n-black); color: var(--n-paper); padding: 5px; text-align: center; }
+  .tape-row.is-lit { background: var(--n-red); color: var(--n-paper); transform: translateX(6px); }
+  .tape-row.is-lit b { background: var(--n-acid); color: var(--n-black); }
+  .embed-foot { position: absolute; left: 20px; right: 20px; bottom: 34px; display: flex; justify-content: space-between; font: 900 9px/1 var(--font-n-machine); letter-spacing: .14em; }
+  .embed-barcode { position: absolute; left: 20px; right: 20px; bottom: 12px; height: 14px; background: repeating-linear-gradient(90deg, var(--n-black) 0 2px, transparent 2px 5px, var(--n-black) 5px 7px, transparent 7px 12px); }
+
+  .noise-deals {
+    position: absolute; z-index: 9; right: 112px; top: 478px; width: 310px; height: 92px;
+    border: 0; background: var(--n-acid); color: var(--n-black); cursor: pointer;
+    font: 900 42px/.9 var(--font-n-impact); text-transform: uppercase; transform: rotate(-3deg);
+    clip-path: polygon(0 10%, 5% 0, 11% 9%, 18% 0, 25% 10%, 33% 0, 41% 9%, 49% 0, 57% 10%, 65% 0, 73% 9%, 81% 0, 89% 10%, 96% 0, 100% 12%, 100% 88%, 94% 100%, 87% 90%, 79% 100%, 71% 89%, 63% 100%, 55% 90%, 47% 100%, 39% 89%, 31% 100%, 23% 90%, 15% 100%, 7% 89%, 0 100%);
+  }
+  .noise-deals:hover { background: var(--n-red); color: var(--n-paper); }
+  .noise-deals small { display: block; font: 900 10px/1 var(--font-n-machine); letter-spacing: .18em; }
+  .cut-flash {
+    position: absolute; z-index: 10; left: 0; right: 0; top: 470px; height: 30px;
+    background: var(--n-paper); opacity: 0; pointer-events: none; transform: rotate(-2deg);
+  }
+  .stage[data-cut="1"] .cut-flash { animation: cut-flash .7s steps(3,end); }
+  @keyframes cut-flash { 0% { opacity: 1; scale: 1.06 3; } 40% { opacity: .85; scale: 1 1; } 100% { opacity: 0; scale: 1 .2; } }
+
+  .noise-player {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 360px;
+    background: #0b0b0b; border-top: 8px solid var(--n-paper);
+  }
+  .noise-player::before { content: "SPLICE BENCH / 05 SEGMENTS"; position: absolute; left: 34px; top: 16px; color: var(--n-paper); font: 900 10px/1 var(--font-n-machine); letter-spacing: .2em; }
+  .slice-list { position: absolute; left: 34px; top: 46px; width: 1040px; display: grid; gap: 7px; }
+  .slice-row {
+    height: 48px; padding: 0 14px; display: grid; grid-template-columns: 46px 1fr 74px; gap: 12px; align-items: center;
+    background: var(--n-paper); color: var(--n-black); font: 900 12px/1 var(--font-n-machine);
+    clip-path: polygon(0 0, 98% 0, 100% 22%, 98% 44%, 100% 66%, 98% 88%, 100% 100%, 2% 100%, 0 78%, 2% 56%, 0 34%, 2% 12%);
+    cursor: pointer; transition: transform .35s steps(3,end), background .35s ease;
+  }
+  .slice-row b { font: 900 14px/1 var(--font-n-impact); }
+  .slice-row.is-active { background: var(--n-accent); color: var(--n-paper); transform: translateX(16px) rotate(-.8deg); }
+  .slice-row.is-active b { color: var(--n-acid); }
+  .noise-transport { position: absolute; right: 30px; top: 42px; width: 270px; padding: 14px; background: var(--n-paper); color: var(--n-black); transform: rotate(.8deg); }
+  .transport-title { display: flex; justify-content: space-between; font: 900 10px/1 var(--font-n-machine); letter-spacing: .14em; }
+  .noise-led { margin-top: 10px; height: 62px; display: grid; place-items: center; background: var(--n-black); color: var(--n-acid); font: 900 28px/1 var(--font-n-machine); text-shadow: 0 0 12px rgba(246,255,0,.55); }
+  .noise-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 10px; }
+  .noise-keys button { height: 34px; border: 2px solid var(--n-black); background: var(--n-paper); color: var(--n-black); font: 900 14px/1 var(--font-n-impact); cursor: pointer; }
+  .noise-keys button.hot { background: var(--n-red); color: var(--n-paper); }
+  .noise-keys button:hover { background: var(--n-acid); }
+  .noise-total { margin-top: 10px; display: flex; justify-content: space-between; font: 900 12px/1 var(--font-n-machine); letter-spacing: .12em; }
+  .noise-footnote { position: absolute; left: 34px; bottom: 18px; color: rgba(242,240,230,.55); font: 900 9px/1 var(--font-n-machine); letter-spacing: .16em; }
+
+
+  /* ---------- 02 / SOFT KNOT ---------- */
+  .stage[data-concept="knot"] {
+    --k-teal: #0d2b2b; --k-plum: #3b1738; --k-sienna: #b85c38; --k-olive: #7c8b3a;
+    --k-rose: #c97b7a; --k-cream: #e8dcc3; --k-gold: #d2a35a;
+    --k-accent: #b85c38; --k-bg2: #183b37; --k-weave: 0px; --k-float: 0px;
+    --font-k-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --font-k-label: "Gill Sans MT", "Gill Sans", "Trebuchet MS", sans-serif;
+    --font-k-machine: "Courier New", Courier, monospace;
+    --scroll-rail: #0d2b2b; --scroll-thumb: #c97b7a; --scroll-tip: #7c8b3a;
+  }
+  .stage[data-concept="knot"][data-state="2"] { --k-accent: #7c8b3a; --k-bg2: #21392b; --k-weave: -8px; --k-float: 6px; --scroll-thumb: #7c8b3a; }
+  .stage[data-concept="knot"][data-state="3"] { --k-accent: #c97b7a; --k-bg2: #2d2942; --k-weave: 10px; --k-float: -5px; --scroll-thumb: #c97b7a; }
+  .stage[data-concept="knot"][data-state="4"] { --k-accent: #3b1738; --k-bg2: #24263b; --k-weave: -12px; --k-float: 8px; --scroll-thumb: #d2a35a; }
+  .stage[data-concept="knot"][data-state="5"] { --k-accent: #d2a35a; --k-bg2: #173238; --k-weave: 6px; --k-float: -8px; --scroll-thumb: #d2a35a; }
+  .stage[data-concept="knot"][data-state="6"] { --k-accent: #b85c38; --k-bg2: #153a33; --k-weave: 0px; --k-float: 0px; --scroll-thumb: #b85c38; }
+
+  .knot-bg {
+    background:
+      radial-gradient(circle at 22% 18%, rgba(184,92,56,.24), transparent 34%),
+      radial-gradient(circle at 78% 22%, rgba(201,123,122,.2), transparent 32%),
+      radial-gradient(circle at 52% 88%, rgba(124,139,58,.2), transparent 38%),
+      linear-gradient(155deg, var(--k-teal), var(--k-bg2));
+    transition: background 2.4s ease;
+  }
+  .knot-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-radial-gradient(circle at 50% 48%, transparent 0 44px, rgba(232,220,195,.035) 45px 46px);
+  }
+  .knot-wash { background: linear-gradient(118deg, transparent 20%, rgba(210,163,90,.09) 48%, transparent 74%); }
+  .knot-grain { background-image: radial-gradient(rgba(232,220,195,.22) .6px, transparent .9px); background-size: 7px 7px; opacity: .13; }
+  .knot-orb { position: absolute; left: 50%; top: 168px; width: 760px; height: 420px; margin-left: -380px; border-radius: 50%; background: radial-gradient(circle, rgba(232,220,195,.09), transparent 68%); filter: blur(6px); }
+  .knot-orb::after { content: ""; position: absolute; inset: 46px; border: 1px solid rgba(232,220,195,.17); border-radius: 50%; }
+
+  .knot-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.6s ease; }
+  .knot-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 64px; padding: 0 34px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px;
+    background: rgba(13,43,43,.82); border-bottom: 1px solid rgba(232,220,195,.25);
+  }
+  .knot-code { color: rgba(232,220,195,.62); font: 800 9px/1 var(--font-k-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .knot-brand { display: flex; align-items: center; gap: 10px; font: 900 17px/1 var(--font-k-display); letter-spacing: .16em; text-transform: uppercase; }
+  .knot-brand i { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid rgba(232,220,195,.6); border-radius: 50%; color: var(--k-rose); font-style: normal; font-size: 12px; }
+  .knot-pages { justify-self: end; padding: 8px 14px; border: 1px solid rgba(232,220,195,.4); border-radius: 999px; color: var(--k-cream); font: 800 9px/1 var(--font-k-label); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .knot-pages::-webkit-details-marker { display: none; }
+  .knot-menu { position: absolute; right: 34px; top: 62px; width: 250px; padding: 8px; background: var(--k-cream); color: var(--k-teal); border-radius: 14px; z-index: 9; }
+  .knot-menu a { display: block; padding: 8px; border-radius: 8px; font: 800 10px/1 var(--font-k-label); text-decoration: none; text-transform: uppercase; }
+  .knot-menu a[aria-current="page"] { background: var(--k-sienna); color: var(--k-cream); }
+
+  .knot-hero { position: absolute; left: 110px; top: 104px; width: 1220px; height: 376px; }
+  .knot-arch {
+    position: absolute; left: 210px; top: 0; width: 800px; height: 330px;
+    border: 1px solid rgba(232,220,195,.32); border-bottom-color: transparent;
+    border-radius: 400px 400px 26px 26px;
+    background: linear-gradient(180deg, rgba(232,220,195,.08), transparent 72%);
+  }
+  .knot-arch::after { content: ""; position: absolute; left: 42px; right: 42px; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--k-rose), transparent); }
+  .knot-hero h1 { position: relative; z-index: 3; margin: 54px 0 0; text-align: center; color: var(--k-cream); font: 900 70px/1.01 var(--font-k-display); letter-spacing: -.05em; }
+  .knot-hero h1 em { color: var(--k-accent); font-style: italic; transition: color 1.4s ease; }
+  .knot-hero .hero-note { position: relative; z-index: 3; display: block; margin-top: 12px; text-align: center; color: rgba(232,220,195,.66); font: 800 10px/1 var(--font-k-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .braid-svg { position: absolute; z-index: 2; left: 270px; top: 172px; width: 680px; height: 170px; overflow: visible; }
+  .braid-thread { fill: none; stroke-width: 7; stroke-linecap: round; transition: transform 1.6s cubic-bezier(.2,.8,.2,1), stroke 1.4s ease; animation: braid-breathe 10s ease-in-out infinite alternate; }
+  .braid-thread.a { stroke: var(--k-sienna); transform-origin: 20% 50%; }
+  .braid-thread.b { stroke: var(--k-olive); transform-origin: 80% 50%; animation-direction: alternate-reverse; }
+  .braid-thread.gold { stroke: var(--k-gold); stroke-width: 2; opacity: .8; }
+  @keyframes braid-breathe { from { transform: translateY(var(--k-float)) rotate(-1deg); } to { transform: translateY(calc(var(--k-float) * -1)) rotate(1deg); } }
+  .stage[data-unbraid="1"] .braid-thread.a { transform: translate(-34px,-16px) rotate(-4deg); }
+  .stage[data-unbraid="1"] .braid-thread.b { transform: translate(34px,16px) rotate(4deg); }
+  .stage[data-unbraid="1"] .braid-thread.gold { opacity: .2; }
+  .knot-stems { position: absolute; z-index: 4; left: 50%; bottom: 12px; width: 250px; height: 92px; transform: translateX(-50%); }
+  .knot-carrot { position: absolute; bottom: 0; width: 30px; height: 88px; border-radius: 50% 50% 46% 46%; background: linear-gradient(180deg, var(--k-sienna), #8f3d24); }
+  .knot-carrot::before { content: ""; position: absolute; left: 7px; top: -22px; width: 16px; height: 26px; border-radius: 50% 50% 0 0; background: var(--k-olive); transform: rotate(-12deg); }
+  .knot-carrot.one { left: 92px; transform: rotate(34deg); }
+  .knot-carrot.two { left: 128px; transform: rotate(-34deg); background: linear-gradient(180deg, var(--k-gold), var(--k-sienna)); }
+
+  .knot-quote {
+    position: absolute; left: 110px; top: 500px; width: 640px; height: 182px; padding: 22px 26px;
+    background: rgba(59,23,56,.58); border: 1px solid rgba(232,220,195,.28); border-radius: 22px;
+  }
+  .knot-label { color: var(--k-rose); font: 900 9px/1 var(--font-k-label); letter-spacing: .22em; text-transform: uppercase; }
+  .knot-quote p { margin: 16px 0 0; color: var(--k-cream); font: italic 26px/1.22 var(--font-k-display); }
+  .knot-quote p + p { margin-top: 10px; color: rgba(232,220,195,.68); font-size: 19px; }
+  .weave-pips { display: flex; gap: 6px; margin-top: 14px; }
+  .weave-pips i { width: 34px; height: 3px; border-radius: 99px; background: var(--k-accent); transition: background 1.4s ease; }
+  .weave-pips i:nth-child(even) { background: var(--k-olive); }
+
+  .knot-embed {
+    position: absolute; right: 110px; top: 500px; width: 560px; height: 182px; padding: 20px 24px;
+    background: rgba(232,220,195,.95); color: var(--k-teal); border-radius: 20px;
+  }
+  .seed-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid rgba(13,43,43,.28); }
+  .seed-head strong { font: 900 24px/1 var(--font-k-display); letter-spacing: -.02em; }
+  .seed-head span { font: 800 9px/1 var(--font-k-machine); letter-spacing: .14em; }
+  .seed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 12px; }
+  .seed-row { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 5px; border-bottom: 1px dotted rgba(13,43,43,.34); font: 800 11px/1 var(--font-k-label); }
+  .seed-row.is-lit { color: var(--k-sienna); font-weight: 900; }
+  .seed-foot { margin-top: 11px; font: 900 9px/1 var(--font-k-machine); letter-spacing: .16em; }
+
+  .knot-deals {
+    position: absolute; z-index: 8; left: 50%; top: 708px; transform: translateX(-50%);
+    padding: 15px 42px; border: 1px solid rgba(232,220,195,.7); border-radius: 999px;
+    background: var(--k-accent); color: var(--k-cream); cursor: pointer;
+    font: 900 18px/1 var(--font-k-label); letter-spacing: .22em; text-transform: uppercase;
+    transition: background 1.2s ease, transform .5s ease;
+  }
+  .knot-deals:hover { transform: translateX(-50%) scale(1.03); }
+  .knot-deals small { display: block; margin-top: 7px; font: 800 8px/1 var(--font-k-machine); letter-spacing: .16em; }
+
+  .knot-player {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 300px;
+    background: rgba(13,43,43,.97); border-top: 1px solid rgba(232,220,195,.3);
+  }
+  .knot-player::before { content: "THE LOOM / FIVE STRANDS"; position: absolute; left: 110px; top: 18px; color: rgba(232,220,195,.62); font: 900 9px/1 var(--font-k-machine); letter-spacing: .22em; }
+  .strand-list { position: absolute; left: 110px; top: 52px; width: 1000px; display: grid; gap: 10px; }
+  .strand-row {
+    height: 42px; padding: 0 18px; display: grid; grid-template-columns: 44px 1fr 78px; gap: 12px; align-items: center;
+    border: 1px solid rgba(232,220,195,.2); border-radius: 999px; color: var(--k-cream);
+    background: repeating-linear-gradient(90deg, rgba(232,220,195,.05) 0 12px, rgba(201,123,122,.05) 12px 24px);
+    font: 800 12px/1 var(--font-k-label); cursor: pointer; transition: background .8s ease, color .8s ease;
+  }
+  .strand-row b { font: 900 11px/1 var(--font-k-machine); opacity: .7; }
+  .strand-row small { font: 800 10px/1 var(--font-k-machine); text-align: right; }
+  .strand-row.is-active { background: linear-gradient(90deg, var(--k-sienna), var(--k-olive)); color: var(--k-cream); border-color: rgba(232,220,195,.6); }
+  .strand-row.is-active b, .strand-row.is-active small { opacity: 1; }
+  .knot-medallion {
+    position: absolute; right: 110px; top: 52px; width: 210px; height: 210px; border-radius: 50%;
+    border: 1px solid rgba(232,220,195,.5); display: grid; place-items: center; text-align: center;
+    background: radial-gradient(circle, rgba(184,92,56,.18), transparent 70%);
+  }
+  .knot-medallion span { display: block; color: var(--k-cream); font: 900 34px/1 var(--font-k-display); }
+  .knot-medallion small { display: block; margin-top: 8px; color: rgba(232,220,195,.6); font: 800 9px/1 var(--font-k-machine); letter-spacing: .18em; }
+  .knot-transport { position: absolute; left: 110px; bottom: 22px; display: flex; gap: 8px; }
+  .knot-transport button { width: 42px; height: 32px; border: 1px solid rgba(232,220,195,.35); border-radius: 99px; background: transparent; color: var(--k-cream); font: 900 13px/1 var(--font-k-label); cursor: pointer; }
+  .knot-transport button:hover { background: var(--k-rose); }
+  .knot-footnote { position: absolute; right: 110px; bottom: 24px; color: rgba(232,220,195,.52); font: 800 9px/1 var(--font-k-machine); letter-spacing: .14em; }
+
+
+  /* ---------- 03 / ALTAR OF THE SUPER BOWL ---------- */
+  .stage[data-concept="altar"] {
+    --a-ink: #120b0b; --a-blood: #3b0d12; --a-cream: #f0e2c4; --a-gold: #d9a441;
+    --a-white: #fffdf2; --a-blue: #2b3a67; --a-accent: #d9a441; --a-bg2: #2a0d12;
+    --a-halo: 520px; --a-beam: 0deg; --a-lift: 0px; --a-score-a: 01; --a-score-b: 01;
+    --font-a-display: "Bodoni MT", Didot, "Times New Roman", serif;
+    --font-a-label: "Courier New", Courier, monospace;
+    --font-a-confess: Georgia, "Times New Roman", serif;
+    --scroll-rail: #120b0b; --scroll-thumb: #d9a441; --scroll-tip: #fffdf2;
+  }
+  .stage[data-concept="altar"][data-state="2"] { --a-bg2: #341217; --a-halo: 420px; --a-beam: -9deg; --a-lift: 12px; --a-accent: #f0e2c4; --scroll-thumb: #f0e2c4; }
+  .stage[data-concept="altar"][data-state="3"] { --a-bg2: #3b0d12; --a-halo: 680px; --a-beam: 12deg; --a-lift: -8px; --a-accent: #d9a441; }
+  .stage[data-concept="altar"][data-state="4"] { --a-bg2: #24183b; --a-halo: 590px; --a-beam: -16deg; --a-lift: 18px; --a-accent: #9fb2e8; --scroll-thumb: #9fb2e8; }
+  .stage[data-concept="altar"][data-state="5"] { --a-bg2: #120b0b; --a-halo: 760px; --a-beam: 5deg; --a-lift: -14px; --a-accent: #fffdf2; --scroll-thumb: #fffdf2; }
+  .stage[data-concept="altar"][data-state="6"] { --a-bg2: #3a220e; --a-halo: 640px; --a-beam: 0deg; --a-lift: 0px; --a-accent: #d9a441; }
+
+  .altar-bg {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(217,164,65,.22), transparent 46%),
+      radial-gradient(circle at 50% 110%, rgba(240,226,196,.12), transparent 42%),
+      linear-gradient(160deg, var(--a-ink), var(--a-bg2));
+    transition: background 2s ease;
+  }
+  .altar-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-radial-gradient(circle at 50% 118%, transparent 0 38px, rgba(240,226,196,.045) 39px 40px);
+  }
+  .starfield {
+    background-image: radial-gradient(rgba(255,253,242,.7) .8px, transparent 1.2px);
+    background-size: 46px 46px; opacity: .24;
+  }
+  .light-beam {
+    position: absolute; left: 50%; top: 0; width: 150px; height: 820px; margin-left: -75px;
+    background: linear-gradient(180deg, rgba(255,253,242,.2), rgba(217,164,65,.06) 48%, transparent 92%);
+    transform-origin: 50% 0; transform: rotate(var(--a-beam)); filter: blur(12px);
+    transition: transform 2s ease;
+  }
+  .light-beam.two { transform: rotate(calc(var(--a-beam) - 24deg)); opacity: .55; width: 100px; margin-left: -50px; }
+  .light-beam.three { transform: rotate(calc(var(--a-beam) + 27deg)); opacity: .45; width: 90px; margin-left: -45px; }
+  .halo {
+    position: absolute; left: 50%; top: 104px; width: var(--a-halo); height: var(--a-halo);
+    margin-left: calc(var(--a-halo) / -2); border-radius: 50%;
+    border: 1px solid rgba(217,164,65,.58); box-shadow: 0 0 0 18px rgba(217,164,65,.05), inset 0 0 80px rgba(217,164,65,.1);
+    animation: halo-breathe 9s ease-in-out infinite alternate;
+    transition: width 2s ease, height 2s ease, margin-left 2s ease;
+  }
+  .halo::before, .halo::after { content: ""; position: absolute; inset: 26px; border-radius: 50%; border: 1px dashed rgba(240,226,196,.24); }
+  .halo::after { inset: 72px; border-style: solid; border-color: rgba(217,164,65,.28); }
+  @keyframes halo-breathe { to { transform: scale(1.035); opacity: .82; } }
+
+  .altar-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.6s ease; }
+  .altar-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(18,11,11,.88); border-bottom: 1px solid rgba(217,164,65,.42);
+  }
+  .altar-crest { display: flex; align-items: center; gap: 12px; color: var(--a-cream); font: 900 16px/1 var(--font-a-display); letter-spacing: .2em; text-transform: uppercase; }
+  .altar-crest i { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--a-gold); border-radius: 50%; color: var(--a-gold); font-style: normal; font-size: 13px; }
+  .altar-left { position: absolute; left: 34px; color: rgba(240,226,196,.58); font: 800 9px/1 var(--font-a-label); letter-spacing: .2em; }
+  .altar-pages { position: absolute; right: 34px; padding: 8px 13px; border: 1px solid rgba(217,164,65,.5); color: var(--a-gold); font: 800 9px/1 var(--font-a-label); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .altar-pages::-webkit-details-marker { display: none; }
+  .altar-menu { position: absolute; right: 34px; top: 58px; width: 250px; padding: 8px; background: var(--a-cream); color: var(--a-ink); z-index: 10; }
+  .altar-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-a-label); text-decoration: none; text-transform: uppercase; }
+  .altar-menu a[aria-current="page"] { background: var(--a-gold); color: var(--a-ink); }
+
+  .altar-hero { position: absolute; left: 160px; top: 112px; width: 1120px; height: 408px; text-align: center; }
+  .altar-hero h1 { position: relative; z-index: 3; margin: 30px 0 0; color: var(--a-cream); font: 900 86px/.88 var(--font-a-display); letter-spacing: -.05em; text-transform: uppercase; text-shadow: 0 2px 24px rgba(18,11,11,.75); }
+  .altar-hero h1 em { display: block; margin-top: 14px; color: var(--a-gold); font: italic 900 132px/.82 var(--font-a-display); letter-spacing: -.07em; text-transform: none; }
+  .altar-byline { position: relative; z-index: 3; display: block; margin-top: 18px; color: rgba(240,226,196,.72); font: 800 11px/1 var(--font-a-label); letter-spacing: .22em; text-transform: uppercase; }
+  .altar-relic {
+    position: absolute; z-index: 2; left: 50%; top: 236px; width: 164px; height: 164px; margin-left: -82px;
+    border-radius: 50%; border: 1px solid var(--a-gold); transform: translateY(var(--a-lift));
+    background: radial-gradient(circle at 36% 28%, var(--a-cream), var(--a-gold) 42%, var(--a-blood) 76%, var(--a-ink) 92%);
+    box-shadow: 0 0 60px rgba(217,164,65,.28); transition: transform 2s ease;
+  }
+  .altar-relic::before { content: ""; position: absolute; left: 72px; top: -28px; width: 22px; height: 34px; border-radius: 50% 50% 0 0; background: var(--a-cream); transform: rotate(18deg); }
+  .altar-relic::after { content: "+1ST"; position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); color: var(--a-gold); font: 900 11px/1 var(--font-a-label); letter-spacing: .2em; }
+  .altar-plinth {
+    position: absolute; z-index: 1; left: 50%; bottom: 4px; width: 900px; height: 104px; margin-left: -450px;
+    border: 1px solid rgba(217,164,65,.5); background: linear-gradient(180deg, rgba(240,226,196,.1), rgba(18,11,11,.7));
+    transform: perspective(620px) rotateX(58deg);
+  }
+  .altar-plinth::after { content: "GOD / PLANET / STADIUM / PICNIC"; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(240,226,196,.45); font: 900 10px/1 var(--font-a-label); letter-spacing: .3em; }
+
+  .altar-quote {
+    position: absolute; left: 120px; top: 544px; width: 560px; height: 184px; padding: 18px 22px;
+    background: rgba(18,11,11,.88); border: 1px solid rgba(217,164,65,.62);
+  }
+  .altar-quote::before, .altar-embed::before { content: ""; position: absolute; left: 8px; top: 8px; width: 14px; height: 14px; border-left: 1px solid var(--a-gold); border-top: 1px solid var(--a-gold); }
+  .score-head { display: flex; justify-content: space-between; color: var(--a-gold); font: 800 9px/1 var(--font-a-label); letter-spacing: .2em; text-transform: uppercase; }
+  .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .score-cell { text-align: center; padding: 8px 0; border-top: 1px solid rgba(217,164,65,.35); border-bottom: 1px solid rgba(217,164,65,.35); }
+  .score-cell b { display: block; color: var(--a-cream); font: 900 42px/1 var(--font-a-display); }
+  .score-cell small { display: block; margin-top: 5px; color: rgba(240,226,196,.6); font: 800 8px/1 var(--font-a-label); letter-spacing: .2em; }
+  .altar-quote p { margin: 12px 0 0; color: var(--a-cream); font: italic 19px/1.22 var(--font-a-confess); text-align: center; }
+  .veil-line { display: block; margin-top: 8px; color: var(--a-gold); opacity: 0; transition: opacity .9s ease; font-size: 16px; }
+  .stage[data-veil="1"] .veil-line { opacity: 1; }
+
+  .altar-embed {
+    position: absolute; right: 120px; top: 544px; width: 600px; height: 184px; padding: 18px 22px;
+    background: linear-gradient(135deg, rgba(59,13,18,.92), rgba(18,11,11,.94)); border: 1px solid rgba(217,164,65,.62);
+  }
+  .relic-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 9px; border-bottom: 1px solid rgba(217,164,65,.35); }
+  .relic-head strong { color: var(--a-cream); font: 900 26px/1 var(--font-a-display); letter-spacing: -.02em; }
+  .relic-head span { color: var(--a-gold); font: 800 9px/1 var(--font-a-label); letter-spacing: .16em; }
+  .relic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 20px; margin-top: 12px; }
+  .relic-row { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 5px; border-bottom: 1px dotted rgba(217,164,65,.32); color: rgba(240,226,196,.82); font: 800 10px/1 var(--font-a-label); }
+  .relic-row.is-lit { color: var(--a-gold); }
+  .relic-foot { margin-top: 12px; color: rgba(240,226,196,.55); font: 900 9px/1 var(--font-a-label); letter-spacing: .16em; }
+
+  .altar-deals {
+    position: absolute; z-index: 9; left: 50%; top: 760px; transform: translateX(-50%);
+    padding: 16px 46px; border: 1px solid var(--a-gold); color: var(--a-ink); cursor: pointer;
+    background: linear-gradient(180deg, var(--a-cream), var(--a-gold));
+    font: 900 21px/1 var(--font-a-display); letter-spacing: .2em; text-transform: uppercase;
+    box-shadow: 0 0 0 7px rgba(217,164,65,.11), 0 14px 40px rgba(0,0,0,.5);
+  }
+  .altar-deals:hover { background: var(--a-white); }
+  .altar-deals small { display: block; margin-top: 7px; font: 800 8px/1 var(--font-a-label); letter-spacing: .16em; }
+
+  .altar-player {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 300px;
+    background: linear-gradient(180deg, rgba(18,11,11,.97), #0d0808); border-top: 1px solid var(--a-gold);
+  }
+  .altar-player::before { content: "CHOIR STALLS / FIVE NAMES"; position: absolute; left: 120px; top: 18px; color: rgba(240,226,196,.6); font: 800 9px/1 var(--font-a-label); letter-spacing: .22em; }
+  .pew-list { position: absolute; left: 120px; top: 50px; width: 1000px; display: grid; gap: 9px; }
+  .pew-row {
+    height: 44px; padding: 0 16px; display: grid; grid-template-columns: 56px 1fr 82px; gap: 12px; align-items: center;
+    border: 1px solid rgba(217,164,65,.3); color: var(--a-cream);
+    background: rgba(240,226,196,.045); font: 800 12px/1 var(--font-a-label);
+    cursor: pointer; transition: background .8s ease, border-color .8s ease;
+  }
+  .pew-row b { color: var(--a-gold); font-size: 10px; letter-spacing: .12em; }
+  .pew-row small { text-align: right; }
+  .pew-row.is-active { background: linear-gradient(90deg, rgba(217,164,65,.24), rgba(217,164,65,.05)); border-color: var(--a-gold); }
+  .altar-total {
+    position: absolute; right: 120px; top: 50px; width: 230px; height: 220px;
+    border: 1px solid rgba(217,164,65,.55); display: grid; place-items: center; text-align: center;
+    background: radial-gradient(circle, rgba(217,164,65,.12), transparent 72%);
+  }
+  .altar-total span { display: block; color: var(--a-gold); font: 900 42px/1 var(--font-a-display); }
+  .altar-total small { display: block; margin-top: 8px; color: rgba(240,226,196,.6); font: 800 9px/1 var(--font-a-label); letter-spacing: .2em; }
+  .brass-keys { position: absolute; left: 120px; bottom: 22px; display: flex; gap: 8px; }
+  .brass-keys button { width: 46px; height: 32px; border: 1px solid rgba(217,164,65,.5); background: transparent; color: var(--a-gold); font: 900 13px/1 var(--font-a-display); cursor: pointer; }
+  .brass-keys button:hover { background: var(--a-gold); color: var(--a-ink); }
+  .altar-footnote { position: absolute; right: 120px; bottom: 24px; color: rgba(240,226,196,.5); font: 800 9px/1 var(--font-a-label); letter-spacing: .14em; }
+
+</style>
+</head>
+<body>
+<header class="deck-top">
+  <div class="deck-brand"><b>D5</b> THREE CONTRASTING REHAULS · DOTFL.HTML</div>
+  <nav class="deck-tabs" aria-label="Concept directions">
+    <button type="button" data-tab="noise" aria-pressed="true">01 Kebab Tape</button>
+    <button type="button" data-tab="knot" aria-pressed="false">02 Soft Knot</button>
+    <button type="button" data-tab="altar" aria-pressed="false">03 Super Bowl Altar</button>
+  </nav>
+  <div class="deck-actions">
+    <button type="button" class="deck-action" data-wallpaper aria-pressed="false">Wallpaper only</button>
+    <button type="button" class="deck-action" data-auto aria-pressed="false">Auto demo</button>
+  </div>
+</header>
+
+<div class="intro">
+  <div class="overline">Concept deck 05 · three moods, one album</div>
+  <h1>One cuts. One braids. One blesses <em>the same record</em>.</h1>
+  <p>All three come back to the pinned <strong>DOTFL.html</strong>: stutter/silence/strike counts, push-and-pull closeness, product-love, god/scale paradox, and the long turn from <strong>“never love again”</strong> to <strong>“i loved again”</strong>. The same five components survive — hero, quote, Spotify embed, deals button, music player — but each stage gets its own order, type, palette and motion. Mockups only; site source stays untouched.</p>
+</div>
+
+<div class="index-grid">
+  <button type="button" class="index-card" data-jump="noise">
+    <span class="index-art" style="background:repeating-linear-gradient(135deg,#050505 0 8px,#f2f0e6 8px 12px,#ff1f1f 12px 20px),#050505"></span>
+    <span><strong>01 · KEBAB TAPE</strong><span>Splice cuts, strike counts and “i hate you / i love you”. Violent contrast, jagged edges, no soft corners.</span></span>
+  </button>
+  <button type="button" class="index-card" data-jump="knot">
+    <span class="index-art" style="background:radial-gradient(circle at 30% 30%,#b85c38 0 16%,transparent 17%),radial-gradient(circle at 70% 70%,#7c8b3a 0 16%,transparent 17%),#0d2b2b"></span>
+    <span><strong>02 · SOFT KNOT</strong><span>Two strands, two voices, two carrots. Deep saturated jewel tones, slow braid, generous negative space.</span></span>
+  </button>
+  <button type="button" class="index-card" data-jump="altar">
+    <span class="index-art" style="background:radial-gradient(circle at 50% 42%,#d9a441 0 10%,transparent 11%),repeating-linear-gradient(90deg,#3b0d12 0 12px,#120b0b 12px 18px)"></span>
+    <span><strong>03 · SUPER BOWL ALTAR</strong><span>God, stadium, picnic and planet. A reverent scoreboard-altar where closeness is broadcast at impossible scale.</span></span>
+  </button>
+</div>
+
+<section class="concept is-active" data-concept="noise">
+  <div class="concept-head">
+    <h2>01 · KEBAB TAPE</h2>
+    <p>The record keeps interrupting itself: stutter, silence, strike counts, “i hate you / i love you”. Rebuilt as a damaged tape splice — hard cuts, inverted blocks, jagged paper, no soft corners.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="noise" data-state="1" data-view="page" data-negative="0" data-cut="0">
+        <div class="wall-layer noise-bg"></div>
+        <div class="wall-layer noise-halftone"></div>
+        <div class="wall-layer noise-scan"></div>
+        <div class="wall-layer">
+          <span class="tear-strip red" style="--d:6s;left:810px;top:440px;width:360px">SILENCE / SILENCE / SILENCE</span>
+          <span class="tear-strip" style="--d:9s;left:60px;top:496px;width:300px">STRIKE ONE TWO THREE FOUR</span>
+          <span class="tear-strip dark" style="--d:7s;left:1020px;top:690px;width:300px">TAPE STOP · TAPE STOP</span>
+          <div class="stutter-line" style="left:760px;top:152px">t-t-t-t-t-this is the kebab tape</div>
+          <div class="stutter-line" style="left:900px;top:742px;color:var(--n-acid)">i hate you / i love you / i hate you / i love you</div>
+        </div>
+        <div class="fake-scroll"></div>
+
+        <div class="noise-ui">
+          <header class="noise-header">
+            <div class="noise-brand"><span class="noise-apple">🍎</span><span>Deals On The Food Ü Love</span></div>
+            <details class="noise-pages">
+              <summary>Pages</summary>
+              <div class="noise-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <div class="noise-rec"><i></i><span data-n-rec>REC · 00:00</span></div>
+          </header>
+
+          <section class="noise-hero" aria-label="Hero">
+            <span class="hero-strip one">DEALS ON</span>
+            <span class="hero-strip two">THE FOOD</span>
+            <span class="hero-strip three"><em>Ü</em> LOVE</span>
+            <span class="hero-byline" data-n-byline>by Fake Space Fog Machine · 160 | Fm</span>
+            <div class="hero-stutter" data-n-stutter>t-t-t-t-t-this is the kebab tape / [silence] / strike one, two, three, four, five, six</div>
+            <div class="reel-rig" aria-hidden="true">
+              <span class="tape-span"></span>
+              <span class="reel one"></span>
+              <span class="reel two"></span>
+            </div>
+          </section>
+
+          <aside class="noise-quote" aria-label="Quote">
+            <span class="strike-marks">I I I I I I</span>
+            <p data-n-quote>I HATE YOU, I LOVE YOU, OH, DON’T YOU LEAVE ME</p>
+            <p class="private-line" data-n-private>bitch i feel like a pendulum, don’t summon me babe</p>
+          </aside>
+
+          <section class="noise-embed" aria-label="Spotify embed as torn tape sleeve">
+            <div class="embed-head"><strong>OUT ON SPOTIFY</strong><span data-n-embed>NO EMBED URL / SIDE A</span></div>
+            <div class="tape-row" data-n-sample="0"><b>01</b><span>“BURNT RICE” — Shaun Wasabi</span><span>0:12</span></div>
+            <div class="tape-row" data-n-sample="1"><b>02</b><span>“Alone Together” — Steven Universe</span><span>0:18</span></div>
+            <div class="tape-row" data-n-sample="2"><b>03</b><span>“Kirby VS The Very Hungry Caterpillar”</span><span>0:22</span></div>
+            <div class="tape-row" data-n-sample="3"><b>04</b><span>“Fifteen Minutes” / “2SEATER”</span><span>0:26</span></div>
+            <div class="embed-foot"><span data-n-cutcode>CUT 01 / STUTTER</span><span>DOTFUL / KEBAB TAPE</span></div>
+            <div class="embed-barcode"></div>
+          </section>
+
+          <button type="button" class="noise-deals" data-deals-noise>CUT HERE<small>next splice</small></button>
+          <div class="cut-flash" aria-hidden="true"></div>
+
+          <section class="noise-player" aria-label="Music player as splice bench">
+            <div class="slice-list">
+              <div class="slice-row track-row is-active" data-track="0" role="button" tabindex="0"><b>1</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="slice-row track-row" data-track="1" role="button" tabindex="0"><b>2</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="slice-row track-row" data-track="2" role="button" tabindex="0"><b>3</b><span>loved*</span><small>6:19</small></div>
+              <div class="slice-row track-row" data-track="3" role="button" tabindex="0"><b>4</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="slice-row track-row" data-track="4" role="button" tabindex="0"><b>5</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="noise-transport">
+              <div class="transport-title"><span>SPLICE DECK</span><span data-n-deck>A / 01</span></div>
+              <div class="noise-led" data-n-led>00:00</div>
+              <div class="noise-keys">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" class="hot" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" aria-label="Reverse">↺</button>
+                <button type="button" class="hot" data-negative-toggle aria-label="Invert">NEG</button>
+                <button type="button" aria-label="Stop">■</button>
+              </div>
+              <div class="noise-total"><span>Total</span><span>26:37</span></div>
+            </div>
+            <div class="noise-footnote" data-n-foot>[SILENCE] → [HALFTIME BREAKDOWN] → [LONG TAPE STOP]</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 01 · theme dossier</div>
+      <h3>Kebab Tape</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · Self-interruption</b><p><q>t-t-t-t-t-this is the kebab tape</q> is not a throwaway gag; the whole record keeps cutting its own sentence. Visual translation: stutter lines, torn strips, stepped animation and hard splices instead of smooth transitions.</p></div>
+        <div class="theme-item"><b>Theme 02 · Silence as material</b><p>The source marks <q>[silence]</q> twice and a <q>[halftime breakdown]</q>. Visual translation: black gaps, inverted panels and a player that looks like a splice bench rather than a playlist.</p></div>
+        <div class="theme-item"><b>Theme 03 · Counting / spell</b><p><q>Strike one, two, three, four, five, and six, I hate you, I love you</q>. Visual translation: strike marks, six numbered states, punchy Impact type and warning-red blocks.</p></div>
+        <div class="theme-item"><b>Theme 04 · Huge contrast</b><p>The lyric swings between love and hatred, god and pest, planet and picnic. Visual translation: paper-white against near-black, signal red, acid yellow, clipped edges and no rounded softness anywhere.</p></div>
+        <div class="theme-item"><b>Theme 05 · Tape decay</b><p><q>outro - slowing down, like a long tape stop</q>. Visual translation: spinning reels, slowed state speeds, flickering timecode and a CUT button that slices the whole composition.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#050505;color:#f2f0e6">BLACK</span>
+        <span class="swatch" style="background:#f2f0e6">PAPER</span>
+        <span class="swatch" style="background:#ff1f1f;color:#f2f0e6">RED</span>
+        <span class="swatch" style="background:#f6ff00">ACID</span>
+      </div>
+      <div class="motifs"><span class="motif">splice</span><span class="motif">reel</span><span class="motif">strike</span><span class="motif">stutter</span><span class="motif">negative</span></div>
+      <div class="type-line"><strong>Type system.</strong> Impact for violence, Courier New for tape metadata, Times italic for the one human confession. Deliberately harsh and unrelated to the current type set.</div>
+      <div class="demo-card">
+        <p>Cut through six states. Hit NEG to invert hate into love.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="noise" data-index="0">Stutter</button>
+          <button type="button" data-advance="noise" data-index="1">Silence</button>
+          <button type="button" data-advance="noise" data-index="2">Strikes</button>
+          <button type="button" data-advance="noise" data-index="3">Halftime</button>
+          <button type="button" data-advance="noise" data-index="4">Faux</button>
+          <button type="button" data-advance="noise" data-index="5">Again</button>
+        </div>
+        <div class="state-line" data-readout>STUTTER / SIDE A</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="concept" data-concept="knot">
+  <div class="concept-head">
+    <h2>02 · SOFT KNOT</h2>
+    <p>Two strands, two voices, two carrots. Deep jewel saturation instead of brightness; composed arcs instead of cuts. The theme is intertwining itself — push/pull, friends, product, god, asterisk, always.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="knot" data-state="1" data-view="page" data-unbraid="0">
+        <div class="wall-layer knot-bg"></div>
+        <div class="wall-layer knot-wash"></div>
+        <div class="wall-layer knot-grain"></div>
+        <div class="wall-layer"><span class="knot-orb"></span></div>
+        <div class="fake-scroll"></div>
+
+        <div class="knot-ui">
+          <header class="knot-header">
+            <span class="knot-code" data-k-code>STRAND 01 / PUSH ↔ PULL</span>
+            <div class="knot-brand"><i>🍎</i><span>Fake Space Fog Machine</span></div>
+            <details class="knot-pages">
+              <summary>Pages</summary>
+              <div class="knot-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="knot-hero" aria-label="Hero">
+            <span class="knot-arch" aria-hidden="true"></span>
+            <svg class="braid-svg" viewBox="0 0 680 170" preserveAspectRatio="none" aria-hidden="true">
+              <path class="braid-thread a" d="M0 118 C110 6 190 6 270 84 S430 166 510 84 S625 6 680 72" />
+              <path class="braid-thread b" d="M0 52 C110 164 190 164 270 86 S430 4 510 86 S625 164 680 98" />
+              <path class="braid-thread gold" d="M0 85 C140 85 220 85 340 85 S540 85 680 85" />
+            </svg>
+            <h1>Deals On The Food<em>Ü LOVE</em></h1>
+            <span class="hero-note" data-k-note>two things growing into each other · 160 | Fm</span>
+            <div class="knot-stems" aria-hidden="true"><span class="knot-carrot one"></span><span class="knot-carrot two"></span></div>
+          </section>
+
+          <aside class="knot-quote" aria-label="Quote">
+            <span class="knot-label" data-k-label>QUOTE / TWO VOICES</span>
+            <p data-k-public>“we push and pull and its the best”</p>
+            <p data-k-private>“cause i feel closer to god when i feel closer to you!”</p>
+            <div class="weave-pips"><i></i><i></i><i></i><i></i><i></i></div>
+          </aside>
+
+          <section class="knot-embed" aria-label="Spotify embed as seed packet">
+            <div class="seed-head"><strong>OUT ON SPOTIFY</strong><span data-k-embed>NO EMBED URL / SEED 01</span></div>
+            <div class="seed-grid">
+              <div class="seed-row is-lit" data-k-seed="0"><span>lemon</span><span>turned to lemonade</span></div>
+              <div class="seed-row" data-k-seed="1"><span>pineapple</span><span>pen + fruit</span></div>
+              <div class="seed-row" data-k-seed="2"><span>carrots</span><span>intertwined</span></div>
+              <div class="seed-row" data-k-seed="3"><span>love</span><span>loved*</span></div>
+            </div>
+            <div class="seed-foot" data-k-seedcode>ITEM 01 / 05 · 26:37</div>
+          </section>
+
+          <button type="button" class="knot-deals" data-deals-knot>tie the knot<small>loosen / tighten</small></button>
+
+          <section class="knot-player" aria-label="Music player as loom">
+            <div class="strand-list">
+              <div class="strand-row track-row is-active" data-track="0" role="button" tabindex="0"><b>01</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="strand-row track-row" data-track="1" role="button" tabindex="0"><b>02</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="strand-row track-row" data-track="2" role="button" tabindex="0"><b>03</b><span>loved*</span><small>6:19</small></div>
+              <div class="strand-row track-row" data-track="3" role="button" tabindex="0"><b>04</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="strand-row track-row" data-track="4" role="button" tabindex="0"><b>05</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="knot-medallion"><div><span data-k-led>26:37</span><small data-k-time>0:00 / 4:50</small></div></div>
+            <div class="knot-transport">
+              <button type="button" aria-label="Previous">⏮</button>
+              <button type="button" aria-label="Play">▶</button>
+              <button type="button" aria-label="Next">⏭</button>
+              <button type="button" data-unbraid-toggle aria-label="Unbraid">≋</button>
+            </div>
+            <div class="knot-footnote" data-k-foot>LOOM / FIVE STRANDS · NO SUDDEN MOVES</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 02 · theme dossier</div>
+      <h3>Soft Knot</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · Intertwining</b><p><q>we push and pull and its the best</q> and the crossed carrots of <code>Intertwined carrots.jpg</code>. Visual translation: two SVG threads braid behind the title and separate when you loosen the knot.</p></div>
+        <div class="theme-item"><b>Theme 02 · Friendship / product</b><p><q>looking like friends could be profitable</q> and <q>being a product is quite honourable</q>. Visual translation: a seed packet where love is listed as an ingredient, not sold as a shout.</p></div>
+        <div class="theme-item"><b>Theme 03 · Closeness as devotion</b><p><q>closer to god when i feel closer to you</q>. Visual translation: a soft arch, halo wash and two voices set in italic Palatino, never Impact.</p></div>
+        <div class="theme-item"><b>Theme 04 · The asterisk</b><p><code>loved*</code> keeps a qualifier alive inside a small word. Visual translation: the fourth state turns the asterisk into a tied knot and darkens the palette to plum.</p></div>
+        <div class="theme-item"><b>Theme 05 · After the negation</b><p><q>hanging out the sunroof, i love it when your hair</q> and <q>my love itll never end</q>. Visual translation: the final states lift the threads back into a slow, uninterrupted braid.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#0d2b2b;color:#e8dcc3">TEAL</span>
+        <span class="swatch" style="background:#3b1738;color:#e8dcc3">PLUM</span>
+        <span class="swatch" style="background:#b85c38;color:#e8dcc3">SIENNA</span>
+        <span class="swatch" style="background:#7c8b3a;color:#e8dcc3">OLIVE</span>
+        <span class="swatch" style="background:#c97b7a;color:#120b0b">ROSE</span>
+        <span class="swatch" style="background:#d2a35a">GOLD</span>
+      </div>
+      <div class="motifs"><span class="motif">braid</span><span class="motif">arch</span><span class="motif">seed packet</span><span class="motif">two carrots</span><span class="motif">medallion</span></div>
+      <div class="type-line"><strong>Type system.</strong> Palatino for intimacy, Gill Sans for calm labels, Courier New for small factual data. Saturated but low-luminance: jewel tones, no neon and no pastel wash.</div>
+      <div class="demo-card">
+        <p>Move through six knots. Use ≋ to pull the two strands apart.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="knot" data-index="0">Push/pull</button>
+          <button type="button" data-advance="knot" data-index="1">Friends</button>
+          <button type="button" data-advance="knot" data-index="2">Closer</button>
+          <button type="button" data-advance="knot" data-index="3">loved*</button>
+          <button type="button" data-advance="knot" data-index="4">Sunroof</button>
+          <button type="button" data-advance="knot" data-index="5">Always</button>
+        </div>
+        <div class="state-line" data-readout>STRAND 01 / PUSH ↔ PULL</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="concept" data-concept="altar">
+  <div class="concept-head">
+    <h2>03 · ALTAR OF THE SUPER BOWL</h2>
+    <p>God, stadium, picnic and planet. The album’s scale joke becomes a ceremonial scoreboard: intimacy broadcast at impossible size, with a veil toggle for the lines it refuses to say out loud.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="altar" data-state="1" data-view="page" data-veil="0">
+        <div class="wall-layer altar-bg"></div>
+        <div class="wall-layer starfield"></div>
+        <div class="wall-layer"><span class="light-beam"></span><span class="light-beam two"></span><span class="light-beam three"></span><span class="halo"></span></div>
+        <div class="fake-scroll"></div>
+
+        <div class="altar-ui">
+          <header class="altar-header">
+            <span class="altar-left" data-a-code>LEVEL I / PICNIC</span>
+            <div class="altar-crest"><i>🍎</i><span>Fake Space Fog Machine</span></div>
+            <details class="altar-pages">
+              <summary>Pages</summary>
+              <div class="altar-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="altar-hero" aria-label="Hero">
+            <h1>Deals On The Food<em>Ü LOVE</em></h1>
+            <span class="altar-byline" data-a-byline>by Fake Space Fog Machine · 154 | Abm</span>
+            <span class="altar-relic" aria-hidden="true"></span>
+            <span class="altar-plinth" aria-hidden="true"></span>
+          </section>
+
+          <aside class="altar-quote" aria-label="Quote as scoreboard">
+            <div class="score-head"><span>QUOTE / SCOREBOARD</span><span data-a-polarity>GOD ↔ PICNIC</span></div>
+            <div class="score-grid">
+              <div class="score-cell"><b data-a-score-a>01</b><small>GOD</small></div>
+              <div class="score-cell"><b data-a-score-b>01</b><small> YOU</small></div>
+            </div>
+            <p data-a-public>“i am not god, i am bigger than the super bowl”</p>
+            <span class="veil-line" data-a-veil>“cause i feel closer to god when i feel closer to you!”</span>
+          </aside>
+
+          <section class="altar-embed" aria-label="Spotify embed as relic case">
+            <div class="relic-head"><strong>OUT ON SPOTIFY</strong><span data-a-embed>NO EMBED URL / RELIC I</span></div>
+            <div class="relic-grid">
+              <div class="relic-row is-lit" data-a-relic="0"><span>BURNT RICE</span><span>Shaun Wasabi</span></div>
+              <div class="relic-row" data-a-relic="1"><span>Alone Together</span><span>Steven Universe</span></div>
+              <div class="relic-row" data-a-relic="2"><span>Kirby / Hungry Caterpillar</span><span>FreshyKanal</span></div>
+              <div class="relic-row" data-a-relic="3"><span>Buzzbands</span><span>8485</span></div>
+            </div>
+            <div class="relic-foot" data-a-reliccode>EXHIBIT I / VI · 26:37</div>
+          </section>
+
+          <button type="button" class="altar-deals" data-deals-altar>take the deal<small>ascend one level</small></button>
+
+          <section class="altar-player" aria-label="Music player as choir stalls">
+            <div class="pew-list">
+              <div class="pew-row track-row is-active" data-track="0" role="button" tabindex="0"><b>I</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="pew-row track-row" data-track="1" role="button" tabindex="0"><b>II</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="pew-row track-row" data-track="2" role="button" tabindex="0"><b>III</b><span>loved*</span><small>6:19</small></div>
+              <div class="pew-row track-row" data-track="3" role="button" tabindex="0"><b>IV</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="pew-row track-row" data-track="4" role="button" tabindex="0"><b>V</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="altar-total"><div><span>26:37</span><small data-a-time>0:00 / 9:21</small></div></div>
+            <div class="brass-keys">
+              <button type="button" aria-label="Previous">⏮</button>
+              <button type="button" aria-label="Play">▶</button>
+              <button type="button" aria-label="Next">⏭</button>
+              <button type="button" data-veil-toggle aria-label="Reveal veil">✧</button>
+            </div>
+            <div class="altar-footnote" data-a-foot>FINAL / 179 BPM · EB → E · I LOVED AGAIN</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 03 · theme dossier</div>
+      <h3>Super Bowl Altar</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · God / scale paradox</b><p><q>i am not god, i am bigger than the super bowl</q>. Visual translation: a stadium tier pattern becomes church architecture; the halo grows as the claim gets larger.</p></div>
+        <div class="theme-item"><b>Theme 02 · Planet and picnic</b><p><q>like galactus, i’ll swallow up planets</q> and <q>the most you can ruin's a family picnic</q>. Visual translation: the relic orb sits between a plinth and a scoreboard — cosmic and domestic at once.</p></div>
+        <div class="theme-item"><b>Theme 03 · Closeness as religion</b><p><q>closer to god when i feel closer to you</q>. Visual translation: the quote is a tied score between GOD and YOU, and the veil reveals the line underneath.</p></div>
+        <div class="theme-item"><b>Theme 04 · Broadcast intimacy</b><p>Love that should be small is announced at stadium size. Visual translation: Bodoni at monumental scale, brass keys, light beams and a formal centered crest.</p></div>
+        <div class="theme-item"><b>Theme 05 · Benediction</b><p><q>i loved again, i loved again</q> closes the arc. Visual translation: the last level warms to gold and turns the final track row into the altar’s verdict.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#120b0b;color:#f0e2c4">INK</span>
+        <span class="swatch" style="background:#3b0d12;color:#f0e2c4">BLOOD</span>
+        <span class="swatch" style="background:#f0e2c4">CREAM</span>
+        <span class="swatch" style="background:#d9a441">GOLD</span>
+        <span class="swatch" style="background:#2b3a67;color:#fffdf2">BLUE</span>
+      </div>
+      <div class="motifs"><span class="motif">halo</span><span class="motif">scoreboard</span><span class="motif">plinth</span><span class="motif">light beam</span><span class="motif">relic</span></div>
+      <div class="type-line"><strong>Type system.</strong> Monumental Bodoni, Courier scoreboard data and Georgia for the one unveiled confession. No Arial family, no Consolas, no current page styling.</div>
+      <div class="demo-card">
+        <p>Ascend six levels. Use ✧ to lift the veil on the scoreboard.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="altar" data-index="0">Picnic</button>
+          <button type="button" data-advance="altar" data-index="1">Shoe</button>
+          <button type="button" data-advance="altar" data-index="2">Planet</button>
+          <button type="button" data-advance="altar" data-index="3">Stadium</button>
+          <button type="button" data-advance="altar" data-index="4">God</button>
+          <button type="button" data-advance="altar" data-index="5">Again</button>
+        </div>
+        <div class="state-line" data-readout>LEVEL I / PICNIC</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const order = ["noise", "knot", "altar"];
+  const indices = { noise: 0, knot: 0, altar: 0 };
+  let active = "noise";
+  let timer = null;
+
+  const states = {
+    noise: [
+      {
+        code: "CUT 01 / STUTTER", rec: "REC · 00:00",
+        byline: "by Fake Space Fog Machine · 160 | Fm",
+        stutter: "t-t-t-t-t-this is the kebab tape / [silence] / strike one, two, three, four, five, six",
+        quote: "I HATE YOU, I LOVE YOU, OH, DON’T YOU LEAVE ME",
+        privateQuote: "bitch i feel like a pendulum, don’t summon me babe",
+        sample: 0, deck: "A / 01", led: "00:00",
+        foot: "[SILENCE] → [HALFTIME BREAKDOWN] → [LONG TAPE STOP]",
+        track: 0, readout: "STUTTER / SIDE A"
+      },
+      {
+        code: "CUT 02 / SILENCE", rec: "REC · 00:12",
+        byline: "by Fake Space Fog Machine · 160 | Fm",
+        stutter: "[silence] [silence] / the tape keeps the gap / [silence]",
+        quote: "I DON’T NEED NO LOVE, PLAYIN’ WITH MY GUN",
+        privateQuote: "cuz i feel like a pendulum, a spell with a zone",
+        sample: 1, deck: "A / 02", led: "00:12",
+        foot: "SILENCE IS NOT EMPTY · IT IS PART OF THE SONG",
+        track: 1, readout: "SILENCE / GAP"
+      },
+      {
+        code: "CUT 03 / STRIKES", rec: "REC · 02:31",
+        byline: "by Fake Space Fog Machine · 154 | Abm",
+        stutter: "strike one / strike two / strike three / strike four / strike five / strike six",
+        quote: "LIKE TO BE THE BAD GUY",
+        privateQuote: "i hate you, i love you, oh, don’t you leave me",
+        sample: 2, deck: "B / 03", led: "02:31",
+        foot: "STRIKE COUNT / HATE ↔ LOVE",
+        track: 1, readout: "STRIKES / HATE ↔ LOVE"
+      },
+      {
+        code: "CUT 04 / HALFTIME", rec: "REC · 05:12",
+        byline: "by Fake Space Fog Machine · 118 | Cm",
+        stutter: "i’ll never love again! / i’ll never love… / [halftime breakdown]",
+        quote: "I’LL NEVER LOVE AGAIN!",
+        privateQuote: "never love again- (never love again) × 4",
+        sample: 3, deck: "B / 04", led: "05:12",
+        foot: "HALFTIME / SILENCE / THE SPELL REPEATS",
+        track: 2, readout: "HALFTIME / NEVER AGAIN"
+      },
+      {
+        code: "CUT 05 / FAUX", rec: "REC · 06:30",
+        byline: "by Fake Space Fog Machine · 128? | Abm",
+        stutter: "pcs cannot have emotions / isnt this whole world a faux?",
+        quote: "DON’T YOU THINK BEING A PRODUCT IS QUITE HONOURABLE?",
+        privateQuote: "cogs in the machine that i was born in",
+        sample: 0, deck: "B / 05", led: "06:30",
+        foot: "FAUX MACHINE / FAUX EMOTION / REAL SONG",
+        track: 3, readout: "FAUX / PRODUCT"
+      },
+      {
+        code: "CUT 06 / AGAIN", rec: "REC · 26:37",
+        byline: "by Fake Space Fog Machine · 179 | Eb → E",
+        stutter: "i loved again, i loved again / i loved again, i loved again",
+        quote: "I LOVED AGAIN, I LOVED AGAIN",
+        privateQuote: "i love you so much i could burst into confetti in the air",
+        sample: 3, deck: "END / 06", led: "26:37",
+        foot: "LONG TAPE STOP / BUT THE LAST WORD IS LOVE",
+        track: 4, readout: "AGAIN / TAPE STOP"
+      }
+    ],
+    knot: [
+      {
+        code: "STRAND 01 / PUSH ↔ PULL",
+        note: "two things growing into each other · 160 | Fm",
+        publicQuote: "“we push and pull and its the best”",
+        privateQuote: "“cause i feel closer to god when i feel closer to you!”",
+        embed: "NO EMBED URL / SEED 01", seed: 0,
+        seedcode: "ITEM 01 / 05 · 26:37", time: "0:00 / 4:50",
+        track: 0, readout: "STRAND 01 / PUSH ↔ PULL"
+      },
+      {
+        code: "STRAND 02 / FRIENDS",
+        note: "looking like friends could be profitable · 128? | Abm",
+        publicQuote: "“i think looking like friends could be profitable”",
+        privateQuote: "“don’t you think being a product is quite honourable?”",
+        embed: "NO EMBED URL / SEED 02", seed: 3,
+        seedcode: "ITEM 02 / 05 · 26:37", time: "1:04 / 3:10",
+        track: 3, readout: "STRAND 02 / FRIENDS"
+      },
+      {
+        code: "STRAND 03 / CLOSER",
+        note: "closer to god · 128? | Abm",
+        publicQuote: "“do you feel closer to god when i am closer to you?”",
+        privateQuote: "“its about the opposite”",
+        embed: "NO EMBED URL / SEED 03", seed: 2,
+        seedcode: "ITEM 03 / 05 · 26:37", time: "2:00 / 3:10",
+        track: 3, readout: "STRAND 03 / CLOSER"
+      },
+      {
+        code: "STRAND 04 / LOVED*",
+        note: "loved* · 118 | Cm · hidden 6/8",
+        publicQuote: "“i’ll never love again (when your hair blows)”",
+        privateQuote: "“loved* / the qualifier stays”",
+        embed: "NO EMBED URL / SEED 04", seed: 3,
+        seedcode: "ITEM 04 / 05 · 26:37", time: "5:12 / 6:19",
+        track: 2, readout: "STRAND 04 / LOVED*"
+      },
+      {
+        code: "STRAND 05 / SUNROOF",
+        note: "hanging out the sunroof · 118 | Cm",
+        publicQuote: "“hanging out the sunroof, i love it when your hair”",
+        privateQuote: "“never love again (when it blows)”",
+        embed: "NO EMBED URL / SEED 05", seed: 1,
+        seedcode: "ITEM 05 / 05 · 26:37", time: "5:48 / 6:19",
+        track: 2, readout: "STRAND 05 / SUNROOF"
+      },
+      {
+        code: "STRAND 06 / ALWAYS",
+        note: "my love itll never end · 179 | Eb → E",
+        publicQuote: "“i loved again, i loved again”",
+        privateQuote: "“my love itll never end”",
+        embed: "NO EMBED URL / SEED 06", seed: 3,
+        seedcode: "ITEM 06 / 06 · 26:37", time: "2:57 / 2:57",
+        track: 4, readout: "STRAND 06 / ALWAYS"
+      }
+    ],
+    altar: [
+      {
+        code: "LEVEL I / PICNIC", byline: "by Fake Space Fog Machine · 154 | Abm",
+        polarity: "GOD ↔ PICNIC", scoreA: "01", scoreB: "01",
+        publicQuote: "“i am not god, i am bigger than the super bowl”",
+        veil: "“cause i feel closer to god when i feel closer to you!”",
+        embed: "NO EMBED URL / RELIC I", relic: 0,
+        reliccode: "EXHIBIT I / VI · 26:37", time: "0:20 / 9:21",
+        foot: "PICNIC / 154 BPM · ABM", track: 1, readout: "LEVEL I / PICNIC"
+      },
+      {
+        code: "LEVEL II / SHOE", byline: "by Fake Space Fog Machine · 154 | Abm",
+        polarity: "PEST ↔ SHOE", scoreA: "02", scoreB: "01",
+        publicQuote: "“and the most you can ruin's a family picnic!”",
+        veil: "“the butt of my shoe and this caterpillar won't need to play dead”",
+        embed: "NO EMBED URL / RELIC II", relic: 1,
+        reliccode: "EXHIBIT II / VI · 26:37", time: "2:31 / 9:21",
+        foot: "SHOE / 154 BPM · GALACTUS SAMPLE", track: 1, readout: "LEVEL II / SHOE"
+      },
+      {
+        code: "LEVEL III / PLANET", byline: "by Fake Space Fog Machine · 154 | Abm",
+        polarity: "PLANET ↔ PICNIC", scoreA: "09", scoreB: "01",
+        publicQuote: "“like galactus, i’ll swallow up planets and spit ‘em”",
+        veil: "“another level”",
+        embed: "NO EMBED URL / RELIC III", relic: 2,
+        reliccode: "EXHIBIT III / VI · 26:37", time: "5:02 / 9:21",
+        foot: "PLANET / 154 BPM · SCALE: ONE TO INFINITY", track: 1, readout: "LEVEL III / PLANET"
+      },
+      {
+        code: "LEVEL IV / STADIUM", byline: "by Fake Space Fog Machine · 110 | Bm",
+        polarity: "GOD ↔ BOWL", scoreA: "12", scoreB: "12",
+        publicQuote: "“i am not god, i am bigger than the super bowl”",
+        veil: "“my head is so damn sparse · i am my son”",
+        embed: "NO EMBED URL / RELIC IV", relic: 2,
+        reliccode: "EXHIBIT IV / VI · 26:37", time: "7:10 / 9:21",
+        foot: "STADIUM / 110 BPM · BM", track: 1, readout: "LEVEL IV / STADIUM"
+      },
+      {
+        code: "LEVEL V / GOD", byline: "by Fake Space Fog Machine · 128? | Abm",
+        polarity: "GOD ↔ YOU", scoreA: "00", scoreB: "00",
+        publicQuote: "“cause i feel closer to god when i feel closer to you!”",
+        veil: "“not about a girl · its about the opposite”",
+        embed: "NO EMBED URL / RELIC V", relic: 3,
+        reliccode: "EXHIBIT V / VI · 26:37", time: "1:04 / 3:10",
+        foot: "GOD / 128? BPM · CLOSENESS", track: 3, readout: "LEVEL V / GOD"
+      },
+      {
+        code: "LEVEL VI / AGAIN", byline: "by Fake Space Fog Machine · 179 | Eb → E",
+        polarity: "NEVER ↔ AGAIN", scoreA: "01", scoreB: "02",
+        publicQuote: "“i loved again, i loved again”",
+        veil: "“i love you so much i could burst into confetti in the air”",
+        embed: "NO EMBED URL / RELIC VI", relic: 3,
+        reliccode: "EXHIBIT VI / VI · 26:37", time: "2:57 / 2:57",
+        foot: "FINAL / 179 BPM · EB → E · I LOVED AGAIN", track: 4, readout: "LEVEL VI / AGAIN"
+      }
+    ]
+  };
+
+  function stageFor(id) {
+    return document.querySelector('.stage[data-concept="' + id + '"]');
+  }
+
+  function setText(stage, selector, value) {
+    if (value === undefined) return;
+    const node = stage.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+
+  function pulseCut(stage) {
+    stage.dataset.cut = "1";
+    window.setTimeout(() => { stage.dataset.cut = "0"; }, 720);
+  }
+
+  function applyState(id, index, animate) {
+    const list = states[id];
+    if (!list || !list.length) return;
+    indices[id] = ((index % list.length) + list.length) % list.length;
+    const state = list[indices[id]];
+    const stage = stageFor(id);
+    if (!stage) return;
+
+    stage.dataset.state = String(indices[id] + 1);
+    if (animate && id === "noise") pulseCut(stage);
+
+    if (id === "noise") {
+      setText(stage, "[data-n-code], [data-n-cutcode]", state.code);
+      setText(stage, "[data-n-rec]", state.rec);
+      setText(stage, "[data-n-byline]", state.byline);
+      setText(stage, "[data-n-stutter]", state.stutter);
+      setText(stage, "[data-n-quote]", state.quote);
+      setText(stage, "[data-n-private]", state.privateQuote);
+      setText(stage, "[data-n-embed]", "NO EMBED URL / SIDE " + (indices[id] + 1));
+      setText(stage, "[data-n-deck]", state.deck);
+      setText(stage, "[data-n-led]", state.led);
+      setText(stage, "[data-n-foot]", state.foot);
+      stage.querySelectorAll("[data-n-sample]").forEach((node) => {
+        node.classList.toggle("is-lit", Number(node.dataset.nSample) === state.sample);
+      });
+    } else if (id === "knot") {
+      setText(stage, "[data-k-code]", state.code);
+      setText(stage, "[data-k-note]", state.note);
+      setText(stage, "[data-k-public]", state.publicQuote);
+      setText(stage, "[data-k-private]", state.privateQuote);
+      setText(stage, "[data-k-embed]", state.embed);
+      setText(stage, "[data-k-seedcode]", state.seedcode);
+      setText(stage, "[data-k-led]", "26:37");
+      setText(stage, "[data-k-time]", state.time);
+      stage.querySelectorAll("[data-k-seed]").forEach((node) => {
+        node.classList.toggle("is-lit", Number(node.dataset.kSeed) === state.seed);
+      });
+    } else {
+      setText(stage, "[data-a-code]", state.code);
+      setText(stage, "[data-a-byline]", state.byline);
+      setText(stage, "[data-a-polarity]", state.polarity);
+      setText(stage, "[data-a-score-a]", state.scoreA);
+      setText(stage, "[data-a-score-b]", state.scoreB);
+      setText(stage, "[data-a-public]", state.publicQuote);
+      setText(stage, "[data-a-veil]", state.veil);
+      setText(stage, "[data-a-embed]", state.embed);
+      setText(stage, "[data-a-reliccode]", state.reliccode);
+      setText(stage, "[data-a-time]", state.time);
+      setText(stage, "[data-a-foot]", state.foot);
+      stage.querySelectorAll("[data-a-relic]").forEach((node) => {
+        node.classList.toggle("is-lit", Number(node.dataset.aRelic) === state.relic);
+      });
+    }
+
+    stage.querySelectorAll(".track-row").forEach((row) => {
+      row.classList.toggle("is-active", Number(row.dataset.track) === state.track);
+    });
+
+    const readout = document.querySelector('.concept[data-concept="' + id + '"] [data-readout]');
+    if (readout) readout.textContent = state.readout;
+  }
+
+  function syncWallpaperButton() {
+    const button = document.querySelector("[data-wallpaper]");
+    const stage = stageFor(active);
+    const on = Boolean(stage && stage.dataset.view === "wallpaper");
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Show full mock" : "Wallpaper only";
+  }
+
+  function setConcept(id) {
+    if (!states[id]) return;
+    active = id;
+    document.querySelectorAll(".concept").forEach((node) => {
+      node.classList.toggle("is-active", node.dataset.concept === id);
+    });
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === id));
+    });
+    syncWallpaperButton();
+  }
+
+  function advance(id) {
+    const target = id || active;
+    applyState(target, indices[target] + 1, true);
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.tab));
+  });
+  document.querySelectorAll("[data-jump]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.jump));
+  });
+  document.querySelectorAll("[data-deals-noise]").forEach((button) => {
+    button.addEventListener("click", () => advance("noise"));
+  });
+  document.querySelectorAll("[data-deals-knot]").forEach((button) => {
+    button.addEventListener("click", () => advance("knot"));
+  });
+  document.querySelectorAll("[data-deals-altar]").forEach((button) => {
+    button.addEventListener("click", () => advance("altar"));
+  });
+  document.querySelectorAll("[data-advance]").forEach((button) => {
+    button.addEventListener("click", () => applyState(button.dataset.advance, Number(button.dataset.index), true));
+  });
+  document.querySelectorAll("[data-negative-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const stage = stageFor("noise");
+      stage.dataset.negative = stage.dataset.negative === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.negative === "1"));
+    });
+  });
+  document.querySelectorAll("[data-unbraid-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const stage = stageFor("knot");
+      stage.dataset.unbraid = stage.dataset.unbraid === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.unbraid === "1"));
+    });
+  });
+  document.querySelectorAll("[data-veil-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const stage = stageFor("altar");
+      stage.dataset.veil = stage.dataset.veil === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.veil === "1"));
+    });
+  });
+  document.querySelector("[data-wallpaper]").addEventListener("click", () => {
+    const stage = stageFor(active);
+    stage.dataset.view = stage.dataset.view === "wallpaper" ? "page" : "wallpaper";
+    syncWallpaperButton();
+  });
+  document.querySelector("[data-auto]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "Auto demo";
+    } else {
+      timer = window.setInterval(() => advance(active), 3000);
+      button.setAttribute("aria-pressed", "true");
+      button.textContent = "Auto on";
+    }
+  });
+
+  document.querySelectorAll(".track-row").forEach((row) => {
+    const select = () => {
+      const id = row.closest(".stage").dataset.concept;
+      const track = Number(row.dataset.track);
+      let found = states[id].findIndex((state) => state.track === track);
+      if (found < 0) found = 0;
+      applyState(id, found, true);
+      if (id !== active) setConcept(id);
+    };
+    row.addEventListener("click", select);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("button, summary, a, input, textarea")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    setConcept(order[(order.indexOf(active) + step + order.length) % order.length]);
+  });
+
+  Object.keys(states).forEach((id) => applyState(id, 0, false));
+  setConcept("noise");
+})();
+</script>
+</body>
+</html>

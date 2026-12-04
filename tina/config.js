@@ -47,8 +47,8 @@ const trackFields = [
   {
     type: 'number',
     name: 'bpm',
-    label: 'Night-light BPM',
-    description: 'Per-song beat rate for Dotful night lighting. Set this together with Flash on beats.',
+    label: 'Beat BPM',
+    description: 'Per-song beat rate for Tuhu beat lighting. Set this together with Flash on beats.',
   },
   {
     type: 'string',
@@ -56,8 +56,19 @@ const trackFields = [
     label: 'Flash on beats (1-4)',
     list: true,
     options: ['1', '2', '3', '4'],
-    description: 'Choose one or more beats in the bar. Dotful night lighting flashes on those beats while this song plays.',
+    description: 'Choose one or more beats in the bar. Tuhu lighting flashes on those beats while this song plays.',
   },
+  { type: 'color', name: 'color1', label: 'Beat colour 1', description: 'First electric-superposition colour for this song.' },
+  { type: 'color', name: 'color2', label: 'Beat colour 2', description: 'Second electric-superposition colour for this song.' },
+  listField('modulations', 'Tempo changes / beat starts', [
+    textField('at', 'Tempo change / beat start at', 'Clock position, for example 2:14. A change that keeps the same BPM is a beat start, so beat 1 lands there and the intro stays dark.'),
+    {
+      type: 'number',
+      name: 'bpm',
+      label: 'New BPM',
+      description: 'Beat rate from this point on, from 40 to 240.',
+    },
+  ], 'at'),
 ];
 
 const fileActions = {
@@ -107,6 +118,23 @@ const albumTemplateDataFields = () => [
     textField('windowTitle', 'Player window title'),
     textField('artistName', 'Artist name'),
     listField('tracks', 'Track list', trackFields, 'title'),
+    objectField('effects', 'Electric superposition effects', [
+      { type: 'boolean', name: 'stars', label: 'Stars' },
+      { type: 'boolean', name: 'galaxy', label: 'Galaxy field' },
+      { type: 'boolean', name: 'rectangles', label: 'Background rectangles' },
+      { type: 'boolean', name: 'cornerLights', label: 'Corner lights' },
+      { type: 'boolean', name: 'impulse', label: 'Page impulse' },
+      { type: 'boolean', name: 'cursorSun', label: 'Cursor sun' },
+      { type: 'boolean', name: 'metronome', label: 'Metronome' },
+      { type: 'number', name: 'trailLength', label: 'Light trail length', description: 'How long every fading light lingers. 1 is the old speed; 1.8 is the long-trail Tuhu default.', ui: { step: 0.1, min: 0.4, max: 3 } },
+      { type: 'number', name: 'glowIntensity', label: 'Glow intensity', description: 'Brightness of the glows, flares, corners and cursor sun. 1 is normal.', ui: { step: 0.05, min: 0.4, max: 2 } },
+      { type: 'number', name: 'beatPulse', label: 'Beat pulse strength', description: 'How hard the field, stars, grid and rings hit on the beat. 0 turns the pulse off.', ui: { step: 0.05, min: 0, max: 2 } },
+      { type: 'number', name: 'flareCount', label: 'Flares per beat', description: 'Falling glow count spawned on each beat. 0 disables them.', ui: { step: 1, min: 0, max: 12 } },
+      { type: 'number', name: 'starCount', label: 'Star count', description: 'Number of stars painted in the field.', ui: { step: 10, min: 120, max: 2000 } },
+      { type: 'number', name: 'ringCount', label: 'Galaxy ring count', description: 'Number of elliptical rings around the two colours.', ui: { step: 1, min: 8, max: 60 } },
+      { type: 'number', name: 'cursorSize', label: 'Cursor sun size', description: 'Radius of the cursor light pool. 0.5 is normal.', ui: { step: 0.05, min: 0.1, max: 1 } },
+      { type: 'number', name: 'metronomeVolume', label: 'Metronome volume', description: 'Click level from 0 to 100.', ui: { step: 1, min: 0, max: 100 } },
+    ]),
     objectField('behaviour', 'Playback behaviour', [
       { type: 'boolean', name: 'autoAdvance', label: 'Automatically advance tracks' },
       { type: 'boolean', name: 'lineWideLyricHighlight', label: 'Highlight the full lyric line' },
@@ -205,8 +233,9 @@ const appearanceFields = (template) => [
           'template-default',
           'album-amber',
           'early-bird-satellite',
-          'dotful-newsprint',
-          'dotful-produce',
+          'tuhu-newsprint',
+          'tuhu-produce',
+          'tuhu-black',
           'vista-violet-haze',
           'vista-aqua-glass',
           'vista-solar-flare',

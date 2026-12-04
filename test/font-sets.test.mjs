@@ -16,23 +16,23 @@ const site = readJson('content/v13/site.json');
 const wallpapers = readJson('content/v13/wallpapers.json');
 const album = readJson('content/v13/albums/the-early-bird.json');
 
-test('the three font sets keep their distinct Google Docs families', () => {
-  assert.deepEqual(Object.keys(FONT_SETS), ['vista', 'early-bird', 'dotful']);
+test('the three font sets keep their distinct families', () => {
+  assert.deepEqual(Object.keys(FONT_SETS), ['vista', 'early-bird', 'tuhu']);
   assert.equal(DEFAULT_FONT_SET, 'vista');
   assert.match(FONT_SETS.vista.heading, /Segoe UI/);
   assert.match(FONT_SETS.vista.utility, /Roboto Mono/);
   for (const role of ['heading', 'subheading', 'body', 'quote', 'utility']) assert.match(FONT_SETS['early-bird'][role], /Roboto Mono/);
   assert.equal(FONT_SETS['early-bird'].quote, FONT_SETS['early-bird'].body);
-  for (const role of ['heading', 'quote']) assert.match(FONT_SETS.dotful[role], /Arial Black/);
-  for (const role of ['subheading', 'body']) assert.match(FONT_SETS.dotful[role], /Arial Narrow/);
-  assert.match(FONT_SETS.dotful.utility, /Consolas/);
+  for (const role of ['heading', 'quote']) assert.match(FONT_SETS.tuhu[role], /Bodoni MT/);
+  for (const role of ['subheading', 'body']) assert.match(FONT_SETS.tuhu[role], /Iowan Old Style/);
+  assert.match(FONT_SETS.tuhu.utility, /Consolas/);
   assert.equal(fontSetForPage(album), 'early-bird');
   assert.equal(fontSetForPage({ appearance: {} }), 'vista');
 });
 
 test('font sets are exposed to Studio and Tina as plain choices', () => {
   const catalogue = partCatalogue();
-  assert.deepEqual(Object.keys(catalogue.fontSets), ['vista', 'early-bird', 'dotful']);
+  assert.deepEqual(Object.keys(catalogue.fontSets), ['vista', 'early-bird', 'tuhu']);
   assert.equal(catalogue.defaultFontSet, 'vista');
   assert.equal(catalogue.fontSets['early-bird'].label, 'Early Bird');
   assert.doesNotMatch(JSON.stringify(catalogue.fontSets), /function\s*\(/);
@@ -57,9 +57,9 @@ test('the stylesheet maps each font set to heading, subheading, body, quote and 
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-family: var\(--fsfm-font-quote\)/);
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-size: clamp\(1rem,1\.7vw,1\.16rem\);[^}]*letter-spacing: \.012em/);
   assert.match(css, /\.bio-text \{[^}]*font-size: clamp\(1rem,1\.7vw,1\.16rem\);[^}]*letter-spacing: \.012em/);
-  assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Arial Black", "Arial", sans-serif/);
-  assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Arial Narrow", "Arial", sans-serif/);
-  assert.match(css, /body\[data-font-set="dotful"\] \{[\s\S]*?"Consolas", "Lucida Console", monospace/);
+  assert.match(css, /body\[data-font-set="tuhu"\] \{[\s\S]*?"Bodoni MT", Didot, "Times New Roman", serif/);
+  assert.match(css, /body\[data-font-set="tuhu"\] \{[\s\S]*?"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif/);
+  assert.match(css, /body\[data-font-set="tuhu"\] \{[\s\S]*?"Roboto Mono", Consolas, monospace/);
   assert.match(css, /\.album-hero h1 \{[^}]*font-family: var\(--fsfm-font-heading\)/);
   assert.match(css, /\.album-artist-line \{[^}]*font-family: var\(--fsfm-font-subheading\)/);
   assert.match(css, /\.lyrics-line \{[^}]*font-family: var\(--fsfm-font-body\)/);

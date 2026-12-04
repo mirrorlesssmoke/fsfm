@@ -1,0 +1,632 @@
+<!doctype html>
+<!--
+  CONCEPT DECK 12 — NOT SITE CODE. Safe to delete this whole file.
+  Three layout-faithful rehauls: same Dotful arrangement, new wallpaper/palette/type,
+  and a new atmosphere gimmick replacing the day/night wallpaper.
+  Final five-track receipt and 26:37 total preserved. No site source touched.
+  [Jesse + OpenCode, 2026-11-29]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotful — three atmosphere systems</title>
+<style>
+  :root {
+    --deck-bg: #08090a;
+    --deck-ink: #ece5d8;
+    --deck-muted: rgba(236,229,216,.62);
+    --deck-line: rgba(236,229,216,.16);
+    --deck-acid: #d8c37a;
+    --font-deck: "Lucida Console", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--deck-bg); }
+  body { margin: 0; background: var(--deck-bg); color: var(--deck-ink); font-family: var(--font-deck); }
+  button { font: inherit; }
+  a { color: inherit; }
+
+  /* ---------- DECK CHROME ---------- */
+  .deck-top {
+    position: sticky; top: 0; z-index: 9000;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    padding: 10px 24px; background: #08090a; border-bottom: 1px solid var(--deck-line);
+  }
+  .deck-brand { display: flex; align-items: center; gap: 10px; font: 900 11px/1 var(--font-deck); letter-spacing: .1em; text-transform: uppercase; }
+  .deck-brand b { display: inline-grid; place-items: center; width: 28px; height: 24px; background: var(--deck-acid); color: #08090a; font-size: 12px; }
+  .deck-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .deck-tabs button {
+    border: 1px solid var(--deck-line); background: #111212; color: var(--deck-muted);
+    padding: 8px 11px; font: 900 9px/1 var(--font-deck); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  }
+  .deck-tabs button[aria-pressed="true"] { border-color: var(--deck-acid); background: var(--deck-acid); color: #08090a; }
+  .deck-tabs button:hover { border-color: var(--deck-ink); color: var(--deck-ink); }
+  .deck-tabs button[aria-pressed="true"]:hover { color: #08090a; }
+
+  .deck-intro { max-width: 980px; margin: 0 auto; padding: 34px 30px 16px; }
+  .deck-intro .overline { color: var(--deck-acid); font: 900 9px/1 var(--font-deck); letter-spacing: .22em; text-transform: uppercase; }
+  .deck-intro h1 { margin: 12px 0; font: 900 clamp(32px,4vw,54px)/.92 "Agency FB", "Arial Narrow", Impact, sans-serif; text-transform: uppercase; letter-spacing: -.01em; }
+  .deck-intro h1 em { font-style: normal; color: var(--deck-acid); }
+  .deck-intro p { margin: 0; color: var(--deck-muted); font: 700 11px/1.7 var(--font-deck); }
+
+  .concept { display: none; }
+  .concept.is-active { display: block; }
+  .concept-head { width: 920px; max-width: calc(100% - 40px); margin: 0 auto; padding: 0 0 14px; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+  .concept-head h2 { margin: 0; font: 900 26px/.95 var(--display, "Agency FB", Impact, sans-serif); text-transform: uppercase; }
+  .concept-head p { margin: 6px 0 0; max-width: 560px; color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .atmo-control { display: flex; align-items: center; gap: 10px; }
+  .atmo-button { padding: 9px 12px; border: 1px solid var(--deck-line); background: #111212; color: var(--deck-ink); font: 900 9px/1 var(--font-deck); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .atmo-button b { color: var(--deck-acid); }
+  .palette { display: flex; gap: 3px; }
+  .palette i { width: 14px; height: 14px; border: 1px solid rgba(255,255,255,.2); }
+
+  main { padding: 0 20px 80px; }
+  .mock-stage { position: relative; z-index: 1; width: 920px; height: 1274px; margin: 0 auto; }
+  .wallpaper { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: background .8s ease, opacity .8s ease; }
+
+  /* ---------- SHARED LAYOUT: EXACT CURRENT GEOMETRY ---------- */
+  .hero { position: absolute; left: 0; top: 0; width: 640px; height: 470px; padding: 38px 40px; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink); background: linear-gradient(155deg,rgba(255,255,255,.14),rgba(0,0,0,.05)), var(--paper); border: 1px solid var(--line); }
+  .hero .soon { color: var(--accent); font: 900 9px/1 var(--micro); letter-spacing: .24em; text-transform: uppercase; }
+  .hero h1 { margin: 14px 0 0; max-width: 560px; font: 900 62px/.86 var(--display); letter-spacing: -.045em; text-transform: uppercase; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .byline { margin: 18px 0 0; font: 700 13px/1.4 var(--body); opacity: .88; }
+  .hero .apple { text-align: center; font-size: 22px; }
+  .hero-stamp { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 7px 9px; border: 2px solid var(--accent); font: 900 8px/1 var(--micro); letter-spacing: .12em; text-transform: uppercase; }
+  .hero-stamp i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  button.hero-stamp { cursor: pointer; color: var(--ink); background: transparent; }
+  .gimmick-apple { padding: 0; border: 0; background: transparent; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+  .gimmick-apple:active { transform: translateY(2px); }
+
+  .quote { position: absolute; left: 664px; top: 0; width: 256px; height: 120px; padding: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); }
+  .quote .kicker { color: var(--accent); font: 900 8px/1 var(--micro); letter-spacing: .2em; text-transform: uppercase; }
+  .quote p { margin: 13px 0 0; font: 700 12px/1.32 var(--body); }
+  .quote .tag { margin-top: 12px; font: 900 8px/1 var(--micro); letter-spacing: .16em; opacity: .7; text-transform: uppercase; }
+
+  .divider { position: absolute; left: 664px; top: 140px; width: 256px; height: 0; }
+  .divider::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--line); }
+  .spotify { position: absolute; left: 664px; top: 160px; width: 256px; height: 150px; padding: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); }
+  .spotify .kicker { color: var(--accent); font: 900 8px/1 var(--micro); letter-spacing: .2em; text-transform: uppercase; }
+  .spotify strong { display: block; margin-top: 14px; font: 900 21px/1.05 var(--display); letter-spacing: -.02em; }
+  .spotify p { margin: 10px 0 0; font: 700 10px/1.45 var(--body); opacity: .72; }
+  .spotify .embed-tag { position: absolute; left: 16px; bottom: 14px; font: 900 8px/1 var(--micro); letter-spacing: .12em; opacity: .6; }
+
+  .deals { position: absolute; left: 664px; top: 356px; width: 256px; height: 44px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); font: 900 12px/1 var(--body); text-transform: uppercase; cursor: pointer; }
+  .deals small { display: block; margin-top: 4px; font: 900 7px/1 var(--micro); letter-spacing: .12em; }
+
+  .player { position: absolute; left: 0; top: 501px; width: 920px; height: 773px; padding: 22px 24px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); display: grid; grid-template-columns: 1fr 260px; grid-template-rows: auto 150px 1fr auto; gap: 14px 24px; }
+  .player-top { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+  .player-top b { font: 900 10px/1 var(--micro); letter-spacing: .22em; text-transform: uppercase; }
+  .player-top .deal-status { font: 900 8px/1 var(--micro); letter-spacing: .14em; color: var(--accent); text-transform: uppercase; }
+  .now { grid-column: 1; grid-row: 2; }
+  .now .row { display: flex; gap: 10px; font: 900 8px/1 var(--micro); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  .now h3 { margin: 16px 0 0; max-width: 570px; font: 900 36px/.96 var(--display); letter-spacing: -.03em; }
+  .now .artist { margin: 10px 0 0; font: 700 11px/1.3 var(--body); opacity: .72; }
+  .now .now-foot { margin-top: 12px; font: 900 8px/1 var(--micro); letter-spacing: .14em; opacity: .68; }
+  .lyrics { grid-column: 2; grid-row: 2; padding-left: 18px; border-left: 1px solid var(--line); }
+  .lyrics b { font: 900 8px/1 var(--micro); letter-spacing: .18em; color: var(--accent); text-transform: uppercase; }
+  .lyrics p { margin: 15px 0 0; font: italic 16px/1.4 var(--body); }
+  .lyrics .atmo-note { margin-top: 12px; font: 900 8px/1.4 var(--micro); letter-spacing: .08em; opacity: .62; text-transform: uppercase; }
+  .tracklist { grid-column: 1/-1; grid-row: 3; }
+  .track-head, .track-row { display: grid; grid-template-columns: 30px minmax(0,1fr) 70px; align-items: center; gap: 10px; }
+  .track-head { padding: 0 8px 8px; font: 900 8px/1 var(--micro); letter-spacing: .2em; opacity: .62; text-transform: uppercase; }
+  .track-head span:last-child, .track-row small { text-align: right; }
+  .track-row { width: 100%; min-height: 56px; padding: 0 8px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+  .track-row:last-child { border-bottom: 1px solid var(--line); }
+  .track-row b { font: 900 9px/1 var(--micro); color: var(--accent); }
+  .track-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 14px/1.2 var(--body); }
+  .track-row small { font: 900 9px/1 var(--micro); }
+  .track-row.is-active { background: var(--accent); color: var(--paper); }
+  .track-row.is-active b, .track-row.is-active small { color: var(--paper); }
+  .player-foot { grid-column: 1/-1; grid-row: 4; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding-top: 14px; border-top: 2px solid var(--ink); }
+  .controls { display: flex; gap: 8px; }
+  .control { width: 36px; height: 32px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 900 12px/1 var(--micro); cursor: pointer; }
+  .control.is-playing { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  .total-wrap { text-align: right; }
+  .total-wrap span { display: block; font: 900 8px/1 var(--micro); letter-spacing: .2em; color: var(--accent); text-transform: uppercase; }
+  .total-wrap b { display: block; margin-top: 8px; font: 900 42px/1 var(--display); }
+  .total-wrap small { display: block; margin-top: 8px; font: 700 8px/1.4 var(--body); opacity: .62; }
+
+  /* ================================================================
+     01 / RIPE — wallpaper driven by fruit ripeness
+     ================================================================ */
+  .ripe-concept {
+    --display: "Baskerville Old Face", "Palatino Linotype", Georgia, serif;
+    --body: "Gill Sans MT", "Trebuchet MS", sans-serif;
+    --micro: "Lucida Console", "Courier New", monospace;
+    --paper: #f2e6cc; --ink: #1b1c13; --accent: #b64d32;
+    --line: rgba(27,28,19,.24);
+    --wall-a: #b64d32; --wall-b: #8d9a55; --wall-c: #161b12;
+  }
+  .ripe-concept[data-atmo="0"] { --accent: #7d914f; --paper: #e8e6c8; --wall-a: #9fb268; --wall-b: #5e753f; --wall-c: #111a0f; }
+  .ripe-concept[data-atmo="1"] { --accent: #b64d32; --paper: #f2e6cc; --wall-a: #d18a4e; --wall-b: #8d9a55; --wall-c: #161b12; }
+  .ripe-concept[data-atmo="2"] { --accent: #7a3b27; --paper: #d8c1a1; --wall-a: #8d3f2c; --wall-b: #6d4a32; --wall-c: #100a08; }
+  .ripe-concept[data-atmo="3"] { --accent: #d8b26b; --paper: #f5eddc; --wall-a: #e8c987; --wall-b: #b08a4c; --wall-c: #171108; }
+  .ripe-concept[data-atmo="4"] { --accent: #9a4f59; --paper: #efe0d7; --wall-a: #a4505b; --wall-b: #6d3d50; --wall-c: #130d12; }
+  .ripe-concept[data-atmo="5"] { --accent: #827258; --paper: #ded6c6; --wall-a: #7c6b4d; --wall-b: #4c4234; --wall-c: #0d0b08; }
+  .ripe-wallpaper { background: radial-gradient(circle at 74% 24%,var(--wall-a),transparent 46%), radial-gradient(circle at 16% 80%,var(--wall-b),transparent 42%), linear-gradient(135deg,var(--wall-c),#080b07); }
+  .ripe-wallpaper::before { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 84% 16%,transparent 0 28px,rgba(255,255,255,.045) 29px 30px); }
+  .ripe-wallpaper::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 110%,var(--wall-a),transparent 38%); opacity: .55; }
+
+  /* ================================================================
+     02 / WEATHER — wallpaper driven by barometric pressure
+     ================================================================ */
+  .weather-concept {
+    --display: "Bahnschrift", "DIN Condensed", "Arial Narrow", sans-serif;
+    --body: "Georgia", "Times New Roman", serif;
+    --micro: "Lucida Console", "Courier New", monospace;
+    --paper: #e7edf0; --ink: #101a20; --accent: #c98f3b;
+    --line: rgba(16,26,32,.24);
+    --sky-a: #b8cfda; --sky-b: #658292; --sky-c: #16242c;
+    --cloud: .18; --rain: 0;
+  }
+  .weather-concept[data-atmo="0"] { --accent: #c98f3b; --paper: #eaf0ef; --sky-a: #cfdfe1; --sky-b: #7fa0a8; --sky-c: #1b3038; --cloud: .12; --rain: 0; }
+  .weather-concept[data-atmo="1"] { --accent: #8e7f5e; --paper: #dde4e2; --sky-a: #9aa9ad; --sky-b: #5f727a; --sky-c: #16232a; --cloud: .5; --rain: .05; }
+  .weather-concept[data-atmo="2"] { --accent: #5b8fa4; --paper: #d6e3e8; --sky-a: #718b9b; --sky-b: #3d5b6b; --sky-c: #0d1820; --cloud: .76; --rain: .45; }
+  .weather-concept[data-atmo="3"] { --accent: #e0b15c; --paper: #e8e2d2; --sky-a: #4b5d68; --sky-b: #263944; --sky-c: #080d12; --cloud: .95; --rain: .72; }
+  .weather-concept[data-atmo="4"] { --accent: #3f7896; --paper: #cbdde6; --sky-a: #58788c; --sky-b: #294858; --sky-c: #08141c; --cloud: .9; --rain: .62; }
+  .weather-concept[data-atmo="5"] { --accent: #e0b15c; --paper: #c9d4dc; --sky-a: #3b4c58; --sky-b: #1a2832; --sky-c: #05090d; --cloud: 1; --rain: .9; }
+  .weather-wallpaper { background: linear-gradient(180deg,var(--sky-a),var(--sky-b) 58%,var(--sky-c)); }
+  .weather-wallpaper::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 14% 16%,rgba(255,255,255,.7),transparent 30%),radial-gradient(circle at 72% 8%,rgba(255,255,255,.5),transparent 34%),radial-gradient(circle at 44% 38%,rgba(255,255,255,.35),transparent 40%); opacity: var(--cloud); }
+  .weather-wallpaper::after { content: ""; position: absolute; inset: -20%; background: repeating-linear-gradient(104deg,transparent 0 13px,rgba(226,241,255,.32) 14px 15px); opacity: var(--rain); }
+  .weather-concept[data-atmo="5"] .weather-wallpaper { animation: thunder-flash 3.2s steps(1) infinite; }
+  @keyframes thunder-flash { 0%,92%,100% { filter: brightness(1); } 94% { filter: brightness(1.8); } 96% { filter: brightness(1); } 98% { filter: brightness(1.4); } }
+
+  /* ================================================================
+     03 / PULSE — wallpaper driven by the selected track's BPM
+     ================================================================ */
+  .pulse-concept {
+    --display: "Rockwell", "Roboto Slab", Georgia, serif;
+    --body: "Optima", "Palatino Linotype", serif;
+    --micro: "Courier New", "Lucida Console", monospace;
+    --paper: #efe3d4; --ink: #1c1214; --accent: #c84e43;
+    --line: rgba(28,18,20,.24);
+    --wall-a: #7d2c2c; --wall-b: #2a1118; --pulse-duration: .75s;
+  }
+  .pulse-concept[data-atmo="0"] { --accent: #c84e43; --wall-a: #8d3430; --wall-b: #2a1118; }
+  .pulse-concept[data-atmo="1"] { --accent: #b85f3c; --wall-a: #7a3a25; --wall-b: #241218; }
+  .pulse-concept[data-atmo="2"] { --accent: #9b5162; --wall-a: #613044; --wall-b: #1c1220; }
+  .pulse-concept[data-atmo="3"] { --accent: #b08a43; --wall-a: #665126; --wall-b: #1a1710; }
+  .pulse-concept[data-atmo="4"] { --accent: #c9b06b; --wall-a: #6f5a2b; --wall-b: #17150e; }
+  .pulse-wallpaper { background: radial-gradient(circle at 50% 42%,var(--wall-a),transparent 54%), linear-gradient(145deg,var(--wall-b),#070608); }
+  .pulse-wallpaper::before { content: ""; position: absolute; left: 50%; top: 44%; width: 52vmin; height: 52vmin; margin: -26vmin 0 0 -26vmin; border: 1px solid var(--accent); border-radius: 50%; animation: pulse-ring var(--pulse-duration) ease-out infinite; }
+  .pulse-wallpaper::after { content: ""; position: absolute; left: 0; right: 0; top: 62%; height: 2px; background: repeating-linear-gradient(90deg,transparent 0 18px,var(--accent) 19px 20px); opacity: .32; }
+  @keyframes pulse-ring { from { transform: scale(.62); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
+  .pulse-concept .lyrics::after { content: ""; display: block; height: 18px; margin-top: 14px; background: repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 10px,var(--accent) 10px 12px,transparent 12px 26px); opacity: .5; animation: ecg var(--pulse-duration) linear infinite; }
+  @keyframes ecg { from { background-position-x: 0; } to { background-position-x: 26px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .weather-concept[data-atmo="5"] .weather-wallpaper,
+    .pulse-wallpaper::before,
+    .pulse-concept .lyrics::after { animation: none !important; }
+  }
+  @media (max-width: 960px) {
+    .deck-intro { padding-left: 20px; padding-right: 20px; }
+    .concept-head { max-width: 100%; }
+    .mock-stage { transform: scale(calc((100vw - 40px) / 920)); transform-origin: top center; margin-bottom: calc(-1274px + (1274px * ((100vw - 40px) / 920))); }
+  }
+</style>
+</head>
+<body>
+
+<header class="deck-top">
+  <div class="deck-brand"><b>🍎</b><span>Fake Space Fog Machine / Deals On The Food Ü Love</span></div>
+  <nav class="deck-tabs" aria-label="Atmosphere concepts">
+    <button type="button" data-tab="ripe" aria-pressed="true">01 Ripe</button>
+    <button type="button" data-tab="weather" aria-pressed="false">02 Weather</button>
+    <button type="button" data-tab="pulse" aria-pressed="false">03 Pulse</button>
+  </nav>
+</header>
+
+<main>
+  <header class="deck-intro">
+    <div class="overline">Concept deck 12 / three atmosphere systems / not site code</div>
+    <h1>Same layout. <em>Different air.</em></h1>
+    <p>The current arrangement stays. What changes is the atmosphere: wallpaper, palette, type and one new gimmick replacing day/night. Each mock keeps only the hero, quote, Spotify area, deals button and the final five-track player.</p>
+  </header>
+
+<!-- 01 --------------------------------------------------------------- -->
+<section class="concept  ripe-concept is-active" data-concept="ripe" data-atmo="0" data-current-track="0">
+  <div class="wallpaper ripe-wallpaper" aria-hidden="true"></div>
+  <div class="concept-head">
+    <div>
+      <h2>01 RIPE / FRUIT-CLOCK WALLPAPER</h2>
+      <p>Tap the apple or the stamp. The wallpaper, palette and quote ripen from green to seed; no clock, no day/night switch.</p>
+    </div>
+    <div class="atmo-control">
+      <span class="palette" aria-hidden="true"><i style="background:#9fb268"></i><i style="background:#d18a4e"></i><i style="background:#b64d32"></i><i style="background:#7c6b4d"></i></span>
+      <button class="atmo-button" type="button" data-atmo-button="ripe">ATMOSPHERE <b data-atmo-label>UNRIPE / 01</b></button>
+    </div>
+  </div>
+  <div class="mock-stage">
+    <article class="hero" aria-label="Hero">
+      <div>
+        <span class="soon">SOON...</span>
+        <h1>Deals On The Food <em>Ü Love</em></h1>
+        <p class="byline">by Fake Space Fog Machine</p>
+      </div>
+      <button class="gimmick-apple" type="button" data-gimmick="ripe" aria-label="Advance fruit ripeness">🍎</button>
+      <button class="hero-stamp" type="button" data-gimmick="ripe"><i></i><span data-stamp>GREEN / 01</span></button>
+    </article>
+
+    <aside class="quote" aria-label="Quote section">
+      <span class="kicker" data-quote-kicker>FRUIT WINDOW 01 / GREEN</span>
+      <p data-quote-line>“easy peasy lemon squeasy ‘til i get my dopamine”</p>
+      <span class="tag" data-quote-tag>LEMONADE · 01:18</span>
+    </aside>
+
+    <div class="divider" aria-hidden="true"></div>
+    <aside class="spotify" aria-label="Spotify embed area">
+      <span class="kicker">SPOTIFY / NO EMBED URL</span>
+      <strong data-spotify-title>lemonade / bass after bass</strong>
+      <p>Placeholder panel only. The live embed and its content stay untouched in any site build.</p>
+      <span class="embed-tag" data-embed-tag>WINDOW I / VI · 26:37</span>
+    </aside>
+
+    <button class="deals" type="button" data-deals="ripe">DEALS ON THE FOOD Ü LOVE<small data-deals-note>TAP FRUIT TO RIPEN</small></button>
+
+    <section class="player" aria-label="Music player">
+      <div class="player-top"><b>NO WALL CLOCK / FRUIT CLOCK</b><span class="deal-status" data-player-status>FRUIT CLOCK / GREEN</span></div>
+      <div class="now">
+        <div class="row"><span>NOW PLAYING</span><span data-led>01:18</span></div>
+        <h3 data-now-title>lemonade / bass after bass</h3>
+        <p class="artist" data-now-artist>ft. dazeastrid</p>
+        <div class="now-foot" data-now-foot>ITEM 01 / 04:50</div>
+      </div>
+      <div class="lyrics">
+        <b>LYRIC WINDOW</b>
+        <p data-lyric>“salt over my shoulder cause my bitch is superstitious”</p>
+        <div class="atmo-note" data-atmo-note>GREEN WALL · UNRIPE ROOM · NO CLOCK</div>
+      </div>
+      <div class="tracklist">
+        <div class="track-head"><span>ITEM</span><span>TRACK</span><span>TIME</span></div>
+        <button class="track-row is-active" type="button" data-track="0"><b>01</b><span>lemonade / bass after bass</span><small>04:50</small></button>
+        <button class="track-row" type="button" data-track="1"><b>02</b><span>PENDULUM SUMMON!</span><small>09:21</small></button>
+        <button class="track-row" type="button" data-track="2"><b>03</b><span>loved*</span><small>06:19</small></button>
+        <button class="track-row" type="button" data-track="3"><b>04</b><span>looking like friends</span><small>03:10</small></button>
+        <button class="track-row" type="button" data-track="4"><b>05</b><span>Intertwined carrots.jpg</span><small>02:57</small></button>
+      </div>
+      <div class="player-foot">
+        <div class="controls">
+          <button class="control" type="button" data-control="prev" aria-label="Previous track">◀</button>
+          <button class="control is-playing" type="button" data-control="play" aria-label="Toggle play">▶</button>
+          <button class="control" type="button" data-control="next" aria-label="Next track">▶</button>
+        </div>
+        <div class="total-wrap">
+          <span>TOTAL RUN TIME</span>
+          <b>26:37</b>
+          <small>FINAL FIVE TRACKS / NO DRAFTS</small>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+
+<!-- 02 --------------------------------------------------------------- -->
+<section class="concept  weather-concept" data-concept="weather" data-atmo="0" data-current-track="0">
+  <div class="wallpaper weather-wallpaper" aria-hidden="true"></div>
+  <div class="concept-head">
+    <div>
+      <h2>02 WEATHER / BAROMETER WALLPAPER</h2>
+      <p>The stamp is a barometer. Each pressure drop rewrites the sky, the paper, the accent and the quote.</p>
+    </div>
+    <div class="atmo-control">
+      <span class="palette" aria-hidden="true"><i style="background:#cfdfe1"></i><i style="background:#7fa0a8"></i><i style="background:#c98f3b"></i><i style="background:#e0b15c"></i></span>
+      <button class="atmo-button" type="button" data-atmo-button="weather">PRESSURE <b data-atmo-label>CLEAR / 30.02</b></button>
+    </div>
+  </div>
+  <div class="mock-stage">
+    <article class="hero" aria-label="Hero">
+      <div>
+        <span class="soon">SOON...</span>
+        <h1>Deals On The Food <em>Ü Love</em></h1>
+        <p class="byline">by Fake Space Fog Machine</p>
+      </div>
+      <button class="gimmick-apple" type="button" data-gimmick="weather" aria-label="Shift the barometer">🍎</button>
+      <button class="hero-stamp" type="button" data-gimmick="weather"><i></i><span data-stamp>BAROMETER / 30.02</span></button>
+    </article>
+
+    <aside class="quote" aria-label="Quote section">
+      <span class="kicker" data-quote-kicker>WEATHER WINDOW 01 / CLEAR</span>
+      <p data-quote-line>“reality is whatever i want i fucking own this space”</p>
+      <span class="tag" data-quote-tag>LEMONADE · 02:10</span>
+    </aside>
+
+    <div class="divider" aria-hidden="true"></div>
+    <aside class="spotify" aria-label="Spotify embed area">
+      <span class="kicker">SPOTIFY / NO EMBED URL</span>
+      <strong data-spotify-title>lemonade / bass after bass</strong>
+      <p>Placeholder panel only. The live embed and its content stay untouched in any site build.</p>
+      <span class="embed-tag" data-embed-tag>SKY I / VI · 26:37</span>
+    </aside>
+
+    <button class="deals" type="button" data-deals="weather">DEALS ON THE FOOD Ü LOVE<small data-deals-note>SHIFT THE PRESSURE</small></button>
+
+    <section class="player" aria-label="Music player">
+      <div class="player-top"><b>NO WALL CLOCK / BAROMETER</b><span class="deal-status" data-player-status>BAROMETER / CLEAR</span></div>
+      <div class="now">
+        <div class="row"><span>NOW PLAYING</span><span data-led>01:18</span></div>
+        <h3 data-now-title>lemonade / bass after bass</h3>
+        <p class="artist" data-now-artist>ft. dazeastrid</p>
+        <div class="now-foot" data-now-foot>ITEM 01 / 04:50</div>
+      </div>
+      <div class="lyrics">
+        <b>LYRIC WINDOW</b>
+        <p data-lyric>“salt over my shoulder cause my bitch is superstitious”</p>
+        <div class="atmo-note" data-atmo-note>CLEAR SKY · 30.02 INHG · PAPER DRY</div>
+      </div>
+      <div class="tracklist">
+        <div class="track-head"><span>ITEM</span><span>TRACK</span><span>TIME</span></div>
+        <button class="track-row is-active" type="button" data-track="0"><b>01</b><span>lemonade / bass after bass</span><small>04:50</small></button>
+        <button class="track-row" type="button" data-track="1"><b>02</b><span>PENDULUM SUMMON!</span><small>09:21</small></button>
+        <button class="track-row" type="button" data-track="2"><b>03</b><span>loved*</span><small>06:19</small></button>
+        <button class="track-row" type="button" data-track="3"><b>04</b><span>looking like friends</span><small>03:10</small></button>
+        <button class="track-row" type="button" data-track="4"><b>05</b><span>Intertwined carrots.jpg</span><small>02:57</small></button>
+      </div>
+      <div class="player-foot">
+        <div class="controls">
+          <button class="control" type="button" data-control="prev" aria-label="Previous track">◀</button>
+          <button class="control is-playing" type="button" data-control="play" aria-label="Toggle play">▶</button>
+          <button class="control" type="button" data-control="next" aria-label="Next track">▶</button>
+        </div>
+        <div class="total-wrap">
+          <span>TOTAL RUN TIME</span>
+          <b>26:37</b>
+          <small>FINAL FIVE TRACKS / NO DRAFTS</small>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+
+<!-- 03 --------------------------------------------------------------- -->
+<section class="concept  pulse-concept" data-concept="pulse" data-atmo="0" data-current-track="0">
+  <div class="wallpaper pulse-wallpaper" aria-hidden="true"></div>
+  <div class="concept-head">
+    <div>
+      <h2>03 PULSE / BPM WALLPAPER</h2>
+      <p>The selected song drives the room. Track buttons and the apple change the ring speed, waveform, palette and quote.</p>
+    </div>
+    <div class="atmo-control">
+      <span class="palette" aria-hidden="true"><i style="background:#8d3430"></i><i style="background:#7a3a25"></i><i style="background:#613044"></i><i style="background:#c9b06b"></i></span>
+      <button class="atmo-button" type="button" data-atmo-button="pulse">TRACK SIGNAL <b data-atmo-label>160 BPM / 01</b></button>
+    </div>
+  </div>
+  <div class="mock-stage">
+    <article class="hero" aria-label="Hero">
+      <div>
+        <span class="soon">SOON...</span>
+        <h1>Deals On The Food <em>Ü Love</em></h1>
+        <p class="byline">by Fake Space Fog Machine</p>
+      </div>
+      <button class="gimmick-apple" type="button" data-gimmick="pulse" aria-label="Advance to the next track pulse">🍎</button>
+      <button class="hero-stamp" type="button" data-gimmick="pulse"><i></i><span data-stamp>PULSE / 160</span></button>
+    </article>
+
+    <aside class="quote" aria-label="Quote section">
+      <span class="kicker" data-quote-kicker>PULSE WINDOW 01 / LEMONADE</span>
+      <p data-quote-line>“salt over my shoulder cause my bitch is superstitious”</p>
+      <span class="tag" data-quote-tag>LEMONADE · 01:18</span>
+    </aside>
+
+    <div class="divider" aria-hidden="true"></div>
+    <aside class="spotify" aria-label="Spotify embed area">
+      <span class="kicker">SPOTIFY / NO EMBED URL</span>
+      <strong data-spotify-title>lemonade / bass after bass</strong>
+      <p>Placeholder panel only. The live embed and its content stay untouched in any site build.</p>
+      <span class="embed-tag" data-embed-tag>PULSE I / V · 26:37</span>
+    </aside>
+
+    <button class="deals" type="button" data-deals="pulse">DEALS ON THE FOOD Ü LOVE<small data-deals-note>NEXT TRACK / NEXT PULSE</small></button>
+
+    <section class="player" aria-label="Music player">
+      <div class="player-top"><b>NO WALL CLOCK / SONG PULSE</b><span class="deal-status" data-player-status>SIGNAL / 160 BPM</span></div>
+      <div class="now">
+        <div class="row"><span>NOW PLAYING</span><span data-led>01:18</span></div>
+        <h3 data-now-title>lemonade / bass after bass</h3>
+        <p class="artist" data-now-artist>ft. dazeastrid</p>
+        <div class="now-foot" data-now-foot>ITEM 01 / 04:50</div>
+      </div>
+      <div class="lyrics">
+        <b>LYRIC WINDOW</b>
+        <p data-lyric>“salt over my shoulder cause my bitch is superstitious”</p>
+        <div class="atmo-note" data-atmo-note>WALLPAPER RING / 160 BPM</div>
+      </div>
+      <div class="tracklist">
+        <div class="track-head"><span>ITEM</span><span>TRACK</span><span>TIME</span></div>
+        <button class="track-row is-active" type="button" data-track="0"><b>01</b><span>lemonade / bass after bass</span><small>04:50</small></button>
+        <button class="track-row" type="button" data-track="1"><b>02</b><span>PENDULUM SUMMON!</span><small>09:21</small></button>
+        <button class="track-row" type="button" data-track="2"><b>03</b><span>loved*</span><small>06:19</small></button>
+        <button class="track-row" type="button" data-track="3"><b>04</b><span>looking like friends</span><small>03:10</small></button>
+        <button class="track-row" type="button" data-track="4"><b>05</b><span>Intertwined carrots.jpg</span><small>02:57</small></button>
+      </div>
+      <div class="player-foot">
+        <div class="controls">
+          <button class="control" type="button" data-control="prev" aria-label="Previous track">◀</button>
+          <button class="control is-playing" type="button" data-control="play" aria-label="Toggle play">▶</button>
+          <button class="control" type="button" data-control="next" aria-label="Next track">▶</button>
+        </div>
+        <div class="total-wrap">
+          <span>TOTAL RUN TIME</span>
+          <b>26:37</b>
+          <small>FINAL FIVE TRACKS / NO DRAFTS</small>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const ids = ["ripe", "weather", "pulse"];
+
+  const tracks = [
+    { title: "lemonade / bass after bass", duration: "04:50", artist: "ft. dazeastrid", foot: "ITEM 01 / 04:50", led: "01:18", lyric: "“salt over my shoulder cause my bitch is superstitious”" },
+    { title: "PENDULUM SUMMON!", duration: "09:21", artist: "ft. Mouker", foot: "ITEM 02 / 09:21", led: "04:36", lyric: "“so you say I don’t respect what you spitting”" },
+    { title: "loved*", duration: "06:19", artist: "written by Jesse Scarsbrook", foot: "ITEM 03 / 06:19", led: "03:41", lyric: "“and there's some stones you can't unturn”" },
+    { title: "looking like friends", duration: "03:10", artist: "ft. MX.hexbleed", foot: "ITEM 04 / 03:10", led: "02:23", lyric: "“you look so sad, you look so cool!”" },
+    { title: "Intertwined carrots.jpg", duration: "02:57", artist: "written by Jesse Scarsbrook", foot: "ITEM 05 / 02:57", led: "02:57", lyric: "“when we go to sleep tonight / ill think about the words you say”" }
+  ];
+
+  const states = {
+    ripe: [
+      { atmo: 0, label: "UNRIPE / 01", stamp: "GREEN / 01", quoteKicker: "FRUIT WINDOW 01 / GREEN", quoteLine: "“easy peasy lemon squeasy ‘til i get my dopamine”", quoteTag: "LEMONADE · 01:18", embedTag: "WINDOW I / VI · 26:37", dealNote: "TAP FRUIT TO RIPEN", playerStatus: "FRUIT CLOCK / GREEN", atmoNote: "GREEN WALL · UNRIPE ROOM · NO CLOCK", lyric: "“i have a pen and a pineapple and a lemon”" },
+      { atmo: 1, label: "RIPE / 02", stamp: "RIPE / 02", quoteKicker: "FRUIT WINDOW 02 / RIPE", quoteLine: "“salt over my shoulder cause my bitch is superstitious”", quoteTag: "LEMONADE · 02:10", embedTag: "WINDOW II / VI · 26:37", dealNote: "RIPEN AGAIN", playerStatus: "FRUIT CLOCK / RIPE", atmoNote: "RED WALL · RIPE ROOM · SALT OVER SHOULDER", lyric: "“sipping shirley temple cause it’s clearing up my temperament”" },
+      { atmo: 2, label: "SUN-DRIED / 03", stamp: "SUN-DRIED / 03", quoteKicker: "FRUIT WINDOW 03 / SUN-DRIED", quoteLine: "“fake space and daze together, electric superposition, i’m-”", quoteTag: "LEMONADE · 03:14", embedTag: "WINDOW III / VI · 26:37", dealNote: "DRY THE ROOM", playerStatus: "FRUIT CLOCK / SUN-DRIED", atmoNote: "ORANGE WALL · SUN-DRIED ROOM · ELECTRIC SUPERPOSITION", lyric: "“deep in cambridge campus, creepy crawly like the chronophage”" },
+      { atmo: 3, label: "CARAMEL / 04", stamp: "CARAMEL / 04", quoteKicker: "FRUIT WINDOW 04 / CARAMEL", quoteLine: "“june! whats a fool gotta do when he need a hug”", quoteTag: "PENDULUM SUMMON! · 06:24", embedTag: "WINDOW IV / VI · 26:37", dealNote: "CARAMELISE", playerStatus: "FRUIT CLOCK / CARAMEL", atmoNote: "GOLD WALL · CARAMEL ROOM · NEED A HUG", lyric: "“whats a fruit meant to do when he just ripened”" },
+      { atmo: 4, label: "JAM / 05", stamp: "JAM / 05", quoteKicker: "FRUIT WINDOW 05 / JAM", quoteLine: "“i just feel so good already i cant wait for fucking pay”", quoteTag: "LEMONADE · 04:50", embedTag: "WINDOW V / VI · 26:37", dealNote: "SET THE JAM", playerStatus: "FRUIT CLOCK / JAM", atmoNote: "JAM WALL · SLOW ROOM · FEEL SO GOOD", lyric: "“and im fake, never a machine, i make silly errors”" },
+      { atmo: 5, label: "SEED / 06", stamp: "SEED / 06", quoteKicker: "FRUIT WINDOW 06 / SEED", quoteLine: "“when we go to sleep tonight / ill think about the words you say”", quoteTag: "INTERTWINED CARROTS.JPG · 02:57", embedTag: "WINDOW VI / VI · 26:37", dealNote: "BACK TO SEED", playerStatus: "FRUIT CLOCK / SEED", atmoNote: "SEED WALL · QUIET ROOM · SONG ENDS AT HOME", lyric: "“i cant wait to be with my home”" }
+    ],
+    weather: [
+      { atmo: 0, label: "CLEAR / 30.02", stamp: "BAROMETER / 30.02", quoteKicker: "WEATHER WINDOW 01 / CLEAR", quoteLine: "“reality is whatever i want i fucking own this space”", quoteTag: "LEMONADE · 02:10", embedTag: "SKY I / VI · 26:37", dealNote: "SHIFT THE PRESSURE", playerStatus: "BAROMETER / CLEAR", atmoNote: "CLEAR SKY · 30.02 INHG · PAPER DRY", lyric: "“salt over my shoulder cause my bitch is superstitious”" },
+      { atmo: 1, label: "HAZE / 29.98", stamp: "BAROMETER / 29.98", quoteKicker: "WEATHER WINDOW 02 / HAZE", quoteLine: "“my head is so damn sparse”", quoteTag: "LEMONADE · 03:14", embedTag: "SKY II / VI · 26:37", dealNote: "LOWER THE PRESSURE", playerStatus: "BAROMETER / HAZE", atmoNote: "HAZE SKY · 29.98 INHG · EDGES SOFT", lyric: "“i be looking at a glass pane, i want it in my heart”" },
+      { atmo: 2, label: "OVERCAST / 29.84", stamp: "BAROMETER / 29.84", quoteKicker: "WEATHER WINDOW 03 / OVERCAST", quoteLine: "“if you don’t want to be in this house then what are you doing here?”", quoteTag: "PENDULUM SUMMON! · 04:02", embedTag: "SKY III / VI · 26:37", dealNote: "CLOSE THE SKY", playerStatus: "BAROMETER / OVERCAST", atmoNote: "OVERCAST · 29.84 INHG · PAPER COOL", lyric: "“nobody's gonna report you missing”" },
+      { atmo: 3, label: "DRIZZLE / 29.61", stamp: "BAROMETER / 29.61", quoteKicker: "WEATHER WINDOW 04 / DRIZZLE", quoteLine: "“and there's some stones you can't unturn”", quoteTag: "LOVED* · 03:41", embedTag: "SKY IV / VI · 26:37", dealNote: "LET IT DRIZZLE", playerStatus: "BAROMETER / DRIZZLE", atmoNote: "DRIZZLE · 29.61 INHG · LINES WET", lyric: "“there are some words i can't unsay”" },
+      { atmo: 4, label: "RAIN / 29.38", stamp: "BAROMETER / 29.38", quoteKicker: "WEATHER WINDOW 05 / RAIN", quoteLine: "“i think if you bump fake space it means that you will never die”", quoteTag: "LOOKING LIKE FRIENDS · 02:23", embedTag: "SKY V / VI · 26:37", dealNote: "OPEN THE RAIN", playerStatus: "BAROMETER / RAIN", atmoNote: "RAIN · 29.38 INHG · GLASS PANE", lyric: "“you look so sad, you look so cool!”" },
+      { atmo: 5, label: "STORM / 29.02", stamp: "BAROMETER / 29.02", quoteKicker: "WEATHER WINDOW 06 / STORM", quoteLine: "“Flash lightning”", quoteTag: "PENDULUM SUMMON! · 05:18", embedTag: "SKY VI / VI · 26:37", dealNote: "BRING THE FLASH", playerStatus: "BAROMETER / STORM", atmoNote: "STORM · 29.02 INHG · FLASH IN THE SKY", lyric: "“reality is whatever i want i fucking own this space”" }
+    ],
+    pulse: [
+      { atmo: 0, pulse: "0.38s", label: "160 BPM / 01", stamp: "PULSE / 160", quoteKicker: "PULSE WINDOW 01 / LEMONADE", quoteLine: "“salt over my shoulder cause my bitch is superstitious”", quoteTag: "LEMONADE · 01:18", embedTag: "PULSE I / V · 26:37", dealNote: "NEXT TRACK / NEXT PULSE", playerStatus: "SIGNAL / 160 BPM", atmoNote: "WALLPAPER RING / 160 BPM", lyric: "“easy peasy lemon squeasy ‘til i get my dopamine”" },
+      { atmo: 1, pulse: "0.54s", label: "112 BPM / 02", stamp: "PULSE / 112", quoteKicker: "PULSE WINDOW 02 / PENDULUM", quoteLine: "“so you say I don’t respect what you spitting”", quoteTag: "PENDULUM SUMMON! · 04:36", embedTag: "PULSE II / V · 26:37", dealNote: "NEXT TRACK / NEXT PULSE", playerStatus: "SIGNAL / 112 BPM", atmoNote: "WALLPAPER RING / 112 BPM", lyric: "“i feel like a pendulum, don’t summon me babe”" },
+      { atmo: 2, pulse: "0.63s", label: "96 BPM / 03", stamp: "PULSE / 96", quoteKicker: "PULSE WINDOW 03 / LOVED", quoteLine: "“and there's some stones you can't unturn”", quoteTag: "LOVED* · 03:41", embedTag: "PULSE III / V · 26:37", dealNote: "NEXT TRACK / NEXT PULSE", playerStatus: "SIGNAL / 96 BPM", atmoNote: "WALLPAPER RING / 96 BPM", lyric: "“there are some words i can't unsay”" },
+      { atmo: 3, pulse: "0.47s", label: "128 BPM / 04", stamp: "PULSE / 128", quoteKicker: "PULSE WINDOW 04 / FRIENDS", quoteLine: "“you look so sad, you look so cool!”", quoteTag: "LOOKING LIKE FRIENDS · 02:23", embedTag: "PULSE IV / V · 26:37", dealNote: "NEXT TRACK / NEXT PULSE", playerStatus: "SIGNAL / 128 BPM", atmoNote: "WALLPAPER RING / 128 BPM", lyric: "“i think looking like friends could be profitable”" },
+      { atmo: 4, pulse: "0.34s", label: "179 BPM / 05", stamp: "PULSE / 179", quoteKicker: "PULSE WINDOW 05 / CARROTS", quoteLine: "“when we go to sleep tonight / ill think about the words you say”", quoteTag: "INTERTWINED CARROTS.JPG · 02:57", embedTag: "PULSE V / V · 26:37", dealNote: "BACK TO TRACK 01", playerStatus: "SIGNAL / 179 BPM", atmoNote: "WALLPAPER RING / 179 BPM", lyric: "“i cant wait to be with my home”" }
+    ]
+  };
+
+  let active = "ripe";
+
+  function sectionFor(id) {
+    return document.querySelector('.concept[data-concept="' + id + '"]');
+  }
+
+  function setText(root, selector, value) {
+    if (!root || !selector || value === undefined) return;
+    const node = root.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+
+  function paintTrack(section, index) {
+    if (!section || !tracks[index]) return;
+    const track = tracks[index];
+    section.dataset.currentTrack = String(index);
+    setText(section, "[data-spotify-title]", track.title);
+    setText(section, "[data-now-title]", track.title);
+    setText(section, "[data-now-artist]", track.artist);
+    setText(section, "[data-now-foot]", track.foot);
+    setText(section, "[data-led]", track.led);
+    setText(section, "[data-lyric]", track.lyric);
+    section.querySelectorAll("[data-track]").forEach((button) => {
+      button.classList.toggle("is-active", Number(button.dataset.track) === index);
+    });
+  }
+
+  function setState(id, index) {
+    const list = states[id];
+    const section = sectionFor(id);
+    if (!list || !list.length || !section) return;
+    const safeIndex = ((index % list.length) + list.length) % list.length;
+    const state = list[safeIndex];
+    section.dataset.state = String(safeIndex + 1);
+    section.dataset.atmo = String(state.atmo);
+
+    setText(section, "[data-atmo-label]", state.label);
+    setText(section, "[data-stamp]", state.stamp);
+    setText(section, "[data-quote-kicker]", state.quoteKicker);
+    setText(section, "[data-quote-line]", state.quoteLine);
+    setText(section, "[data-quote-tag]", state.quoteTag);
+    setText(section, "[data-embed-tag]", state.embedTag);
+    setText(section, "[data-deals-note]", state.dealNote);
+    setText(section, "[data-player-status]", state.playerStatus);
+    setText(section, "[data-atmo-note]", state.atmoNote);
+
+    if (id === "pulse") {
+      section.style.setProperty("--pulse-duration", state.pulse);
+      paintTrack(section, safeIndex);
+    } else {
+      paintTrack(section, Number(section.dataset.currentTrack || 0));
+      setText(section, "[data-lyric]", state.lyric);
+    }
+  }
+
+  function advanceAtmo(id) {
+    const section = sectionFor(id);
+    if (!section) return;
+    setState(id, Number(section.dataset.state || 1));
+  }
+
+  function selectTrack(id, index) {
+    const section = sectionFor(id);
+    if (!section || !tracks[index]) return;
+    if (id === "pulse") {
+      setState(id, index);
+    } else {
+      paintTrack(section, index);
+    }
+  }
+
+  function setConcept(id) {
+    if (!states[id]) return;
+    active = id;
+    document.querySelectorAll(".concept").forEach((section) => {
+      section.classList.toggle("is-active", section.dataset.concept === id);
+    });
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === id));
+    });
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.tab));
+  });
+  document.querySelectorAll("[data-atmo-button]").forEach((button) => {
+    button.addEventListener("click", () => advanceAtmo(button.dataset.atmoButton));
+  });
+  document.querySelectorAll("[data-gimmick]").forEach((button) => {
+    button.addEventListener("click", () => advanceAtmo(button.dataset.gimmick));
+  });
+  document.querySelectorAll("[data-deals]").forEach((button) => {
+    button.addEventListener("click", () => advanceAtmo(button.dataset.deals));
+  });
+  document.querySelectorAll("[data-track]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.closest(".concept").dataset.concept;
+      selectTrack(id, Number(button.dataset.track));
+    });
+  });
+  document.querySelectorAll("[data-control]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const section = button.closest(".concept");
+      const id = section.dataset.concept;
+      const current = Number(section.dataset.currentTrack || 0);
+      if (button.dataset.control === "play") {
+        button.classList.toggle("is-playing");
+        button.textContent = button.classList.contains("is-playing") ? "▶" : "Ⅱ";
+        return;
+      }
+      const step = button.dataset.control === "next" ? 1 : -1;
+      selectTrack(id, (current + step + tracks.length) % tracks.length);
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("button, input, summary, a")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    setConcept(ids[(ids.indexOf(active) + step + ids.length) % ids.length]);
+  });
+
+  ids.forEach((id) => {
+    paintTrack(sectionFor(id), 0);
+    setState(id, 0);
+  });
+  setConcept("ripe");
+})();
+</script>
+</body>
+</html>

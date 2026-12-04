@@ -90,8 +90,8 @@
       }
     },
     {
-      "id": "dotful-newsprint",
-      "name": "Dotful Newsprint",
+      "id": "tuhu-newsprint",
+      "name": "Tuh'u Newsprint",
       "family": "album",
       "colour": "amber",
       "kind": "css-preset",
@@ -118,8 +118,8 @@
       }
     },
     {
-      "id": "dotful-produce",
-      "name": "Dotful Produce",
+      "id": "tuhu-produce",
+      "name": "Tuh'u Produce",
       "family": "album",
       "colour": "multi",
       "kind": "css-preset",
@@ -130,6 +130,21 @@
         "green": "#2fd15c",
         "yellow": "#ffd400",
         "ink": "#17130f"
+      }
+    },
+    {
+      "id": "tuhu-black",
+      "name": "Tuh'u Black",
+      "family": "album",
+      "colour": "black",
+      "kind": "css-preset",
+      "palette": {
+        "ink": "#000000",
+        "paper": "#f4efe3",
+        "accent": "#ff3b24",
+        "blue": "#2f7bff",
+        "yellow": "#ffd400",
+        "green": "#2fd15c"
       }
     }
   ],

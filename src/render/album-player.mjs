@@ -14,8 +14,62 @@ function beatLightFor(track) {
   const bpm = Number(track?.bpm);
   const rawBeats = Array.isArray(track?.flashBeats) ? track.flashBeats : [];
   const beats = [...new Set(rawBeats.map((value) => Number(value)))].filter((beat) => Number.isInteger(beat) && beat >= 1 && beat <= 4).sort((a, b) => a - b);
-  if (!Number.isInteger(bpm) || bpm < 40 || bpm > 240 || !beats.length) return null;
+  if (!Number.isFinite(bpm) || bpm < 40 || bpm > 240 || !beats.length) return null;
   return { bpm, beats };
+}
+
+function safeHex(value, fallback) {
+  const raw = String(value || '').trim();
+  return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(raw) ? raw : fallback;
+}
+
+/** Optional ordered tempo marks. Each clock is a timestamp such as "2:14" or a
+ *  plain number of seconds. A change that keeps the same BPM is a beat anchor:
+ *  beat 1 lands there and the intro before it stays dark. The legacy single
+ *  `modulation` object is still accepted so older pages keep working. */
+function modulationsFor(track) {
+  const raw = Array.isArray(track?.modulations) && track.modulations.length
+    ? track.modulations
+    : track?.modulation && typeof track.modulation === 'object'
+      ? [track.modulation]
+      : [];
+  const list = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const bpm = Number(entry.bpm);
+    const at = String(entry.at ?? '').trim();
+    if (!at || !Number.isFinite(bpm) || bpm < 40 || bpm > 240) continue;
+    list.push({ at, bpm });
+  }
+  return list;
+}
+
+const TUHU_EFFECT_KEYS = ['stars', 'galaxy', 'rectangles', 'cornerLights', 'impulse', 'cursorSun', 'metronome'];
+const TUHU_EFFECT_NUMBERS = {
+  trailLength: [0.4, 3],
+  glowIntensity: [0.4, 2],
+  beatPulse: [0, 2],
+  flareCount: [0, 12],
+  starCount: [120, 2000],
+  ringCount: [8, 60],
+  cursorSize: [0.1, 1],
+  metronomeVolume: [0, 100]
+};
+
+function tuhuEffectsFor(player) {
+  const configured = player?.effects && typeof player.effects === 'object' ? player.effects : {};
+  const effects = {};
+  for (const key of TUHU_EFFECT_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(configured, key)) continue;
+    effects[key] = Boolean(configured[key]);
+  }
+  for (const [key, [min, max]] of Object.entries(TUHU_EFFECT_NUMBERS)) {
+    if (!Object.prototype.hasOwnProperty.call(configured, key)) continue;
+    const value = Number(configured[key]);
+    if (!Number.isFinite(value)) continue;
+    effects[key] = Math.max(min, Math.min(max, value));
+  }
+  return effects;
 }
 
 function durationSeconds(value) {
@@ -52,6 +106,7 @@ export function renderAlbumPlayer(page) {
     const audio = track.audioUrl || track.audioFile || '';
     const audioUrl = safeUrl(audio, { allowRelative: true, requireHttps: /^https:/i.test(audio) });
     const beat = beatLightFor(track);
+    const modulations = modulationsFor(track);
     return {
       id: String(track.id || ''),
       title: editableText(track.title, ''),
@@ -59,19 +114,23 @@ export function renderAlbumPlayer(page) {
       lyrics: publicLyricsPath(track.lyricsFile, page.identity?.route),
       instrumental: Boolean(track.instrumental),
       duration: editableText(track.duration, ''),
-      ...(beat ? { bpm: beat.bpm, flashBeats: beat.beats } : {})
+      color1: safeHex(track.color1, '#ffffff'),
+      color2: safeHex(track.color2, '#ffffff'),
+      ...(beat ? { bpm: beat.bpm, flashBeats: beat.beats } : {}),
+      ...(modulations.length ? { modulations } : {})
     };
   });
   const firstTrack = safeTracks[0];
   const art = safeUrl(album.artwork || '', { allowRelative: true, requireHttps: /^https:/i.test(album.artwork || '') });
   const config = {
     tracks: safeTracks,
+    effects: tuhuEffectsFor(player),
     autoAdvance: player.behaviour?.autoAdvance !== false,
     lineWideLyricHighlight: player.behaviour?.lineWideLyricHighlight !== false
   };
   const preload = ['none', 'metadata', 'auto'].includes(player.behaviour?.preload) ? player.behaviour.preload : 'metadata';
   const albumTotal = escapeHtml(totalDuration(safeTracks));
-  const dotfulReceipt = page?.identity?.slug === 'dotful';
+  const tuhuReceipt = page?.identity?.slug === 'tuhu';
   const artLayer = art
     ? `<img class="player-artwork" src="${escapeHtml(art)}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
     : '';
@@ -90,7 +149,7 @@ export function renderAlbumPlayer(page) {
   </div>
   <p class="player-status" id="playerStatus" role="status">Select a track to begin playback.</p>
 </div>`;
-  const dotfulReceiptMarkup = `${transportMarkup}
+  const tuhuReceiptMarkup = `${transportMarkup}
 <div class="track-total">
   <span class="track-total-label">Total</span>
   <span class="track-total-value">${albumTotal}</span>
@@ -113,7 +172,7 @@ export function renderAlbumPlayer(page) {
           <p class="lyrics-note" id="lyricStatus">${firstTrack?.instrumental ? 'INSTRUMENTAL TRACK' : ' '}</p>
         </div>
       </div>
-${dotfulReceipt ? '' : `${indentBlock(transportMarkup, 6)}\n`}      <div class="track-list" id="trackList" data-track-total="${albumTotal}" aria-label="Choose a track">${dotfulReceipt ? `\n${indentBlock(dotfulReceiptMarkup, 8)}\n      ` : ''}</div>
+${tuhuReceipt ? '' : `${indentBlock(transportMarkup, 6)}\n`}      <div class="track-list" id="trackList" data-track-total="${albumTotal}" aria-label="Choose a track">${tuhuReceipt ? `\n${indentBlock(tuhuReceiptMarkup, 8)}\n      ` : ''}</div>
       <audio class="player-audio" id="albumAudio" preload="${preload}"></audio>
       <script type="application/json" id="albumPlayerData">${safeJsonForHtml(config)}</script>
     </div>

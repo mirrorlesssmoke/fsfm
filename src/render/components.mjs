@@ -297,7 +297,10 @@ function renderSectionInner(section, context = {}) {
     case 'album-header': {
       const a = context.page?.templateData?.album || {};
       const art = safeImageUrl(a.artwork);
-      const artworkLayers = art ? `<div class="album-hero-art" aria-hidden="true"><img class="album-hero-blur" src="${escapeHtml(art)}" alt=""><img class="album-hero-sharp" src="${escapeHtml(art)}" alt=""></div>` : '';
+      /* The hero can carry its own artwork without changing the window icon or
+         the player cover. Missing heroArtwork falls back to the album cover. */
+      const heroArt = safeImageUrl(a.heroArtwork) || art;
+      const artworkLayers = heroArt ? `<div class="album-hero-art" aria-hidden="true"><img class="album-hero-blur" src="${escapeHtml(heroArt)}" alt=""><img class="album-hero-sharp" src="${escapeHtml(heroArt)}" alt=""></div>` : '';
       const windowIcon = art ? `<img class="album-window-symbol album-window-symbol-art" src="${escapeHtml(art)}" alt="" aria-hidden="true">` : '<span class="album-window-symbol" aria-hidden="true">◉</span>';
       const heroSize = a.heroSize === 'resize' ? 'resize' : 'default';
       return `<div class="album-hero-window" data-hero-size="${heroSize}"><div class="album-window-titlebar">${windowIcon}<span>${escapeHtml(editableText(a.windowTitle, editableText(a.title, context.page.identity.name)))}</span></div><header class="album-hero">${artworkLayers}<div class="album-hero-shade" aria-hidden="true"></div><div class="album-hero-inner">${a.eyebrow ? `<p class="album-eyebrow">${escapeHtml(a.eyebrow)}</p>` : ''}<h1>${escapeHtml(editableText(a.title, context.page.identity.name))}</h1><p class="album-artist-line">${escapeHtml(editableText(a.artistLine, context.site.siteName))}</p></div></header></div>`;

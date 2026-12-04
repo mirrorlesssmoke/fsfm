@@ -88,7 +88,7 @@ test('media player settings expose a per-track instrumental switch and shared LR
     'function albumPlayerQuickPanel()',
     'function useInstrumentalLrc(index)',
     'Media player',
-    'TRACKS · INSTRUMENTAL',
+    'TRACKS · PALETTE · BEAT LIGHT',
     'Instrumental track',
     'Use instrumental LRC',
     'data-use-instrumental-lrc',
@@ -129,7 +129,7 @@ test('the album hero block edits the template data the renderer shows', () => {
   assert.match(studio, /'album-header':\{source:'templateData\.album'\}/);
   assert.ok(studio.includes("{name:'heroSize',label:'Hero size',type:'string'}"));
   assert.ok(studio.includes("clean==='templateData.album.heroSize'"));
-  for (const slug of ['the-early-bird', 'dotful']) {
+  for (const slug of ['the-early-bird', 'tuhu']) {
     const album = JSON.parse(fs.readFileSync(path.join(root, `content/v13/albums/${slug}.json`), 'utf8'));
     assert.equal(album.templateData.album.heroSize, 'default', `${slug} needs the seeded hero-size toggle`);
   }

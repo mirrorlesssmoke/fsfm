@@ -1,0 +1,1039 @@
+<!doctype html>
+<!--
+  CONCEPT DECK 4 — NOT SITE CODE. Safe to delete this whole file.
+  Two theme-built full rehauls derived entirely from DOTFL.html.
+  Same basic components only: hero, quote, Spotify embed, deals button, music player.
+  Layout, type, palette, motion and staging are intentionally unrecognisable.
+  Site source, audio, embed and debug fixtures are untouched.
+  [Jesse + OpenCode, 2026-11-29]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotful — theme-built full rehauls</title>
+<style>
+  :root {
+    --deck-bg: #07070a;
+    --deck-panel: #101014;
+    --deck-ink: #fff7d6;
+    --deck-muted: rgba(255,247,214,.62);
+    --deck-line: rgba(255,247,214,.18);
+    --deck-lime: #f4ff4d;
+    --deck-pink: #ff2d8b;
+    --deck-blue: #1a35ff;
+    --font-deck: "Courier New", Courier, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--deck-bg); }
+  body { margin: 0; min-width: 1180px; background: var(--deck-bg); color: var(--deck-ink); font-family: var(--font-deck); }
+  button { font: inherit; }
+  a { color: inherit; }
+
+  /* ---------- DECK CHROME ---------- */
+  .deck-top {
+    position: sticky; top: 0; z-index: 9000;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    min-height: 60px; padding: 9px 24px;
+    background: rgba(7,7,10,.97); border-bottom: 1px solid var(--deck-line);
+    backdrop-filter: blur(10px);
+  }
+  .deck-brand { display: flex; align-items: center; gap: 11px; font: 900 14px/1 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .deck-brand b { display: inline-grid; place-items: center; width: 28px; height: 24px; background: var(--deck-lime); color: #07070a; font-size: 10px; letter-spacing: .06em; }
+  .deck-tabs, .deck-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  .deck-tabs button, .deck-action {
+    border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-muted);
+    padding: 8px 11px; font: 800 10px/1 var(--font-deck); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  }
+  .deck-tabs button[aria-pressed="true"], .deck-action[aria-pressed="true"] { border-color: var(--deck-lime); background: var(--deck-lime); color: #07070a; }
+  .deck-tabs button:hover, .deck-action:hover { border-color: var(--deck-ink); color: var(--deck-ink); }
+  .deck-tabs button[aria-pressed="true"]:hover, .deck-action[aria-pressed="true"]:hover { color: #07070a; }
+
+  .intro { max-width: 1500px; margin: 0 auto; padding: 42px 30px 14px; }
+  .intro .overline { color: var(--deck-lime); font: 800 10px/1 var(--font-deck); letter-spacing: .23em; text-transform: uppercase; }
+  .intro h1 { margin: 12px 0 14px; max-width: 1120px; font: 900 clamp(34px,4.6vw,62px)/.95 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.045em; }
+  .intro h1 em { font-style: italic; color: var(--deck-pink); }
+  .intro p { margin: 0; max-width: 1120px; color: var(--deck-muted); font-size: 12px; line-height: 1.7; }
+  .intro strong { color: var(--deck-ink); }
+
+  .index-grid { max-width: 1500px; margin: 22px auto 34px; padding: 0 30px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  .index-card { border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-ink); padding: 14px; text-align: left; cursor: pointer; display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 16px; align-items: center; }
+  .index-card:hover, .index-card:focus-visible { border-color: var(--deck-lime); outline: none; }
+  .index-art { height: 76px; position: relative; overflow: hidden; }
+  .index-card strong { display: block; font: 900 16px/1.05 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.02em; }
+  .index-card span { display: block; margin-top: 7px; color: var(--deck-muted); font: 700 10px/1.45 var(--font-deck); }
+
+  /* ---------- CONCEPT LAYOUT ---------- */
+  .concept { display: none; }
+  .concept.is-active { display: block; }
+  .concept-head { max-width: 1500px; margin: 0 auto 18px; padding: 0 30px; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }
+  .concept-head h2 { margin: 0; font: 900 clamp(26px,3.2vw,42px)/.95 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.04em; }
+  .concept-head p { margin: 0; max-width: 680px; color: var(--deck-muted); font: 700 11px/1.55 var(--font-deck); text-align: right; }
+  .concept-body { max-width: 1500px; margin: 0 auto; padding: 0 30px 80px; display: grid; grid-template-columns: minmax(0,1fr) 330px; gap: 26px; align-items: start; }
+  .stage-wrap { overflow-x: auto; padding-bottom: 8px; }
+  .stage { position: relative; width: 1440px; height: 1120px; overflow: hidden; isolation: isolate; }
+  .wall-layer { position: absolute; inset: 0; pointer-events: none; }
+  .fake-scroll { position: absolute; z-index: 60; top: 0; right: 0; bottom: 0; width: 9px; background: var(--scroll-rail, #07070a); }
+  .fake-scroll::before { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 36%; background: var(--scroll-thumb, var(--deck-lime)); }
+  .fake-scroll::after { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 10%; background: var(--scroll-tip, var(--deck-pink)); }
+  .stage[data-view="wallpaper"] .aisle-ui,
+  .stage[data-view="wallpaper"] .archive-ui { opacity: 0 !important; pointer-events: none !important; }
+
+  /* ---------- LOOKBOOK NOTES ---------- */
+  .notes { position: sticky; top: 76px; padding: 18px; background: var(--deck-panel); border: 1px solid var(--deck-line); }
+  .notes .kicker { color: var(--deck-lime); font: 800 9px/1 var(--font-deck); letter-spacing: .2em; text-transform: uppercase; }
+  .notes h3 { margin: 10px 0 14px; font: 900 24px/1 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.03em; }
+  .theme-map { display: grid; gap: 10px; }
+  .theme-item { padding-top: 10px; border-top: 1px solid var(--deck-line); }
+  .theme-item b { display: block; color: var(--deck-lime); font: 800 9px/1 var(--font-deck); letter-spacing: .14em; text-transform: uppercase; }
+  .theme-item p { margin: 6px 0 0; color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .theme-item q { color: var(--deck-ink); font-family: Georgia, serif; font-style: italic; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .swatch { width: 38px; height: 25px; display: grid; place-items: center; border: 1px solid rgba(255,247,214,.22); color: rgba(7,7,10,.78); font: 900 7px/1 var(--font-deck); }
+  .motifs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .motif { padding: 5px 7px; border: 1px solid var(--deck-line); color: var(--deck-ink); font: 800 8px/1 var(--font-deck); letter-spacing: .08em; text-transform: uppercase; }
+  .demo-card { margin-top: 16px; padding: 12px; background: #08080c; border: 1px solid var(--deck-line); }
+  .demo-card p { margin: 0 0 10px; color: var(--deck-muted); font: 700 9px/1.5 var(--font-deck); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .demo-card button { padding: 8px 9px; border: 1px solid var(--deck-line); background: var(--deck-ink); color: #07070a; font: 900 9px/1 var(--font-deck); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .demo-card button:hover { background: var(--deck-lime); }
+  .state-line { margin-top: 10px; color: var(--deck-lime); font: 900 10px/1.4 var(--font-deck); }
+  .type-line { margin-top: 12px; padding: 9px; border-left: 2px solid var(--deck-pink); color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .type-line strong { color: var(--deck-ink); }
+
+  @media (max-width: 1260px) { .concept-body { grid-template-columns: minmax(0,1fr); } .notes { position: static; max-width: 1440px; } }
+  @media (prefers-reduced-motion: reduce) { .wall-layer, .aisle-ui, .archive-ui, .belt, .barcode-wall, .float-tag, .gear, .pendulum-arm, .scanline, .quote-ribbon::before, .stamp-mark, .confetti i { animation: none !important; transition-duration: .01ms !important; } }
+
+  /* ---------- 01 / AISLE Ü ---------- */
+  .stage[data-concept="market"] {
+    --a-bg: #1b0b2e; --a-bg2: #2b1148; --a-cream: #fff7d6;
+    --a-acid: #f4ff4d; --a-pink: #ff2d8b; --a-orange: #ffb000; --a-chrome: #d9e2e8; --a-uv: #78ffb2;
+    --a-accent: #f4ff4d; --a-art-a: -7deg; --a-art-b: 5deg; --a-can: #fff7d6;
+    --font-display: "Bodoni MT", Didot, "Times New Roman", serif;
+    --font-shout: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    --font-machine: "Courier New", Courier, monospace;
+    --scroll-rail: #1b0b2e; --scroll-thumb: #f4ff4d; --scroll-tip: #ff2d8b;
+  }
+  .stage[data-concept="market"][data-state="2"] { --a-accent: #ffb000; --a-bg2: #3a1330; --a-art-a: 9deg; --a-art-b: -4deg; --scroll-thumb: #ffb000; }
+  .stage[data-concept="market"][data-state="3"] { --a-accent: #ff2d8b; --a-bg2: #122c22; --a-art-a: -13deg; --a-art-b: 11deg; --scroll-thumb: #ff2d8b; }
+  .stage[data-concept="market"][data-state="4"] { --a-accent: #d9e2e8; --a-bg2: #111c2e; --a-art-a: 3deg; --a-art-b: -9deg; --a-can: #d9e2e8; --scroll-thumb: #d9e2e8; }
+  .stage[data-concept="market"][data-state="5"] { --a-accent: #78ffb2; --a-bg2: #0d2a20; --a-art-a: -2deg; --a-art-b: 2deg; --scroll-thumb: #78ffb2; --scroll-tip: #f4ff4d; }
+
+  .market-bg {
+    background:
+      radial-gradient(circle at 16% 10%, rgba(244,255,77,.2), transparent 30%),
+      radial-gradient(circle at 84% 16%, rgba(255,45,139,.22), transparent 34%),
+      linear-gradient(158deg, var(--a-bg), var(--a-bg2));
+    transition: background 1.8s ease;
+  }
+  .market-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,247,214,.18) 1px, transparent 1.5px);
+    background-size: 13px 13px; opacity: .5; mix-blend-mode: overlay;
+  }
+  .shelf-lines { position: absolute; left: 0; right: 0; top: 0; bottom: 0; opacity: .34; }
+  .shelf-lines i { position: absolute; left: -4%; right: -4%; height: 2px; background: linear-gradient(90deg, transparent, var(--a-acid), transparent); }
+  .shelf-lines i:nth-child(1) { top: 218px; }
+  .shelf-lines i:nth-child(2) { top: 540px; background: linear-gradient(90deg, transparent, var(--a-pink), transparent); }
+  .shelf-lines i:nth-child(3) { top: 786px; }
+  .barcode-wall {
+    position: absolute; right: -60px; top: 0; bottom: 0; width: 520px; opacity: .17;
+    background: repeating-linear-gradient(90deg, var(--a-cream) 0 2px, transparent 2px 7px, var(--a-cream) 7px 9px, transparent 9px 18px);
+    animation: barcode-slide 19s linear infinite;
+  }
+  @keyframes barcode-slide { from { transform: translateX(0); } to { transform: translateX(-120px); } }
+  .float-tag {
+    position: absolute; z-index: 1; padding: 6px 10px; background: var(--a-acid); color: var(--a-bg);
+    font: 900 10px/1 var(--font-machine); letter-spacing: .12em; transform: rotate(var(--r, -6deg));
+    animation: tag-float var(--d, 7s) ease-in-out infinite alternate;
+  }
+  .float-tag:nth-of-type(2) { background: var(--a-pink); color: var(--a-cream); }
+  .float-tag:nth-of-type(3) { background: var(--a-orange); }
+  @keyframes tag-float { from { translate: 0 -8px; } to { translate: 0 12px; } }
+
+  .aisle-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 2s ease; }
+  .market-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 60px; padding: 0 30px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: linear-gradient(90deg, rgba(27,11,46,.96), rgba(43,17,72,.96));
+    border-bottom: 2px solid var(--a-acid);
+  }
+  .market-brand { display: flex; align-items: center; gap: 12px; font: 900 17px/1 var(--font-display); letter-spacing: .18em; text-transform: uppercase; }
+  .market-apple { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--a-pink); color: var(--a-cream); font-size: 13px; }
+  .market-header .page-tag { padding: 7px 11px; border: 1px solid var(--a-acid); color: var(--a-acid); font: 800 9px/1 var(--font-machine); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .market-header .page-tag::-webkit-details-marker { display: none; }
+  .market-header .page-menu { position: absolute; right: 30px; top: 58px; width: 260px; padding: 8px; background: var(--a-cream); color: var(--a-bg); z-index: 8; }
+  .market-header .page-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-machine); text-decoration: none; text-transform: uppercase; }
+  .market-header .page-menu a[aria-current="page"] { background: var(--a-pink); color: var(--a-cream); }
+  .market-status { color: var(--a-acid); font: 800 9px/1 var(--font-machine); letter-spacing: .18em; }
+
+  .hero-tag {
+    position: absolute; left: 46px; top: 92px; width: 530px; height: 438px; padding: 34px 42px;
+    background: var(--a-acid); color: var(--a-bg); clip-path: polygon(0 0, 87% 0, 100% 50%, 87% 100%, 0 100%);
+    transform: rotate(-1.4deg); overflow: hidden;
+  }
+  .tag-hole { position: absolute; right: 78px; top: 50%; width: 27px; height: 27px; margin-top: -13px; border-radius: 50%; background: var(--a-bg); }
+  .hero-eyebrow { font: 900 10px/1 var(--font-machine); letter-spacing: .24em; text-transform: uppercase; }
+  .hero-title { position: relative; z-index: 2; margin: 20px 0 0; font: 900 52px/.92 var(--font-display); letter-spacing: -.045em; max-width: 420px; }
+  .hero-title em { display: block; color: var(--a-pink); font: 900 78px/.86 var(--font-shout); font-style: normal; letter-spacing: -.02em; text-transform: uppercase; }
+  .hero-ghost-u { position: absolute; right: 22px; bottom: -38px; font: 900 190px/1 var(--font-display); opacity: .12; }
+  .hero-stub { position: absolute; left: 42px; bottom: 142px; padding: 7px 11px; background: var(--a-bg); color: var(--a-acid); font: 900 10px/1 var(--font-machine); letter-spacing: .16em; }
+  .still-life { position: absolute; left: 48px; bottom: 26px; width: 430px; height: 118px; }
+  .still-life::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 5px; background: var(--a-bg); opacity: .7; }
+  .fruit-lemon, .fruit-pineapple, .carrot-pair { position: absolute; transition: transform 1.6s ease, filter 1.6s ease; }
+  .fruit-lemon {
+    left: 8px; bottom: 22px; width: 132px; height: 78px; border-radius: 52% 46% 54% 44%;
+    background: radial-gradient(circle at 32% 28%, #fffbd1, var(--a-acid) 44%, #aebd00 100%);
+    transform: rotate(var(--a-art-a)); box-shadow: inset -12px -9px 0 rgba(27,11,46,.14);
+  }
+  .fruit-lemon::before, .fruit-lemon::after { content: ""; position: absolute; top: 32px; width: 16px; height: 9px; background: #aebd00; border-radius: 50%; }
+  .fruit-lemon::before { left: -6px; }
+  .fruit-lemon::after { right: -6px; }
+  .fruit-pineapple {
+    left: 142px; bottom: 16px; width: 86px; height: 104px;
+    background: repeating-linear-gradient(45deg, #ffb000 0 6px, #d98a00 6px 9px), repeating-linear-gradient(-45deg, rgba(255,247,214,.4) 0 5px, transparent 5px 10px);
+    clip-path: polygon(12% 16%, 88% 16%, 100% 92%, 50% 100%, 0 92%); transform: rotate(var(--a-art-b));
+  }
+  .fruit-pineapple::before { content: ""; position: absolute; left: 8px; right: 8px; top: -46px; height: 54px; background: repeating-conic-gradient(from 0deg at 50% 100%, #1f8a4c 0deg 12deg, #2fd15c 12deg 24deg); clip-path: polygon(50% 0, 66% 58%, 100% 100%, 0 100%, 34% 58%); }
+  .carrot-pair { left: 266px; bottom: 12px; width: 156px; height: 110px; }
+  .carrot { position: absolute; bottom: 0; width: 34px; height: 104px; background: linear-gradient(180deg, #ff8a2b, var(--a-orange)); clip-path: polygon(50% 0, 100% 78%, 50% 100%, 0 78%); }
+  .carrot::before { content: ""; position: absolute; left: 5px; top: -26px; width: 24px; height: 30px; background: repeating-conic-gradient(from 0deg at 50% 100%, #1f8a4c 0deg 18deg, #2fd15c 18deg 36deg); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .carrot.one { left: 36px; transform: rotate(29deg); }
+  .carrot.two { left: 84px; transform: rotate(-29deg); }
+
+  .quote-ribbon {
+    position: absolute; left: -20px; right: -20px; top: 552px; height: 118px;
+    background: var(--a-pink); color: var(--a-cream); transform: rotate(-.7deg); overflow: hidden;
+    box-shadow: 0 14px 0 rgba(27,11,46,.28);
+  }
+  .quote-ribbon::before {
+    content: "YOU LOOK SO SAD, YOU LOOK SO COOL · I THINK LOOKING LIKE FRIENDS COULD BE PROFITABLE · I FEEL CLOSER TO GOD WHEN I FEEL CLOSER TO YOU · ";
+    position: absolute; left: 0; top: 7px; white-space: nowrap; font: 900 12px/1 var(--font-machine); letter-spacing: .12em; opacity: .72;
+    animation: ribbon-slide 24s linear infinite;
+  }
+  @keyframes ribbon-slide { to { transform: translateX(-50%); } }
+  .quote-current { position: absolute; left: 58px; top: 34px; max-width: 830px; font: 900 34px/1.02 var(--font-shout); text-transform: uppercase; letter-spacing: -.01em; }
+  .quote-current s { color: rgba(255,247,214,.55); text-decoration-thickness: 3px; }
+  .quote-current b { color: var(--a-acid); font-weight: 900; }
+  .quote-hidden { position: absolute; right: 58px; top: 40px; max-width: 340px; font: italic 20px/1.15 Georgia, serif; opacity: 0; transition: opacity .5s ease; }
+  .stage[data-uv="1"] .quote-hidden { opacity: 1; color: var(--a-uv); }
+
+  .can-label {
+    position: absolute; right: 46px; top: 92px; width: 390px; height: 330px; padding: 20px 22px;
+    background: var(--a-can); color: var(--a-bg); transform: rotate(1.8deg); transition: background 1.2s ease;
+  }
+  .can-label::before { content: ""; position: absolute; inset: 8px; border: 1px dashed rgba(27,11,46,.34); pointer-events: none; }
+  .can-top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--a-bg); padding-bottom: 8px; }
+  .can-top span { font: 900 9px/1 var(--font-machine); letter-spacing: .16em; }
+  .can-top strong { font: 900 27px/1 var(--font-shout); text-transform: uppercase; }
+  .nutrition-title { margin: 12px 0 6px; font: 900 22px/1 var(--font-shout); text-transform: uppercase; }
+  .ingredient { display: flex; justify-content: space-between; padding: 3px 4px; border-bottom: 1px solid rgba(27,11,46,.22); font: 800 10px/1 var(--font-machine); }
+  .ingredient.is-lit { background: var(--a-accent); }
+  .barcode { position: absolute; left: 22px; right: 22px; bottom: 18px; height: 40px; background: repeating-linear-gradient(90deg, var(--a-bg) 0 2px, transparent 2px 5px, var(--a-bg) 5px 8px, transparent 8px 13px); }
+  .can-foot { position: absolute; right: 22px; bottom: 62px; font: 900 11px/1 var(--font-machine); letter-spacing: .12em; }
+
+  .deals-stamp {
+    position: absolute; z-index: 8; right: 112px; top: 448px; width: 168px; height: 168px; border-radius: 50%;
+    border: 6px double var(--a-acid); background: rgba(27,11,46,.35); color: var(--a-acid);
+    font: 900 29px/1 var(--font-shout); text-transform: uppercase; cursor: pointer; transform: rotate(-12deg);
+  }
+  .deals-stamp:hover { background: var(--a-pink); color: var(--a-cream); }
+  .deals-stamp:active { scale: .94; }
+  .deals-stamp small { display: block; margin-top: 8px; font: 800 8px/1 var(--font-machine); letter-spacing: .12em; }
+  .stamp-mark {
+    position: absolute; z-index: 9; right: 68px; top: 470px; padding: 6px 18px; border: 6px double var(--a-pink);
+    color: var(--a-pink); font: 900 84px/1 var(--font-shout); text-transform: uppercase; transform: rotate(-16deg);
+    opacity: 0; pointer-events: none;
+  }
+  .stage[data-stamping="1"] .stamp-mark { animation: stamp-pop .8s ease-out; }
+  @keyframes stamp-pop { 0% { opacity: 0; scale: 1.8; } 35% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .96; } }
+
+  .checkout {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 352px;
+    background: linear-gradient(180deg, rgba(43,17,72,.97), rgba(12,5,22,.99));
+    border-top: 4px solid var(--a-acid);
+  }
+  .belt {
+    position: absolute; left: 28px; right: 296px; top: 50px; height: 226px;
+    background: repeating-linear-gradient(135deg, rgba(244,255,77,.1) 0 16px, rgba(255,45,139,.09) 16px 32px), #17092a;
+    border: 2px solid rgba(217,226,232,.5);
+    overflow: hidden;
+  }
+  .belt::before { content: ""; position: absolute; inset: -50%; background: repeating-linear-gradient(90deg, transparent 0 26px, rgba(217,226,232,.13) 26px 30px); animation: belt-roll 9s linear infinite; }
+  @keyframes belt-roll { to { transform: translateX(60px); } }
+  .belt-label { position: absolute; left: 42px; top: 60px; z-index: 2; color: var(--a-acid); font: 900 9px/1 var(--font-machine); letter-spacing: .2em; }
+  .scan-list { position: absolute; z-index: 3; left: 42px; right: 318px; top: 82px; display: flex; flex-direction: column; gap: 9px; }
+  .scan-item {
+    height: 42px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: rgba(255,247,214,.92); color: var(--a-bg); border-left: 7px solid var(--a-acid);
+    font: 800 12px/1 var(--font-machine); transition: transform .5s ease, background .5s ease;
+  }
+  .scan-item small { font-size: 10px; }
+  .scan-item.is-active { background: var(--a-accent); transform: translateX(14px) rotate(-.7deg); }
+  .scan-item.is-active small { color: var(--a-bg); }
+  .register {
+    position: absolute; right: 28px; top: 38px; width: 244px; height: 262px; padding: 16px;
+    background: var(--a-chrome); color: var(--a-bg);
+  }
+  .register-top { display: flex; justify-content: space-between; font: 900 9px/1 var(--font-machine); letter-spacing: .12em; }
+  .register-screen { margin-top: 10px; height: 70px; display: grid; place-items: center; background: #0d2418; color: var(--a-uv); font: 900 27px/1 var(--font-machine); }
+  .keypad { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin-top: 11px; }
+  .keypad button { height: 30px; border: 0; background: var(--a-bg); color: var(--a-cream); font: 900 12px/1 var(--font-shout); cursor: pointer; }
+  .keypad button.primary { background: var(--a-pink); color: var(--a-cream); }
+  .keypad button:hover { background: var(--a-acid); color: var(--a-bg); }
+  .register-total { margin-top: 11px; display: flex; justify-content: space-between; font: 900 11px/1 var(--font-machine); letter-spacing: .1em; }
+
+  .uv-layer { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .5s ease; mix-blend-mode: screen; }
+  .stage[data-uv="1"] .uv-layer { opacity: 1; }
+  .uv-line { position: absolute; color: var(--a-uv); font: italic 22px/1.1 Georgia, serif; text-shadow: 0 0 18px rgba(120,255,178,.8); }
+  .uv-line.a { left: 58px; top: 210px; }
+  .uv-line.b { left: 620px; top: 700px; font-size: 18px; }
+  .uv-line.c { right: 70px; top: 256px; font: 900 42px/1 var(--font-shout); font-style: normal; letter-spacing: -.03em; }
+  .uv-line.d { left: 104px; bottom: 388px; font: 900 30px/1 var(--font-display); font-style: italic; }
+
+  /* ---------- 02 / PENDULUM ARCHIVE ---------- */
+  .stage[data-concept="archive"] {
+    --b-bg: #05070a; --b-bg2: #0d1a1a; --b-mint: #c9ffe5; --b-blue: #1a35ff;
+    --b-red: #ff2a2a; --b-silver: #d9e2e8; --b-acid: #f4ff4d; --b-cream: #fff7d6; --b-uv: #78ffb2;
+    --b-accent: #1a35ff; --b-swing: 2.2s; --b-gear: 16s; --b-lever: -22deg;
+    --font-b-display: "Century Gothic", Futura, "Trebuchet MS", sans-serif;
+    --font-b-machine: "Courier New", Courier, monospace;
+    --font-b-confess: Georgia, "Times New Roman", serif;
+    --font-b-shout: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    --scroll-rail: #05070a; --scroll-thumb: #1a35ff; --scroll-tip: #ff2a2a;
+  }
+  .stage[data-concept="archive"][data-state="2"] { --b-bg2: #1a0d12; --b-accent: #ff2a2a; --b-swing: 1.7s; --b-gear: 11s; --b-lever: 8deg; --scroll-thumb: #ff2a2a; }
+  .stage[data-concept="archive"][data-state="3"] { --b-bg2: #172008; --b-accent: #f4ff4d; --b-swing: 2.6s; --b-gear: 19s; --b-lever: -8deg; --scroll-thumb: #f4ff4d; }
+  .stage[data-concept="archive"][data-state="4"] { --b-bg2: #0b2420; --b-accent: #c9ffe5; --b-swing: 3.4s; --b-gear: 23s; --b-lever: 18deg; --scroll-thumb: #c9ffe5; --scroll-tip: #f4ff4d; }
+  .stage[data-concept="archive"][data-state="5"] { --b-bg2: #1b0b2e; --b-accent: #ff2d8b; --b-swing: 2.4s; --b-gear: 13s; --b-lever: -14deg; --scroll-thumb: #ff2d8b; }
+  .stage[data-concept="archive"][data-state="6"] { --b-bg2: #2a1608; --b-accent: #fff7d6; --b-swing: 1.5s; --b-gear: 9s; --b-lever: 26deg; --scroll-thumb: #fff7d6; --scroll-tip: #ff2a2a; }
+
+  .archive-bg {
+    background: radial-gradient(circle at 50% 42%, rgba(201,255,229,.14), transparent 42%), linear-gradient(158deg, var(--b-bg), var(--b-bg2));
+    transition: background 1.8s ease;
+  }
+  .grid-lines { position: absolute; inset: 0; background-image: linear-gradient(rgba(201,255,229,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(201,255,229,.075) 1px, transparent 1px); background-size: 48px 48px; }
+  .scanline { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px); animation: scan-drift 11s linear infinite; }
+  @keyframes scan-drift { to { transform: translateY(40px); } }
+  .gear { position: absolute; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(217,226,232,.24) 0deg 7deg, transparent 7deg 18deg); border: 2px solid rgba(217,226,232,.24); animation: gear-spin var(--b-gear) linear infinite; transition: animation-duration 1s ease; }
+  .gear::after { content: ""; position: absolute; inset: 28%; border-radius: 50%; background: var(--b-bg2); border: 2px solid rgba(217,226,232,.3); }
+  .gear.g1 { width: 420px; height: 420px; left: 110px; top: 190px; }
+  .gear.g2 { width: 290px; height: 290px; right: 155px; top: 250px; animation-direction: reverse; }
+  .gear.g3 { width: 190px; height: 190px; left: 610px; bottom: 116px; animation-duration: calc(var(--b-gear) * .62); }
+  @keyframes gear-spin { to { transform: rotate(360deg); } }
+  .pendulum-rig { position: absolute; left: 50%; top: 62px; width: 600px; height: 650px; transform: translateX(-50%); pointer-events: none; }
+  .pendulum-pivot { position: absolute; left: 50%; top: 0; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--b-silver); box-shadow: 0 0 0 8px rgba(217,226,232,.12); }
+  .pendulum-arm { position: absolute; left: 50%; top: 17px; width: 3px; height: 468px; margin-left: -1.5px; background: linear-gradient(180deg, var(--b-silver), var(--b-accent)); transform-origin: 50% 0; animation: pendulum-swing var(--b-swing) ease-in-out infinite alternate; transition: animation-duration 1s ease; }
+  .pendulum-arm::after { content: ""; position: absolute; left: 50%; bottom: -76px; width: 152px; height: 152px; margin-left: -76px; border-radius: 50%; background: radial-gradient(circle at 36% 28%, var(--b-mint), var(--b-accent) 54%, #05070a 78%); border: 2px solid var(--b-silver); box-shadow: 0 0 40px color-mix(in srgb, var(--b-accent) 50%, transparent); }
+  @keyframes pendulum-swing { from { transform: rotate(-19deg); } to { transform: rotate(19deg); } }
+
+  .archive-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 2s ease; }
+  .archive-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 58px; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: rgba(5,7,10,.9); border-bottom: 1px solid rgba(201,255,229,.28);
+  }
+  .specimen-brand { display: flex; align-items: center; gap: 12px; font: 900 14px/1 var(--font-b-display); letter-spacing: .2em; text-transform: uppercase; }
+  .specimen-dish { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--b-mint); border-radius: 50%; color: var(--b-mint); font-size: 12px; }
+  .file-tab { padding: 7px 11px; border: 1px solid var(--b-accent); color: var(--b-accent); font: 800 9px/1 var(--font-b-machine); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .file-tab::-webkit-details-marker { display: none; }
+  .file-menu { position: absolute; right: 28px; top: 56px; width: 250px; padding: 8px; background: var(--b-silver); color: var(--b-bg); z-index: 9; }
+  .file-menu a { display: block; padding: 6px; font: 800 10px/1 var(--font-b-machine); text-decoration: none; text-transform: uppercase; }
+  .file-menu a[aria-current="page"] { background: var(--b-accent); color: var(--b-bg); }
+  .archive-clock { color: var(--b-mint); font: 800 9px/1 var(--font-b-machine); letter-spacing: .2em; }
+
+  .hero-specimen {
+    position: absolute; left: 504px; top: 330px; width: 432px; height: 276px; padding: 22px 26px;
+    background: linear-gradient(135deg, rgba(217,226,232,.17), rgba(201,255,229,.05));
+    border: 1px solid rgba(217,226,232,.55); box-shadow: inset 0 0 42px rgba(201,255,229,.12);
+  }
+  .hero-specimen::before { content: ""; position: absolute; left: 18px; right: 18px; top: 14px; height: 2px; background: linear-gradient(90deg, transparent, var(--b-accent), transparent); }
+  .hero-code { color: var(--b-mint); font: 800 9px/1 var(--font-b-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .hero-specimen h1 { margin: 16px 0 6px; font: 900 36px/.98 var(--font-b-display); letter-spacing: -.045em; text-transform: uppercase; }
+  .hero-specimen h1 em { display: block; color: var(--b-accent); font: 900 46px/.9 var(--font-b-shout); font-style: normal; letter-spacing: -.02em; }
+  .hero-byline { color: rgba(217,226,232,.72); font: 800 10px/1 var(--font-b-machine); letter-spacing: .12em; text-transform: uppercase; }
+  .specimen-art { position: absolute; left: 26px; bottom: 18px; width: 380px; height: 82px; }
+  .motif { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; }
+  .stage[data-concept="archive"][data-state="1"] .motif[data-m="1"],
+  .stage[data-concept="archive"][data-state="2"] .motif[data-m="2"],
+  .stage[data-concept="archive"][data-state="3"] .motif[data-m="3"],
+  .stage[data-concept="archive"][data-state="4"] .motif[data-m="4"],
+  .stage[data-concept="archive"][data-state="5"] .motif[data-m="5"],
+  .stage[data-concept="archive"][data-state="6"] .motif[data-m="6"] { opacity: 1; }
+  .m-picnic { background: repeating-conic-gradient(from 45deg, rgba(255,42,42,.5) 0deg 90deg, transparent 90deg 180deg) 0 0/30px 30px; clip-path: polygon(0 30%,100% 20%,100% 100%,0 100%); }
+  .m-picnic::after { content: "PEST"; position: absolute; right: 32px; top: 18px; color: var(--b-red); font: 900 40px/1 var(--font-b-shout); transform: rotate(-9deg); }
+  .m-shoe { clip-path: none; }
+  .m-shoe::before { content: ""; position: absolute; left: 30px; top: 2px; width: 300px; height: 70px; border-radius: 60% 16% 18% 40%; background: #05070a; border: 1px solid var(--b-red); transform: rotate(-8deg); }
+  .m-shoe::after { content: "SMALLER THAN A SHOE"; position: absolute; left: 58px; bottom: 4px; color: var(--b-red); font: 900 13px/1 var(--font-b-machine); letter-spacing: .14em; }
+  .m-fruit::before { content: ""; position: absolute; left: 88px; top: -10px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, var(--b-acid), var(--b-red) 56%, #05070a 80%); }
+  .m-fruit::after { content: "+1ST"; position: absolute; right: 40px; top: 26px; color: var(--b-acid); font: 900 46px/1 var(--font-b-shout); }
+  .m-hair { background: repeating-radial-gradient(ellipse at 16% 0%, transparent 0 9px, rgba(201,255,229,.5) 10px 12px, transparent 13px 22px); opacity: 0; }
+  .stage[data-concept="archive"][data-state="4"] .m-hair { opacity: 1; }
+  .m-never::before, .m-never::after { content: "NEVER LOVE AGAIN"; position: absolute; left: 0; top: 18px; color: var(--b-uv); font: italic 28px/1 var(--font-b-confess); }
+  .m-never::after { left: 46px; top: 40px; color: var(--b-red); opacity: .62; }
+  .m-confetti i { position: absolute; width: 8px; height: 16px; background: var(--b-accent); animation: confetti-fall 2.8s ease-in-out infinite alternate; }
+  .m-confetti i:nth-child(1) { left: 20px; top: 10px; --d: 0s; }
+  .m-confetti i:nth-child(2) { left: 92px; top: 36px; background: var(--b-red); --d: .4s; }
+  .m-confetti i:nth-child(3) { left: 180px; top: 2px; background: var(--b-acid); --d: .8s; }
+  .m-confetti i:nth-child(4) { left: 264px; top: 28px; background: var(--b-mint); --d: 1.2s; }
+  .m-confetti i:nth-child(5) { left: 338px; top: 8px; background: var(--b-red); --d: 1.6s; }
+  @keyframes confetti-fall { from { transform: translateY(-12px) rotate(-20deg); } to { transform: translateY(40px) rotate(24deg); } }
+
+  .glass-reflection { position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+  .stage[data-reveal="1"] .glass-reflection { opacity: 1; }
+  .glass-reflection span { position: absolute; color: var(--b-uv); font: italic 18px/1.2 var(--font-b-confess); text-shadow: 0 0 14px rgba(120,255,178,.7); transform: skewX(-12deg); }
+  .glass-reflection span:nth-child(1) { left: 510px; top: 312px; }
+  .glass-reflection span:nth-child(2) { left: 830px; top: 470px; font-size: 15px; }
+  .glass-reflection span:nth-child(3) { left: 590px; top: 560px; font-size: 21px; }
+
+  .quote-scope { position: absolute; left: 38px; top: 278px; width: 372px; height: 286px; padding: 14px; background: rgba(5,7,10,.86); border: 1px solid rgba(201,255,229,.42); }
+  .scope-head { display: flex; justify-content: space-between; color: var(--b-mint); font: 800 9px/1 var(--font-b-machine); letter-spacing: .16em; text-transform: uppercase; }
+  .scope-screen { position: relative; height: 80px; margin: 10px 0 12px; border: 1px solid var(--b-accent); background: #05070a; }
+  .scope-screen svg { width: 100%; height: 100%; }
+  .scope-screen path { fill: none; stroke: var(--b-accent); stroke-width: 2; stroke-dasharray: 6 4; animation: dash-run 3s linear infinite; }
+  @keyframes dash-run { to { stroke-dashoffset: -40; } }
+  .quote-public { color: var(--b-silver); font: 900 18px/1.1 var(--font-b-display); text-transform: uppercase; letter-spacing: -.015em; }
+  .quote-private { margin-top: 8px; color: var(--b-accent); font: italic 16px/1.12 var(--font-b-confess); }
+  .scope-foot { margin-top: 10px; color: rgba(217,226,232,.55); font: 800 8px/1 var(--font-b-machine); letter-spacing: .14em; }
+
+  .cartridge { position: absolute; right: 38px; top: 258px; width: 360px; height: 292px; padding: 20px; background: var(--b-silver); color: var(--b-bg); clip-path: polygon(0 0, 100% 0, 100% 68%, 86% 100%, 0 100%); }
+  .cartridge::before { content: ""; position: absolute; left: 22px; right: 22px; top: 22px; height: 44px; background: #05070a; }
+  .cartridge::after { content: ""; position: absolute; right: 34px; top: 30px; width: 70px; height: 26px; background: var(--b-accent); }
+  .cart-label { margin-top: 64px; font: 900 25px/1 var(--font-b-shout); text-transform: uppercase; }
+  .cart-sub { margin-top: 7px; font: 800 9px/1 var(--font-b-machine); letter-spacing: .14em; }
+  .sample-list { margin-top: 14px; display: grid; gap: 4px; font: 800 10px/1 var(--font-b-machine); }
+  .sample-list span { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(5,7,10,.2); padding-bottom: 3px; }
+  .cart-foot { position: absolute; left: 20px; bottom: 16px; font: 900 9px/1 var(--font-b-machine); letter-spacing: .16em; }
+
+  .deals-lever { position: absolute; right: 84px; top: 586px; width: 220px; height: 168px; background: var(--b-silver); color: var(--b-bg); }
+  .lever-base { position: absolute; left: 18px; bottom: 16px; width: 62px; height: 112px; background: #05070a; }
+  .lever-arm { position: absolute; left: 45px; bottom: 42px; width: 12px; height: 104px; background: var(--b-red); transform-origin: 50% 100%; transform: rotate(var(--b-lever)); transition: transform .7s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+  .lever-arm::before { content: ""; position: absolute; left: -17px; top: -22px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff7a7a, var(--b-red) 60%, #05070a 90%); }
+  .lever-copy { position: absolute; left: 94px; top: 30px; width: 108px; font: 900 28px/.9 var(--font-b-shout); text-transform: uppercase; }
+  .lever-copy small { display: block; margin-top: 10px; font: 800 8px/1.3 var(--font-b-machine); letter-spacing: .1em; }
+  .deals-lever button { position: absolute; inset: 0; border: 0; background: transparent; cursor: pointer; }
+
+  .console { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(180deg, rgba(11,17,22,.98), rgba(5,7,10,.99)); border-top: 3px solid var(--b-accent); }
+  .console-head { position: absolute; left: 34px; top: 16px; right: 320px; display: flex; justify-content: space-between; color: var(--b-mint); font: 800 9px/1 var(--font-b-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .phase-rail { position: absolute; left: 34px; top: 42px; display: flex; gap: 5px; }
+  .phase-rail button { width: 31px; height: 24px; border: 1px solid rgba(217,226,232,.35); background: transparent; color: var(--b-silver); font: 900 9px/1 var(--font-b-machine); cursor: pointer; }
+  .phase-rail button.is-active { background: var(--b-accent); color: var(--b-bg); border-color: var(--b-acid); }
+  .channels { position: absolute; left: 34px; right: 320px; top: 78px; display: flex; flex-direction: column; gap: 7px; }
+  .channel {
+    height: 35px; display: grid; grid-template-columns: 30px minmax(0,1fr) 78px 60px; gap: 12px; align-items: center; padding: 0 10px;
+    background: rgba(217,226,232,.075); border-left: 4px solid var(--b-silver); color: var(--b-silver);
+    font: 800 11px/1 var(--font-b-machine); cursor: pointer; transition: background .5s ease, color .5s ease;
+  }
+  .channel.is-active { background: var(--b-accent); color: var(--b-bg); border-color: var(--b-acid); }
+  .channel b { font-size: 9px; opacity: .72; }
+  .channel small { font-size: 9px; text-align: right; }
+  .control-panel { position: absolute; right: 30px; top: 38px; width: 260px; }
+  .control-title { color: var(--b-mint); font: 800 9px/1 var(--font-b-machine); letter-spacing: .18em; text-transform: uppercase; }
+  .nixie { margin-top: 8px; height: 62px; display: grid; place-items: center; background: #100a05; border: 1px solid rgba(255,138,43,.4); color: #ff8a2b; font: 900 30px/1 var(--font-b-machine); text-shadow: 0 0 14px rgba(255,138,43,.8); }
+  .knobs { display: flex; gap: 12px; margin-top: 12px; }
+  .knob { width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--b-silver); background: conic-gradient(from 210deg, var(--b-accent) 0 120deg, #05070a 120deg 360deg); cursor: pointer; }
+  .knob::after { content: ""; display: block; width: 3px; height: 16px; margin: 4px auto 0; background: var(--b-silver); }
+  .transport { display: flex; gap: 7px; margin-top: 12px; }
+  .transport button { flex: 1; height: 34px; border: 0; background: var(--b-silver); color: var(--b-bg); font: 900 14px/1 var(--font-b-shout); cursor: pointer; }
+  .transport button.primary { background: var(--b-red); color: var(--b-cream); }
+  .control-foot { margin-top: 9px; display: flex; justify-content: space-between; color: rgba(217,226,232,.6); font: 800 8px/1 var(--font-b-machine); letter-spacing: .12em; }
+
+  /* ---------- END CONCEPT SYSTEMS ---------- */
+</style>
+</head>
+<body>
+<header class="deck-top">
+  <div class="deck-brand"><b>D4</b> THEME-BUILT REHAULS · DOTFL.HTML</div>
+  <nav class="deck-tabs" aria-label="Concept directions">
+    <button type="button" data-tab="market" aria-pressed="true">01 Aisle Ü</button>
+    <button type="button" data-tab="archive" aria-pressed="false">02 Pendulum Archive</button>
+  </nav>
+  <div class="deck-actions">
+    <button type="button" class="deck-action" data-wallpaper aria-pressed="false">Wallpaper only</button>
+    <button type="button" class="deck-action" data-auto aria-pressed="false">Auto demo</button>
+  </div>
+</header>
+
+<div class="intro">
+  <div class="overline">Concept deck 04 · themes, not track titles</div>
+  <h1>Two full rehauls built from what the album is <em>actually about</em>.</h1>
+  <p>Source remains the pinned <strong>DOTFL.html</strong>. The recurring material here is commodity-love, food as currency, coded affection, the faux machine, pendulum mood swings, scale, time-decay and the long turn from <strong>“i’ll never love again”</strong> to <strong>“i loved again, i loved again”</strong>. The same five components survive — hero, quote, Spotify embed, deals button, music player — but their order, scale, type, palette and motion are deliberately rebuilt. Mockups only; site source stays untouched.</p>
+</div>
+
+<div class="index-grid">
+  <button type="button" class="index-card" data-jump="market">
+    <span class="index-art" style="background:radial-gradient(circle at 30% 30%,#f4ff4d 0 12%,transparent 13%),repeating-linear-gradient(90deg,#ff2d8b 0 3px,transparent 3px 9px),#1b0b2e"></span>
+    <span><strong>01 · AISLE Ü</strong><span>Love as a product. Food as receipt. A checkout lane where every scan reveals a hidden, queered ingredient.</span></span>
+  </button>
+  <button type="button" class="index-card" data-jump="archive">
+    <span class="index-art" style="background:radial-gradient(circle at 50% 50%,#f4ff4d 0 8%,transparent 9%),repeating-conic-gradient(from 0deg,#1a35ff 0deg 8deg,#c9ffe5 8deg 16deg)"></span>
+    <span><strong>02 · PENDULUM ARCHIVE</strong><span>A clinical specimen machine that swings between hatred and devotion, phase by phase, until the key changes.</span></span>
+  </button>
+</div>
+
+<section class="concept is-active" data-concept="market">
+  <div class="concept-head">
+    <h2>01 · AISLE Ü</h2>
+    <p>Commodity-love, food as currency, sugar as medicine, and queered affection hidden in ingredient small print. The page is rebuilt as a checkout lane: scan an item, reveal the receipt, expose the UV text underneath.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="market" data-state="1" data-view="page" data-uv="0" data-stamping="0">
+        <div class="wall-layer market-bg"></div>
+        <div class="wall-layer shelf-lines"><i></i><i></i><i></i></div>
+        <div class="wall-layer barcode-wall"></div>
+        <div class="wall-layer">
+          <span class="float-tag" style="--r:-7deg;--d:6s;left:720px;top:120px">TIME = MONEY</span>
+          <span class="float-tag" style="--r:5deg;--d:8s;left:880px;top:602px">PRODUCT Ü</span>
+          <span class="float-tag" style="--r:-3deg;--d:7s;left:108px;top:700px">SUGAR / MEDICINE</span>
+        </div>
+        <div class="fake-scroll"></div>
+
+        <div class="aisle-ui">
+          <header class="market-header">
+            <div class="market-brand"><span class="market-apple">🍎</span><span>Fake Space Fog Machine</span></div>
+            <details class="page-tag">
+              <summary>Pages</summary>
+              <div class="page-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <div class="market-status">AISLE Ü · OPEN 24 HOURS</div>
+          </header>
+
+          <section class="hero-tag" aria-label="Hero">
+            <span class="tag-hole"></span>
+            <div class="hero-eyebrow" data-a-stub>SCAN 01 / TIME = MONEY</div>
+            <h1 class="hero-title">Deals On The Food<em>Ü LOVE</em></h1>
+            <span class="hero-ghost-u">Ü</span>
+            <div class="still-life" aria-hidden="true">
+              <span class="fruit-lemon"></span>
+              <span class="fruit-pineapple"></span>
+              <span class="carrot-pair"><i class="carrot one"></i><i class="carrot two"></i></span>
+            </div>
+          </section>
+
+          <aside class="quote-ribbon" aria-label="Quote">
+            <p class="quote-current" data-a-quote>TIME EQUATES TO MONEY, SLOW SHIT DOWN, I WANT MY MINUTES MADE</p>
+            <p class="quote-hidden" data-a-hidden>the chronophage is eating the clock and calling it a sale</p>
+          </aside>
+
+          <section class="can-label" aria-label="Spotify embed as product label">
+            <div class="can-top"><strong>OUT ON SPOTIFY</strong><span>NO EMBED URL</span></div>
+            <div class="nutrition-title">Nutrition / facts</div>
+            <div class="ingredient" data-ing="lemon"><span>lemon</span><span>turns him to lemonade</span></div>
+            <div class="ingredient" data-ing="sugar"><span>sugar</span><span>better than medicine</span></div>
+            <div class="ingredient" data-ing="pineapple"><span>pineapple</span><span>pen + fruit + weapon</span></div>
+            <div class="ingredient" data-ing="product"><span>product</span><span>quite honourable</span></div>
+            <div class="ingredient" data-ing="love"><span>love</span><span>i loved again</span></div>
+            <div class="can-foot" data-a-can-code>ITEM 01 / 05</div>
+            <div class="barcode"></div>
+          </section>
+
+          <button type="button" class="deals-stamp" data-deals>deals....<small>scan next</small></button>
+          <div class="stamp-mark" aria-hidden="true">SCANNED</div>
+
+          <section class="checkout" aria-label="Music player as checkout counter">
+            <div class="belt" aria-hidden="true"></div>
+            <div class="belt-label" data-a-player-code>DOTFUL RECEIPT / CONVEYOR 01</div>
+            <div class="scan-list">
+              <div class="track-row scan-item is-active" data-track="0" role="button" tabindex="0"><span>1 · lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="track-row scan-item" data-track="1" role="button" tabindex="0"><span>2 · PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="track-row scan-item" data-track="2" role="button" tabindex="0"><span>3 · loved*</span><small>6:19</small></div>
+              <div class="track-row scan-item" data-track="3" role="button" tabindex="0"><span>4 · looking like friends</span><small>3:10</small></div>
+              <div class="track-row scan-item" data-track="4" role="button" tabindex="0"><span>5 · Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="register">
+              <div class="register-top"><span>REGISTER</span><span data-a-code>SCAN 01</span></div>
+              <div class="register-screen" data-a-register>00:00</div>
+              <div class="keypad">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" class="primary" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" aria-label="Rewind">↺</button>
+                <button type="button" class="primary" aria-label="Scan">SCAN</button>
+                <button type="button" aria-label="UV light">ÜV</button>
+              </div>
+              <div class="register-total"><span>Total</span><span>26:37</span></div>
+            </div>
+          </section>
+
+          <div class="uv-layer" aria-hidden="true">
+            <span class="uv-line a" data-a-uv-a>they said if i didnt make something id be gay</span>
+            <span class="uv-line b" data-a-uv-b>turning him to lemonade</span>
+            <span class="uv-line c" data-a-uv-c>Ü</span>
+            <span class="uv-line d" data-a-uv-d>not about a girl · its about the opposite</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 01 · theme dossier</div>
+      <h3>Aisle Ü</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · Love is a product</b><p>The title sells deals on food and love; the later voice says <q>i think looking like friends could be profitable</q> and <q>being a product is quite honourable</q>. Visual translation: the hero is a price tag, the embed is a nutrition label, and the player is a checkout register.</p></div>
+        <div class="theme-item"><b>Theme 02 · Time as money</b><p><q>time equates to money, slow shit down, i want my minutes made</q> and the chronophage image. Visual translation: shelf clocks, ticking barcode wall, register prices that count the album back to <code>26:37</code>.</p></div>
+        <div class="theme-item"><b>Theme 03 · Food as affect</b><p>Lemonade, pineapple, green greens, hollandaise, carrots and ripened fruit are not garnish; they are how affection is made, joked about and transformed. Visual translation: a still life of CSS fruit that tilts and recomposes on each scan.</p></div>
+        <div class="theme-item"><b>Theme 04 · Coded/queered love</b><p><q>they said if i didnt make something id be gay / then i turned up and then i turned him to lemonade</q>, <q>this song is not about a girl / its about the opposite</q>, and the asterisk in <code>loved*</code>. Visual translation: UV mode exposes lines printed underneath the retail paint.</p></div>
+        <div class="theme-item"><b>Theme 05 · Contradiction</b><p><q>i dont need no love</q> sits near <q>i loved again, i loved again</q>. Visual translation: the quote ribbon keeps saying the public line while the hidden line argues back.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#1b0b2e;color:#fff7d6">AUBERGINE</span>
+        <span class="swatch" style="background:#f4ff4d">ACID</span>
+        <span class="swatch" style="background:#ff2d8b;color:#fff7d6">PINK</span>
+        <span class="swatch" style="background:#ffb000">HONEY</span>
+        <span class="swatch" style="background:#78ffb2">UV</span>
+      </div>
+      <div class="motifs"><span class="motif">price tag</span><span class="motif">barcode</span><span class="motif">lemon</span><span class="motif">pineapple</span><span class="motif">two carrots</span><span class="motif">stamp</span></div>
+      <div class="type-line"><strong>Type system.</strong> Bodoni/Didot for the grotesque romance, Impact for shouted slogans, Courier New for price codes and ingredient data. Nothing uses the current Arial Black / Arial Narrow / Consolas set.</div>
+      <div class="demo-card">
+        <p>Scan the five themes. Turn on UV light to expose the small print.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="market" data-index="0">Price</button>
+          <button type="button" data-advance="market" data-index="1">Sugar</button>
+          <button type="button" data-advance="market" data-index="2">Recipe</button>
+          <button type="button" data-advance="market" data-index="3">Product</button>
+          <button type="button" data-advance="market" data-index="4">Stock</button>
+        </div>
+        <div class="demo-row" style="margin-top:6px"><button type="button" data-uv-toggle="market">Toggle UV small print</button></div>
+        <div class="state-line" data-readout>SCAN 01 / TIME = MONEY</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="concept" data-concept="archive">
+  <div class="concept-head">
+    <h2>02 · PENDULUM ARCHIVE</h2>
+    <p>Mood swings, cogs, simulation, scale and the long reversal from “never love again” to “i loved again”. Rebuilt as a laboratory terminal: the hero is a specimen under glass, the quote is an oscilloscope, the embed is a data cartridge, the deals button is a lever, and the player is a control console.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="archive" data-state="1" data-view="page" data-reveal="0">
+        <div class="wall-layer archive-bg"></div>
+        <div class="wall-layer grid-lines"></div>
+        <div class="wall-layer scanline"></div>
+        <div class="wall-layer"><span class="gear g1"></span><span class="gear g2"></span><span class="gear g3"></span></div>
+        <div class="wall-layer pendulum-rig"><span class="pendulum-pivot"></span><span class="pendulum-arm"></span></div>
+        <div class="fake-scroll"></div>
+
+        <div class="archive-ui">
+          <header class="archive-header">
+            <div class="specimen-brand"><span class="specimen-dish">🍎</span><span>Fake Space Fog Machine</span></div>
+            <details class="file-tab">
+              <summary>Pages</summary>
+              <div class="file-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <div class="archive-clock" data-b-clock>PHASE I · 154 BPM · ABM</div>
+          </header>
+
+          <aside class="quote-scope" aria-label="Quote">
+            <div class="scope-head"><span>QUOTE / OSCILLOSCOPE</span><span data-b-polarity>HATE ↔ LOVE</span></div>
+            <div class="scope-screen" aria-hidden="true">
+              <svg viewBox="0 0 340 80" preserveAspectRatio="none"><path d="M0 40 L24 40 L36 16 L48 64 L60 40 L96 40 L108 22 L120 58 L132 40 L170 40 L184 12 L198 68 L212 40 L250 40 L262 26 L274 54 L286 40 L340 40" /></svg>
+            </div>
+            <p class="quote-public" data-b-public>FEEL LIKE A PENDULUM, DON’T SUMMON ME BABE</p>
+            <p class="quote-private" data-b-private>i hate you, i love you, oh, don’t you leave me</p>
+            <div class="scope-foot" data-b-scope>PHASE I / SCALE: PICNIC → PLANET</div>
+          </aside>
+
+          <section class="hero-specimen" aria-label="Hero">
+            <div class="hero-code" data-b-code>SPECIMEN 01 / PHASE I</div>
+            <h1>Deals On The Food<em>Ü LOVE</em></h1>
+            <div class="hero-byline" data-b-byline>by Fake Space Fog Machine · 154 | Abm</div>
+            <div class="specimen-art" aria-hidden="true">
+              <span class="motif m-picnic" data-m="1"></span>
+              <span class="motif m-shoe" data-m="2"></span>
+              <span class="motif m-fruit" data-m="3"></span>
+              <span class="motif m-hair" data-m="4"></span>
+              <span class="motif m-never" data-m="5"></span>
+              <span class="motif m-confetti" data-m="6"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </section>
+
+          <section class="cartridge" aria-label="Spotify embed as data cartridge">
+            <div class="cart-label">OUT ON SPOTIFY</div>
+            <div class="cart-sub">NO EMBED URL · SAMPLE BANK</div>
+            <div class="sample-list">
+              <span><b>01</b> Alone Together</span>
+              <span><b>02</b> Kirby Vs The Very Hungry Caterpillar</span>
+              <span><b>03</b> Fifteen Minutes / 2SEATER</span>
+              <span><b>04</b> Buzzbands</span>
+            </div>
+            <div class="cart-foot" data-b-cart>CARTRIDGE 01 / 06</div>
+          </section>
+
+          <div class="deals-lever">
+            <span class="lever-base"></span>
+            <span class="lever-arm" aria-hidden="true"></span>
+            <span class="lever-copy">deals....<small>pull to change phase</small></span>
+            <button type="button" data-deals-archive aria-label="Pull the deals lever"></button>
+          </div>
+
+          <section class="console" aria-label="Music player as control console">
+            <div class="console-head"><span>DOTFUL / PHASE CONSOLE</span><span data-b-player>PHASE I · 154 BPM</span></div>
+            <div class="phase-rail">
+              <button type="button" data-phase="1" class="is-active">I</button>
+              <button type="button" data-phase="2">II</button>
+              <button type="button" data-phase="3">III</button>
+              <button type="button" data-phase="4">IV</button>
+              <button type="button" data-phase="5">V</button>
+              <button type="button" data-phase="6">+1</button>
+            </div>
+            <div class="channels">
+              <div class="track-row channel is-active" data-track="0" role="button" tabindex="0"><span>01</span><span>lemonade / bass after bass</span><b>160 | FM</b><small>4:50</small></div>
+              <div class="track-row channel" data-track="1" role="button" tabindex="0"><span>02</span><span>PENDULUM SUMMON!</span><b>154→100</b><small>9:21</small></div>
+              <div class="track-row channel" data-track="2" role="button" tabindex="0"><span>03</span><span>loved*</span><b>118 | CM</b><small>6:19</small></div>
+              <div class="track-row channel" data-track="3" role="button" tabindex="0"><span>04</span><span>looking like friends</span><b>128? | ABM</b><small>3:10</small></div>
+              <div class="track-row channel" data-track="4" role="button" tabindex="0"><span>05</span><span>Intertwined carrots.jpg</span><b>179 | EB→E</b><small>2:57</small></div>
+            </div>
+            <div class="control-panel">
+              <div class="control-title">TOTAL / TIME</div>
+              <div class="nixie" data-b-register>26:37</div>
+              <div class="knobs" aria-label="Transport knobs"><span class="knob"></span><span class="knob"></span><span class="knob"></span></div>
+              <div class="transport"><button type="button" aria-label="Previous">⏮</button><button type="button" class="primary" aria-label="Play">▶</button><button type="button" aria-label="Next">⏭</button></div>
+              <div class="control-foot"><span data-b-time>0:20 / 9:21</span><span>NO REBUILD</span></div>
+            </div>
+          </section>
+
+          <div class="glass-reflection" aria-hidden="true">
+            <span data-b-reflection-a>closer to god when i’m closer to you</span>
+            <span data-b-reflection-b>loved*</span>
+            <span data-b-reflection-c>not about a girl · its about the opposite</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 02 · theme dossier</div>
+      <h3>Pendulum Archive</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · Pendulum / reversal</b><p><q>i hate you, i love you</q>, <q>we push and pull and its the best</q>, and <q>i feel like a pendulum, don’t summon me babe</q>. Visual translation: the central swinging arm, oscilloscope trace and phase lever are the page’s navigation.</p></div>
+        <div class="theme-item"><b>Theme 02 · Faux machine</b><p><q>cogs in the machine i was born in</q>, <q>isnt this whole world a faux?</q>, <q>pcs cannot have emotions</q>, and the project name itself. Visual translation: rotating gears, scanlines, grid, floppy cartridge, nixie readout.</p></div>
+        <div class="theme-item"><b>Theme 03 · Scale joke</b><p>Galactus swallowing planets, a ruined family picnic, a pest, a shoe, <q>another level</q>, <q>i am bigger than the super bowl</q>. Visual translation: the specimen art moves from gingham picnic to giant shoe to blooming fruit.</p></div>
+        <div class="theme-item"><b>Theme 04 · Love after negation</b><p><q>never love again</q> is repeated as a spell, then crossed by the hidden coda and finally answered by <q>i loved again, i loved again</q>. Visual translation: the private quote flips polarity and the last state bursts into confetti.</p></div>
+        <div class="theme-item"><b>Theme 05 · Coded closeness</b><p><q>closer to god when i feel closer to you</q>, <q>loved*</q>, <q>this song is not about a girl / its about the opposite</q>. Visual translation: hidden reflections only appear on the glass when the reveal is switched on.</p></div>
+        <div class="theme-item"><b>Theme 06 · Phase / decay</b><p>154 → 110 → 100 → 118 → 128? → 179 with modulation, halftime, silence and a long tape stop. Visual translation: six phase states change gear speed, swing duration, accent, key readout and active channel.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#05070a;color:#c9ffe5">BLACK</span>
+        <span class="swatch" style="background:#c9ffe5">MINT</span>
+        <span class="swatch" style="background:#1a35ff;color:#fff7d6">COBALT</span>
+        <span class="swatch" style="background:#ff2a2a;color:#fff7d6">RED</span>
+        <span class="swatch" style="background:#d9e2e8">SILVER</span>
+        <span class="swatch" style="background:#f4ff4d">ACID</span>
+      </div>
+      <div class="motifs"><span class="motif">pendulum</span><span class="motif">gear</span><span class="motif">oscilloscope</span><span class="motif">floppy</span><span class="motif">shoe</span><span class="motif">confetti</span></div>
+      <div class="type-line"><strong>Type system.</strong> Century Gothic / Futura for the clinical display, Courier New for instrument data, Georgia italic for human confessions, Impact for the shouted verdicts. Completely outside the current type set.</div>
+      <div class="demo-card">
+        <p>Pull the lever or choose a phase. Reveal the reflections on the glass.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="archive" data-index="0">I</button>
+          <button type="button" data-advance="archive" data-index="1">II</button>
+          <button type="button" data-advance="archive" data-index="2">III</button>
+          <button type="button" data-advance="archive" data-index="3">IV</button>
+          <button type="button" data-advance="archive" data-index="4">V</button>
+          <button type="button" data-advance="archive" data-index="5">+1</button>
+        </div>
+        <div class="demo-row" style="margin-top:6px"><button type="button" data-reveal-toggle="archive">Toggle glass reflections</button></div>
+        <div class="state-line" data-readout>PHASE I / SCALE: PICNIC → PLANET</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const order = ["market", "archive"];
+  const indices = { market: 0, archive: 0 };
+  const activeNames = { market: "Aisle Ü", archive: "Pendulum Archive" };
+  let active = "market";
+  let timer = null;
+
+  const states = {
+    market: [
+      {
+        code: "SCAN 01", stub: "SCAN 01 / TIME = MONEY",
+        quote: "TIME EQUATES TO MONEY, SLOW SHIT DOWN, I WANT MY MINUTES MADE",
+        hidden: "the chronophage is eating the clock and calling it a sale",
+        register: "00:00", can: "ITEM 01 / 05", player: "DOTFUL RECEIPT / CONVEYOR 01",
+        ingredient: "product", track: 0, readout: "SCAN 01 / TIME = MONEY",
+        uv: ["they said if i didnt make something id be gay", "chronophage eating the clock", "Ü", "time is a shelf label"]
+      },
+      {
+        code: "SCAN 02", stub: "SCAN 02 / SUGAR = MEDICINE",
+        quote: "MOLLY WITH THE SUGAR CAUSE ITS BETTER THAN THE MEDICINE",
+        hidden: "shirley temple clearing up my temperament",
+        register: "02:10", can: "ITEM 02 / 05", player: "DOTFUL RECEIPT / CONVEYOR 02",
+        ingredient: "sugar", track: 0, readout: "SCAN 02 / SUGAR = MEDICINE",
+        uv: ["molly with the sugar cause its better than medicine", "sipping shirley temple", "SUGAR", "easy peasy lemon squeasy"]
+      },
+      {
+        code: "SCAN 03", stub: "SCAN 03 / RECIPE = REVENGE",
+        quote: "I HAVE A PEN AND A PINEAPPLE AND A LEMON",
+        hidden: "then i turned up and then i turned him to lemonade",
+        register: "04:50", can: "ITEM 03 / 05", player: "DOTFUL RECEIPT / CONVEYOR 03",
+        ingredient: "lemon", track: 0, readout: "SCAN 03 / RECIPE = REVENGE",
+        uv: ["pen and a pineapple and a lemon", "turned him to lemonade", "RECIPE", "killed the *beep* treble"]
+      },
+      {
+        code: "SCAN 04", stub: "SCAN 04 / PRODUCT = HONOUR",
+        quote: "DONT YOU THINK BEING A PRODUCT IS QUITE HONOURABLE?",
+        hidden: "isnt this whole world a faux?",
+        register: "09:21", can: "ITEM 04 / 05", player: "DOTFUL RECEIPT / CONVEYOR 04",
+        ingredient: "product", track: 3, readout: "SCAN 04 / PRODUCT = HONOUR",
+        uv: ["you look so sad, you look so cool", "whole world a faux", "PRODUCT", "cogs in the machine i was born in"]
+      },
+      {
+        code: "SCAN 05", stub: "SCAN 05 / STOCK = LOVE",
+        quote: "I LOVED AGAIN, I LOVED AGAIN",
+        hidden: "this song is not about a girl · its about the opposite",
+        register: "26:37", can: "ITEM 05 / 05", player: "DOTFUL RECEIPT / CONVEYOR 05",
+        ingredient: "love", track: 4, readout: "SCAN 05 / STOCK = LOVE",
+        uv: ["i loved again, i loved again", "not about a girl · its about the opposite", "Ü", "my love itll never end"]
+      }
+    ],
+    archive: [
+      {
+        phase: "I", code: "SPECIMEN 01 / PHASE I", clock: "PHASE I · 154 BPM · ABM",
+        byline: "by Fake Space Fog Machine · 154 | Abm",
+        public: "FEEL LIKE A PENDULUM, DON’T SUMMON ME BABE",
+        privateQuote: "i hate you, i love you, oh, don’t you leave me",
+        polarity: "HATE ↔ LOVE", scope: "PHASE I / SCALE: PICNIC → PLANET",
+        cart: "CARTRIDGE 01 / 06", player: "PHASE I · 154 BPM", time: "0:20 / 9:21", track: 1,
+        readout: "PHASE I / SCALE: PICNIC → PLANET",
+        reflections: ["closer to god when i’m closer to you", "loved*", "not about a girl · its about the opposite"]
+      },
+      {
+        phase: "II", code: "SPECIMEN 02 / PHASE II", clock: "PHASE II · 110 BPM · BM",
+        byline: "by Fake Space Fog Machine · 110 | Bm",
+        public: "I AM NOT GOD, I AM BIGGER THAN THE SUPER BOWL",
+        privateQuote: "my head is so damn sparse · i am my son",
+        polarity: "GOD ↔ SON", scope: "PHASE II / SCALE: RUBBLE → STADIUM",
+        cart: "CARTRIDGE 02 / 06", player: "PHASE II · 110 BPM", time: "2:31 / 9:21", track: 1,
+        readout: "PHASE II / SCALE: RUBBLE → STADIUM",
+        reflections: ["i am not god, i am bigger than the super bowl", "i am my son", "theres songs youll hear after i die"]
+      },
+      {
+        phase: "III", code: "SPECIMEN 03 / PHASE III", clock: "PHASE III · 100 BPM · EM",
+        byline: "by Fake Space Fog Machine · 100 | Em",
+        public: "JUNE! WHATS A FRUIT MEANT TO DO WHEN HE JUST RIPENED",
+        privateQuote: "whats a fool gotta do when he need a hug",
+        polarity: "RIPE ↔ HUG", scope: "PHASE III / SCALE: FRUIT → JUNE",
+        cart: "CARTRIDGE 03 / 06", player: "PHASE III · 100 BPM", time: "5:02 / 9:21", track: 1,
+        readout: "PHASE III / SCALE: FRUIT → JUNE",
+        reflections: ["june! whats a fool gotta do when he need a hug", "whats a fruit meant to do when he just ripened", "im really marcus in the rubble"]
+      },
+      {
+        phase: "IV", code: "SPECIMEN 04 / CODA 6/8", clock: "CODA · 118 BPM · CM · 6/8",
+        byline: "by Fake Space Fog Machine · 118 | Cm · hidden 6/8",
+        public: "NEVER LOVE AGAIN (WHEN YOUR HAIR BLOWS)",
+        privateQuote: "i’ll never love again, hanging out the sunroof",
+        polarity: "NEVER ↔ BLOWS", scope: "CODA / SCALE: ROOM → SUNROOF",
+        cart: "CARTRIDGE 04 / 06", player: "CODA · 118 BPM · 6/8", time: "5:12 / 6:19", track: 2,
+        readout: "CODA / SCALE: ROOM → SUNROOF",
+        reflections: ["never love again (when your hair blows)", "i’ll never love again", "hanging out the sunroof"]
+      },
+      {
+        phase: "V", code: "SPECIMEN 05 / FAUX", clock: "FAUX · 128? BPM · ABM",
+        byline: "by Fake Space Fog Machine · 128? | Abm",
+        public: "YOU LOOK SO SAD, YOU LOOK SO COOL",
+        privateQuote: "do you feel closer to god when i am closer to you?",
+        polarity: "SAD ↔ COOL", scope: "FAUX / SCALE: FRIENDS → PRODUCT",
+        cart: "CARTRIDGE 05 / 06", player: "FAUX · 128? BPM", time: "1:04 / 3:10", track: 3,
+        readout: "FAUX / SCALE: FRIENDS → PRODUCT",
+        reflections: ["don’t you think being a product is quite honourable?", "isnt this whole world a faux?", "pcs cannot have emotions"]
+      },
+      {
+        phase: "+1", code: "SPECIMEN 06 / +1ST", clock: "FINAL · 179 BPM · EB → E",
+        byline: "by Fake Space Fog Machine · 179 | Eb → E",
+        public: "I LOVED AGAIN, I LOVED AGAIN",
+        privateQuote: "i love you so much i could burst into confetti in the air",
+        polarity: "NEVER ↔ AGAIN", scope: "FINAL / SCALE: CARROTS → CONFETTI",
+        cart: "CARTRIDGE 06 / 06", player: "FINAL · 179 BPM · +1ST", time: "2:12 / 2:57", track: 4,
+        readout: "FINAL / SCALE: CARROTS → CONFETTI",
+        reflections: ["i loved again, i loved again", "my love itll never end", "i love you so much i could burst into confetti"]
+      }
+    ]
+  };
+
+  function stageFor(id) {
+    return document.querySelector('.stage[data-concept="' + id + '"]');
+  }
+
+  function setText(stage, selector, value) {
+    if (value === undefined) return;
+    const node = stage.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+
+  function pulseStamp(stage) {
+    stage.dataset.stamping = "1";
+    window.setTimeout(() => { stage.dataset.stamping = "0"; }, 820);
+  }
+
+  function applyState(id, index, animate) {
+    const list = states[id];
+    if (!list || !list.length) return;
+    indices[id] = ((index % list.length) + list.length) % list.length;
+    const state = list[indices[id]];
+    const stage = stageFor(id);
+    if (!stage) return;
+
+    stage.dataset.state = String(indices[id] + 1);
+    if (animate && id === "market") pulseStamp(stage);
+
+    if (id === "market") {
+      setText(stage, "[data-a-stub]", state.stub);
+      setText(stage, "[data-a-quote]", state.quote);
+      setText(stage, "[data-a-hidden]", state.hidden);
+      setText(stage, "[data-a-register]", state.register);
+      setText(stage, "[data-a-can-code]", state.can);
+      setText(stage, "[data-a-player-code]", state.player);
+      setText(stage, "[data-a-code]", state.code);
+      const uvSlots = ["[data-a-uv-a]", "[data-a-uv-b]", "[data-a-uv-c]", "[data-a-uv-d]"];
+      uvSlots.forEach((slot, i) => setText(stage, slot, state.uv[i]));
+      stage.querySelectorAll("[data-ing]").forEach((node) => {
+        node.classList.toggle("is-lit", node.dataset.ing === state.ingredient);
+      });
+    } else {
+      setText(stage, "[data-b-code]", state.code);
+      setText(stage, "[data-b-clock]", state.clock);
+      setText(stage, "[data-b-byline]", state.byline);
+      setText(stage, "[data-b-public]", state.public);
+      setText(stage, "[data-b-private]", state.privateQuote);
+      setText(stage, "[data-b-polarity]", state.polarity);
+      setText(stage, "[data-b-scope]", state.scope);
+      setText(stage, "[data-b-cart]", state.cart);
+      setText(stage, "[data-b-player]", state.player);
+      setText(stage, "[data-b-time]", state.time);
+      stage.querySelectorAll("[data-b-register]").forEach(n => { n.textContent = "26:37"; });
+      const refl = ["[data-b-reflection-a]", "[data-b-reflection-b]", "[data-b-reflection-c]"];
+      refl.forEach((slot, i) => setText(stage, slot, state.reflections[i]));
+      stage.querySelectorAll("[data-phase]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.phase === state.phase);
+      });
+    }
+
+    stage.querySelectorAll(".track-row").forEach((row) => {
+      row.classList.toggle("is-active", Number(row.dataset.track) === state.track);
+    });
+
+    const readout = document.querySelector('.concept[data-concept="' + id + '"] [data-readout]');
+    if (readout) readout.textContent = state.readout;
+  }
+
+  function syncWallpaperButton() {
+    const button = document.querySelector("[data-wallpaper]");
+    const stage = stageFor(active);
+    const on = Boolean(stage && stage.dataset.view === "wallpaper");
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Show full mock" : "Wallpaper only";
+  }
+
+  function setConcept(id) {
+    if (!states[id]) return;
+    active = id;
+    document.querySelectorAll(".concept").forEach((node) => {
+      node.classList.toggle("is-active", node.dataset.concept === id);
+    });
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === id));
+    });
+    syncWallpaperButton();
+  }
+
+  function advance(id) {
+    const target = id || active;
+    applyState(target, indices[target] + 1, true);
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.tab));
+  });
+  document.querySelectorAll("[data-jump]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.jump));
+  });
+  document.querySelectorAll("[data-deals],[data-deals-archive]").forEach((button) => {
+    button.addEventListener("click", () => advance(button.closest(".stage").dataset.concept));
+  });
+  document.querySelectorAll("[data-advance]").forEach((button) => {
+    button.addEventListener("click", () => applyState(button.dataset.advance, Number(button.dataset.index), true));
+  });
+  document.querySelectorAll("[data-phase]").forEach((button) => {
+    button.addEventListener("click", () => applyState("archive", Number(button.dataset.phase) - 1, true));
+  });
+  document.querySelectorAll("[data-uv-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const stage = stageFor(button.dataset.uvToggle);
+      stage.dataset.uv = stage.dataset.uv === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.uv === "1"));
+    });
+  });
+  document.querySelectorAll("[data-reveal-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const stage = stageFor(button.dataset.revealToggle);
+      stage.dataset.reveal = stage.dataset.reveal === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.reveal === "1"));
+    });
+  });
+  document.querySelector("[data-wallpaper]").addEventListener("click", () => {
+    const stage = stageFor(active);
+    stage.dataset.view = stage.dataset.view === "wallpaper" ? "page" : "wallpaper";
+    syncWallpaperButton();
+  });
+  document.querySelector("[data-auto]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "Auto demo";
+    } else {
+      timer = window.setInterval(() => advance(active), 2600);
+      button.setAttribute("aria-pressed", "true");
+      button.textContent = "Auto on";
+    }
+  });
+
+  document.querySelectorAll(".track-row").forEach((row) => {
+    const select = () => {
+      const id = row.closest(".stage").dataset.concept;
+      const track = Number(row.dataset.track);
+      let found = states[id].findIndex((state) => state.track === track);
+      if (found < 0) found = 0;
+      applyState(id, found, true);
+      if (id !== active) setConcept(id);
+    };
+    row.addEventListener("click", select);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("button, summary, a, input, textarea")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    setConcept(order[(order.indexOf(active) + step + order.length) % order.length]);
+  });
+
+  Object.keys(states).forEach((id) => applyState(id, 0, false));
+  setConcept("market");
+})();
+</script>
+</body>
+</html>

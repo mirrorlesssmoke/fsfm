@@ -2,23 +2,41 @@
   "schemaVersion": 1,
   "template": "album",
   "identity": {
-    "name": "Deals On The Food Ü Love",
-    "slug": "dotful",
+    "name": "Tuh'u",
+    "slug": "tuhu",
     "order": 3,
-    "route": "/albums/dotful/"
+    "route": "/albums/tuhu/"
   },
   "templateData": {
     "album": {
-      "windowTitle": "Deals On The Food Ü Love",
-      "title": "Deals On The Food Ü Love",
+      "windowTitle": "Tuh'u",
+      "title": "Tuh'u",
       "artistLine": "by Fake Space Fog Machine",
       "eyebrow": "SOON...",
       "artwork": "/media/images/untitled20_20261125135346.png",
+      "heroArtwork": "https://raw.githubusercontent.com/jesseiskewl01/fsfm/refs/heads/main/media/images/Untitled20_20261125135346.jpg",
       "heroSize": "default"
     },
     "player": {
-      "windowTitle": "DOTFUL RECEIPT",
+      "windowTitle": "TUHU RECEIPT",
       "artistName": "Fake Space Fog Machine",
+      "effects": {
+        "stars": true,
+        "galaxy": true,
+        "rectangles": true,
+        "cornerLights": true,
+        "impulse": true,
+        "cursorSun": true,
+        "metronome": true,
+        "trailLength": 1.8,
+        "glowIntensity": 1,
+        "beatPulse": 1,
+        "flareCount": 4,
+        "starCount": 900,
+        "ringCount": 30,
+        "cursorSize": 0.5,
+        "metronomeVolume": 100
+      },
       "tracks": [
         {
           "id": "track-01",
@@ -27,9 +45,12 @@
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
-          "duration": "2:43",
+          "duration": "4:50",
           "bpm": 82,
-          "flashBeats": ["1", "3"]
+          "flashBeats": ["1", "3"],
+          "color1": "#ffd400",
+          "color2": "#2fd15c",
+          "modulations": []
         },
         {
           "id": "track-02",
@@ -38,31 +59,45 @@
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
-          "duration": "2:43",
+          "duration": "9:21",
           "bpm": 82,
-          "flashBeats": ["1", "3"]
+          "flashBeats": ["1", "3"],
+          "color1": "#2fd15c",
+          "color2": "#ff5cc8",
+          "modulations": []
         },
         {
           "id": "track-03",
           "title": "loved*",
+          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/loved-test.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/07-cleveland-z.lrc",
+          "instrumental": true,
+          "duration": "6:19",
+          "bpm": 122.486,
+          "flashBeats": ["1", "3"],
+          "color1": "#ff3b24",
+          "color2": "#ff9d8a",
+          "modulations": [
+            {
+              "at": "00:20",
+              "bpm": 122.486
+            }
+          ]
+        },
+        {
+          "id": "track-04",
+          "title": "looking like friends",
           "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
-          "duration": "2:43",
+          "duration": "3:10",
           "bpm": 82,
-          "flashBeats": ["1", "3"]
-        },
-        {
-          "id": "track-04",
-          "title": "DO WHAT YOU WISH",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/3.%20DO%20WHAT%20YOU%20WISH.ogg",
-          "audioFile": "",
-          "lyricsFile": "lyrics/03-do-what-you-wish.lrc",
-          "instrumental": false,
-          "duration": "4:40",
-          "bpm": 77,
-          "flashBeats": ["1", "3"]
+          "flashBeats": ["1", "3"],
+          "color1": "#2f7bff",
+          "color2": "#4b2fbf",
+          "modulations": []
         },
         {
           "id": "track-05",
@@ -71,9 +106,12 @@
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
-          "duration": "2:43",
+          "duration": "2:57",
           "bpm": 82,
-          "flashBeats": ["1", "3"]
+          "flashBeats": ["1", "3"],
+          "color1": "#4b2fbf",
+          "color2": "#fff4cf",
+          "modulations": []
         }
       ],
       "behaviour": {
@@ -95,7 +133,7 @@
       "id": "album-header",
       "enabled": true,
       "presentation": {
-        "variant": "dotful-ad",
+        "variant": "tuhu-ad",
         "windowTitle": ""
       },
       "content": {
@@ -103,11 +141,11 @@
       }
     },
     {
-      "id": "dotful-quote-1",
+      "id": "tuhu-quote-1",
       "type": "quote",
       "enabled": true,
       "presentation": {
-        "variant": "dotful-ad"
+        "variant": "tuhu-ad"
       },
       "content": {
         "text": "jesse made the beat so you know that its heat",
@@ -119,7 +157,7 @@
       "id": "album-player",
       "enabled": true,
       "presentation": {
-        "variant": "dotful-player"
+        "variant": "tuhu-player"
       },
       "content": {
         "source": "templateData.player"
@@ -130,7 +168,7 @@
       "id": "album-spotify",
       "enabled": true,
       "presentation": {
-        "variant": "dotful-ad",
+        "variant": "tuhu-ad",
         "windowTitle": ""
       },
       "content": {
@@ -138,25 +176,25 @@
       }
     },
     {
-      "id": "dotful-divider-1",
+      "id": "tuhu-divider-1",
       "type": "divider",
       "enabled": true,
       "presentation": {
-        "variant": "dotful-ad"
+        "variant": "tuhu-ad"
       },
       "content": {
         "style": "solid"
       }
     },
     {
-      "id": "dotful-link-button-1",
+      "id": "tuhu-link-button-1",
       "type": "link-button",
       "enabled": true,
       "presentation": {
-        "variant": "dotful-ad"
+        "variant": "tuhu-ad"
       },
       "content": {
-        "label": "deals....",
+        "label": "tuh'u",
         "url": "https://youtu.be/dVYKyCg29EI",
         "style": "text"
       }
@@ -165,13 +203,13 @@
   "publishing": {
     "published": true,
     "showInNavigation": true,
-    "navigationLabel": "Deals On The Food Ü Love"
+    "navigationLabel": "Tuh'u"
   },
   "appearance": {
-    "fontSet": "dotful",
+    "fontSet": "tuhu",
     "wallpaper": {
       "mode": "preset",
-      "preset": "dotful-produce",
+      "preset": "tuhu-black",
       "customImage": "",
       "customFit": "cover",
       "customPosition": "center",
@@ -188,7 +226,7 @@
         "intervalSeconds": 30,
         "manualControl": false
       },
-      "choice": "dotful-produce"
+      "choice": "tuhu-black"
     },
     "effects": {
       "backgroundEffects": true,
@@ -203,7 +241,7 @@
         "enabled": true,
         "content": {
           "icon": "🍎",
-          "paint": "dotful-block",
+          "paint": "tuhu-block",
           "soundPlayer": {
             "enabled": true,
             "mode": "sound-effect",
@@ -236,9 +274,9 @@
     }
   },
   "seo": {
-    "title": "Deals On The Food Ü Love | Fake Space Fog Machine",
+    "title": "Tuh'u | Fake Space Fog Machine",
     "description": "",
-    "canonical": "https://fsfm.port82.net/albums/dotful/",
+    "canonical": "https://fsfm.port82.net/albums/tuhu/",
     "socialImage": "/media/images/cover.png",
     "allowIndexing": true
   }

@@ -53,7 +53,7 @@ test('Player exposes accessible transport, track selection and lyric controls', 
 test('Player script includes synchronised LRC parsing, line glow and auto progression', () => {
   const script = fs.readFileSync(path.join(root, 'src/client/album-player.js'), 'utf8');
   assert.match(script, /parseLrc/);
-  /* The only frame loop is the Dotful duration readout, not karaoke fill. */
+  /* The only frame loop is the Tuhu duration readout, not karaoke fill. */
   assert.match(script, /function startDurationLoop/);
   assert.doesNotMatch(script, /--fill|karaokeFrame|lyricFrame|requestAnimationFrame\(paintBeat\)/);
   assert.match(script, /animateLyricLine\(\)/);

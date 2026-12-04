@@ -122,7 +122,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   const atmosphere = renderAtmosphere(page);
   if (atmosphere.scripts.includes('album-atmosphere.js')) scriptsToLoad.add('album-atmosphere.js');
   if (page.template === 'vista-window') scriptsToLoad.add('vista-windows.js');
-  if (!homepageMode && page.identity?.slug === 'dotful') scriptsToLoad.add('dotful-pass.js');
+  if (!homepageMode && page.identity?.slug === 'tuhu') scriptsToLoad.add('tuhu-pass.js');
   if (homepageMode) {
     for (const name of scripts) scriptsToLoad.add(name.endsWith('.js') ? name : `${name}.js`);
   }

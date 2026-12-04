@@ -7,7 +7,7 @@ import { isFontSet } from './font-sets.mjs';
 import { routeForPage } from './page-routes.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PRESET_IDS = new Set(['vista-violet-haze','vista-aqua-glass','vista-solar-flare','vista-rose-bloom','aurora','album-amber','early-bird-satellite','dotful-newsprint','dotful-produce']);
+const PRESET_IDS = new Set(['vista-violet-haze','vista-aqua-glass','vista-solar-flare','vista-rose-bloom','aurora','album-amber','early-bird-satellite','tuhu-newsprint','tuhu-produce','tuhu-black']);
 const PRESENTATION_VARIANTS = new Set(SHARED_VARIANTS);
 const PRESENTATION_PADDINGS = new Set(SHARED_PADDINGS);
 const PRESENTATION_BACKGROUNDS = new Set(SHARED_BACKGROUNDS);
@@ -15,6 +15,15 @@ const GROUP_LAYOUTS = new Set(SHARED_LAYOUTS);
 const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
 const getPath = (object, dotted) => dotted.split('.').reduce((value, key) => value?.[key], object);
 const issue = (list, where, message) => list.push(`${where}: ${message}`);
+/* Tempo marks accept "2:14", "2:14.5" or a plain number of seconds. */
+const clockSeconds = (value) => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+  if (/^\d+(?:\.\d+)?$/.test(raw)) return Number(raw);
+  const match = /^(\d{1,3}):([0-5]\d)(?:\.(\d{1,2}))?$/.exec(raw);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]) + (match[3] ? Number(`0.${match[3]}`) : 0);
+};
 
 export function validatePage(page, options = {}) {
   const problems = [];
@@ -177,10 +186,33 @@ export function validatePage(page, options = {}) {
             const hasBpm = track.bpm !== undefined && track.bpm !== null && track.bpm !== '';
             const hasFlashBeats = Array.isArray(track.flashBeats) && track.flashBeats.length > 0;
             if (hasBpm !== hasFlashBeats) issue(problems, trackWhere, 'bpm and flashBeats must be set together for beat-synced lighting');
-            if (hasBpm && (!Number.isInteger(Number(track.bpm)) || Number(track.bpm) < 40 || Number(track.bpm) > 240)) issue(problems, trackWhere, 'bpm must be a whole number from 40 to 240');
+            if (hasBpm && (!Number.isFinite(Number(track.bpm)) || Number(track.bpm) < 40 || Number(track.bpm) > 240)) issue(problems, trackWhere, 'bpm must be a number from 40 to 240');
             if (hasFlashBeats) {
               if (track.flashBeats.some((beat) => !Number.isInteger(Number(beat)) || Number(beat) < 1 || Number(beat) > 4)) issue(problems, trackWhere, 'flashBeats may only contain beats 1, 2, 3 or 4');
               else if (new Set(track.flashBeats.map(Number)).size !== track.flashBeats.length) issue(problems, trackWhere, 'flashBeats must not repeat a beat');
+            }
+            if (track.modulations !== undefined && !Array.isArray(track.modulations)) {
+              issue(problems, trackWhere, 'modulations must be a list of tempo changes');
+            } else {
+              const changes = Array.isArray(track.modulations)
+                ? track.modulations
+                : track.modulation && typeof track.modulation === 'object'
+                  ? [track.modulation]
+                  : [];
+              const usedTimes = new Set();
+              changes.forEach((entry, changeIndex) => {
+                const changeWhere = `${trackWhere} / tempo change ${changeIndex + 1}`;
+                if (!entry || typeof entry !== 'object') {
+                  issue(problems, changeWhere, 'tempo change must be an object with at and bpm');
+                  return;
+                }
+                const at = clockSeconds(entry.at);
+                if (at === null || at < 0) issue(problems, changeWhere, 'tempo change clock must be a timestamp such as 2:14 or a number of seconds');
+                else if (usedTimes.has(at)) issue(problems, changeWhere, 'tempo changes must not share the same clock position');
+                else usedTimes.add(at);
+                const changeBpm = Number(entry.bpm);
+                if (!Number.isFinite(changeBpm) || changeBpm < 40 || changeBpm > 240) issue(problems, changeWhere, 'tempo change bpm must be a number from 40 to 240');
+              });
             }
           });
         }

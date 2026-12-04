@@ -1,0 +1,1764 @@
+<!doctype html>
+<!--
+  CONCEPT DECK — NOT SITE CODE. Safe to delete this whole file.
+  Three Dotful rehaul directions, each rendered as a full page mockup.
+  Site source, audio, embed, and debug fixtures are untouched.
+  [Jesse + OpenCode, 2026-11-28]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotful — three rehaul directions</title>
+<style>
+  :root {
+    --deck-bg: #0d0c0b;
+    --deck-panel: #181614;
+    --deck-line: #34302a;
+    --deck-cream: #fff4cf;
+    --deck-muted: #a9a093;
+    --deck-red: #ff3b24;
+    --deck-blue: #00a9e0;
+    --deck-green: #2fd15c;
+    --deck-yellow: #ffd400;
+    --cream: #fff4cf;
+    --ink: #17130f;
+    --red: #ff3b24;
+    --blue: #00a9e0;
+    --green: #2fd15c;
+    --yellow: #ffd400;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    background: var(--deck-bg);
+    color: var(--deck-cream);
+    font-family: Consolas, "Lucida Console", monospace;
+    overflow-x: hidden;
+  }
+
+  button { font: inherit; }
+
+  /* ---------- DECK CHROME ---------- */
+  .deck-top {
+    position: sticky;
+    top: 0;
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 56px;
+    padding: 8px 22px;
+    background: rgba(13,12,11,.96);
+    border-bottom: 1px solid var(--deck-line);
+  }
+
+  .deck-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 900 14px/1 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+
+  .deck-brand em {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    background: var(--deck-red);
+    color: var(--deck-cream);
+    font: 900 10px/1 Consolas, monospace;
+    letter-spacing: .08em;
+  }
+
+  .deck-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .deck-tabs button,
+  .deck-action {
+    border: 1px solid var(--deck-line);
+    background: var(--deck-panel);
+    color: var(--deck-muted);
+    padding: 7px 10px;
+    font: 800 10px/1 Consolas, monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .deck-tabs button[aria-pressed="true"],
+  .deck-action[aria-pressed="true"] {
+    border-color: var(--deck-yellow);
+    background: var(--deck-yellow);
+    color: var(--ink);
+  }
+
+  .deck-tabs button:hover,
+  .deck-action:hover { border-color: var(--deck-cream); color: var(--deck-cream); }
+  .deck-tabs button[aria-pressed="true"]:hover,
+  .deck-action[aria-pressed="true"]:hover { color: var(--ink); }
+
+  .deck-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .intro {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 34px 24px 12px;
+  }
+
+  .intro h1 {
+    margin: 0 0 10px;
+    max-width: 900px;
+    font: 900 clamp(28px, 4vw, 52px)/1 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.04em;
+  }
+
+  .intro p { margin: 0; max-width: 980px; color: var(--deck-muted); font-size: 13px; line-height: 1.55; }
+
+  .index-grid {
+    max-width: 1400px;
+    margin: 18px auto 30px;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .index-card {
+    border: 1px solid transparent;
+    background: var(--deck-panel);
+    color: var(--deck-cream);
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .index-card:hover,
+  .index-card:focus-visible { border-color: var(--deck-yellow); outline: none; }
+
+  .mini {
+    height: 64px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .mini::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255,244,207,.16);
+  }
+
+  .mini-mart {
+    background:
+      radial-gradient(circle, rgba(23,19,15,.28) 1.5px, transparent 2px) 0 0/12px 12px,
+      repeating-conic-gradient(from 8deg at 72% 40%, rgba(255,59,36,.5) 0deg 5deg, transparent 5deg 20deg),
+      linear-gradient(135deg, #fff4cf 0 46%, #ffd400 46% 58%, #00a9e0 58%);
+  }
+
+  .mini-signal {
+    background:
+      repeating-linear-gradient(0deg, rgba(255,244,207,.12) 0 1px, transparent 1px 5px),
+      repeating-radial-gradient(circle at 72% 40%, transparent 0 14px, rgba(0,169,224,.5) 15px 16px, transparent 17px 30px),
+      linear-gradient(180deg, #04161d, #0b2a33);
+  }
+
+  .mini-press {
+    background:
+      radial-gradient(circle, rgba(23,19,15,.2) 1px, transparent 1.5px) 0 0/9px 9px,
+      radial-gradient(circle at 28% 46%, rgba(255,59,36,.7) 0 18%, transparent 18.4%),
+      radial-gradient(circle at 31% 44%, rgba(0,169,224,.56) 0 18%, transparent 18.4%),
+      linear-gradient(180deg, #f7edcf, #e7d4a6);
+  }
+
+  .index-card strong {
+    display: block;
+    font: 900 13px/1 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.01em;
+  }
+
+  .index-card span { display: block; margin-top: 6px; color: var(--deck-muted); font-size: 10px; line-height: 1.4; }
+
+  /* ---------- CONCEPT LAYOUT ---------- */
+  .concept { display: none; }
+  .concept.is-active { display: block; }
+
+  .concept-head {
+    max-width: 1400px;
+    margin: 0 auto 16px;
+    padding: 0 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .concept-head h2 {
+    margin: 0;
+    font: 900 clamp(22px, 3vw, 34px)/1 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.035em;
+  }
+
+  .concept-head p { margin: 0; max-width: 620px; color: var(--deck-muted); font-size: 11px; line-height: 1.5; text-align: right; }
+
+  .concept-body {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 980px) minmax(280px, 320px);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .stage-wrap { overflow-x: auto; }
+
+  .stage {
+    position: relative;
+    width: 980px;
+    height: 1080px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .stage-wallpaper,
+  .wall-layer,
+  .sweep { position: absolute; inset: 0; pointer-events: none; }
+
+  .stage-wallpaper { z-index: 0; overflow: hidden; transition: background-color 2s ease; }
+  .wall-layer { transition: opacity 2s ease, transform 2s ease; }
+  .sweep { opacity: .8; }
+
+  .wall-word,
+  .ghost-word {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    white-space: nowrap;
+    font: 900 168px/.78 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.07em;
+  }
+
+  .wall-word { top: 118px; right: -22px; opacity: .13; transform: rotate(-8deg); }
+  .ghost-word { top: 148px; right: 12px; opacity: .2; transform: rotate(-5deg); }
+
+  .fake-scroll {
+    position: absolute;
+    z-index: 30;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 8px;
+    background: var(--scroll-rail, var(--cream));
+  }
+
+  .fake-scroll::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    top: 0;
+    height: 38%;
+    background: var(--scroll-thumb, var(--blue));
+  }
+
+  .fake-scroll::after {
+    content: "";
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    top: 0;
+    height: 11%;
+    background: var(--scroll-tip, var(--green));
+  }
+
+  .mock-page {
+    position: relative;
+    z-index: 2;
+    width: 920px;
+    height: 100%;
+    margin: 0 auto;
+    transition: opacity 2s ease;
+  }
+
+  .stage[data-view="wallpaper"] .mock-page { opacity: 0; pointer-events: none; }
+
+  /* ---------- SHARED MOCK COMPONENTS ---------- */
+  .mock-header {
+    position: absolute;
+    z-index: 20;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 20px;
+    background: var(--ui);
+    color: var(--ui-ink);
+    border-bottom: 2px solid var(--rule);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 900 13px/1 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.015em;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .apple {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--red);
+    color: var(--cream);
+    font-size: 11px;
+    line-height: 1;
+    transform: translateY(.5px);
+  }
+
+  .pages { position: relative; flex: 0 0 auto; }
+
+  .pages > summary {
+    list-style: none;
+    padding: 6px 9px;
+    border: 1px solid var(--rule);
+    color: var(--ui-ink);
+    background: transparent;
+    font: 800 9px Consolas, "Lucida Console", monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .pages > summary::-webkit-details-marker { display: none; }
+  .pages > summary::marker { content: ""; }
+
+  .pages-panel {
+    position: absolute;
+    top: 32px;
+    right: 0;
+    width: 190px;
+    padding: 6px;
+    background: var(--ui);
+    border: 1px solid var(--rule);
+    font-family: Consolas, "Lucida Console", monospace;
+  }
+
+  .pages-panel a {
+    display: block;
+    padding: 5px 7px;
+    color: var(--ui-ink);
+    font-size: 9px;
+    letter-spacing: .06em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .pages-panel a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+
+  .star {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .star span { display: block; transform: translate(.5px, .5px); }
+
+  /* The 74px shell offset is the locked 43px header + 31px header→hero gap. */
+  .shell { position: absolute; top: 74px; left: 0; right: 0; bottom: 0; }
+
+  .hero {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 640px;
+    height: 470px;
+    overflow: hidden;
+    background: var(--panel);
+    color: var(--panel-ink);
+  }
+
+  .hero-bar,
+  .player-bar {
+    position: relative;
+    z-index: 6;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--bar);
+    color: var(--bar-ink);
+    font: 900 11px/1 "Arial Black", Arial, sans-serif;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .hero-art { position: absolute; inset: 34px 0 0; overflow: hidden; background: var(--art-bg, var(--screen)); }
+  .art-blur { position: absolute; inset: -18%; filter: blur(52px) saturate(1.6) brightness(.55); opacity: .9; }
+  .art-main { position: absolute; inset: 0; overflow: hidden; }
+  .art-disc { position: absolute; width: 286px; height: 286px; border-radius: 50%; right: 52px; top: 44px; }
+  .art-strip { position: absolute; width: 62px; height: 150%; left: 132px; top: -22%; transform: rotate(24deg); }
+  .art-word {
+    position: absolute;
+    left: 30px;
+    bottom: 38px;
+    font: 900 112px/.78 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.08em;
+    white-space: nowrap;
+  }
+
+  .hero-shade { position: absolute; inset: 34px 0 0; z-index: 2; }
+  .hero-inner { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 0 28px 30px; }
+
+  .coupon-stub {
+    display: inline-grid;
+    place-items: center;
+    height: 34px;
+    padding: 0 13px;
+    background: var(--stub);
+    color: var(--stub-ink);
+    font: 900 11px/1 Consolas, "Lucida Console", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    margin: 14px 0 8px;
+    max-width: 580px;
+    font: 900 clamp(38px, 4.4vw, 58px)/1.02 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.035em;
+  }
+
+  .artist {
+    margin: 0;
+    font: 800 12px/1.2 Consolas, "Lucida Console", monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .quote {
+    position: absolute;
+    left: 664px;
+    top: 0;
+    width: 256px;
+    height: 120px;
+    padding: 28px 14px 12px;
+    background: var(--quote);
+    color: var(--quote-ink);
+    overflow: hidden;
+  }
+
+  .quote p {
+    margin: 0;
+    font: 900 17px/1.12 "Arial Black", Arial, sans-serif;
+    letter-spacing: -.02em;
+  }
+
+  .tag {
+    position: absolute;
+    padding: 4px 5px;
+    background: var(--tag);
+    color: var(--tag-ink);
+    font: 800 8px/1 Consolas, "Lucida Console", monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .tag-a { top: 6px; left: 8px; }
+  .tag-b { right: 8px; bottom: 6px; }
+
+  .rule {
+    position: absolute;
+    left: 664px;
+    top: 140px;
+    width: 256px;
+    height: 2px;
+    background: var(--rule);
+  }
+
+  .spotify {
+    position: absolute;
+    left: 664px;
+    top: 162px;
+    width: 256px;
+    height: 150px;
+    padding: 10px;
+    background: var(--panel);
+    color: var(--panel-ink);
+  }
+
+  .spotify-label {
+    font: 900 10px/1 Consolas, "Lucida Console", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .embed-preview {
+    height: 104px;
+    margin-top: 6px;
+    padding: 18px 12px;
+    background: #253344;
+    color: var(--cream);
+    font: 700 9px/1.4 Consolas, "Lucida Console", monospace;
+  }
+
+  .embed-preview strong { display: block; font: 900 14px/1 "Arial Black", Arial, sans-serif; }
+  .embed-preview span { display: block; margin-top: 8px; opacity: .72; }
+
+  .deals {
+    position: absolute;
+    left: 664px;
+    top: 332px;
+    width: 256px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    background: var(--button);
+    color: var(--button-ink);
+    font: 900 13px/1 "Arial Black", Arial, sans-serif;
+    text-decoration: none;
+  }
+
+  .copy {
+    position: absolute;
+    left: 664px;
+    top: 396px;
+    width: 256px;
+    text-align: right;
+    color: var(--panel-muted);
+    font: 800 9px/1 Consolas, "Lucida Console", monospace;
+    letter-spacing: .1em;
+  }
+
+  .player {
+    position: absolute;
+    left: 0;
+    top: 501px;
+    width: 920px;
+    height: 360px;
+    overflow: hidden;
+    background: var(--panel);
+    color: var(--panel-ink);
+  }
+
+  .player-bar { top: 0; left: 0; right: 0; position: absolute; height: 35px; }
+
+  .player-inner {
+    position: absolute;
+    inset: 35px 0 0;
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .screen {
+    height: 285px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--screen);
+    color: var(--screen-ink);
+  }
+
+  .screen-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font: 800 9px/1 Consolas, "Lucida Console", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .78;
+  }
+
+  .lyric {
+    margin: 0;
+    color: var(--yellow);
+    font: 900 24px/1.1 "Arial Black", Arial, sans-serif;
+    text-shadow: none;
+  }
+
+  .wave { display: flex; align-items: flex-end; gap: 4px; height: 46px; margin-top: 12px; }
+  .wave i { width: 7px; height: var(--h); background: var(--accent); opacity: .88; }
+
+  .transport,
+  .receipt-transport { display: flex; align-items: center; gap: 8px; }
+
+  .tbutton {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: var(--button);
+    color: var(--button-ink);
+    font: 900 15px/1 "Arial Black", Arial, sans-serif;
+    cursor: pointer;
+  }
+
+  .tbutton.primary { background: var(--primary); color: var(--primary-ink); }
+
+  .time { margin-left: auto; font: 800 11px/1 Consolas, "Lucida Console", monospace; }
+
+  .receipt { padding-top: 2px; }
+
+  .receipt-head,
+  .track-row,
+  .receipt-total {
+    display: grid;
+    grid-template-columns: 18.1px minmax(0, 1fr) 56px;
+    gap: 12px;
+    align-items: center;
+    width: 524.5px;
+  }
+
+  .receipt-head {
+    padding-bottom: 8px;
+    border-bottom: 2px dashed var(--rule);
+    color: var(--panel-muted);
+    font: 900 9px/1 Consolas, "Lucida Console", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .track-row {
+    height: 34px;
+    border-bottom: 1px dashed var(--rule);
+    font: 800 13px/1 "Arial Narrow", Arial, sans-serif;
+    cursor: pointer;
+  }
+
+  .track-row small {
+    text-align: right;
+    color: var(--panel-muted);
+    font: 800 10px/1 Consolas, "Lucida Console", monospace;
+  }
+
+  .track-row.is-active { background: var(--accent); color: var(--accent-ink); }
+  .track-row.is-active small { color: var(--accent-ink); }
+
+  .num {
+    width: 18.1px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    background: var(--num);
+    color: var(--num-ink);
+    font: 900 9px/1 Consolas, "Lucida Console", monospace;
+  }
+
+  .receipt-transport { margin-top: 12px; }
+
+  .receipt-total {
+    margin-top: 8px;
+    font: 900 11px/1 Consolas, "Lucida Console", monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .receipt-total span:last-child { text-align: right; }
+
+  /* ---------- 01 / DOTFUL MART ---------- */
+  .stage[data-concept="mart"] {
+    --ui: var(--cream);
+    --ui-ink: var(--ink);
+    --panel: var(--cream);
+    --panel-ink: var(--ink);
+    --panel-muted: rgba(23,19,15,.7);
+    --rule: var(--blue);
+    --bar: var(--red);
+    --bar-ink: var(--cream);
+    --stub: var(--yellow);
+    --stub-ink: var(--ink);
+    --quote: var(--red);
+    --quote-ink: var(--cream);
+    --tag: var(--cream);
+    --tag-ink: var(--red);
+    --button: var(--blue);
+    --button-ink: var(--cream);
+    --screen: var(--ink);
+    --screen-ink: var(--cream);
+    --accent: var(--yellow);
+    --accent-ink: var(--ink);
+    --accent2: var(--blue);
+    --primary: var(--red);
+    --primary-ink: var(--cream);
+    --num: var(--yellow);
+    --num-ink: var(--ink);
+    --scroll-rail: var(--cream);
+    --scroll-thumb: var(--blue);
+    --scroll-tip: var(--green);
+    --art-bg: #183c46;
+  }
+
+  .stage[data-concept="mart"][data-flavor="lemonade"] { --accent: var(--yellow); --accent2: var(--blue); }
+  .stage[data-concept="mart"][data-flavor="pendulum"] { --accent: var(--blue); --accent-ink: var(--cream); --accent2: var(--red); --stub: var(--blue); --stub-ink: var(--cream); }
+  .stage[data-concept="mart"][data-flavor="loved"] { --accent: var(--red); --accent-ink: var(--cream); --accent2: var(--green); --stub: var(--red); --stub-ink: var(--cream); }
+  .stage[data-concept="mart"][data-flavor="carrots"] { --accent: var(--green); --accent2: var(--yellow); --stub: var(--green); --stub-ink: var(--ink); }
+  .stage[data-concept="mart"][data-flavor="wish"] { --accent: var(--cream); --accent2: var(--red); --stub: var(--cream); --stub-ink: var(--ink); }
+
+  .stage[data-concept="mart"] .wall-1 {
+    background:
+      linear-gradient(135deg, transparent 0 18%, var(--accent) 18% 22%, transparent 22% 45%, var(--accent2) 45% 49%, transparent 49%),
+      linear-gradient(180deg, #fff4cf 0%, #ffe5a8 62%, #fff4cf 100%);
+  }
+
+  .stage[data-concept="mart"] .wall-2 {
+    background:
+      radial-gradient(circle at 72% 24%, var(--accent) 0 8%, transparent 8.3%),
+      repeating-conic-gradient(from 8deg at 72% 24%, rgba(255,59,36,.2) 0deg 4deg, transparent 4deg 18deg),
+      radial-gradient(circle, rgba(23,19,15,.17) 1.5px, transparent 2px) 0 0/22px 22px;
+    opacity: .94;
+  }
+
+  .stage[data-concept="mart"] .wall-3 {
+    background:
+      repeating-linear-gradient(90deg, rgba(0,169,224,.15) 0 2px, transparent 2px 64px),
+      repeating-linear-gradient(0deg, rgba(23,19,15,.12) 0 2px, transparent 2px 64px);
+    -webkit-mask-image: linear-gradient(180deg, transparent 52%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 52%, #000 100%);
+    opacity: .8;
+  }
+
+  .stage[data-concept="mart"] .wall-word {
+    color: transparent;
+    -webkit-text-stroke: 4px var(--accent2);
+  }
+
+  .stage[data-concept="mart"] .art-blur {
+    background:
+      radial-gradient(circle at 72% 36%, var(--accent) 0 18%, transparent 19%),
+      radial-gradient(circle at 28% 64%, var(--accent2) 0 20%, transparent 21%),
+      linear-gradient(140deg, var(--red), var(--blue));
+  }
+
+  .stage[data-concept="mart"] .art-disc {
+    background:
+      radial-gradient(circle, var(--cream) 0 10%, var(--accent) 11% 58%, var(--accent2) 59% 63%, var(--cream) 64% 72%, var(--accent) 73% 100%);
+    box-shadow: none;
+  }
+
+  .stage[data-concept="mart"] .art-disc::after {
+    content: "";
+    position: absolute;
+    inset: 24px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, rgba(255,244,207,.5) 0deg 8deg, transparent 8deg 30deg);
+  }
+
+  .stage[data-concept="mart"] .art-strip { background: var(--accent2); opacity: .82; }
+  .stage[data-concept="mart"] .art-word { color: rgba(255,244,207,.72); }
+  .stage[data-concept="mart"] .hero-shade { background: linear-gradient(180deg, rgba(255,212,0,.05), rgba(23,19,15,.66)); }
+  .stage[data-concept="mart"] .quote p { font-size: 16px; }
+  .stage[data-concept="mart"] .screen { background: var(--ink); }
+  .stage[data-concept="mart"] .wave i:nth-child(3n) { background: var(--accent2); }
+  .stage[data-concept="mart"] .deals { letter-spacing: .04em; }
+
+  /* ---------- 02 / DOTFUL SIGNAL ---------- */
+  .stage[data-concept="signal"] {
+    --ui: #0b1e27;
+    --ui-ink: var(--cream);
+    --panel: #0b1e27;
+    --panel-ink: var(--cream);
+    --panel-muted: rgba(255,244,207,.66);
+    --rule: rgba(0,169,224,.72);
+    --bar: #0b2a33;
+    --bar-ink: var(--yellow);
+    --stub: var(--yellow);
+    --stub-ink: var(--ink);
+    --quote: #0b2a33;
+    --quote-ink: var(--cream);
+    --tag: var(--blue);
+    --tag-ink: #04161d;
+    --button: var(--blue);
+    --button-ink: #04161d;
+    --screen: #04161d;
+    --screen-ink: var(--cream);
+    --accent: var(--blue);
+    --accent-ink: #04161d;
+    --accent2: var(--yellow);
+    --primary: var(--yellow);
+    --primary-ink: var(--ink);
+    --num: var(--blue);
+    --num-ink: #04161d;
+    --scroll-rail: #04161d;
+    --scroll-thumb: var(--blue);
+    --scroll-tip: var(--yellow);
+    --static: .16;
+    --sweep-speed: 6s;
+    --art-bg: #04161d;
+  }
+
+  .stage[data-concept="signal"][data-station="82"] { --accent: var(--blue); --accent2: var(--yellow); --static: .12; --sweep-speed: 6s; }
+  .stage[data-concept="signal"][data-station="77"] { --accent: var(--yellow); --accent2: var(--red); --static: .22; --sweep-speed: 7.8s; }
+  .stage[data-concept="signal"][data-station="scan"] { --accent: var(--red); --accent2: var(--blue); --static: .52; --sweep-speed: 2.6s; }
+
+  .stage[data-concept="signal"] .wall-1 {
+    background:
+      radial-gradient(circle at 72% 28%, rgba(0,169,224,.36), transparent 42%),
+      linear-gradient(180deg, #04161d 0%, #072733 62%, #0b1e27 100%);
+  }
+
+  .stage[data-concept="signal"] .wall-2 {
+    background:
+      repeating-radial-gradient(circle at 72% 28%, transparent 0 42px, rgba(0,169,224,.3) 43px 44px, transparent 45px 86px),
+      radial-gradient(circle at 72% 28%, transparent 0 86px, rgba(255,212,0,.12) 87px 88px, transparent 89px 170px);
+  }
+
+  .stage[data-concept="signal"] .wall-3 {
+    background:
+      repeating-linear-gradient(0deg, rgba(255,244,207,.1) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,212,0,.09) 71px 72px);
+    opacity: var(--static);
+  }
+
+  .stage[data-concept="signal"] .sweep {
+    background: conic-gradient(from 0deg at 72% 28%, rgba(0,169,224,.42), transparent 24%);
+    animation: signal-sweep var(--sweep-speed) linear infinite;
+    mix-blend-mode: screen;
+  }
+
+  @keyframes signal-sweep {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .stage[data-concept="signal"] .wall-word {
+    color: transparent;
+    -webkit-text-stroke: 4px var(--accent);
+    top: 132px;
+    transform: rotate(0deg);
+  }
+
+  .stage[data-concept="signal"] .art-blur {
+    background:
+      radial-gradient(circle at 70% 32%, var(--accent) 0 14%, transparent 15%),
+      repeating-linear-gradient(0deg, rgba(255,244,207,.16) 0 1px, transparent 1px 7px),
+      linear-gradient(140deg, #04161d, #0b2a33);
+  }
+
+  .stage[data-concept="signal"] .art-disc {
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background:
+      repeating-radial-gradient(circle, transparent 0 26px, rgba(0,169,224,.35) 27px 28px, transparent 29px 54px),
+      radial-gradient(circle, var(--accent2) 0 3%, transparent 3.4%);
+  }
+
+  .stage[data-concept="signal"] .art-disc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,244,207,.12) 0 1px, transparent 1px 4px);
+  }
+
+  .stage[data-concept="signal"] .art-strip { width: 100%; height: 8px; left: 0; top: 44%; transform: rotate(-4deg); background: var(--accent); opacity: .5; }
+  .stage[data-concept="signal"] .art-word { color: rgba(255,244,207,.7); letter-spacing: -.05em; }
+  .stage[data-concept="signal"] .hero-shade { background: linear-gradient(180deg, rgba(4,22,29,.08), rgba(4,22,29,.82)); }
+  .stage[data-concept="signal"] .hero h1 { font-size: 52px; letter-spacing: -.02em; }
+  .stage[data-concept="signal"] .quote p { letter-spacing: -.01em; }
+  .stage[data-concept="signal"] .screen { background: #04161d; }
+  .stage[data-concept="signal"] .wave i { animation: wave-flicker 1.2s ease-in-out infinite alternate; }
+  .stage[data-concept="signal"] .wave i:nth-child(even) { animation-delay: -.6s; }
+
+  @keyframes wave-flicker {
+    from { transform: scaleY(.72); }
+    to { transform: scaleY(1.06); }
+  }
+
+  /* ---------- 03 / DOTFUL PRESS ---------- */
+  .stage[data-concept="press"] {
+    --ui: #f3e7c3;
+    --ui-ink: var(--ink);
+    --panel: #f8efd5;
+    --panel-ink: var(--ink);
+    --panel-muted: rgba(23,19,15,.7);
+    --rule: var(--red);
+    --bar: var(--red);
+    --bar-ink: var(--cream);
+    --stub: var(--blue);
+    --stub-ink: var(--cream);
+    --quote: var(--cream);
+    --quote-ink: var(--ink);
+    --tag: var(--red);
+    --tag-ink: var(--cream);
+    --button: var(--green);
+    --button-ink: var(--ink);
+    --screen: var(--ink);
+    --screen-ink: var(--cream);
+    --accent: var(--red);
+    --accent-ink: var(--cream);
+    --accent2: var(--blue);
+    --primary: var(--green);
+    --primary-ink: var(--ink);
+    --num: var(--yellow);
+    --num-ink: var(--ink);
+    --scroll-rail: #e7d4a6;
+    --scroll-thumb: var(--red);
+    --scroll-tip: var(--blue);
+    --art-bg: #e7d4a6;
+    --copy-shift: 2px;
+    --copy-fade: .08;
+    --halftone: .5;
+  }
+
+  .stage[data-concept="press"][data-copy="2"] { --copy-shift: 4px; --copy-fade: .13; --halftone: .58; }
+  .stage[data-concept="press"][data-copy="3"] { --copy-shift: 7px; --copy-fade: .2; --halftone: .66; }
+  .stage[data-concept="press"][data-copy="4"] { --copy-shift: 11px; --copy-fade: .29; --halftone: .74; }
+  .stage[data-concept="press"][data-copy="5"] { --copy-shift: 16px; --copy-fade: .4; --halftone: .84; }
+
+  .stage[data-concept="press"] .wall-1 { background: linear-gradient(180deg, #f8efd5 0%, #ead7a8 100%); }
+
+  .stage[data-concept="press"] .wall-2 {
+    background:
+      radial-gradient(circle at 26% 24%, rgba(255,59,36,.62) 0 14%, transparent 14.3%) calc(var(--copy-shift) * -1) 0,
+      radial-gradient(circle at 26% 24%, rgba(0,169,224,.58) 0 14%, transparent 14.3%) var(--copy-shift) 0,
+      radial-gradient(circle at 76% 66%, rgba(47,209,92,.48) 0 18%, transparent 18.3%) calc(var(--copy-shift) * .6) 0,
+      radial-gradient(circle at 76% 66%, rgba(255,212,0,.5) 0 18%, transparent 18.3%) calc(var(--copy-shift) * -.6) 0;
+    opacity: calc(1 - var(--copy-fade));
+  }
+
+  .stage[data-concept="press"] .wall-3 {
+    background:
+      radial-gradient(circle, rgba(23,19,15,.24) 1px, transparent 1.5px) 0 0/12px 12px,
+      repeating-linear-gradient(0deg, transparent 0 3px, rgba(23,19,15,.06) 3px 4px);
+    opacity: var(--halftone);
+  }
+
+  .stage[data-concept="press"] .ghost-word {
+    color: transparent;
+    -webkit-text-stroke: 3px var(--accent2);
+    transform: translate(var(--copy-shift), calc(var(--copy-shift) * .55)) rotate(-5deg);
+    opacity: var(--copy-fade);
+  }
+
+  .stage[data-concept="press"] .wall-word { display: none; }
+  .stage[data-concept="press"] .art-blur {
+    background:
+      radial-gradient(circle at 30% 34%, var(--accent) 0 16%, transparent 16.4%),
+      radial-gradient(circle at 33% 32%, var(--accent2) 0 16%, transparent 16.4%),
+      linear-gradient(140deg, #f8efd5, #d9c391);
+    filter: blur(28px) saturate(1.4);
+  }
+
+  .stage[data-concept="press"] .art-disc {
+    border-radius: 2px;
+    transform: translate(calc(var(--copy-shift) * -.6), calc(var(--copy-shift) * .4)) rotate(-4deg);
+    background:
+      radial-gradient(circle, var(--cream) 0 12%, var(--accent) 13% 58%, transparent 59%),
+      linear-gradient(135deg, var(--accent2) 0 48%, transparent 49%);
+  }
+
+  .stage[data-concept="press"] .art-strip {
+    width: 44%;
+    height: 36px;
+    left: 8%;
+    top: 22%;
+    transform: rotate(-7deg);
+    background: var(--yellow);
+    opacity: .72;
+    mix-blend-mode: multiply;
+  }
+
+  .stage[data-concept="press"] .art-word {
+    color: var(--ink);
+    transform: translate(calc(var(--copy-shift) * -.5), 0);
+    opacity: calc(1 - var(--copy-fade));
+  }
+
+  .stage[data-concept="press"] .hero-shade { background: linear-gradient(180deg, rgba(255,244,207,.02), rgba(23,19,15,.46)); }
+  .stage[data-concept="press"] .hero h1 { font-size: 56px; letter-spacing: -.05em; transform: translate(-2px, 1px); }
+  .stage[data-concept="press"] .quote { border-top: 8px solid var(--ink); }
+  .stage[data-concept="press"] .quote p { text-transform: uppercase; font-size: 15px; letter-spacing: -.04em; }
+  .stage[data-concept="press"] .wave i { background: var(--accent2); }
+  .stage[data-concept="press"] .wave i:nth-child(3n) { background: var(--red); }
+
+  /* ---------- NOTES / SPEC PANEL ---------- */
+  .notes {
+    position: sticky;
+    top: 72px;
+    padding: 16px;
+    background: var(--deck-panel);
+    border: 1px solid var(--deck-line);
+  }
+
+  .notes .kicker {
+    color: var(--deck-yellow);
+    font: 800 9px/1 Consolas, monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  .notes h3 { margin: 8px 0 12px; font: 900 20px/1.05 "Arial Black", Arial, sans-serif; letter-spacing: -.03em; }
+
+  .notes dl { margin: 0; }
+
+  .notes dt {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--deck-line);
+    color: var(--deck-yellow);
+    font: 800 9px/1 Consolas, monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .notes dd { margin: 6px 0 0; color: var(--deck-muted); font-size: 11px; line-height: 1.55; }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+
+  .swatch {
+    width: 34px;
+    height: 24px;
+    border: 1px solid rgba(255,244,207,.24);
+    display: grid;
+    place-items: center;
+    color: rgba(23,19,15,.78);
+    font: 800 7px/1 Consolas, monospace;
+  }
+
+  .demo-card {
+    margin-top: 16px;
+    padding: 12px;
+    background: #100f0e;
+    border: 1px solid var(--deck-line);
+  }
+
+  .demo-card p { margin: 0 0 10px; color: var(--deck-muted); font-size: 10px; line-height: 1.5; }
+
+  .demo-card button {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--deck-line);
+    background: var(--deck-cream);
+    color: var(--ink);
+    font: 900 10px/1 Consolas, monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .state-line { margin-top: 10px; color: var(--deck-yellow); font: 800 10px/1.4 Consolas, monospace; }
+
+  @media (max-width: 1160px) {
+    .concept-body { grid-template-columns: minmax(0, 1fr); }
+    .notes { position: static; max-width: 980px; }
+  }
+
+  @media (max-width: 760px) {
+    .deck-top { flex-wrap: wrap; }
+    .index-grid { grid-template-columns: minmax(0, 1fr); }
+    .concept-head { flex-direction: column; }
+    .concept-head p { text-align: left; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sweep,
+    .stage[data-concept="signal"] .wave i { animation: none !important; }
+    .wall-layer,
+    .mock-page,
+    .sweep { transition-duration: .01ms !important; }
+  }
+
+</style>
+</head>
+<body>
+
+<header class="deck-top">
+  <div class="deck-brand"><em>DF</em> DOTFUL / REHAUL CONCEPTS</div>
+  <nav class="deck-tabs" aria-label="Concept directions">
+    <button type="button" data-tab="mart" aria-pressed="true">01 · MART</button>
+    <button type="button" data-tab="signal" aria-pressed="false">02 · SIGNAL</button>
+    <button type="button" data-tab="press" aria-pressed="false">03 · PRESS</button>
+  </nav>
+  <div class="deck-actions">
+    <button type="button" class="deck-action" data-advance-active>Advance gimmick</button>
+    <button type="button" class="deck-action" data-auto aria-pressed="false">Auto demo</button>
+    <button type="button" class="deck-action" data-wallpaper aria-pressed="false">Wallpaper only</button>
+  </div>
+</header>
+
+<div class="intro">
+  <h1>Three ways to make Dotful feel like an object instead of a theme.</h1>
+  <p>
+    Standalone concept deck, not site code. Every direction keeps the locked 920px player,
+    640/256 grid, 31px header and hero gaps, 20px rail gaps, opaque player, real lyric colour,
+    blank Spotify embed, and the existing audio model. The star simply changes data attributes
+    and CSS paint; it never rebuilds or reloads audio. Use the tabs, the star in the mock header,
+    or the buttons in the notes to drive each gimmick.
+  </p>
+</div>
+
+<div class="index-grid" aria-label="Concept index">
+  <button type="button" class="index-card" data-jump="mart">
+    <span class="mini mini-mart"></span>
+    <strong>01 / DOTFUL MART</strong>
+    <span>The page is a deal dispenser. Five “flavors,” five wallpaper states, zero clock.</span>
+  </button>
+  <button type="button" class="index-card" data-jump="signal">
+    <span class="mini mini-signal"></span>
+    <strong>02 / DOTFUL SIGNAL</strong>
+    <span>A pirate-radio tuner locked to the track’s BPM. Static is the interface.</span>
+  </button>
+  <button type="button" class="index-card" data-jump="press">
+    <span class="mini mini-press"></span>
+    <strong>03 / DOTFUL PRESS</strong>
+    <span>Every interaction runs another photocopy. The wallpaper degrades, the type survives.</span>
+  </button>
+</div>
+
+<!-- ============================================================ -->
+<!-- 01 / DOTFUL MART                                               -->
+<!-- ============================================================ -->
+<section class="concept is-active" data-concept="mart">
+  <div class="concept-head">
+    <h2>01 / DOTFUL MART</h2>
+    <p>The convenience-store fever dream. The gimmick is a vending rotation, not a clock: the page keeps dispensing a new “deal flavor” every time you turn the star or select a track.</p>
+  </div>
+
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="mart" data-flavor="lemonade" data-word="LEMONADE" data-art-word="01" data-view="page">
+        <div class="stage-wallpaper" aria-hidden="true">
+          <div class="wall-layer wall-1"></div>
+          <div class="wall-layer wall-2"></div>
+          <div class="wall-layer wall-3"></div>
+          <div class="wall-word" data-word-slot>LEMONADE</div>
+        </div>
+        <div class="fake-scroll" aria-hidden="true"></div>
+
+        <div class="mock-page">
+          <header class="mock-header">
+            <div class="brand"><span class="apple">🍎</span><span>FAKE SPACE FOG MACHINE</span></div>
+            <details class="pages">
+              <summary>Pages</summary>
+              <div class="pages-panel">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <button type="button" class="star" data-star aria-label="Dispense next deal"><span>✦</span></button>
+          </header>
+
+          <div class="shell">
+            <section class="hero">
+              <div class="hero-bar"><span>DOTFUL AD / COUNTER 001</span><span data-hero-code>DEAL 01 · LEMONADE</span></div>
+              <div class="hero-art">
+                <div class="art-blur"></div>
+                <div class="art-main">
+                  <span class="art-disc"></span>
+                  <span class="art-strip"></span>
+                  <span class="art-word" data-art-slot>01</span>
+                </div>
+              </div>
+              <div class="hero-shade"></div>
+              <div class="hero-inner">
+                <span class="coupon-stub" data-stub>LEMONADE / 01</span>
+                <h1>Deals On The Food Ü Love</h1>
+                <p class="artist">by Fake Space Fog Machine</p>
+              </div>
+            </section>
+
+            <aside class="quote">
+              <span class="tag tag-a" data-quote-a>FRESH DEAL</span>
+              <p>jesse made the beat so you know that its heat</p>
+              <span class="tag tag-b" data-quote-b>1 LEFT</span>
+            </aside>
+
+            <div class="rule"></div>
+
+            <section class="spotify">
+              <div class="spotify-label">OUT ON SPOTIFY</div>
+              <div class="embed-preview">
+                <strong>SPOTIFY / NO EMBED URL</strong>
+                <span>five tracks · blank embed preserved</span>
+              </div>
+            </section>
+
+            <a class="deals" href="https://youtu.be/dVYKyCg29EI">deals....</a>
+            <footer class="copy">© 2026 FAKE SPACE FOG MACHINE</footer>
+
+            <section class="player">
+              <div class="player-bar"><span>DOTFUL RECEIPT</span><small data-player-code>82 BPM · SLOT 01</small></div>
+              <div class="player-inner">
+                <div class="screen">
+                  <div class="screen-top"><span>LYRIC WIRE</span><span data-screen-mode>SERVING</span></div>
+                  <div>
+                    <p class="lyric">jesse made the beat so you know that its heat</p>
+                    <div class="wave" aria-hidden="true">
+                      <i style="--h:18px"></i><i style="--h:32px"></i><i style="--h:24px"></i><i style="--h:42px"></i>
+                      <i style="--h:28px"></i><i style="--h:38px"></i><i style="--h:20px"></i><i style="--h:44px"></i>
+                      <i style="--h:26px"></i><i style="--h:34px"></i><i style="--h:22px"></i><i style="--h:40px"></i>
+                    </div>
+                  </div>
+                  <div class="transport">
+                    <button type="button" class="tbutton" aria-label="Previous">⏮</button>
+                    <button type="button" class="tbutton primary" aria-label="Play">▶</button>
+                    <button type="button" class="tbutton" aria-label="Next">⏭</button>
+                    <span class="time">0:00 / 2:43</span>
+                  </div>
+                </div>
+
+                <div class="receipt">
+                  <div class="receipt-head"><span>#</span><span>ITEM</span><span>TIME</span></div>
+                  <div class="track-list">
+                    <div class="track-row is-active" data-track="0" role="button" tabindex="0"><span class="num">1</span><span>lemonade / bass after bass</span><small>2:43</small></div>
+                    <div class="track-row" data-track="1" role="button" tabindex="0"><span class="num">2</span><span>PENDULUM SUMMON!</span><small>2:43</small></div>
+                    <div class="track-row" data-track="2" role="button" tabindex="0"><span class="num">3</span><span>loved*</span><small>2:43</small></div>
+                    <div class="track-row" data-track="3" role="button" tabindex="0"><span class="num">4</span><span>DO WHAT YOU WISH</span><small>4:40</small></div>
+                    <div class="track-row" data-track="4" role="button" tabindex="0"><span class="num">5</span><span>Intertwined carrots.jpg</span><small>2:43</small></div>
+                    <div class="receipt-transport">
+                      <button type="button" class="tbutton" aria-label="Previous track">⏮</button>
+                      <button type="button" class="tbutton primary" aria-label="Play track">▶</button>
+                      <button type="button" class="tbutton" aria-label="Next track">⏭</button>
+                      <span class="time">0:00 / 2:43</span>
+                    </div>
+                  </div>
+                  <div class="receipt-total"><span>Total</span><span>15:32</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 01 · art direction sheet</div>
+      <h3>The page as a deal dispenser</h3>
+      <dl>
+        <dt>Palette</dt>
+        <dd>Cream paper, red counter, blue price rule, yellow coupon, green “fresh” tick. The five states only rotate which accent owns the slot; the base set never leaves.
+          <div class="swatches">
+            <span class="swatch" style="background:#fff4cf">CR</span>
+            <span class="swatch" style="background:#ff3b24;color:#fff4cf">RD</span>
+            <span class="swatch" style="background:#00a9e0;color:#fff4cf">BL</span>
+            <span class="swatch" style="background:#ffd400">YL</span>
+            <span class="swatch" style="background:#2fd15c">GR</span>
+            <span class="swatch" style="background:#17130f;color:#fff4cf">NK</span>
+          </div>
+        </dd>
+        <dt>Wallpaper</dt>
+        <dd>A giant fluorescent price-burst: halftone dots, a repeating floor tile grid, and an outlined product word that changes with the slot. It reads like the wall outside a corner shop at 11pm, not a sky.</dd>
+        <dt>Gimmick</dt>
+        <dd><strong>DEAL WINDOW.</strong> The star is a dispenser handle. Each turn advances LEMONADE → PENDULUM → LOVED → CARROTS → DO AS YOU WISH, repainting the wallpaper word, coupon stub, quote stickers, active track, and receipt accent together. Track selection jumps to the matching product. No clock, no reload: one attribute swap.</dd>
+        <dt>Type</dt>
+        <dd>Arial Black does the loud shelf-talker headline and price stamps. Arial Narrow keeps the receipt rows tight. Consolas runs every coupon code, sticker, and total. No new families.</dd>
+        <dt>Artistic direction</dt>
+        <dd>Glossy convenience-store circular crossed with a 1990s magazine ad. Hard blocks, sunburst geometry, sticker collisions, fake scarcity. The hero artwork stays front and centre; the wallpaper is the store around it.</dd>
+        <dt>Locked geometry</dt>
+        <dd>920px player, 640/256 columns, 31px header→hero and hero→player, 20px quote→divider and divider→Spotify, ITEM at 30.1px, TIME edge at 524.5px.</dd>
+      </dl>
+      <div class="demo-card">
+        <p>Press the star in the mock header or use this button. Watch the wallpaper word, coupon, stickers, and active receipt row change as one state.</p>
+        <button type="button" data-advance="mart">Dispense next deal</button>
+        <div class="state-line" aria-live="polite">STATE · <span data-readout>LEMONADE / SLOT 01</span></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 02 / DOTFUL SIGNAL                                            -->
+<!-- ============================================================ -->
+<section class="concept" data-concept="signal">
+  <div class="concept-head">
+    <h2>02 / DOTFUL SIGNAL</h2>
+    <p>The pirate-radio control room. The gimmick is tuning: the page locks onto a frequency taken from the track BPM, and scanning deliberately breaks the wallpaper into static before it locks again.</p>
+  </div>
+
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="signal" data-station="82" data-word="82.0 FM" data-art-word="82.0" data-view="page">
+        <div class="stage-wallpaper" aria-hidden="true">
+          <div class="wall-layer wall-1"></div>
+          <div class="wall-layer wall-2"></div>
+          <div class="wall-layer wall-3"></div>
+          <div class="sweep"></div>
+          <div class="wall-word" data-word-slot>82.0 FM</div>
+        </div>
+        <div class="fake-scroll" aria-hidden="true"></div>
+
+        <div class="mock-page">
+          <header class="mock-header">
+            <div class="brand"><span class="apple">🍎</span><span>FAKE SPACE FOG MACHINE</span></div>
+            <details class="pages">
+              <summary>Pages</summary>
+              <div class="pages-panel">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <button type="button" class="star" data-star aria-label="Tune to next signal"><span>✦</span></button>
+          </header>
+
+          <div class="shell">
+            <section class="hero">
+              <div class="hero-bar"><span>DOTFUL AD / TRANSMIT 82.0</span><span data-hero-code>LOCKED · 82 BPM</span></div>
+              <div class="hero-art">
+                <div class="art-blur"></div>
+                <div class="art-main">
+                  <span class="art-disc"></span>
+                  <span class="art-strip"></span>
+                  <span class="art-word" data-art-slot>82.0</span>
+                </div>
+              </div>
+              <div class="hero-shade"></div>
+              <div class="hero-inner">
+                <span class="coupon-stub" data-stub>SYNC / 82.0</span>
+                <h1>Deals On The Food Ü Love</h1>
+                <p class="artist">by Fake Space Fog Machine</p>
+              </div>
+            </section>
+
+            <aside class="quote">
+              <span class="tag tag-a" data-quote-a>CARRIER LIVE</span>
+              <p>jesse made the beat so you know that its heat</p>
+              <span class="tag tag-b" data-quote-b>NO STATIC</span>
+            </aside>
+
+            <div class="rule"></div>
+
+            <section class="spotify">
+              <div class="spotify-label">OUT ON SPOTIFY</div>
+              <div class="embed-preview">
+                <strong>SPOTIFY / NO EMBED URL</strong>
+                <span>five tracks · blank embed preserved</span>
+              </div>
+            </section>
+
+            <a class="deals" href="https://youtu.be/dVYKyCg29EI">deals....</a>
+            <footer class="copy">© 2026 FAKE SPACE FOG MACHINE</footer>
+
+            <section class="player">
+              <div class="player-bar"><span>DOTFUL RECEIPT</span><small data-player-code>82.0 MHz · LOCK</small></div>
+              <div class="player-inner">
+                <div class="screen">
+                  <div class="screen-top"><span>LYRIC WIRE</span><span data-screen-mode>LOCKED</span></div>
+                  <div>
+                    <p class="lyric">jesse made the beat so you know that its heat</p>
+                    <div class="wave" aria-hidden="true">
+                      <i style="--h:22px"></i><i style="--h:40px"></i><i style="--h:16px"></i><i style="--h:36px"></i>
+                      <i style="--h:30px"></i><i style="--h:44px"></i><i style="--h:18px"></i><i style="--h:34px"></i>
+                      <i style="--h:26px"></i><i style="--h:42px"></i><i style="--h:20px"></i><i style="--h:38px"></i>
+                    </div>
+                  </div>
+                  <div class="transport">
+                    <button type="button" class="tbutton" aria-label="Previous">⏮</button>
+                    <button type="button" class="tbutton primary" aria-label="Play">▶</button>
+                    <button type="button" class="tbutton" aria-label="Next">⏭</button>
+                    <span class="time">0:00 / 2:43</span>
+                  </div>
+                </div>
+
+                <div class="receipt">
+                  <div class="receipt-head"><span>#</span><span>ITEM</span><span>TIME</span></div>
+                  <div class="track-list">
+                    <div class="track-row is-active" data-track="0" role="button" tabindex="0"><span class="num">1</span><span>lemonade / bass after bass</span><small>82 BPM</small></div>
+                    <div class="track-row" data-track="1" role="button" tabindex="0"><span class="num">2</span><span>PENDULUM SUMMON!</span><small>82 BPM</small></div>
+                    <div class="track-row" data-track="2" role="button" tabindex="0"><span class="num">3</span><span>loved*</span><small>82 BPM</small></div>
+                    <div class="track-row" data-track="3" role="button" tabindex="0"><span class="num">4</span><span>DO WHAT YOU WISH</span><small>77 BPM</small></div>
+                    <div class="track-row" data-track="4" role="button" tabindex="0"><span class="num">5</span><span>Intertwined carrots.jpg</span><small>82 BPM</small></div>
+                    <div class="receipt-transport">
+                      <button type="button" class="tbutton" aria-label="Previous track">⏮</button>
+                      <button type="button" class="tbutton primary" aria-label="Play track">▶</button>
+                      <button type="button" class="tbutton" aria-label="Next track">⏭</button>
+                      <span class="time">0:00 / 2:43</span>
+                    </div>
+                  </div>
+                  <div class="receipt-total"><span>Total</span><span>15:32</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 02 · art direction sheet</div>
+      <h3>The page as a tuned transmission</h3>
+      <dl>
+        <dt>Palette</dt>
+        <dd>Signal teal and near-black, cream text, yellow carrier, blue lock, red only when the receiver is scanning. Colour means connection quality here, not time of day.
+          <div class="swatches">
+            <span class="swatch" style="background:#04161d;color:#fff4cf">DF</span>
+            <span class="swatch" style="background:#0b2a33;color:#fff4cf">TL</span>
+            <span class="swatch" style="background:#fff4cf">CR</span>
+            <span class="swatch" style="background:#ffd400">YL</span>
+            <span class="swatch" style="background:#00a9e0;color:#04161d">BL</span>
+            <span class="swatch" style="background:#ff3b24;color:#fff4cf">SC</span>
+          </div>
+        </dd>
+        <dt>Wallpaper</dt>
+        <dd>A radar scope and CRT scan field: concentric rings, a rotating sweep, horizontal noise, and a huge outlined frequency numeral. The wallpaper is an instrument, not scenery.</dd>
+        <dt>Gimmick</dt>
+        <dd><strong>SIGNAL LOCK.</strong> The star tunes 82.0 → 77.0 → SCAN. 82 is the BPM shared by four tracks; 77 is “DO WHAT YOU WISH”; SCAN is the deliberately broken in-between state. Locking changes sweep speed, static opacity, hero code, quote stickers, and the active receipt row. Track selection tunes straight to its BPM. It is the same attribute-only, playback-safe switch as the current clock.</dd>
+        <dt>Type</dt>
+        <dd>Arial Black becomes a call-sign, tightened and squared off. Arial Narrow carries dense transmission logs in the receipt. Consolas owns every frequency readout, sticker, and status label. Numerals are the typographic hero.</dd>
+        <dt>Artistic direction</dt>
+        <dd>Late-night pirate radio, weather satellite, and analog surveillance monitor. Cinematic glow, but the components stay flat and opaque. The hero artwork is treated as a intercepted frame; the wallpaper keeps moving behind it.</dd>
+        <dt>Locked geometry</dt>
+        <dd>Same 920px player, 640/256 columns, 31px header and hero gaps, 20px rail gaps, ITEM 30.1px, TIME 524.5px. Only paint and state text move.</dd>
+      </dl>
+      <div class="demo-card">
+        <p>Tune through the three states. The SCAN state is the payoff: static rises, the sweep accelerates, and the stickers stop pretending the signal is clean.</p>
+        <button type="button" data-advance="signal">Tune next frequency</button>
+        <div class="state-line" aria-live="polite">STATE · <span data-readout>82.0 / LOCKED</span></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 03 / DOTFUL PRESS                                             -->
+<!-- ============================================================ -->
+<section class="concept" data-concept="press">
+  <div class="concept-head">
+    <h2>03 / DOTFUL PRESS</h2>
+    <p>The DIY flyer that never stops copying itself. The gimmick is generation: every interaction runs another pass through the copier, and the wallpaper drifts, fades, and misregisters while the readable interface stays fixed.</p>
+  </div>
+
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="press" data-copy="1" data-word="COPY 01" data-art-word="01" data-view="page">
+        <div class="stage-wallpaper" aria-hidden="true">
+          <div class="wall-layer wall-1"></div>
+          <div class="wall-layer wall-2"></div>
+          <div class="wall-layer wall-3"></div>
+          <div class="wall-word" data-word-slot>COPY 01</div>
+          <div class="ghost-word" data-word-slot>COPY 01</div>
+        </div>
+        <div class="fake-scroll" aria-hidden="true"></div>
+
+        <div class="mock-page">
+          <header class="mock-header">
+            <div class="brand"><span class="apple">🍎</span><span>FAKE SPACE FOG MACHINE</span></div>
+            <details class="pages">
+              <summary>Pages</summary>
+              <div class="pages-panel">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <button type="button" class="star" data-star aria-label="Run another copy"><span>✦</span></button>
+          </header>
+
+          <div class="shell">
+            <section class="hero">
+              <div class="hero-bar"><span>DOTFUL AD / REPRINT 01</span><span data-hero-code>GEN 01 · FRESH</span></div>
+              <div class="hero-art">
+                <div class="art-blur"></div>
+                <div class="art-main">
+                  <span class="art-disc"></span>
+                  <span class="art-strip"></span>
+                  <span class="art-word" data-art-slot>01</span>
+                </div>
+              </div>
+              <div class="hero-shade"></div>
+              <div class="hero-inner">
+                <span class="coupon-stub" data-stub>COPY 01 / FRESH</span>
+                <h1>Deals On The Food Ü Love</h1>
+                <p class="artist">by Fake Space Fog Machine</p>
+              </div>
+            </section>
+
+            <aside class="quote">
+              <span class="tag tag-a" data-quote-a>STAMPED</span>
+              <p>jesse made the beat so you know that its heat</p>
+              <span class="tag tag-b" data-quote-b>NO RETURN</span>
+            </aside>
+
+            <div class="rule"></div>
+
+            <section class="spotify">
+              <div class="spotify-label">OUT ON SPOTIFY</div>
+              <div class="embed-preview">
+                <strong>SPOTIFY / NO EMBED URL</strong>
+                <span>five tracks · blank embed preserved</span>
+              </div>
+            </section>
+
+            <a class="deals" href="https://youtu.be/dVYKyCg29EI">deals....</a>
+            <footer class="copy">© 2026 FAKE SPACE FOG MACHINE</footer>
+
+            <section class="player">
+              <div class="player-bar"><span>DOTFUL RECEIPT</span><small data-player-code>GEN 01 · THERMAL</small></div>
+              <div class="player-inner">
+                <div class="screen">
+                  <div class="screen-top"><span>LYRIC WIRE</span><span data-screen-mode>FRESH PRINT</span></div>
+                  <div>
+                    <p class="lyric">jesse made the beat so you know that its heat</p>
+                    <div class="wave" aria-hidden="true">
+                      <i style="--h:20px"></i><i style="--h:28px"></i><i style="--h:38px"></i><i style="--h:24px"></i>
+                      <i style="--h:44px"></i><i style="--h:18px"></i><i style="--h:32px"></i><i style="--h:40px"></i>
+                      <i style="--h:26px"></i><i style="--h:36px"></i><i style="--h:22px"></i><i style="--h:42px"></i>
+                    </div>
+                  </div>
+                  <div class="transport">
+                    <button type="button" class="tbutton" aria-label="Previous">⏮</button>
+                    <button type="button" class="tbutton primary" aria-label="Play">▶</button>
+                    <button type="button" class="tbutton" aria-label="Next">⏭</button>
+                    <span class="time">0:00 / 2:43</span>
+                  </div>
+                </div>
+
+                <div class="receipt">
+                  <div class="receipt-head"><span>#</span><span>ITEM</span><span>TIME</span></div>
+                  <div class="track-list">
+                    <div class="track-row is-active" data-track="0" role="button" tabindex="0"><span class="num">1</span><span>lemonade / bass after bass</span><small>2:43</small></div>
+                    <div class="track-row" data-track="1" role="button" tabindex="0"><span class="num">2</span><span>PENDULUM SUMMON!</span><small>2:43</small></div>
+                    <div class="track-row" data-track="2" role="button" tabindex="0"><span class="num">3</span><span>loved*</span><small>2:43</small></div>
+                    <div class="track-row" data-track="3" role="button" tabindex="0"><span class="num">4</span><span>DO WHAT YOU WISH</span><small>4:40</small></div>
+                    <div class="track-row" data-track="4" role="button" tabindex="0"><span class="num">5</span><span>Intertwined carrots.jpg</span><small>2:43</small></div>
+                    <div class="receipt-transport">
+                      <button type="button" class="tbutton" aria-label="Previous track">⏮</button>
+                      <button type="button" class="tbutton primary" aria-label="Play track">▶</button>
+                      <button type="button" class="tbutton" aria-label="Next track">⏭</button>
+                      <span class="time">0:00 / 2:43</span>
+                    </div>
+                  </div>
+                  <div class="receipt-total"><span>Total</span><span>15:32</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 03 · art direction sheet</div>
+      <h3>The page as a fifth-generation flyer</h3>
+      <dl>
+        <dt>Palette</dt>
+        <dd>Newsprint cream and black ink, with red, blue, green, and yellow deliberately out of register. The misalignment is the point; the palette is still the Dotful set.
+          <div class="swatches">
+            <span class="swatch" style="background:#f8efd5">NP</span>
+            <span class="swatch" style="background:#17130f;color:#fff4cf">NK</span>
+            <span class="swatch" style="background:#ff3b24;color:#fff4cf">R1</span>
+            <span class="swatch" style="background:#00a9e0;color:#fff4cf">B2</span>
+            <span class="swatch" style="background:#2fd15c">G3</span>
+            <span class="swatch" style="background:#ffd400">Y4</span>
+          </div>
+        </dd>
+        <dt>Wallpaper</dt>
+        <dd>An oversized risograph sheet: halftone grain, paper tone, four offset colour blobs, and a ghosted copy number that drifts further out of alignment with every generation. No sky, no day, no night.</dd>
+        <dt>Gimmick</dt>
+        <dd><strong>GENERATION.</strong> The star is the copy button. Each run advances COPY 01 → 05: colour layers separate, halftone gets coarser, the ghost word fades wider, and the hero collage shifts. Critically, only decorative paint degrades — lyric, receipt rows, controls, and geometry stay razor readable. Track selection advances the copy too.</dd>
+        <dt>Type</dt>
+        <dd>Arial Black is the over-inked poster headline. Arial Narrow is the cheap flyer body copy and receipt. Consolas is the typewriter stamp and generation number. The type is intentionally “too big for the paper.”</dd>
+        <dt>Artistic direction</dt>
+        <dd>Zine counter-culture, photocopied show flyers, tape and staple logic, colour drift from a tired copier. Tactile and handmade, but still hard-edged: no outer window, no ink outline, no soft drop shadow on components.</dd>
+        <dt>Locked geometry</dt>
+        <dd>Unchanged 920px player, 640/256 columns, 31px header and hero gaps, 20px rail gaps, ITEM 30.1px, TIME 524.5px. The copy degradation is a wallpaper layer, not a layout mutation.</dd>
+      </dl>
+      <div class="demo-card">
+        <p>Run five copies and watch the wallpaper lose registration while the interface stays usable. It is controlled decay, not a broken state.</p>
+        <button type="button" data-advance="press">Run another copy</button>
+        <div class="state-line" aria-live="polite">STATE · <span data-readout>COPY 01 / FRESH</span></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const order = ["mart", "signal", "press"];
+  const indices = { mart: 0, signal: 0, press: 0 };
+  let active = "mart";
+  let timer = null;
+
+  const states = {
+    mart: [
+      { flavor: "lemonade", word: "LEMONADE", art: "01", stub: "LEMONADE / 01", hero: "DEAL 01 · LEMONADE", qa: "FRESH DEAL", qb: "1 LEFT", player: "82 BPM · SLOT 01", screen: "SERVING", readout: "LEMONADE / SLOT 01", track: 0 },
+      { flavor: "pendulum", word: "PENDULUM", art: "02", stub: "PENDULUM / 02", hero: "DEAL 02 · PENDULUM", qa: "NEW DROP", qb: "2 LEFT", player: "82 BPM · SLOT 02", screen: "SERVING", readout: "PENDULUM / SLOT 02", track: 1 },
+      { flavor: "loved", word: "LOVED*", art: "03", stub: "LOVED / 03", hero: "DEAL 03 · LOVED", qa: "FAN FAVE", qb: "3 LEFT", player: "82 BPM · SLOT 03", screen: "SERVING", readout: "LOVED / SLOT 03", track: 2 },
+      { flavor: "wish", word: "DO AS YOU WISH", art: "04", stub: "WISH / 04", hero: "DEAL 04 · WISH", qa: "NO RULES", qb: "4 LEFT", player: "77 BPM · SLOT 04", screen: "SERVING", readout: "WISH / SLOT 04", track: 3 },
+      { flavor: "carrots", word: "CARROTS", art: "05", stub: "CARROTS / 05", hero: "DEAL 05 · CARROTS", qa: "CRUNCHY", qb: "5 LEFT", player: "82 BPM · SLOT 05", screen: "SERVING", readout: "CARROTS / SLOT 05", track: 4 }
+    ],
+    signal: [
+      { station: "82", word: "82.0 FM", art: "82.0", stub: "SYNC / 82.0", hero: "LOCKED · 82 BPM", qa: "CARRIER LIVE", qb: "NO STATIC", player: "82.0 MHz · LOCK", screen: "LOCKED", readout: "82.0 / LOCKED", track: 0 },
+      { station: "77", word: "77.0 FM", art: "77.0", stub: "SYNC / 77.0", hero: "LOCKED · 77 BPM", qa: "SLOW CARRIER", qb: "MILD NOISE", player: "77.0 MHz · LOCK", screen: "LOCKED", readout: "77.0 / LOCKED", track: 3 },
+      { station: "scan", word: "SCAN", art: "---", stub: "SCAN / ---", hero: "SCANNING · NO LOCK", qa: "SIGNAL LOST", qb: "TRY AGAIN", player: "--- MHz · SEEK", screen: "SCANNING", readout: "SCAN / UNLOCKED", track: -1 }
+    ],
+    press: [
+      { copy: "1", word: "COPY 01", art: "01", stub: "COPY 01 / FRESH", hero: "GEN 01 · FRESH", qa: "STAMPED", qb: "NO RETURN", player: "GEN 01 · THERMAL", screen: "FRESH PRINT", readout: "COPY 01 / FRESH", track: 0 },
+      { copy: "2", word: "COPY 02", art: "02", stub: "COPY 02 / 2ND RUN", hero: "GEN 02 · 2ND RUN", qa: "STAMPED", qb: "SLIGHT DRIFT", player: "GEN 02 · THERMAL", screen: "2ND PRINT", readout: "COPY 02 / 2ND RUN", track: 1 },
+      { copy: "3", word: "COPY 03", art: "03", stub: "COPY 03 / 3RD RUN", hero: "GEN 03 · 3RD RUN", qa: "STAMPED", qb: "INK SHIFT", player: "GEN 03 · THERMAL", screen: "3RD PRINT", readout: "COPY 03 / 3RD RUN", track: 2 },
+      { copy: "4", word: "COPY 04", art: "04", stub: "COPY 04 / 4TH RUN", hero: "GEN 04 · 4TH RUN", qa: "STAMPED", qb: "FAINT", player: "GEN 04 · THERMAL", screen: "4TH PRINT", readout: "COPY 04 / 4TH RUN", track: 3 },
+      { copy: "5", word: "COPY 05", art: "05", stub: "COPY 05 / 5TH RUN", hero: "GEN 05 · 5TH RUN", qa: "STAMPED", qb: "GHOSTED", player: "GEN 05 · THERMAL", screen: "5TH PRINT", readout: "COPY 05 / 5TH RUN", track: 4 }
+    ]
+  };
+
+  function stageFor(id) {
+    return document.querySelector('.stage[data-concept="' + id + '"]');
+  }
+
+  function applyState(id, index) {
+    const list = states[id];
+    if (!list || !list.length) return;
+
+    indices[id] = ((index % list.length) + list.length) % list.length;
+    const state = list[indices[id]];
+    const stage = stageFor(id);
+    if (!stage) return;
+
+    if (state.flavor) stage.dataset.flavor = state.flavor;
+    if (state.station) stage.dataset.station = state.station;
+    if (state.copy) stage.dataset.copy = state.copy;
+    stage.dataset.word = state.word;
+    stage.dataset.artWord = state.art;
+
+    stage.querySelectorAll("[data-word-slot]").forEach((node) => { node.textContent = state.word; });
+    stage.querySelectorAll("[data-art-slot]").forEach((node) => { node.textContent = state.art; });
+
+    const set = (selector, value) => {
+      if (value === undefined) return;
+      const node = stage.querySelector(selector);
+      if (node) node.textContent = value;
+    };
+
+    set("[data-stub]", state.stub);
+    set("[data-hero-code]", state.hero);
+    set("[data-quote-a]", state.qa);
+    set("[data-quote-b]", state.qb);
+    set("[data-player-code]", state.player);
+    set("[data-screen-mode]", state.screen);
+
+    stage.querySelectorAll(".track-row").forEach((row) => {
+      row.classList.toggle("is-active", Number(row.dataset.track) === state.track);
+    });
+
+    const readout = document.querySelector('.concept[data-concept="' + id + '"] [data-readout]');
+    if (readout) readout.textContent = state.readout;
+  }
+
+  function syncWallpaperButton() {
+    const button = document.querySelector("[data-wallpaper]");
+    const stage = stageFor(active);
+    const on = Boolean(stage && stage.dataset.view === "wallpaper");
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Show full mock" : "Wallpaper only";
+  }
+
+  function setConcept(id) {
+    if (!states[id]) return;
+    active = id;
+
+    document.querySelectorAll(".concept").forEach((node) => {
+      node.classList.toggle("is-active", node.dataset.concept === id);
+    });
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === id));
+    });
+
+    syncWallpaperButton();
+  }
+
+  function advance(id) {
+    const target = id || active;
+    applyState(target, indices[target] + 1);
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.tab));
+  });
+
+  document.querySelectorAll("[data-jump]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.jump));
+  });
+
+  document.querySelectorAll("[data-star]").forEach((button) => {
+    button.addEventListener("click", () => advance(button.closest(".stage").dataset.concept));
+  });
+
+  document.querySelectorAll("[data-advance]").forEach((button) => {
+    button.addEventListener("click", () => advance(button.dataset.advance));
+  });
+
+  document.querySelector("[data-advance-active]").addEventListener("click", () => advance(active));
+
+  document.querySelector("[data-auto]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "Auto demo";
+    } else {
+      timer = window.setInterval(() => advance(active), 2400);
+      button.setAttribute("aria-pressed", "true");
+      button.textContent = "Auto on";
+    }
+  });
+
+  document.querySelector("[data-wallpaper]").addEventListener("click", () => {
+    const stage = stageFor(active);
+    const next = stage.dataset.view === "wallpaper" ? "page" : "wallpaper";
+    stage.dataset.view = next;
+    syncWallpaperButton();
+  });
+
+  document.querySelectorAll(".track-row").forEach((row) => {
+    const select = () => {
+      const id = row.closest(".stage").dataset.concept;
+      const track = Number(row.dataset.track);
+      const found = states[id].findIndex((state) => state.track === track);
+      applyState(id, found < 0 ? 0 : found);
+      if (id !== active) setConcept(id);
+    };
+
+    row.addEventListener("click", select);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.target.closest("button, summary, a, input, textarea")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const next = (order.indexOf(active) + step + order.length) % order.length;
+    setConcept(order[next]);
+  });
+
+  Object.keys(states).forEach((id) => applyState(id, 0));
+  setConcept("mart");
+})();
+</script>
+</body>
+</html>

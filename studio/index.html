@@ -757,6 +757,28 @@ h1{color:#faf4ff;text-shadow:0 0 20px #ca8dff2b}
 .player-track-beats{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 8px;font-size:9px;color:#c7b8d8}
 .player-track-beats label{display:inline-flex;align-items:center;gap:3px;padding:3px 5px;border:1px solid #3f2854;border-radius:6px;background:#08050a}
 .player-track-beats input{accent-color:var(--crt-cyan)}
+.player-track-colors{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}
+.player-track-color{display:flex;align-items:center;gap:6px;padding:4px 7px;border:1px solid #3f2854;border-radius:6px;background:#08050a;font-size:9px;color:#c7b8d8}
+.player-track-color input[type=color]{width:26px;height:18px;padding:0;border:0;background:none;cursor:pointer}
+.player-track-mod{display:flex;flex-direction:column;gap:7px;margin:7px 0}
+.player-track-mod-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9px;color:#c7b8d8}
+.player-track-mod-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.player-track-mod-empty{font-size:9px;color:#6e5b7e}
+.player-track-mod label{display:flex;align-items:center;gap:6px;font-size:9px;color:#c7b8d8}
+.player-track-mod input[type=text]{width:76px}
+.player-track-mod input[type=number]{width:66px}
+.player-track-mod input{padding:4px 6px;border:1px solid #3f2854;border-radius:6px;background:#08050a;color:#eadff5;font:9px "Roboto Mono",ui-monospace,Consolas,monospace}
+.player-track-audio{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px;font-size:9px;color:#c7b8d8}
+.player-track-audio input{width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid #3f2854;border-radius:6px;background:#08050a;color:#eadff5;font:9px "Roboto Mono",ui-monospace,Consolas,monospace}
+.player-track-audio input::placeholder{color:#6e5b7e}
+.player-fx-grid{margin-top:12px;padding:10px;border:1px dashed #472c5e;border-radius:10px;background:#08050a}
+.player-fx-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.player-fx-head strong{font-size:10px;color:var(--crt-green);letter-spacing:.06em}
+.player-fx-head span{font:8px "Roboto Mono",ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#9176a9;white-space:nowrap}
+.player-fx-row{margin:5px 0;padding:5px 7px;border:1px solid #2c1b3a;border-radius:7px;background:#0b0710}
+.player-fx-row span{font-size:9px;color:#d8c8e6}
+.player-fx-number{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.player-fx-number input{width:74px;flex:0 0 auto}
 .section-card{
   position:relative;border-color:#352344;border-radius:12px;
   background:linear-gradient(145deg,#100b15,#08050a);
@@ -1017,13 +1039,14 @@ const ALBUM_HERO_FIELDS=Object.freeze([
   {name:'artistLine',label:'Artist line',type:'string'},
   {name:'eyebrow',label:'Date / eyebrow',type:'string'},
   {name:'artwork',label:'Cover artwork',type:'image'},
+  {name:'heroArtwork',label:'Hero-only artwork',type:'image'},
   {name:'heroSize',label:'Hero size',type:'string'}
 ]);
 function componentLabel(type){
   if(type==='album-header')return 'Hero / album header';
   return S.catalog?.components?.[type]?.label||human(type);
 }
-const WALLPAPER_FRIENDLY_NAMES={'vista-violet-haze':'purple (violet haze)','vista-aqua-glass':'turquoise (aqua glass)','vista-solar-flare':'orange (solar flare)','vista-rose-bloom':'pink (rose bloom)','early-bird-satellite':'satellite (Early Bird night)','dotful-produce':'produce (flashy supermarket)'};
+const WALLPAPER_FRIENDLY_NAMES={'vista-violet-haze':'purple (violet haze)','vista-aqua-glass':'turquoise (aqua glass)','vista-solar-flare':'orange (solar flare)','vista-rose-bloom':'pink (rose bloom)','early-bird-satellite':'satellite (Early Bird night)','tuhu-produce':'produce (flashy supermarket)'};
 function friendlyWallpaperName(preset){return WALLPAPER_FRIENDLY_NAMES[preset?.id]||preset?.name||human(preset?.id);}
 function applyViewMode(){
   const advanced=S.viewMode==='advanced';
@@ -1100,16 +1123,63 @@ function albumPlayerQuickPanel(){
     const path=trackPath+'.'+index;
     const bpm=track?.bpm===undefined||track?.bpm===null||track?.bpm===''?82:Number(track.bpm);
     const beats=Array.isArray(track?.flashBeats)?track.flashBeats.map(Number):[];
+    const color1=String(track?.color1||'#ffffff');
+    const color2=String(track?.color2||'#ffffff');
+    const modulationFallback=Array.isArray(track?.modulations)?track.modulations:(track?.modulation&&typeof track.modulation==='object'?[track.modulation]:[]);
+    const modulations=modulationFallback.filter(item=>item&&typeof item==='object');
+    const audioUrl=String(track?.audioUrl||track?.audioFile||'').trim();
+    const modRows=modulations.length?modulations.map((modulation,modIndex)=>{
+      const modPath=path+'.modulations.'+modIndex;
+      return '<div class="player-track-mod-row">'+
+        '<label><span>At</span><input type="text" placeholder="e.g. 2:14 or 00:20" data-path="'+modPath+'.at" value="'+esc(String(modulation.at||''))+'"></label>'+
+        '<label><span>New BPM</span><input type="number" min="40" max="240" step="0.001" data-path="'+modPath+'.bpm" value="'+esc(String(modulation.bpm||0))+'"></label>'+
+        '<button class="mini" type="button" data-remove-array="'+path+'.modulations" data-index="'+modIndex+'" title="Remove tempo change">×</button>'+
+        '</div>';
+    }).join(''):'<span class="player-track-mod-empty">No tempo change</span>';
     return '<div class="player-track-setting'+(instrumental?' instrumental':'')+'">'+
       '<div class="player-track-head"><strong>'+esc(title)+'</strong><span>'+(instrumental?'INSTRUMENTAL':'LYRICS')+'</span></div>'+
+      '<label class="player-track-audio"><span>Audio URL</span><input type="text" data-path="'+path+'.audioUrl" value="'+esc(audioUrl)+'" placeholder="https://… or /media/audio.mp3"></label>'+
       '<label class="toggle-field"><span>Instrumental track</span><input class="switch" type="checkbox" data-path="'+path+'.instrumental" '+(instrumental?'checked ':'')+'></label>'+
-      '<label class="player-track-beat"><span>Night-light BPM</span><input type="number" min="40" max="240" step="1" data-path="'+path+'.bpm" value="'+esc(String(bpm))+'"></label>'+
+      '<label class="player-track-beat"><span>Beat BPM</span><input type="number" min="40" max="240" step="0.001" data-path="'+path+'.bpm" value="'+esc(String(bpm))+'"></label>'+
       '<div class="player-track-beats"><span>Flash on</span>'+[1,2,3,4].map(beat=>'<label><input type="checkbox" data-beat-toggle="'+index+'" data-beat="'+beat+'" '+(beats.includes(beat)?'checked ':'')+'>'+beat+'</label>').join('')+'</div>'+
+      '<div class="player-track-colors">'+
+        '<label class="player-track-color"><span>Colour 1</span><input type="color" data-path="'+path+'.color1" value="'+esc(color1)+'"></label>'+
+        '<label class="player-track-color"><span>Colour 2</span><input type="color" data-path="'+path+'.color2" value="'+esc(color2)+'"></label>'+
+      '</div>'+
+      '<div class="player-track-mod">'+
+        '<div class="player-track-mod-head"><span>Tempo changes / beat starts</span><button class="mini" type="button" data-add-array="'+path+'.modulations" title="Add tempo change">+ Add</button></div>'+
+        modRows+
+      '</div>'+
       '<div class="player-track-lrc"><code>'+esc(lrc||'No LRC selected')+'</code><button class="btn small" type="button" data-use-instrumental-lrc="'+index+'">Use instrumental LRC</button></div>'+
       '</div>';
   }).join('');
+  const fxPath='templateData.player.effects';
+  const configured=get(S.record,fxPath,null);
+  const fx=configured&&typeof configured==='object'?configured:{};
+  const fxDefault={cornerLights:true,impulse:true};
+  const fxKeys=[['stars','Stars'],['galaxy','Galaxy field'],['rectangles','Background rectangles'],['cornerLights','Corner lights'],['impulse','Page impulse'],['cursorSun','Cursor sun'],['metronome','Metronome']];
+  const fxRows=fxKeys.map(([key,label])=>{
+    const on=Object.prototype.hasOwnProperty.call(fx,key)?Boolean(fx[key]):Boolean(fxDefault[key]);
+    return '<label class="toggle-field player-fx-row"><span>'+esc(label)+'</span><input class="switch" type="checkbox" data-path="'+fxPath+'.'+key+'" '+(on?'checked ':'')+'></label>';
+  }).join('');
+  /* Trail, glow and beat numbers share the same effects object as the toggles,
+     so Studio, Tina and the canvas all read one source. [Jesse + OpenCode, 2026-12-04] */
+  const fxNumberKeys=[
+    ['trailLength','Light trail length',0.4,3,0.1,1.8],
+    ['glowIntensity','Glow intensity',0.4,2,0.05,1],
+    ['beatPulse','Beat pulse strength',0,2,0.05,1],
+    ['flareCount','Flares per beat',0,12,1,4],
+    ['starCount','Star count',120,2000,10,900],
+    ['ringCount','Galaxy ring count',8,60,1,30],
+    ['cursorSize','Cursor sun size',0.1,1,0.05,0.5],
+    ['metronomeVolume','Metronome volume',0,100,1,100]
+  ];
+  const fxNumberRows=fxNumberKeys.map(([key,label,min,max,step,fallback])=>{
+    const value=Object.prototype.hasOwnProperty.call(fx,key)?fx[key]:fallback;
+    return '<label class="player-fx-row player-fx-number"><span>'+esc(label)+'</span><input type="number" min="'+min+'" max="'+max+'" step="'+step+'" data-path="'+fxPath+'.'+key+'" value="'+esc(String(value))+'"></label>';
+  }).join('');
   const body=rows||'<div class="helper">Add a track in Album &amp; player settings, then its instrumental switch and beat lighting appear here.</div>';
-  return quickPanel('Media player','TRACKS · INSTRUMENTAL · BEAT LIGHT','<p class="panel-desc">Set each song\'s BPM and choose any beats from 1 to 4. Dotful night lighting flashes on those beats while that song plays; no other album is affected. The instrumental switch and shared LRC stay available below.</p>'+body);
+  return quickPanel('Media player','TRACKS · PALETTE · BEAT LIGHT','<p class="panel-desc">Set each song\'s BPM, selected beats and two beat colours, plus any number of tempo changes or beat starts. A same-BPM mark becomes the beat start, so the intro before it stays dark. Tuh\'u lighting flashes on the selected beats while that song plays; no other album is affected. The instrumental switch and shared LRC stay available below.</p>'+body+'<div class="player-fx-grid"><div class="player-fx-head"><strong>Electric superposition effects</strong><span>Saved with this album</span></div>'+fxRows+fxNumberRows+'</div>');
 }
 function useInstrumentalLrc(index){
   const path='templateData.player.tracks.'+index;
@@ -1382,6 +1452,7 @@ function defaultArrayItem(path,array){
  const key=path.split('.').pop();
  if(key==='links')return {label:'New link',url:'https://'};
  if(key==='dates')return {title:'New date',date:''};
+ if(key==='modulations')return {at:'',bpm:0};
  if(key==='tracks'){
    const used=new Set(array.map(x=>Number(String(x?.id||'').replace('track-',''))).filter(Number.isFinite));
    let i=1;while(used.has(i))i++;

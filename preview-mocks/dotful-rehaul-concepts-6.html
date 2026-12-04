@@ -1,0 +1,1485 @@
+<!doctype html>
+<!--
+  CONCEPT DECK 6 — NOT SITE CODE. Safe to delete this whole file.
+  Three bigger theme-built full rehauls derived entirely from DOTFL.html.
+  01 ELECTRIC SUPERPOSITION — chemistry / two voices / dopamine / chronophage.
+  02 NOBODY REPORTED YOU MISSING — house / rubble / afterlife / need for a hug.
+  03 ANOTHER WAY / PEST SUITE — food chain / pest control / escape route.
+  Same basic components only: hero, quote, Spotify embed, deals button, music player.
+  Site source, audio, embed and debug fixtures are untouched.
+  [Jesse + OpenCode, 2026-11-29]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotful — three bigger rehauls</title>
+<style>
+  :root {
+    --deck-bg: #070809;
+    --deck-panel: #101310;
+    --deck-ink: #f4f1e6;
+    --deck-muted: rgba(244,241,230,.62);
+    --deck-line: rgba(244,241,230,.18);
+    --deck-acid: #b7ff2e;
+    --deck-coral: #ff6b5e;
+    --font-deck: "Courier New", Courier, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--deck-bg); }
+  body { margin: 0; min-width: 1260px; background: var(--deck-bg); color: var(--deck-ink); font-family: var(--font-deck); }
+  button { font: inherit; }
+  a { color: inherit; }
+
+  /* ---------- DECK CHROME ---------- */
+  .deck-top {
+    position: sticky; top: 0; z-index: 9000;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    min-height: 62px; padding: 9px 24px;
+    background: rgba(7,8,9,.97); border-bottom: 1px solid var(--deck-line);
+    backdrop-filter: blur(10px);
+  }
+  .deck-brand { display: flex; align-items: center; gap: 11px; font: 900 14px/1 var(--font-deck); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .deck-brand b { display: inline-grid; place-items: center; width: 30px; height: 25px; background: var(--deck-acid); color: #070809; font-size: 10px; letter-spacing: .06em; }
+  .deck-tabs, .deck-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  .deck-tabs button, .deck-action {
+    border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-muted);
+    padding: 8px 11px; font: 800 10px/1 var(--font-deck); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  }
+  .deck-tabs button[aria-pressed="true"], .deck-action[aria-pressed="true"] { border-color: var(--deck-acid); background: var(--deck-acid); color: #070809; }
+  .deck-tabs button:hover, .deck-action:hover { border-color: var(--deck-ink); color: var(--deck-ink); }
+  .deck-tabs button[aria-pressed="true"]:hover, .deck-action[aria-pressed="true"]:hover { color: #070809; }
+
+  .intro { max-width: 1660px; margin: 0 auto; padding: 44px 30px 12px; }
+  .intro .overline { color: var(--deck-acid); font: 800 10px/1 var(--font-deck); letter-spacing: .23em; text-transform: uppercase; }
+  .intro h1 { margin: 12px 0 14px; max-width: 1240px; font: 900 clamp(36px,4.6vw,64px)/.95 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.045em; }
+  .intro h1 em { font-style: italic; color: var(--deck-coral); }
+  .intro p { margin: 0; max-width: 1240px; color: var(--deck-muted); font-size: 12px; line-height: 1.7; }
+  .intro strong { color: var(--deck-ink); }
+
+  .index-grid { max-width: 1660px; margin: 22px auto 34px; padding: 0 30px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .index-card { border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-ink); padding: 14px; text-align: left; cursor: pointer; display: grid; grid-template-columns: 122px minmax(0,1fr); gap: 14px; align-items: center; }
+  .index-card:hover, .index-card:focus-visible { border-color: var(--deck-acid); outline: none; }
+  .index-art { height: 82px; position: relative; overflow: hidden; }
+  .index-card strong { display: block; font: 900 15px/1.05 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.02em; }
+  .index-card span { display: block; margin-top: 7px; color: var(--deck-muted); font: 700 10px/1.45 var(--font-deck); }
+
+  /* ---------- CONCEPT LAYOUT ---------- */
+  .concept { display: none; }
+  .concept.is-active { display: block; }
+  .concept-head { max-width: 1660px; margin: 0 auto 18px; padding: 0 30px; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }
+  .concept-head h2 { margin: 0; font: 900 clamp(27px,3.2vw,42px)/.96 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.04em; }
+  .concept-head p { margin: 0; max-width: 720px; color: var(--deck-muted); font: 700 11px/1.55 var(--font-deck); text-align: right; }
+  .concept-body { max-width: 1660px; margin: 0 auto; padding: 0 30px 80px; display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 26px; align-items: start; }
+  .stage-wrap { overflow-x: auto; padding-bottom: 8px; }
+  .stage { position: relative; width: 1600px; height: 1200px; overflow: hidden; isolation: isolate; }
+  .wall-layer { position: absolute; inset: 0; pointer-events: none; }
+  .fake-scroll { position: absolute; z-index: 60; top: 0; right: 0; bottom: 0; width: 10px; background: var(--scroll-rail, #070809); }
+  .fake-scroll::before { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 33%; background: var(--scroll-thumb, var(--deck-acid)); }
+  .fake-scroll::after { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 8%; background: var(--scroll-tip, var(--deck-coral)); }
+  .stage[data-view="wallpaper"] .chem-ui,
+  .stage[data-view="wallpaper"] .case-ui,
+  .stage[data-view="wallpaper"] .pest-ui { opacity: 0 !important; pointer-events: none !important; }
+
+  /* ---------- LOOKBOOK NOTES ---------- */
+  .notes { position: sticky; top: 78px; padding: 18px; background: var(--deck-panel); border: 1px solid var(--deck-line); }
+  .notes .kicker { color: var(--deck-acid); font: 800 9px/1 var(--font-deck); letter-spacing: .2em; text-transform: uppercase; }
+  .notes h3 { margin: 10px 0 14px; font: 900 24px/1 "Bodoni MT", Didot, Georgia, serif; letter-spacing: -.03em; }
+  .theme-map { display: grid; gap: 10px; }
+  .theme-item { padding-top: 10px; border-top: 1px solid var(--deck-line); }
+  .theme-item b { display: block; color: var(--deck-acid); font: 800 9px/1 var(--font-deck); letter-spacing: .13em; text-transform: uppercase; }
+  .theme-item p { margin: 6px 0 0; color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .theme-item q { color: var(--deck-ink); font-family: Georgia, serif; font-style: italic; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .swatch { width: 39px; height: 25px; display: grid; place-items: center; border: 1px solid rgba(244,241,230,.22); color: rgba(7,8,9,.8); font: 900 7px/1 var(--font-deck); }
+  .motifs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .motif { padding: 5px 7px; border: 1px solid var(--deck-line); color: var(--deck-ink); font: 800 8px/1 var(--font-deck); letter-spacing: .08em; text-transform: uppercase; }
+  .demo-card { margin-top: 16px; padding: 12px; background: #080908; border: 1px solid var(--deck-line); }
+  .demo-card p { margin: 0 0 10px; color: var(--deck-muted); font: 700 9px/1.5 var(--font-deck); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .demo-card button { padding: 8px 9px; border: 1px solid var(--deck-line); background: var(--deck-ink); color: #070809; font: 900 9px/1 var(--font-deck); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .demo-card button:hover { background: var(--deck-acid); }
+  .state-line { margin-top: 10px; color: var(--deck-acid); font: 900 10px/1.4 var(--font-deck); }
+  .type-line { margin-top: 12px; padding: 9px; border-left: 2px solid var(--deck-coral); color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .type-line strong { color: var(--deck-ink); }
+
+  @media (max-width: 1360px) { .index-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 1260px) { .concept-body { grid-template-columns: minmax(0,1fr); } .notes { position: static; max-width: 1600px; } }
+  @media (prefers-reduced-motion: reduce) { .wall-layer, .chem-ui, .case-ui, .pest-ui, .orbit, .electron, .particle, .route-line, .dust, .caterpillar, .shoe-print, .paper-fold { animation: none !important; transition-duration: .01ms !important; } }
+
+  /* ---------- 01 / ELECTRIC SUPERPOSITION ---------- */
+  .stage[data-concept="chem"] {
+    --c-bg: #0b0f2a; --c-bg2: #161b46; --c-cyan: #4ff0ff; --c-coral: #ff5f6d;
+    --c-lime: #c8ff3d; --c-violet: #8b5cff; --c-white: #f4f7ff;
+    --c-accent: #4ff0ff; --c-orbit: 12s; --c-split: 0px; --c-glow: 26px;
+    --font-c-display: "Bahnschrift", "Franklin Gothic Medium", sans-serif;
+    --font-c-machine: "Courier New", Courier, monospace;
+    --font-c-confess: Georgia, "Times New Roman", serif;
+    --scroll-rail: #0b0f2a; --scroll-thumb: #4ff0ff; --scroll-tip: #ff5f6d;
+  }
+  .stage[data-concept="chem"][data-state="2"] { --c-bg2: #1a1646; --c-accent: #c8ff3d; --c-orbit: 7s; --c-glow: 38px; --scroll-thumb: #c8ff3d; }
+  .stage[data-concept="chem"][data-state="3"] { --c-bg2: #241040; --c-accent: #8b5cff; --c-orbit: 3.2s; --c-glow: 50px; --scroll-thumb: #8b5cff; }
+  .stage[data-concept="chem"][data-state="4"] { --c-bg2: #102e46; --c-accent: #4ff0ff; --c-orbit: 9s; --c-glow: 30px; }
+  .stage[data-concept="chem"][data-state="5"] { --c-bg2: #2a1030; --c-accent: #ff5f6d; --c-orbit: 5s; --c-glow: 44px; --scroll-thumb: #ff5f6d; }
+  .stage[data-concept="chem"][data-state="6"] { --c-bg2: #0d2340; --c-accent: #c8ff3d; --c-orbit: 15s; --c-glow: 34px; }
+  .stage[data-concept="chem"][data-split="1"] { --c-split: 46px; }
+
+  .chem-bg {
+    background:
+      radial-gradient(circle at 24% 18%, rgba(79,240,255,.22), transparent 32%),
+      radial-gradient(circle at 76% 24%, rgba(255,95,109,.2), transparent 34%),
+      radial-gradient(circle at 52% 86%, rgba(200,255,61,.14), transparent 38%),
+      linear-gradient(154deg, var(--c-bg), var(--c-bg2));
+    transition: background 2s ease;
+  }
+  .chem-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(244,247,255,.5) 1px, transparent 1.5px);
+    background-size: 33px 33px; opacity: .18;
+  }
+  .chem-bg::after {
+    content: "e⁻ + SUGAR → DOPAMINE  ·  MOLLY + SUGAR > MEDICINE  ·  e⁻ + SUGAR → DOPAMINE";
+    position: absolute; left: -80px; bottom: 380px; white-space: nowrap;
+    color: rgba(79,240,255,.07); font: 900 74px/1 var(--font-c-display); letter-spacing: -.05em;
+    transform: rotate(-8deg);
+  }
+  .chem-grid {
+    background-image: linear-gradient(rgba(244,247,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(244,247,255,.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .particle { position: absolute; border-radius: 50%; background: var(--p, var(--c-cyan)); opacity: .55; box-shadow: 0 0 14px var(--p, var(--c-cyan)); animation: particle-drift var(--d, 9s) ease-in-out infinite alternate; }
+  @keyframes particle-drift { from { translate: 0 -10px; } to { translate: 18px 24px; } }
+  .formula-wall { position: absolute; inset: 0; color: rgba(244,247,255,.14); font: 800 11px/1.7 var(--font-c-machine); letter-spacing: .18em; }
+  .formula-wall span { position: absolute; }
+  .reaction-flash { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 42%, var(--c-accent), transparent 62%); mix-blend-mode: screen; }
+  .stage[data-react="1"] .reaction-flash { animation: react-flash .85s ease-out; }
+  @keyframes react-flash { 0% { opacity: .7; } 100% { opacity: 0; } }
+
+  .chem-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.5s ease; }
+  .chem-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 62px; padding: 0 34px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: rgba(11,15,42,.9); border-bottom: 2px solid var(--c-accent);
+    transition: border-color 1s ease;
+  }
+  .chem-brand { display: flex; align-items: center; gap: 12px; font: 900 18px/1 var(--font-c-display); letter-spacing: .16em; text-transform: uppercase; }
+  .chem-apple { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--c-accent); color: var(--c-bg); font-size: 13px; transition: background 1s ease; }
+  .chem-pages { padding: 8px 12px; border: 1px solid rgba(244,247,255,.45); color: var(--c-white); font: 800 9px/1 var(--font-c-machine); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .chem-pages::-webkit-details-marker { display: none; }
+  .chem-menu { position: absolute; right: 34px; top: 62px; width: 270px; padding: 8px; background: var(--c-white); color: var(--c-bg); z-index: 12; }
+  .chem-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-c-machine); text-decoration: none; text-transform: uppercase; }
+  .chem-menu a[aria-current="page"] { background: var(--c-accent); color: var(--c-bg); }
+  .chem-state { color: var(--c-accent); font: 900 11px/1 var(--font-c-machine); letter-spacing: .2em; text-transform: uppercase; }
+
+  .chem-hero { position: absolute; left: 60px; top: 96px; width: 940px; height: 430px; }
+  .chem-title { position: relative; margin: 0; font: 900 88px/.88 var(--font-c-display); letter-spacing: -.055em; text-transform: uppercase; }
+  .chem-title span { display: block; }
+  .chem-title em { display: block; margin-top: 12px; font-style: normal; color: var(--c-accent); transition: color 1s ease; }
+  .chem-title .solid { position: relative; z-index: 3; color: var(--c-white); text-shadow: 0 6px 28px rgba(0,0,0,.55); }
+  .chem-title .ghost { position: absolute; z-index: 2; inset: 0; opacity: .5; mix-blend-mode: screen; transition: transform 1.4s cubic-bezier(.2,.8,.2,1); }
+  .chem-title .ghost.a { color: var(--c-cyan); transform: translate(var(--c-split), -7px); }
+  .chem-title .ghost.b { color: var(--c-coral); transform: translate(calc(var(--c-split) * -1), 7px); }
+  .chem-hero-note { position: relative; z-index: 4; display: inline-block; margin-top: 26px; padding: 8px 12px; border: 1px solid rgba(244,247,255,.35); color: rgba(244,247,255,.78); font: 800 10px/1 var(--font-c-machine); letter-spacing: .16em; text-transform: uppercase; }
+  .molecule { position: absolute; right: 8px; top: 40px; width: 360px; height: 360px; }
+  .orbit { position: absolute; border: 1px solid rgba(244,247,255,.28); border-radius: 50%; animation: orbit-spin var(--c-orbit) linear infinite; transition: animation-duration 1s ease; }
+  .orbit::after { content: ""; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--oc, var(--c-cyan)); box-shadow: 0 0 16px var(--oc, var(--c-cyan)); }
+  .orbit.o1 { inset: 0; --oc: var(--c-cyan); }
+  .orbit.o2 { inset: 46px; animation-direction: reverse; animation-duration: calc(var(--c-orbit) * .72); --oc: var(--c-coral); }
+  .orbit.o3 { inset: 96px; animation-duration: calc(var(--c-orbit) * .48); --oc: var(--c-lime); }
+  @keyframes orbit-spin { to { transform: rotate(360deg); } }
+  .atom-core { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--c-white), var(--c-accent) 46%, var(--c-violet) 78%, var(--c-bg) 92%); box-shadow: 0 0 var(--c-glow) var(--c-accent); transition: box-shadow 1s ease; }
+  .atom-core::after { content: "Ü"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--c-bg); font: 900 42px/1 var(--font-c-display); }
+  .voice-tag { position: absolute; padding: 5px 9px; border: 1px solid currentColor; font: 900 9px/1 var(--font-c-machine); letter-spacing: .16em; text-transform: uppercase; }
+  .voice-tag.daze { left: -18px; top: 148px; color: var(--c-cyan); transform: rotate(-8deg); }
+  .voice-tag.jesse { right: -20px; top: 230px; color: var(--c-coral); transform: rotate(7deg); }
+
+  .chem-quote {
+    position: absolute; left: 60px; top: 552px; width: 800px; height: 190px; padding: 20px 24px;
+    background: rgba(11,15,42,.86); border: 1px solid rgba(79,240,255,.55);
+  }
+  .chem-quote::before { content: ""; position: absolute; left: -1px; top: -1px; width: 90px; height: 4px; background: var(--c-accent); transition: background 1s ease; }
+  .quote-kicker { color: var(--c-accent); font: 900 9px/1 var(--font-c-machine); letter-spacing: .22em; text-transform: uppercase; }
+  .chem-equation { margin: 16px 0 0; color: var(--c-white); font: 900 31px/1.08 var(--font-c-display); text-transform: uppercase; letter-spacing: -.02em; }
+  .chem-private { margin: 12px 0 0; color: rgba(244,247,255,.74); font: italic 19px/1.2 var(--font-c-confess); }
+  .reaction-pips { display: flex; gap: 7px; margin-top: 14px; }
+  .reaction-pips i { width: 40px; height: 4px; background: rgba(244,247,255,.2); }
+  .reaction-pips i.lit { background: var(--c-accent); transition: background 1s ease; }
+
+  .chem-embed {
+    position: absolute; right: 60px; top: 96px; width: 580px; height: 372px; padding: 22px 26px;
+    background: linear-gradient(180deg, rgba(244,247,255,.96), rgba(200,255,61,.22));
+    color: var(--c-bg); border: 1px solid rgba(244,247,255,.7);
+    border-radius: 170px 170px 26px 26px; overflow: hidden;
+  }
+  .vial-cap { height: 46px; margin: -22px -26px 8px; background: repeating-linear-gradient(90deg, var(--c-bg) 0 5px, transparent 5px 11px); border-bottom: 4px solid var(--c-accent); }
+  .vial-head { display: flex; justify-content: space-between; align-items: baseline; font: 900 10px/1 var(--font-c-machine); letter-spacing: .14em; }
+  .vial-head strong { font: 900 25px/1 var(--font-c-display); text-transform: uppercase; }
+  .vial-liquid { position: absolute; left: 0; right: 0; bottom: 0; height: 106px; background: linear-gradient(180deg, rgba(79,240,255,.34), rgba(139,92,255,.5)); }
+  .vial-row { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px dashed rgba(11,15,42,.4); font: 800 11px/1 var(--font-c-machine); }
+  .vial-row.is-lit { background: var(--c-accent); color: var(--c-bg); }
+  .vial-foot { position: absolute; left: 26px; right: 26px; bottom: 20px; z-index: 2; font: 900 10px/1 var(--font-c-machine); letter-spacing: .14em; }
+
+  .chem-deals {
+    position: absolute; z-index: 9; right: 126px; top: 504px; width: 270px; height: 94px;
+    border: 0; border-radius: 999px; background: var(--c-lime); color: var(--c-bg); cursor: pointer;
+    font: 900 28px/1 var(--font-c-display); letter-spacing: .1em; text-transform: uppercase;
+    box-shadow: 0 0 0 10px rgba(200,255,61,.12), 0 18px 46px rgba(0,0,0,.45);
+  }
+  .chem-deals:hover { background: var(--c-white); }
+  .chem-deals small { display: block; margin-top: 7px; font: 800 9px/1 var(--font-c-machine); letter-spacing: .16em; }
+
+  .chem-player {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 400px;
+    background: rgba(11,15,42,.98); border-top: 2px solid var(--c-accent);
+    transition: border-color 1s ease;
+  }
+  .chem-player::before { content: "ELEMENT BANK / FIVE STATES OF THE RECORD"; position: absolute; left: 60px; top: 18px; color: rgba(244,247,255,.62); font: 900 10px/1 var(--font-c-machine); letter-spacing: .22em; }
+  .element-grid { position: absolute; left: 60px; top: 56px; width: 1220px; display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+  .element-card {
+    height: 294px; padding: 16px; border: 1px solid rgba(244,247,255,.24); color: var(--c-white);
+    background: rgba(244,247,255,.035); cursor: pointer; transition: background .8s ease, border-color .8s ease, transform .8s ease;
+  }
+  .element-card b { display: block; color: var(--c-accent); font: 900 13px/1 var(--font-c-machine); letter-spacing: .14em; }
+  .element-card strong { display: block; margin-top: 22px; font: 900 24px/1.08 var(--font-c-display); text-transform: uppercase; letter-spacing: -.02em; }
+  .element-card small { display: block; margin-top: 12px; color: rgba(244,247,255,.6); font: 800 10px/1 var(--font-c-machine); }
+  .element-card .mini-orbit { display: block; width: 78px; height: 78px; margin: 28px auto 0; border: 1px solid rgba(244,247,255,.3); border-radius: 50%; position: relative; }
+  .element-card .mini-orbit::after { content: ""; position: absolute; left: 50%; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-accent); }
+  .element-card.is-active { background: linear-gradient(180deg, rgba(79,240,255,.2), rgba(139,92,255,.12)); border-color: var(--c-accent); transform: translateY(-10px); }
+  .chem-console { position: absolute; right: 60px; top: 56px; width: 250px; height: 294px; padding: 16px; border: 1px solid rgba(244,247,255,.3); background: rgba(7,8,20,.6); }
+  .chem-console-title { color: var(--c-accent); font: 900 9px/1 var(--font-c-machine); letter-spacing: .18em; }
+  .chem-led { margin-top: 12px; height: 70px; display: grid; place-items: center; background: #050814; color: var(--c-lime); font: 900 28px/1 var(--font-c-machine); text-shadow: 0 0 14px rgba(200,255,61,.6); }
+  .chem-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 12px; }
+  .chem-keys button { height: 36px; border: 1px solid rgba(244,247,255,.35); background: transparent; color: var(--c-white); font: 900 13px/1 var(--font-c-display); cursor: pointer; }
+  .chem-keys button:hover { background: var(--c-accent); color: var(--c-bg); }
+  .chem-console-foot { margin-top: 12px; display: flex; justify-content: space-between; color: rgba(244,247,255,.58); font: 800 9px/1 var(--font-c-machine); letter-spacing: .12em; }
+
+
+  /* ---------- 02 / NOBODY REPORTED YOU MISSING ---------- */
+  .stage[data-concept="case"] {
+    --f-paper: #e8e3d5; --f-white: #f8f5ea; --f-ink: #141414; --f-rust: #9c3b2e;
+    --f-blue: #4a6f8a; --f-dust: #b9ae95; --f-accent: #9c3b2e; --f-bg2: #d8d1bf;
+    --f-string: -9deg; --f-fold: 0px; --f-dust-op: .16;
+    --font-f-display: "Rockwell", "Roboto Slab", Georgia, serif;
+    --font-f-machine: "Courier New", Courier, monospace;
+    --font-f-hand: Georgia, "Times New Roman", serif;
+    --scroll-rail: #141414; --scroll-thumb: #9c3b2e; --scroll-tip: #4a6f8a;
+  }
+  .stage[data-concept="case"][data-state="2"] { --f-accent: #4a6f8a; --f-bg2: #d2cbbb; --f-string: 7deg; --f-dust-op: .24; --scroll-thumb: #4a6f8a; }
+  .stage[data-concept="case"][data-state="3"] { --f-accent: #141414; --f-bg2: #cfc7b6; --f-string: -16deg; --f-dust-op: .32; }
+  .stage[data-concept="case"][data-state="4"] { --f-accent: #9c3b2e; --f-bg2: #c8bfad; --f-string: 13deg; --f-dust-op: .4; --scroll-thumb: #9c3b2e; }
+  .stage[data-concept="case"][data-state="5"] { --f-accent: #4a6f8a; --f-bg2: #bdb5a6; --f-string: -4deg; --f-dust-op: .48; --scroll-thumb: #4a6f8a; }
+  .stage[data-concept="case"][data-state="6"] { --f-accent: #9c3b2e; --f-bg2: #ddd6c6; --f-string: 0deg; --f-dust-op: .1; }
+  .stage[data-concept="case"][data-fold="1"] { --f-fold: 18px; }
+
+  .case-bg { background: linear-gradient(158deg, var(--f-white), var(--f-bg2)); transition: background 2s ease; }
+  .case-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(20,20,20,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(20,20,20,.08) 1px, transparent 1px);
+    background-size: 80px 80px; opacity: .5;
+  }
+  .case-bg::after {
+    content: "UNREPORTED"; position: absolute; right: -90px; bottom: 330px;
+    color: rgba(156,59,46,.09); font: 900 120px/1 var(--font-f-display); letter-spacing: -.06em; transform: rotate(-90deg);
+  }
+  .paper-fold { position: absolute; inset: 0; background: linear-gradient(104deg, transparent 0 49%, rgba(20,20,20,.06) 50%, transparent 51%); transform: translateY(var(--f-fold)); transition: transform 1.2s ease; }
+  .dust {
+    background-image: radial-gradient(rgba(20,20,20,.45) .8px, transparent 1.2px);
+    background-size: 19px 19px; opacity: var(--f-dust-op); animation: dust-drift 16s linear infinite;
+  }
+  @keyframes dust-drift { to { transform: translate(24px, -18px); } }
+  .red-string { position: absolute; left: 120px; right: 120px; top: 430px; border-top: 2px solid var(--f-rust); transform: rotate(var(--f-string)); transform-origin: 50% 0; opacity: .45; transition: transform 1.4s ease; }
+  .red-string::before, .red-string::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--f-rust); top: -6px; }
+  .red-string::before { left: 0; } .red-string::after { right: 0; }
+  .report-stamp {
+    position: absolute; z-index: 10; right: 170px; top: 520px; padding: 10px 22px;
+    border: 5px double var(--f-rust); color: var(--f-rust); font: 900 54px/1 var(--font-f-display);
+    letter-spacing: .08em; transform: rotate(-11deg); opacity: 0; pointer-events: none;
+  }
+  .stage[data-report="1"] .report-stamp { animation: report-pop .8s ease-out; }
+  @keyframes report-pop { 0% { opacity: 0; scale: 1.6; } 35% { opacity: .9; scale: 1; } 100% { opacity: 0; scale: .96; } }
+
+  .case-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.5s ease; }
+  .case-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 62px; padding: 0 34px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: rgba(248,245,234,.92); border-bottom: 3px solid var(--f-ink);
+  }
+  .case-code { font: 900 10px/1 var(--font-f-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .case-brand { display: flex; align-items: center; gap: 10px; font: 900 16px/1 var(--font-f-display); letter-spacing: .14em; text-transform: uppercase; }
+  .case-brand i { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--f-ink); border-radius: 50%; font-style: normal; font-size: 12px; }
+  .case-pages { padding: 8px 13px; border: 1px solid var(--f-ink); background: var(--f-paper); font: 800 9px/1 var(--font-f-machine); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .case-pages::-webkit-details-marker { display: none; }
+  .case-menu { position: absolute; right: 34px; top: 62px; width: 260px; padding: 8px; background: var(--f-ink); color: var(--f-paper); z-index: 12; }
+  .case-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-f-machine); text-decoration: none; text-transform: uppercase; }
+  .case-menu a[aria-current="page"] { background: var(--f-rust); color: var(--f-paper); }
+
+  .case-hero {
+    position: absolute; left: 60px; top: 96px; width: 900px; height: 440px; padding: 20px;
+    background: var(--f-paper); border: 1px solid var(--f-ink);
+  }
+  .floorplan { position: absolute; left: 20px; top: 20px; right: 20px; bottom: 20px; border: 2px solid rgba(20,20,20,.55); transition: opacity 1.2s ease; }
+  .stage[data-fold="1"] .floorplan { opacity: .12; }
+  .floorplan::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(20,20,20,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(20,20,20,.09) 1px, transparent 1px); background-size: 34px 34px; }
+  .room { position: absolute; border: 1px dashed rgba(20,20,20,.5); color: var(--f-ink); font: 900 9px/1 var(--font-f-machine); letter-spacing: .16em; padding: 6px; text-transform: uppercase; }
+  .room.house { left: 20px; top: 20px; width: 380px; height: 240px; }
+  .room.head { right: 20px; top: 20px; width: 380px; height: 150px; }
+  .room.rubble { right: 20px; top: 190px; width: 380px; height: 190px; }
+  .room.june { left: 20px; bottom: 20px; width: 380px; height: 140px; }
+  .case-title { position: relative; z-index: 4; display: inline-block; margin: 46px 0 0 34px; padding: 10px 14px; background: var(--f-paper); color: var(--f-ink); font: 900 61px/.92 var(--font-f-display); letter-spacing: -.045em; text-transform: uppercase; }
+  .case-title em { color: var(--f-accent); font-style: italic; transition: color 1s ease; }
+  .case-hero-note { position: relative; z-index: 4; display: block; margin: 12px 0 0 36px; color: var(--f-ink); font: 800 11px/1 var(--font-f-machine); letter-spacing: .14em; text-transform: uppercase; }
+  .missing-photo { position: absolute; z-index: 4; right: 42px; top: 42px; width: 150px; height: 190px; background: #c9c3b3; border: 5px solid var(--f-paper); box-shadow: 0 4px 0 rgba(20,20,20,.14); }
+  .missing-photo::before { content: ""; position: absolute; left: 50%; top: 28px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--f-dust); }
+  .missing-photo::after { content: ""; position: absolute; left: 32px; bottom: -6px; width: 86px; height: 104px; border-radius: 42% 42% 0 0; background: var(--f-dust); }
+  .photo-label { position: absolute; z-index: 5; right: 42px; top: 232px; width: 150px; padding: 6px 0; text-align: center; background: var(--f-rust); color: var(--f-paper); font: 900 11px/1 var(--font-f-machine); letter-spacing: .2em; }
+  .glass-pane { position: absolute; z-index: 4; left: 36px; bottom: 26px; width: 280px; height: 96px; border: 2px solid var(--f-blue); background: rgba(74,111,138,.12); }
+  .glass-pane::before { content: ""; position: absolute; inset: 0; background: linear-gradient(62deg, transparent 48%, rgba(20,20,20,.5) 49% 50%, transparent 51%), linear-gradient(-38deg, transparent 60%, rgba(20,20,20,.38) 61% 62%, transparent 63%); }
+  .glass-pane::after { content: "GLASS PANE / WANT IT IN MY HEART"; position: absolute; left: 8px; bottom: 6px; color: var(--f-blue); font: 800 8px/1 var(--font-f-machine); letter-spacing: .12em; }
+
+  .case-quote {
+    position: absolute; left: 60px; top: 566px; width: 820px; height: 194px; padding: 18px 22px;
+    background: rgba(248,245,234,.9); border: 1px solid rgba(20,20,20,.45); border-left: 7px solid var(--f-accent);
+    transition: border-color 1s ease;
+  }
+  .quote-kicker-f { color: var(--f-accent); font: 900 9px/1 var(--font-f-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .transcript-line { margin: 13px 0 0; color: var(--f-ink); font: 800 14px/1.35 var(--font-f-machine); }
+  .transcript-line b { color: var(--f-rust); font-weight: 900; }
+  .transcript-line.indent { margin-left: 42px; color: var(--f-blue); }
+  .case-private { margin: 12px 0 0; color: var(--f-ink); font: italic 20px/1.2 var(--font-f-hand); }
+
+  .case-embed {
+    position: absolute; right: 60px; top: 96px; width: 580px; height: 372px; padding: 22px 26px;
+    background: var(--f-paper); color: var(--f-ink); border: 1px solid var(--f-ink); transform: rotate(.6deg);
+  }
+  .case-embed::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 62px; background: linear-gradient(180deg, transparent 49%, rgba(20,20,20,.25) 50%, transparent 51%); }
+  .envelope-head { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-bottom: 2px solid var(--f-ink); }
+  .envelope-head strong { font: 900 26px/1 var(--font-f-display); text-transform: uppercase; }
+  .envelope-head span { font: 800 9px/1 var(--font-f-machine); letter-spacing: .14em; }
+  .evidence-tag { display: flex; justify-content: space-between; gap: 12px; padding: 10px 4px; border-bottom: 1px dashed rgba(20,20,20,.4); font: 800 11px/1 var(--font-f-machine); }
+  .evidence-tag.is-lit { background: var(--f-accent); color: var(--f-paper); }
+  .exhibit-stamp { position: absolute; right: 32px; bottom: 30px; padding: 6px 12px; border: 4px double var(--f-rust); color: var(--f-rust); font: 900 21px/1 var(--font-f-display); transform: rotate(-8deg); }
+  .envelope-foot { position: absolute; left: 26px; bottom: 24px; font: 900 9px/1 var(--font-f-machine); letter-spacing: .16em; }
+
+  .case-deals {
+    position: absolute; z-index: 9; right: 132px; top: 506px; width: 276px; height: 92px;
+    border: 4px double var(--f-rust); background: rgba(248,245,234,.85); color: var(--f-rust);
+    font: 900 25px/1 var(--font-f-display); text-transform: uppercase; cursor: pointer; transform: rotate(-2deg);
+  }
+  .case-deals:hover { background: var(--f-rust); color: var(--f-paper); }
+  .case-deals small { display: block; margin-top: 7px; font: 800 8px/1 var(--font-f-machine); letter-spacing: .16em; }
+
+  .case-player {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 400px;
+    background: rgba(232,227,213,.98); border-top: 3px solid var(--f-ink);
+  }
+  .case-player::before { content: "EVIDENCE LOCKUP / FIVE ITEMS LOGGED"; position: absolute; left: 60px; top: 18px; color: var(--f-ink); font: 900 10px/1 var(--font-f-machine); letter-spacing: .22em; }
+  .evidence-list { position: absolute; left: 60px; top: 56px; width: 1220px; display: grid; gap: 9px; }
+  .evidence-row {
+    height: 50px; padding: 0 16px; display: grid; grid-template-columns: 62px 1fr 82px; gap: 14px; align-items: center;
+    border: 1px dashed rgba(20,20,20,.45); background: rgba(248,245,234,.62); color: var(--f-ink);
+    font: 800 12px/1 var(--font-f-machine); cursor: pointer; transition: background .6s ease, border-color .6s ease;
+  }
+  .evidence-row b { color: var(--f-rust); font-size: 10px; letter-spacing: .12em; }
+  .evidence-row small { text-align: right; }
+  .evidence-row.is-active { background: var(--f-accent); color: var(--f-paper); border-style: solid; }
+  .evidence-row.is-active b { color: var(--f-paper); }
+  .case-tag {
+    position: absolute; right: 60px; top: 56px; width: 250px; height: 290px; padding: 18px;
+    background: var(--f-rust); color: var(--f-paper);
+  }
+  .case-tag-title { font: 900 10px/1 var(--font-f-machine); letter-spacing: .2em; }
+  .case-total { margin-top: 26px; font: 900 46px/1 var(--font-f-display); }
+  .case-time { display: block; margin-top: 10px; font: 800 10px/1 var(--font-f-machine); letter-spacing: .14em; }
+  .stamp-keys { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-top: 26px; }
+  .stamp-keys button { height: 36px; border: 1px solid var(--f-paper); background: transparent; color: var(--f-paper); font: 900 12px/1 var(--font-f-display); cursor: pointer; }
+  .stamp-keys button:hover { background: var(--f-paper); color: var(--f-rust); }
+  .case-footnote { position: absolute; left: 60px; bottom: 20px; color: rgba(20,20,20,.6); font: 800 9px/1 var(--font-f-machine); letter-spacing: .14em; }
+
+
+  /* ---------- 03 / ANOTHER WAY / PEST SUITE ---------- */
+  .stage[data-concept="pest"] {
+    --p-cream: #f5edcf; --p-forest: #0d3324; --p-yellow: #f2d33c; --p-orange: #e2662c;
+    --p-lime: #a8d24a; --p-ink: #16210e; --p-white: #fffdf0;
+    --p-accent: #f2d33c; --p-bg2: #17402a; --p-route: -18px; --p-shoe: -14deg;
+    --p-spray: 0px; --p-leaf: 0deg;
+    --font-p-display: "Cooper Black", "Bookman Old Style", Georgia, serif;
+    --font-p-label: "Trebuchet MS", "Gill Sans MT", sans-serif;
+    --font-p-machine: "Courier New", Courier, monospace;
+    --scroll-rail: #0d3324; --scroll-thumb: #f2d33c; --scroll-tip: #e2662c;
+  }
+  .stage[data-concept="pest"][data-state="2"] { --p-bg2: #284015; --p-accent: #e2662c; --p-route: -4px; --p-leaf: 3deg; --scroll-thumb: #e2662c; }
+  .stage[data-concept="pest"][data-state="3"] { --p-bg2: #123d2a; --p-accent: #a8d24a; --p-route: 12px; --p-shoe: -28deg; --p-leaf: -5deg; --scroll-thumb: #a8d24a; }
+  .stage[data-concept="pest"][data-state="4"] { --p-bg2: #3a2a0f; --p-accent: #f2d33c; --p-route: 30px; --p-leaf: 7deg; --scroll-thumb: #f2d33c; }
+  .stage[data-concept="pest"][data-state="5"] { --p-bg2: #1b3524; --p-accent: #e2662c; --p-route: -22px; --p-shoe: 4deg; --p-leaf: -2deg; --scroll-thumb: #e2662c; }
+  .stage[data-concept="pest"][data-state="6"] { --p-bg2: #0d3324; --p-accent: #a8d24a; --p-route: 42px; --p-shoe: -8deg; --p-leaf: 0deg; --scroll-thumb: #a8d24a; }
+  .stage[data-concept="pest"][data-route="1"],
+  .stage[data-concept="pest"][data-routehit="1"] { --p-route: 58px; --p-leaf: -9deg; }
+  .stage[data-concept="pest"][data-spray="1"] { --p-spray: 112px; --p-shoe: 12deg; }
+
+  .pest-bg {
+    background:
+      radial-gradient(circle at 18% 20%, rgba(242,211,60,.22), transparent 32%),
+      radial-gradient(circle at 82% 26%, rgba(226,102,44,.22), transparent 34%),
+      radial-gradient(circle at 50% 92%, rgba(168,210,74,.2), transparent 42%),
+      linear-gradient(152deg, var(--p-forest), var(--p-bg2));
+    transition: background 2s ease;
+  }
+  .pest-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(245,237,207,.55) 1.4px, transparent 1.8px);
+    background-size: 26px 26px; opacity: .2;
+  }
+  .pest-stripes {
+    background: repeating-linear-gradient(135deg, rgba(242,211,60,.08) 0 20px, transparent 20px 42px);
+    mix-blend-mode: screen;
+  }
+  .pest-speckle {
+    background-image: radial-gradient(rgba(245,237,207,.4) .8px, transparent 1.2px);
+    background-size: 15px 15px; opacity: .16; animation: pest-speckle 13s linear infinite;
+  }
+  @keyframes pest-speckle { to { transform: translate(-18px, 14px); } }
+  .pest-ghost {
+    position: absolute; right: -46px; bottom: 410px; white-space: nowrap;
+    color: rgba(245,237,207,.07); font: 900 104px/1 var(--font-p-display); letter-spacing: -.06em;
+    transform: rotate(-90deg); transform-origin: right bottom;
+  }
+  .spray-cloud {
+    position: absolute; left: 880px; top: 190px; width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(242,211,60,.5), rgba(168,210,74,.16) 46%, transparent 72%);
+    filter: blur(6px); transform: translate(var(--p-spray), 0) scale(.7); opacity: .18;
+    transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity 1s ease;
+  }
+  .stage[data-spray="1"] .spray-cloud { opacity: .8; }
+
+  .pest-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1.5s ease; }
+  .pest-header {
+    position: absolute; left: 0; right: 0; top: 0; height: 62px; padding: 0 34px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: rgba(13,51,36,.96); border-bottom: 6px solid var(--p-yellow);
+    transition: border-color 1s ease;
+  }
+  .pest-brand { display: flex; align-items: center; gap: 12px; color: var(--p-cream); font: 900 18px/1 var(--font-p-display); letter-spacing: .12em; text-transform: uppercase; }
+  .pest-apple { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--p-yellow); color: var(--p-forest); font-size: 13px; transition: background 1s ease; }
+  .pest-pages { padding: 8px 13px; border: 2px solid var(--p-cream); color: var(--p-cream); font: 900 9px/1 var(--font-p-machine); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .pest-pages::-webkit-details-marker { display: none; }
+  .pest-menu { position: absolute; right: 34px; top: 68px; width: 270px; padding: 8px; background: var(--p-cream); color: var(--p-ink); border: 4px solid var(--p-forest); z-index: 12; }
+  .pest-menu a { display: block; padding: 7px; font: 800 10px/1 var(--font-p-label); text-decoration: none; text-transform: uppercase; }
+  .pest-menu a[aria-current="page"] { background: var(--p-orange); color: var(--p-white); }
+  .pest-state { color: var(--p-yellow); font: 900 11px/1 var(--font-p-machine); letter-spacing: .18em; text-transform: uppercase; }
+
+  .pest-hero { position: absolute; left: 60px; top: 96px; width: 900px; height: 440px; }
+  .pest-title { position: relative; z-index: 3; margin: 0; color: var(--p-cream); font: 900 76px/.9 var(--font-p-display); letter-spacing: -.045em; text-transform: uppercase; text-shadow: 0 5px 0 rgba(10,25,12,.35); }
+  .pest-title .line { display: block; }
+  .pest-title .line.two { margin-left: 38px; color: var(--p-yellow); }
+  .pest-title .line.three { display: inline-block; margin-top: 10px; padding: 4px 18px 10px; background: var(--p-forest); color: var(--p-white); border: 3px solid var(--p-yellow); transform: rotate(-2deg); }
+  .pest-route {
+    position: absolute; z-index: 2; left: -12px; top: 250px; width: 720px; height: 64px;
+    border-top: 6px dashed var(--p-orange); border-radius: 50%;
+    transform: translateX(var(--p-route)) rotate(-7deg);
+    transition: transform 1.2s cubic-bezier(.2,.8,.2,1);
+  }
+  .pest-route::after {
+    content: "THERE'S ANOTHER WAY"; position: absolute; right: 6px; top: 10px;
+    color: var(--p-orange); font: 900 12px/1 var(--font-p-label); letter-spacing: .2em; text-transform: uppercase; transform: rotate(7deg);
+  }
+  .pest-hero-note {
+    position: relative; z-index: 4; display: inline-block; margin-top: 18px; padding: 8px 12px;
+    background: var(--p-cream); color: var(--p-ink); font: 900 10px/1 var(--font-p-machine);
+    letter-spacing: .14em; text-transform: uppercase; transform: rotate(-1deg);
+  }
+  .pest-leaf {
+    position: absolute; z-index: 1; right: 44px; top: 22px; width: 300px; height: 220px;
+    border-radius: 100% 0 100% 0; background: radial-gradient(circle at 30% 70%, var(--p-lime), #397a2d 72%);
+    box-shadow: 0 18px 44px rgba(0,0,0,.28); transform: rotate(var(--p-leaf)); transition: transform 1.2s ease;
+  }
+  .pest-leaf::after {
+    content: ""; position: absolute; left: 28px; top: 30px; width: 220px; height: 2px;
+    background: rgba(22,33,14,.42); transform: rotate(-38deg);
+  }
+  .pest-caterpillar {
+    position: absolute; z-index: 3; right: 78px; top: 104px; width: 210px; height: 72px;
+    animation: caterpillar-crawl 7s ease-in-out infinite alternate;
+  }
+  .pest-caterpillar i {
+    position: absolute; bottom: 0; width: 46px; height: 46px; border-radius: 50%;
+    background: var(--p-orange); border: 3px solid var(--p-ink); color: var(--p-cream);
+    display: grid; place-items: center; font: 900 9px/1 var(--font-p-machine); font-style: normal;
+  }
+  .pest-caterpillar i:nth-child(1) { left: 0; }
+  .pest-caterpillar i:nth-child(2) { left: 40px; }
+  .pest-caterpillar i:nth-child(3) { left: 80px; background: var(--p-yellow); color: var(--p-ink); }
+  .pest-caterpillar i:nth-child(4) { left: 120px; }
+  .pest-caterpillar i:nth-child(5) { left: 160px; }
+  @keyframes caterpillar-crawl { from { transform: translateX(-10px) rotate(-3deg); } to { transform: translateX(16px) rotate(3deg); } }
+  .pest-shoe {
+    position: absolute; z-index: 4; right: 24px; top: 250px; width: 300px; height: 116px;
+    background: var(--p-ink); border: 4px solid var(--p-cream); border-radius: 52% 20% 16% 26%;
+    transform: rotate(var(--p-shoe)); transition: transform 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .pest-shoe::before {
+    content: ""; position: absolute; left: 22px; right: 22px; bottom: 8px; height: 20px;
+    background: repeating-linear-gradient(90deg, var(--p-yellow) 0 10px, var(--p-ink) 10px 18px);
+  }
+  .pest-shoe::after {
+    content: "SOLE / 07 DAYS"; position: absolute; left: 24px; top: 18px; color: var(--p-yellow);
+    font: 900 11px/1 var(--font-p-machine); letter-spacing: .16em;
+  }
+
+  .pest-quote {
+    position: absolute; left: 60px; top: 552px; width: 800px; height: 190px; padding: 18px 22px;
+    background: var(--p-yellow); border: 4px solid var(--p-ink); color: var(--p-ink);
+    box-shadow: 8px 8px 0 rgba(11,30,18,.25); transform: rotate(-.7deg); transition: background 1s ease;
+  }
+  .quote-kicker-p { color: var(--p-forest); font: 900 9px/1 var(--font-p-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .pest-shout { margin: 18px 0 0; max-width: 750px; color: var(--p-ink); font: 900 33px/.98 var(--font-p-display); letter-spacing: -.02em; text-transform: uppercase; }
+  .pest-reply { margin: 10px 0 0; color: var(--p-ink); font: 800 16px/1.2 var(--font-p-label); }
+  .pest-private { margin: 10px 0 0; color: var(--p-forest); font: italic 18px/1.2 Georgia, "Times New Roman", serif; }
+
+  .pest-embed {
+    position: absolute; right: 60px; top: 96px; width: 580px; height: 372px; padding: 0;
+    background: var(--p-cream); color: var(--p-ink); border: 4px solid var(--p-ink);
+    border-radius: 20px 20px 8px 8px; overflow: hidden;
+  }
+  .pest-embed-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; background: var(--p-forest); color: var(--p-yellow);
+  }
+  .pest-embed-head strong { font: 900 24px/1 var(--font-p-display); text-transform: uppercase; }
+  .pest-embed-head span { font: 900 10px/1 var(--font-p-machine); letter-spacing: .12em; }
+  .specimen-grid { padding: 16px 20px 0; }
+  .specimen-row {
+    display: grid; grid-template-columns: 48px 1fr 68px; gap: 10px; align-items: center;
+    padding: 10px 4px; border-bottom: 2px dashed rgba(22,33,14,.38);
+    font: 800 11px/1 var(--font-p-label); text-transform: uppercase;
+    transition: background .6s ease, transform .6s ease;
+  }
+  .specimen-row b { display: grid; place-items: center; width: 34px; height: 30px; background: var(--p-ink); color: var(--p-yellow); font: 900 10px/1 var(--font-p-machine); }
+  .specimen-row.is-lit { background: var(--p-orange); color: var(--p-white); transform: translateX(6px); }
+  .specimen-row.is-lit b { background: var(--p-yellow); color: var(--p-ink); }
+  .pest-embed-stamp {
+    position: absolute; right: 26px; bottom: 44px; padding: 6px 10px; border: 3px double var(--p-orange);
+    color: var(--p-orange); font: 900 13px/1 var(--font-p-display); transform: rotate(-8deg);
+  }
+  .pest-embed-foot {
+    position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; justify-content: space-between;
+    color: var(--p-ink); font: 900 9px/1 var(--font-p-machine); letter-spacing: .16em;
+  }
+
+  .pest-deals {
+    position: absolute; z-index: 9; right: 126px; top: 504px; width: 270px; height: 94px;
+    border: 0; background: var(--p-orange); color: var(--p-white); cursor: pointer;
+    font: 900 30px/.95 var(--font-p-display); letter-spacing: .04em; text-transform: uppercase;
+    clip-path: polygon(0 16%, 8% 0, 18% 12%, 28% 0, 40% 13%, 52% 0, 64% 12%, 76% 0, 88% 13%, 100% 0, 94% 100%, 84% 88%, 72% 100%, 60% 88%, 48% 100%, 36% 88%, 24% 100%, 12% 88%, 0 100%);
+  }
+  .pest-deals:hover { background: var(--p-yellow); color: var(--p-ink); }
+  .pest-deals small { display: block; margin-top: 8px; font: 900 9px/1 var(--font-p-machine); letter-spacing: .16em; }
+
+  .pest-player {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 400px;
+    background: rgba(13,51,36,.98); border-top: 8px solid var(--p-yellow);
+    transition: border-color 1s ease;
+  }
+  .pest-player::before {
+    content: "PEST CONTROL CONSOLE / FIVE SPECIMENS"; position: absolute; left: 60px; top: 18px;
+    color: var(--p-cream); font: 900 10px/1 var(--font-p-machine); letter-spacing: .22em;
+  }
+  .drawer-list { position: absolute; left: 60px; top: 56px; width: 1220px; display: grid; gap: 9px; }
+  .drawer-row {
+    height: 50px; padding: 0 16px; display: grid; grid-template-columns: 62px 1fr 82px; gap: 14px; align-items: center;
+    background: var(--p-cream); border: 2px solid var(--p-ink); color: var(--p-ink);
+    font: 800 12px/1 var(--font-p-label); cursor: pointer;
+    transition: background .6s ease, transform .6s ease;
+  }
+  .drawer-row b { color: var(--p-orange); font: 900 11px/1 var(--font-p-machine); letter-spacing: .1em; }
+  .drawer-row small { text-align: right; }
+  .drawer-row.is-active { background: var(--p-yellow); transform: translateX(8px) rotate(-.4deg); }
+  .pest-console {
+    position: absolute; right: 60px; top: 56px; width: 250px; height: 290px; padding: 16px;
+    background: var(--p-orange); border: 3px solid var(--p-ink); color: var(--p-ink);
+  }
+  .pest-console-title { font: 900 10px/1 var(--font-p-machine); letter-spacing: .2em; text-transform: uppercase; }
+  .pest-led { margin-top: 12px; height: 70px; display: grid; place-items: center; background: var(--p-ink); color: var(--p-lime); font: 900 28px/1 var(--font-p-machine); }
+  .pest-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 12px; }
+  .pest-keys button { height: 36px; border: 2px solid var(--p-ink); background: var(--p-cream); color: var(--p-ink); font: 900 12px/1 var(--font-p-display); cursor: pointer; }
+  .pest-keys button:hover { background: var(--p-yellow); }
+  .pest-console-foot { margin-top: 12px; display: flex; justify-content: space-between; font: 900 9px/1 var(--font-p-machine); letter-spacing: .12em; }
+  .pest-footnote { position: absolute; left: 60px; bottom: 20px; color: rgba(245,237,207,.62); font: 800 9px/1 var(--font-p-machine); letter-spacing: .14em; }
+
+</style>
+</head>
+<body>
+<header class="deck-top">
+  <div class="deck-brand"><b>D6</b> THREE BIGGER REHAULS · DOTFL.HTML</div>
+  <nav class="deck-tabs" aria-label="Concept directions">
+    <button type="button" data-tab="chem" aria-pressed="true">01 Electric Superposition</button>
+    <button type="button" data-tab="case" aria-pressed="false">02 Nobody Reported You Missing</button>
+    <button type="button" data-tab="pest" aria-pressed="false">03 Another Way / Pest Suite</button>
+  </nav>
+  <div class="deck-actions">
+    <button type="button" class="deck-action" data-wallpaper aria-pressed="false">Wallpaper only</button>
+    <button type="button" class="deck-action" data-auto aria-pressed="false">Auto demo</button>
+  </div>
+</header>
+
+<div class="intro">
+  <div class="overline">Concept deck 06 · deeper source pass, bigger stages</div>
+  <h1>Three systems the record was <em>already hiding</em>.</h1>
+  <p>This pass goes past the obvious pictures. It pulls out the chemistry of mood, the displacement/rubble voice in Phase II, and the pest-control food-chain comedy in Phase I. Same five components — hero, quote, Spotify embed, deals button, music player — rebuilt at `1600×1200` with new type, palette, order and motion. Mockups only; site source stays untouched.</p>
+</div>
+
+<div class="index-grid">
+  <button type="button" class="index-card" data-jump="chem">
+    <span class="index-art" style="background:radial-gradient(circle at 50% 50%,#4ff0ff 0 8%,transparent 9%),radial-gradient(circle at 70% 35%,#ff5f6d 0 12%,transparent 13%),repeating-radial-gradient(circle at 50% 50%,transparent 0 14px,rgba(200,255,61,.25) 15px 16px),#0b0f2a"></span>
+    <span><strong>01 · ELECTRIC SUPERPOSITION</strong><span>Two voices occupying one molecule. Sugar, dopamine, chronophage and the chemistry of affect.</span></span>
+  </button>
+  <button type="button" class="index-card" data-jump="case">
+    <span class="index-art" style="background:linear-gradient(90deg,transparent 48%,#9c3b2e 49% 51%,transparent 52%),repeating-linear-gradient(0deg,rgba(20,20,20,.12) 0 1px,transparent 1px 8px),#e8e3d5"></span>
+    <span><strong>02 · NOBODY REPORTED YOU MISSING</strong><span>A case file of houses, glass, rubble, afterlife voice notes and a June-sized need for a hug.</span></span>
+  </button>
+  <button type="button" class="index-card" data-jump="pest">
+    <span class="index-art" style="background:repeating-linear-gradient(135deg,#f2d33c 0 12px,#0d3324 12px 24px),radial-gradient(circle at 30% 60%,#e2662c 0 14%,transparent 15%)"></span>
+    <span><strong>03 · ANOTHER WAY / PEST SUITE</strong><span>Green greens, diabetes, caterpillars, shoe soles and the escape route hidden inside “another way”.</span></span>
+  </button>
+</div>
+
+<section class="concept is-active" data-concept="chem">
+  <div class="concept-head">
+    <h2>01 · ELECTRIC SUPERPOSITION</h2>
+    <p>The record opens by putting two people inside one chemical state: sugar, shirley temple, dopamine, a chronophage and a love spell that keeps changing phase. Rebuilt as a laboratory where the title occupies three overlapping positions at once.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="chem" data-state="1" data-view="page" data-split="0" data-react="0">
+        <div class="wall-layer chem-bg"></div>
+        <div class="wall-layer chem-grid"></div>
+        <div class="wall-layer">
+          <span class="particle" style="--p:#4ff0ff;--d:8s;left:100px;top:250px;width:12px;height:12px"></span>
+          <span class="particle" style="--p:#ff5f6d;--d:11s;left:1280px;top:540px;width:16px;height:16px"></span>
+          <span class="particle" style="--p:#c8ff3d;--d:9s;left:760px;top:700px;width:9px;height:9px"></span>
+          <span class="particle" style="--p:#8b5cff;--d:13s;left:420px;top:760px;width:14px;height:14px"></span>
+          <div class="formula-wall">
+            <span style="left:90px;top:380px">FSFM + DAZE = e⁻</span>
+            <span style="left:990px;top:700px">SUGAR &gt; MEDICINE</span>
+            <span style="left:520px;top:850px">CHRONOPHAGE / CAMBRIDGE</span>
+          </div>
+        </div>
+        <div class="reaction-flash" aria-hidden="true"></div>
+        <div class="fake-scroll"></div>
+
+        <div class="chem-ui">
+          <header class="chem-header">
+            <div class="chem-brand"><span class="chem-apple">🍎</span><span>Fake Space Fog Machine</span></div>
+            <div class="chem-state" data-c-state>REACTION 01 / SUPERPOSITION</div>
+            <details class="chem-pages">
+              <summary>Pages</summary>
+              <div class="chem-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="chem-hero" aria-label="Hero">
+            <h1 class="chem-title">
+              <span class="ghost a" aria-hidden="true"><span>Deals On</span><span>The Food</span><em>Ü Love</em></span>
+              <span class="ghost b" aria-hidden="true"><span>Deals On</span><span>The Food</span><em>Ü Love</em></span>
+              <span class="solid"><span>Deals On</span><span>The Food</span><em>Ü Love</em></span>
+            </h1>
+            <span class="chem-hero-note" data-c-note>two voices occupying one molecule · 160 | Fm</span>
+            <div class="molecule" aria-hidden="true">
+              <span class="orbit o1"></span>
+              <span class="orbit o2"></span>
+              <span class="orbit o3"></span>
+              <span class="atom-core"></span>
+              <span class="voice-tag daze">DAZE / ASTRID</span>
+              <span class="voice-tag jesse">JESSE / FSFM</span>
+            </div>
+          </section>
+
+          <aside class="chem-quote" aria-label="Quote">
+            <div class="quote-kicker" data-c-kicker>REACTION 01 / EQUATION</div>
+            <p class="chem-equation" data-c-equation>FAKE SPACE + DAZE = ELECTRIC SUPERPOSITION</p>
+            <p class="chem-private" data-c-private>“salt over my shoulder cause my bitch is superstitious”</p>
+            <div class="reaction-pips" aria-hidden="true"><i class="lit"></i><i></i><i></i><i></i><i></i><i></i></div>
+          </aside>
+
+          <section class="chem-embed" aria-label="Spotify embed as specimen vial">
+            <div class="vial-cap" aria-hidden="true"></div>
+            <div class="vial-head"><strong>OUT ON SPOTIFY</strong><span data-c-embed>NO EMBED URL / VIAL 01</span></div>
+            <div class="vial-row is-lit" data-c-vial="0"><span>lemonade</span><span>160 | Fm</span></div>
+            <div class="vial-row" data-c-vial="1"><span>bass after bass</span><span>SHIRLEY TEMPLE</span></div>
+            <div class="vial-row" data-c-vial="2"><span>PENDULUM SUMMON!</span><span>154 | Abm</span></div>
+            <div class="vial-row" data-c-vial="3"><span>loved*</span><span>118 | Cm</span></div>
+            <div class="vial-liquid" aria-hidden="true"></div>
+            <div class="vial-foot" data-c-vialcode>COMPOUND I / VI · 26:37</div>
+          </section>
+
+          <button type="button" class="chem-deals" data-deals-chem>trigger reaction<small>move to next compound</small></button>
+
+          <section class="chem-player" aria-label="Music player as element bank">
+            <div class="element-grid">
+              <div class="element-card track-row is-active" data-track="0" role="button" tabindex="0"><b>01</b><strong>lemonade / bass after bass</strong><small>4:50</small><span class="mini-orbit" aria-hidden="true"></span></div>
+              <div class="element-card track-row" data-track="1" role="button" tabindex="0"><b>02</b><strong>PENDULUM SUMMON!</strong><small>9:21</small><span class="mini-orbit" aria-hidden="true"></span></div>
+              <div class="element-card track-row" data-track="2" role="button" tabindex="0"><b>03</b><strong>loved*</strong><small>6:19</small><span class="mini-orbit" aria-hidden="true"></span></div>
+              <div class="element-card track-row" data-track="3" role="button" tabindex="0"><b>04</b><strong>looking like friends</strong><small>3:10</small><span class="mini-orbit" aria-hidden="true"></span></div>
+              <div class="element-card track-row" data-track="4" role="button" tabindex="0"><b>05</b><strong>Intertwined carrots.jpg</strong><small>2:57</small><span class="mini-orbit" aria-hidden="true"></span></div>
+            </div>
+            <div class="chem-console">
+              <div class="chem-console-title">REACTION CONSOLE</div>
+              <div class="chem-led" data-c-led>00:00</div>
+              <div class="chem-keys">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" data-split-toggle aria-label="Split the voices">SPLIT</button>
+                <button type="button" data-react-toggle aria-label="Trigger reaction">RX</button>
+                <button type="button" aria-label="Stop">■</button>
+              </div>
+              <div class="chem-console-foot"><span>TOTAL 26:37</span><span data-c-time>0:00 / 4:50</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 01 · theme dossier</div>
+      <h3>Electric Superposition</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · Two voices, one state</b><p><q>fake space and daze together, electric superposition</q> turns the collaboration into physics. Visual translation: a three-layer title and an atom whose electrons carry each performer.</p></div>
+        <div class="theme-item"><b>Theme 02 · Mood chemistry</b><p><q>sipping shirley temple cause it’s clearing up my temperament</q> and <q>molly with the sugar cause it’s better than the medicine</q>. Visual translation: a vial embed and reaction pips instead of a normal card.</p></div>
+        <div class="theme-item"><b>Theme 03 · Time as predator</b><p><q>deep in cambridge campus, creepy crawly like the chronophage</q> and <q>time equates to money, slow shit down, i want my minutes made</q>. Visual translation: orbital periods accelerate as the states get stranger.</p></div>
+        <div class="theme-item"><b>Theme 04 · Sugar / reward</b><p><q>easy peasy lemon squeasy ‘til i get my dopamine</q>. Visual translation: acid lime against ultraviolet, with a glowing core that changes colour per compound.</p></div>
+        <div class="theme-item"><b>Theme 05 · Spell and afterglow</b><p><q>i love you so much i could burst into confetti in the air</q>. Visual translation: the final reaction floods the stage with lime and leaves the title split but held together.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#0b0f2a;color:#f4f7ff">NIGHT</span>
+        <span class="swatch" style="background:#4ff0ff">CYAN</span>
+        <span class="swatch" style="background:#ff5f6d;color:#0b0f2a">CORAL</span>
+        <span class="swatch" style="background:#c8ff3d">LIME</span>
+        <span class="swatch" style="background:#8b5cff;color:#fff">VIOLET</span>
+      </div>
+      <div class="motifs"><span class="motif">vial</span><span class="motif">orbit</span><span class="motif">reaction</span><span class="motif">split title</span><span class="motif">dopamine</span></div>
+      <div class="type-line"><strong>Type system.</strong> Bahnschrift / Franklin Gothic for scientific display, Courier New for lab notation, Georgia italic for the one emotional line. Nothing from the current page type set.</div>
+      <div class="demo-card">
+        <p>Six compounds. SPLIT separates the two voices; RX fires a reaction.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="chem" data-index="0">Superposition</button>
+          <button type="button" data-advance="chem" data-index="1">Shirley</button>
+          <button type="button" data-advance="chem" data-index="2">Molly+sugar</button>
+          <button type="button" data-advance="chem" data-index="3">Chronophage</button>
+          <button type="button" data-advance="chem" data-index="4">Dopamine</button>
+          <button type="button" data-advance="chem" data-index="5">Confetti</button>
+        </div>
+        <div class="state-line" data-readout>REACTION 01 / SUPERPOSITION</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+
+<section class="concept" data-concept="case">
+  <div class="concept-head">
+    <h2>02 · NOBODY REPORTED YOU MISSING</h2>
+    <p>Phase II is a displacement record: a house you are told to leave, a glass pane you want in your heart, rubble, afterlife voice notes, and a June-sized need for a hug. Rebuilt as a paper evidence file that slowly loses its floorplan.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="case" data-state="1" data-view="page" data-fold="0" data-report="0">
+        <div class="wall-layer case-bg"></div>
+        <div class="wall-layer paper-fold"></div>
+        <div class="wall-layer dust"></div>
+        <div class="wall-layer">
+          <div class="red-string" aria-hidden="true"></div>
+          <div class="report-stamp" aria-hidden="true">NO REPORT</div>
+        </div>
+        <div class="fake-scroll"></div>
+
+        <div class="case-ui">
+          <header class="case-header">
+            <div class="case-code" data-f-code>CASE 01 / HOUSE</div>
+            <div class="case-brand"><i>🍎</i><span>Fake Space Fog Machine</span></div>
+            <details class="case-pages">
+              <summary>Pages</summary>
+              <div class="case-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="case-hero" aria-label="Hero">
+            <div class="floorplan" aria-hidden="true">
+              <span class="room house">HOUSE / WHAT ARE YOU DOING HERE?</span>
+              <span class="room head">MY HEAD IS SO DAMN SPARSE</span>
+              <span class="room rubble">MARCUS IN THE RUBBLE</span>
+              <span class="room june">JUNE / NEED A HUG</span>
+            </div>
+            <h1 class="case-title">Deals On The Food<br><em>Ü Love</em></h1>
+            <span class="case-hero-note" data-f-note>PHASE II · 154 | Abm · still unreported</span>
+            <div class="missing-photo" aria-hidden="true"></div>
+            <span class="photo-label">UNREPORTED</span>
+            <div class="glass-pane" aria-hidden="true"></div>
+          </section>
+
+          <aside class="case-quote" aria-label="Quote">
+            <div class="quote-kicker-f" data-f-kicker>TRANSCRIPT 01 / HOUSE</div>
+            <p class="transcript-line" data-f-line1>“...if you don’t want to be in this house then what are you doing here?”</p>
+            <p class="transcript-line indent" data-f-line2>“dad will report me missing” / “nobody's gonna report you missing”</p>
+            <p class="case-private" data-f-private>“i can't- i can't guarantee that.”</p>
+          </aside>
+
+          <section class="case-embed" aria-label="Spotify embed as evidence envelope">
+            <div class="envelope-head"><strong>OUT ON SPOTIFY</strong><span data-f-embed>NO EMBED URL / EXHIBIT 01</span></div>
+            <div class="evidence-tag is-lit" data-f-evidence="0"><span>HOUSE</span><span>VOICE NOTE A</span></div>
+            <div class="evidence-tag" data-f-evidence="1"><span>GLASS PANE</span><span>VOICE NOTE B</span></div>
+            <div class="evidence-tag" data-f-evidence="2"><span>RUBBLE</span><span>VOICE NOTE C</span></div>
+            <div class="evidence-tag" data-f-evidence="3"><span>JUNE</span><span>VOICE NOTE D</span></div>
+            <div class="exhibit-stamp">UNREPORTED</div>
+            <div class="envelope-foot" data-f-foot>EXHIBIT I / VI · 26:37</div>
+          </section>
+
+          <button type="button" class="case-deals" data-deals-case>file report<small>nobody reported you missing</small></button>
+
+          <section class="case-player" aria-label="Music player as evidence lockup">
+            <div class="evidence-list">
+              <div class="evidence-row track-row is-active" data-track="0" role="button" tabindex="0"><b>A01</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="evidence-row track-row" data-track="1" role="button" tabindex="0"><b>A02</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="evidence-row track-row" data-track="2" role="button" tabindex="0"><b>A03</b><span>loved*</span><small>6:19</small></div>
+              <div class="evidence-row track-row" data-track="3" role="button" tabindex="0"><b>A04</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="evidence-row track-row" data-track="4" role="button" tabindex="0"><b>A05</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="case-tag">
+              <div class="case-tag-title">LOCKUP TOTAL</div>
+              <div class="case-total">26:37</div>
+              <span class="case-time" data-f-time>0:20 / 9:21</span>
+              <div class="stamp-keys">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" data-fold-toggle aria-label="Fold the floorplan">FOLD</button>
+                <button type="button" data-report-toggle aria-label="Stamp report">STAMP</button>
+                <button type="button" aria-label="Stop">■</button>
+              </div>
+            </div>
+            <div class="case-footnote" data-f-footnote>PHASE II / GLASS PANE · RUBBLE · AFTERLIFE VOICE NOTES</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 02 · theme dossier</div>
+      <h3>Nobody Reported You Missing</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · Displacement</b><p><q>if you don’t want to be in this house then what are you doing here?</q> becomes a floorplan with rooms labelled by the exact phrases that trap the speaker.</p></div>
+        <div class="theme-item"><b>Theme 02 · No one is looking</b><p><q>dad will report me missing</q> answered by <q>nobody's gonna report you missing</q>. Visual translation: an UNREPORTED stamp, a missing-person photo, and an envelope of voice-note exhibits.</p></div>
+        <div class="theme-item"><b>Theme 03 · Sparse mind</b><p><q>my head is so damn sparse</q> and <q>i be looking at a glass pane, i want it in my heart</q>. Visual translation: dust, paper folds and cracked glass instead of glossy UI.</p></div>
+        <div class="theme-item"><b>Theme 04 · Rubble and afterlife</b><p><q>im really marcus in the rubble, hold me, cyberlife</q> and <q>theres songs youll hear after i die</q>. Visual translation: the floorplan fades and the red evidence string tightens as the case becomes a posthumous file.</p></div>
+        <div class="theme-item"><b>Theme 05 · Needing a hug</b><p><q>june! whats a fool gotta do when he need a hug</q>. Visual translation: the final state stops pretending to be a clean document and keeps the question in handwritten Georgia.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#f8f5ea">PAPER</span>
+        <span class="swatch" style="background:#e8e3d5">BOARD</span>
+        <span class="swatch" style="background:#9c3b2e;color:#f8f5ea">RUST</span>
+        <span class="swatch" style="background:#4a6f8a;color:#f8f5ea">GLASS</span>
+        <span class="swatch" style="background:#141414;color:#f8f5ea">INK</span>
+      </div>
+      <div class="motifs"><span class="motif">case file</span><span class="motif">floorplan</span><span class="motif">red string</span><span class="motif">stamp</span><span class="motif">dust</span></div>
+      <div class="type-line"><strong>Type system.</strong> Rockwell for bureaucratic weight, Courier New for transcript evidence, Georgia italic for the human line underneath. No Arial family, no Consolas, no current page styling.</div>
+      <div class="demo-card">
+        <p>Six case states. FOLD removes the floorplan; STAMP fires the no-report mark.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="case" data-index="0">House</button>
+          <button type="button" data-advance="case" data-index="1">Sparse</button>
+          <button type="button" data-advance="case" data-index="2">Rubble</button>
+          <button type="button" data-advance="case" data-index="3">Afterlife</button>
+          <button type="button" data-advance="case" data-index="4">June</button>
+          <button type="button" data-advance="case" data-index="5">Unreported</button>
+        </div>
+        <div class="state-line" data-readout>CASE 01 / HOUSE</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+
+<section class="concept" data-concept="pest">
+  <div class="concept-head">
+    <h2>03 · ANOTHER WAY / PEST SUITE</h2>
+    <p>Phase I hides a whole survival comedy: green greens, diabetes as a superpower, a seven-day pest deadline, a shoe, a caterpillar that refuses to play dead, and a glass-break escape route. Rebuilt as a field manual where the food chain keeps finding another way out.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="pest" data-state="1" data-view="page" data-route="0" data-routehit="0" data-spray="0">
+        <div class="wall-layer pest-bg"></div>
+        <div class="wall-layer pest-stripes"></div>
+        <div class="wall-layer pest-speckle"></div>
+        <div class="wall-layer">
+          <div class="pest-ghost" aria-hidden="true">ANOTHER WAY / ANOTHER WAY</div>
+          <div class="spray-cloud" aria-hidden="true"></div>
+        </div>
+        <div class="fake-scroll"></div>
+
+        <div class="pest-ui">
+          <header class="pest-header">
+            <div class="pest-brand"><span class="pest-apple">🍎</span><span>Fake Space Fog Machine</span></div>
+            <div class="pest-state" data-p-state>SPECIMEN 01 / GREEN GREENS</div>
+            <details class="pest-pages">
+              <summary>Pages</summary>
+              <div class="pest-menu">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+          </header>
+
+          <section class="pest-hero" aria-label="Hero">
+            <h1 class="pest-title">
+              <span class="line">Deals On</span>
+              <span class="line two">The Food</span>
+              <span class="line three">Ü Love</span>
+            </h1>
+            <div class="pest-route" aria-hidden="true"></div>
+            <span class="pest-hero-note" data-p-note>field manual · 154 | Abm · less than seven days</span>
+            <div class="pest-leaf" aria-hidden="true"></div>
+            <div class="pest-caterpillar" aria-hidden="true"><i>1</i><i>2</i><i>Ü</i><i>4</i><i>5</i></div>
+            <div class="pest-shoe" aria-hidden="true"></div>
+          </section>
+
+          <aside class="pest-quote" aria-label="Quote">
+            <div class="quote-kicker-p" data-p-kicker>FIELD NOTE 01 / FOOD CHAIN</div>
+            <p class="pest-shout" data-p-shout>MAMA TOLD ME TO EAT MY GREEN GREENS! (GREEN GREENS!)</p>
+            <p class="pest-reply" data-p-reply>maybe quit chomping on the sweet things! (sweet things!)</p>
+            <p class="pest-private" data-p-private>“cause your only power's diabetes! (‘betes!)”</p>
+          </aside>
+
+          <section class="pest-embed" aria-label="Spotify embed as specimen tray">
+            <div class="pest-embed-head"><strong>OUT ON SPOTIFY</strong><span data-p-embed>NO EMBED URL / TRAY 01</span></div>
+            <div class="specimen-grid">
+              <div class="specimen-row is-lit" data-p-specimen="0"><b>01</b><span>green greens</span><span>154 | Abm</span></div>
+              <div class="specimen-row" data-p-specimen="1"><b>02</b><span>diabetes</span><span>‘betes</span></div>
+              <div class="specimen-row" data-p-specimen="2"><b>03</b><span>caterpillar</span><span>play dead?</span></div>
+              <div class="specimen-row" data-p-specimen="3"><b>04</b><span>another way</span><span>glass break</span></div>
+            </div>
+            <div class="pest-embed-stamp">PEST SUITE</div>
+            <div class="pest-embed-foot"><span data-p-foot>SPECIMEN I / VI · 26:37</span><span>FRESHYSKANAL / SAMPLE</span></div>
+          </section>
+
+          <button type="button" class="pest-deals" data-deals-pest>another way<small>escape the food chain</small></button>
+
+          <section class="pest-player" aria-label="Music player as pest control console">
+            <div class="drawer-list">
+              <div class="drawer-row track-row is-active" data-track="0" role="button" tabindex="0"><b>S-01</b><span>lemonade / bass after bass</span><small>4:50</small></div>
+              <div class="drawer-row track-row" data-track="1" role="button" tabindex="0"><b>S-02</b><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+              <div class="drawer-row track-row" data-track="2" role="button" tabindex="0"><b>S-03</b><span>loved*</span><small>6:19</small></div>
+              <div class="drawer-row track-row" data-track="3" role="button" tabindex="0"><b>S-04</b><span>looking like friends</span><small>3:10</small></div>
+              <div class="drawer-row track-row" data-track="4" role="button" tabindex="0"><b>S-05</b><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+            </div>
+            <div class="pest-console">
+              <div class="pest-console-title">CONTROL BOX / 06</div>
+              <div class="pest-led" data-p-led>00:00</div>
+              <div class="pest-keys">
+                <button type="button" aria-label="Previous">⏮</button>
+                <button type="button" aria-label="Play">▶</button>
+                <button type="button" aria-label="Next">⏭</button>
+                <button type="button" data-route-toggle aria-label="Reveal route">WAY</button>
+                <button type="button" data-spray-toggle aria-label="Spray">SPRAY</button>
+                <button type="button" aria-label="Stop">■</button>
+              </div>
+              <div class="pest-console-foot"><span>TOTAL 26:37</span><span data-p-time>1:03 / 9:21</span></div>
+            </div>
+            <div class="pest-footnote" data-p-footnote>GREEN GREENS · DIABETES · SHOE · GLASS BREAK · ANOTHER WAY</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 03 · theme dossier</div>
+      <h3>Another Way / Pest Suite</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Theme 01 · Food-chain comedy</b><p><q>mama told me to eat my green greens!</q> is answered by <q>maybe quit chomping on the sweet things!</q>. Visual translation: a field-guide palette of lime, yellow and orange, with caterpillar segments crawling through the hero.</p></div>
+        <div class="theme-item"><b>Theme 02 · Diabetes as power</b><p><q>cause your only power's diabetes! (‘betes!)</q>. Visual translation: the quote is a warning label, not a soft lyric card; the accent colour snaps from yellow to orange.</p></div>
+        <div class="theme-item"><b>Theme 03 · Seven-day deadline</b><p><q>i’ll need less than seven days to, leave this little pest erased</q>. Visual translation: a shoe sole descends over the leaf with tread marks and a countdown stamped into the hero.</p></div>
+        <div class="theme-item"><b>Theme 04 · Refusing the role</b><p><q>and all it'll take is the butt of my shoe and this caterpillar won't need to play dead…”</q>. Visual translation: the caterpillar keeps moving even under the shoe; SPRAY blasts a cloud but never removes it.</p></div>
+        <div class="theme-item"><b>Theme 05 · The escape route</b><p><q>*glass break* theres another way</q> and <q>just another day, another way</q>. Visual translation: a dashed route slides across the title and the deals button becomes the exit.</p></div>
+      </div>
+      <div class="swatches">
+        <span class="swatch" style="background:#0d3324;color:#f5edcf">FOREST</span>
+        <span class="swatch" style="background:#f2d33c">CITRIC</span>
+        <span class="swatch" style="background:#e2662c;color:#fffdf0">ORANGE</span>
+        <span class="swatch" style="background:#a8d24a">LIME</span>
+        <span class="swatch" style="background:#f5edcf">CREAM</span>
+      </div>
+      <div class="motifs"><span class="motif">specimen tray</span><span class="motif">caterpillar</span><span class="motif">shoe sole</span><span class="motif">route</span><span class="motif">spray</span></div>
+      <div class="type-line"><strong>Type system.</strong> Cooper Black for chunky field-manual display, Trebuchet MS for labels, Courier New for specimen data. Bright but earthy; a kitchen-pest leaflet rather than a neon club flyer.</div>
+      <div class="demo-card">
+        <p>Six specimens. WAY slides the escape route; SPRAY fires the cloud under the shoe.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="pest" data-index="0">Greens</button>
+          <button type="button" data-advance="pest" data-index="1">'Betes</button>
+          <button type="button" data-advance="pest" data-index="2">Shoe</button>
+          <button type="button" data-advance="pest" data-index="3">Glass break</button>
+          <button type="button" data-advance="pest" data-index="4">Teeny</button>
+          <button type="button" data-advance="pest" data-index="5">Exit</button>
+        </div>
+        <div class="state-line" data-readout>SPECIMEN 01 / GREEN GREENS</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+
+<script>
+(() => {
+  "use strict";
+  const order = ["chem", "case", "pest"];
+  const indices = { chem: 0, case: 0, pest: 0 };
+  let active = "chem";
+  let timer = null;
+
+  const states = {
+    chem: [
+      {
+        stateLabel: "REACTION 01 / SUPERPOSITION",
+        note: "two voices occupying one molecule · 160 | Fm",
+        kicker: "REACTION 01 / EQUATION",
+        equation: "FAKE SPACE + DAZE = ELECTRIC SUPERPOSITION",
+        privateQuote: "“salt over my shoulder cause my bitch is superstitious”",
+        vial: 0, foot: "COMPOUND I / VI · 26:37",
+        led: "00:00", time: "0:00 / 4:50",
+        track: 0, readout: "REACTION 01 / SUPERPOSITION"
+      },
+      {
+        stateLabel: "REACTION 02 / TEMPERAMENT",
+        note: "shirley temple · temperament rising · 160 | Fm",
+        kicker: "REACTION 02 / TEMPERAMENT",
+        equation: "SIPPING SHIRLEY TEMPLE = TEMPERAMENT ↑",
+        privateQuote: "“i don’t give a damn about these hoes, izel in lowercase”",
+        vial: 1, foot: "COMPOUND II / VI · 26:37",
+        led: "00:36", time: "0:36 / 4:50",
+        track: 0, readout: "REACTION 02 / TEMPERAMENT"
+      },
+      {
+        stateLabel: "REACTION 03 / SUGAR > MEDICINE",
+        note: "molly with the sugar · sweet chemistry · 160 | Fm",
+        kicker: "REACTION 03 / SWEETER CHOSEN",
+        equation: "MOLLY + SUGAR > MEDICINE",
+        privateQuote: "“easy peasy lemon squeasy ‘til i get my dopamine”",
+        vial: 2, foot: "COMPOUND III / VI · 26:37",
+        led: "01:24", time: "1:24 / 4:50",
+        track: 0, readout: "REACTION 03 / SUGAR > MEDICINE"
+      },
+      {
+        stateLabel: "REACTION 04 / CHRONOPHAGE",
+        note: "time equates to money · 160 | Fm",
+        kicker: "REACTION 04 / TIME PREDATOR",
+        equation: "DEEP IN CAMBRIDGE CAMPUS = CREEPY CRAWLY CHRONOPHAGE",
+        privateQuote: "“time equates to money, slow shit down, i want my minutes made”",
+        vial: 3, foot: "COMPOUND IV / VI · 26:37",
+        led: "02:10", time: "2:10 / 4:50",
+        track: 1, readout: "REACTION 04 / CHRONOPHAGE"
+      },
+      {
+        stateLabel: "REACTION 05 / DOPAMINE",
+        note: "easy peasy lemon squeasy · 160 | Fm",
+        kicker: "REACTION 05 / REWARD",
+        equation: "LEMON + TURNED UP = DOPAMINE",
+        privateQuote: "“then i turned up and then i turned him to lemonade”",
+        vial: 0, foot: "COMPOUND V / VI · 26:37",
+        led: "03:12", time: "3:12 / 4:50",
+        track: 0, readout: "REACTION 05 / DOPAMINE"
+      },
+      {
+        stateLabel: "REACTION 06 / CONFETTI",
+        note: "bursts into confetti in the air · 179 | Eb → E",
+        kicker: "REACTION 06 / AFTERGLOW",
+        equation: "LOVE + TOO MUCH = CONFETTI IN THE AIR",
+        privateQuote: "“i love you so much i could burst into confetti in the air”",
+        vial: 3, foot: "COMPOUND VI / VI · 26:37",
+        led: "26:37", time: "2:57 / 2:57",
+        track: 4, readout: "REACTION 06 / CONFETTI"
+      }
+    ],
+    case: [
+      {
+        code: "CASE 01 / HOUSE",
+        note: "PHASE II · 154 | Abm · still unreported",
+        kicker: "TRANSCRIPT 01 / HOUSE",
+        line1: "\"...if you don’t want to be in this house then what are you doing here?\"",
+        line2: "\"dad will report me missing\" / \"nobody's gonna report you missing\"",
+        privateQuote: "“i can't- i can't guarantee that.”",
+        evidence: 0, foot: "EXHIBIT I / VI · 26:37",
+        time: "0:20 / 9:21",
+        footnote: "PHASE II / HOUSE · NOBODY IS COMING · 154 BPM",
+        track: 1, readout: "CASE 01 / HOUSE"
+      },
+      {
+        code: "CASE 02 / SPARSE",
+        note: "my head is so damn sparse · 154 | Abm",
+        kicker: "TRANSCRIPT 02 / GLASS",
+        line1: "my head is so damn sparse",
+        line2: "i be looking at a glass pane, i want it in my heart",
+        privateQuote: "“and ill really go insane, sleeping, eating, breathing nothing but the best”",
+        evidence: 1, foot: "EXHIBIT II / VI · 26:37",
+        time: "2:31 / 9:21",
+        footnote: "PHASE II / GLASS PANE · SPARSE HEAD · 154 BPM",
+        track: 1, readout: "CASE 02 / SPARSE"
+      },
+      {
+        code: "CASE 03 / RUBBLE",
+        note: "hold me, cyberlife · 154 | Abm",
+        kicker: "TRANSCRIPT 03 / RUBBLE",
+        line1: "im really marcus in the rubble, hold me, cyberlife",
+        line2: "i cant escape, my constraints, cause lifes just really hard",
+        privateQuote: "“this beat is harder, and it hurts worse, and you should try”",
+        evidence: 2, foot: "EXHIBIT III / VI · 26:37",
+        time: "4:40 / 9:21",
+        footnote: "PHASE II / RUBBLE · CYBERLIFE · 154 BPM",
+        track: 1, readout: "CASE 03 / RUBBLE"
+      },
+      {
+        code: "CASE 04 / AFTERLIFE",
+        note: "songs youll hear after i die · 110 | Bm",
+        kicker: "TRANSCRIPT 04 / AFTERLIFE",
+        line1: "cause i’m so used to flaunting that theres songs youll hear after i die",
+        line2: "*jesse crying* / [transition period/modulation, drums from “june” come in]",
+        privateQuote: "“i am so tapped inside my head im so lobotomised”",
+        evidence: 2, foot: "EXHIBIT IV / VI · 26:37",
+        time: "5:12 / 9:21",
+        footnote: "PHASE II / AFTERLIFE VOICE NOTE · 110 BPM",
+        track: 2, readout: "CASE 04 / AFTERLIFE"
+      },
+      {
+        code: "CASE 05 / JUNE",
+        note: "what a fool gotta do when he need a hug · 100 | Em",
+        kicker: "TRANSCRIPT 05 / JUNE",
+        line1: "june! whats a fool gotta do when he need a hug",
+        line2: "whats a flower meant to do when it doesnt bloom",
+        privateQuote: "“i have to be mine, no one looked after my ass and ive been so abused since like 9”",
+        evidence: 3, foot: "EXHIBIT V / VI · 26:37",
+        time: "6:18 / 9:21",
+        footnote: "PHASE II / JUNE · HUG REQUEST · 100 BPM",
+        track: 3, readout: "CASE 05 / JUNE"
+      },
+      {
+        code: "CASE 06 / STILL HERE",
+        note: "nobody's gonna report you missing · 179 | Eb → E",
+        kicker: "TRANSCRIPT 06 / CLOSURE",
+        line1: "\"nobody's gonna report you missing\"",
+        line2: "\"just go now\" / \"i can't- i can't guarantee that.\"",
+        privateQuote: "“i think i matter, and what i bring to the table, its really its nothing but bangers”",
+        evidence: 3, foot: "EXHIBIT VI / VI · 26:37",
+        time: "26:37 / 26:37",
+        footnote: "PHASE II / STILL UNREPORTED · STILL SINGING",
+        track: 4, readout: "CASE 06 / STILL HERE"
+      }
+    ],
+    pest: [
+      {
+        stateLabel: "SPECIMEN 01 / GREEN GREENS",
+        note: "field manual · 154 | Abm · less than seven days",
+        kicker: "FIELD NOTE 01 / FOOD CHAIN",
+        shout: "MAMA TOLD ME TO EAT MY GREEN GREENS! (GREEN GREENS!)",
+        reply: "maybe quit chomping on the sweet things! (sweet things!)",
+        privateQuote: "“cause your only power's diabetes! (‘betes!)”",
+        specimen: 0, foot: "SPECIMEN I / VI · 26:37",
+        led: "01:03", time: "1:03 / 9:21",
+        footnote: "GREEN GREENS · SWEET THINGS · 154 BPM",
+        track: 1, readout: "SPECIMEN 01 / GREEN GREENS"
+      },
+      {
+        stateLabel: "SPECIMEN 02 / DIABETES",
+        note: "your only power · 154 | Abm",
+        kicker: "FIELD NOTE 02 / POWER",
+        shout: "CAUSE YOUR ONLY POWER'S DIABETES! (‘BETES!)",
+        reply: "i’ll need less than seven days to, leave this little pest erased",
+        privateQuote: "“mama told me to eat my green greens!”",
+        specimen: 1, foot: "SPECIMEN II / VI · 26:37",
+        led: "02:31", time: "2:31 / 9:21",
+        footnote: "DIABETES · SEVEN-DAY DEADLINE · 154 BPM",
+        track: 1, readout: "SPECIMEN 02 / DIABETES"
+      },
+      {
+        stateLabel: "SPECIMEN 03 / SHOE",
+        note: "the butt of my shoe · 154 | Abm",
+        kicker: "FIELD NOTE 03 / PEST CONTROL",
+        shout: "THE BUTT OF MY SHOE AND THIS CATERPILLAR",
+        reply: "won't need to play dead…",
+        privateQuote: "“you're just another level i will leave beat! (leave beat!)”",
+        specimen: 2, foot: "SPECIMEN III / VI · 26:37",
+        led: "04:02", time: "4:02 / 9:21",
+        footnote: "SHOE SOLE · CATERPILLAR · NO PLAY DEAD",
+        track: 1, readout: "SPECIMEN 03 / SHOE"
+      },
+      {
+        stateLabel: "SPECIMEN 04 / GLASS BREAK",
+        note: "*glass break* theres another way · 154 | Abm",
+        kicker: "FIELD NOTE 04 / EXIT",
+        shout: "*GLASS BREAK* THERES ANOTHER WAY",
+        reply: "baby tryna eat me? need some hollandaise",
+        privateQuote: "“put it to a genie? theres another way”",
+        specimen: 3, foot: "SPECIMEN IV / VI · 26:37",
+        led: "05:18", time: "5:18 / 9:21",
+        footnote: "GLASS BREAK · HOLLANDAISE · ANOTHER WAY",
+        track: 1, readout: "SPECIMEN 04 / GLASS BREAK"
+      },
+      {
+        stateLabel: "SPECIMEN 05 / TEENY",
+        note: "just another day, another way · 128? | Abm",
+        kicker: "FIELD NOTE 05 / SURVIVAL",
+        shout: "TRYNA KEEP ME TEENY? JUST ANOTHER DAY, ANOTHER WAY",
+        reply: "o-o-other way",
+        privateQuote: "“im laughing to the bank, it's just another day, another way”",
+        specimen: 3, foot: "SPECIMEN V / VI · 26:37",
+        led: "06:24", time: "6:24 / 9:21",
+        footnote: "TEENY · GENIE · ANOTHER DAY · 128? BPM",
+        track: 3, readout: "SPECIMEN 05 / TEENY"
+      },
+      {
+        stateLabel: "SPECIMEN 06 / EXIT",
+        note: "you're just another level i will leave beat · 179 | Eb → E",
+        kicker: "FIELD NOTE 06 / ESCAPE",
+        shout: "YOU'RE JUST ANOTHER LEVEL I WILL LEAVE BEAT!",
+        reply: "theres another way / o-o-other way",
+        privateQuote: "“just another day, another way”",
+        specimen: 0, foot: "SPECIMEN VI / VI · 26:37",
+        led: "26:37", time: "2:57 / 2:57",
+        footnote: "EXIT FOUND · ANOTHER WAY · 179 BPM",
+        track: 4, readout: "SPECIMEN 06 / EXIT"
+      }
+    ]
+  };
+
+  function stageFor(id) {
+    return document.querySelector('.stage[data-concept="' + id + '"]');
+  }
+
+  function setText(stage, selector, value) {
+    if (value === undefined) return;
+    const node = stage.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+
+  function pulse(stage, key, ms) {
+    const previous = stage.dataset[key] || "0";
+    stage.dataset[key] = "1";
+    window.setTimeout(() => { stage.dataset[key] = previous; }, ms);
+  }
+
+  function applyState(id, index, animate) {
+    const list = states[id];
+    if (!list || !list.length) return;
+    indices[id] = ((index % list.length) + list.length) % list.length;
+    const state = list[indices[id]];
+    const stage = stageFor(id);
+    if (!stage) return;
+
+    stage.dataset.state = String(indices[id] + 1);
+    if (animate && id === "chem") pulse(stage, "react", 850);
+    if (animate && id === "case") pulse(stage, "report", 850);
+    if (animate && id === "pest") pulse(stage, "routehit", 900);
+
+    if (id === "chem") {
+      setText(stage, "[data-c-state]", state.stateLabel);
+      setText(stage, "[data-c-note]", state.note);
+      setText(stage, "[data-c-kicker]", state.kicker);
+      setText(stage, "[data-c-equation]", state.equation);
+      setText(stage, "[data-c-private]", state.privateQuote);
+      setText(stage, "[data-c-embed]", "NO EMBED URL / VIAL " + (indices[id] + 1));
+      setText(stage, "[data-c-vialcode]", state.foot);
+      setText(stage, "[data-c-led]", state.led);
+      setText(stage, "[data-c-time]", state.time);
+      stage.querySelectorAll("[data-c-vial]").forEach((node) => {
+        node.classList.toggle("is-lit", Number(node.dataset.cVial) === state.vial);
+      });
+      stage.querySelectorAll(".reaction-pips i").forEach((node, pipIndex) => {
+        node.classList.toggle("lit", pipIndex <= indices[id]);
+      });
+    } else if (id === "case") {
+      setText(stage, "[data-f-code]", state.code);
+      setText(stage, "[data-f-note]", state.note);
+      setText(stage, "[data-f-kicker]", state.kicker);
+      setText(stage, "[data-f-line1]", state.line1);
+      setText(stage, "[data-f-line2]", state.line2);
+      setText(stage, "[data-f-private]", state.privateQuote);
+      setText(stage, "[data-f-embed]", "NO EMBED URL / EXHIBIT " + (indices[id] + 1));
+      setText(stage, "[data-f-foot]", state.foot);
+      setText(stage, "[data-f-time]", state.time);
+      setText(stage, "[data-f-footnote]", state.footnote);
+      stage.querySelectorAll("[data-f-evidence]").forEach((node) => {
+        node.classList.toggle("is-lit", Number(node.dataset.fEvidence) === state.evidence);
+      });
+    } else {
+      setText(stage, "[data-p-state]", state.stateLabel);
+      setText(stage, "[data-p-note]", state.note);
+      setText(stage, "[data-p-kicker]", state.kicker);
+      setText(stage, "[data-p-shout]", state.shout);
+      setText(stage, "[data-p-reply]", state.reply);
+      setText(stage, "[data-p-private]", state.privateQuote);
+      setText(stage, "[data-p-embed]", "NO EMBED URL / TRAY " + (indices[id] + 1));
+      setText(stage, "[data-p-foot]", state.foot);
+      setText(stage, "[data-p-led]", state.led);
+      setText(stage, "[data-p-time]", state.time);
+      setText(stage, "[data-p-footnote]", state.footnote);
+      stage.querySelectorAll("[data-p-specimen]").forEach((node) => {
+        node.classList.toggle("is-lit", Number(node.dataset.pSpecimen) === state.specimen);
+      });
+    }
+
+    stage.querySelectorAll(".track-row").forEach((row) => {
+      row.classList.toggle("is-active", Number(row.dataset.track) === state.track);
+    });
+
+    const readout = document.querySelector('.concept[data-concept="' + id + '"] [data-readout]');
+    if (readout) readout.textContent = state.readout;
+  }
+
+  function syncWallpaperButton() {
+    const button = document.querySelector("[data-wallpaper]");
+    const stage = stageFor(active);
+    const on = Boolean(stage && stage.dataset.view === "wallpaper");
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Show full mock" : "Wallpaper only";
+  }
+
+  function setConcept(id) {
+    if (!states[id]) return;
+    active = id;
+    document.querySelectorAll(".concept").forEach((node) => {
+      node.classList.toggle("is-active", node.dataset.concept === id);
+    });
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === id));
+    });
+    syncWallpaperButton();
+  }
+
+  function advance(id) {
+    const target = id || active;
+    applyState(target, indices[target] + 1, true);
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.tab));
+  });
+  document.querySelectorAll("[data-jump]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.jump));
+  });
+  document.querySelectorAll("[data-deals-chem]").forEach((button) => {
+    button.addEventListener("click", () => advance("chem"));
+  });
+  document.querySelectorAll("[data-deals-case]").forEach((button) => {
+    button.addEventListener("click", () => advance("case"));
+  });
+  document.querySelectorAll("[data-deals-pest]").forEach((button) => {
+    button.addEventListener("click", () => advance("pest"));
+  });
+  document.querySelectorAll("[data-advance]").forEach((button) => {
+    button.addEventListener("click", () => applyState(button.dataset.advance, Number(button.dataset.index), true));
+  });
+
+  document.querySelectorAll("[data-split-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      const stage = stageFor("chem");
+      stage.dataset.split = stage.dataset.split === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.split === "1"));
+    });
+  });
+  document.querySelectorAll("[data-react-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      pulse(stageFor("chem"), "react", 850);
+      button.setAttribute("aria-pressed", "true");
+      window.setTimeout(() => button.setAttribute("aria-pressed", "false"), 850);
+    });
+  });
+  document.querySelectorAll("[data-fold-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      const stage = stageFor("case");
+      stage.dataset.fold = stage.dataset.fold === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.fold === "1"));
+    });
+  });
+  document.querySelectorAll("[data-report-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      pulse(stageFor("case"), "report", 850);
+      button.setAttribute("aria-pressed", "true");
+      window.setTimeout(() => button.setAttribute("aria-pressed", "false"), 850);
+    });
+  });
+  document.querySelectorAll("[data-route-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      const stage = stageFor("pest");
+      stage.dataset.route = stage.dataset.route === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.route === "1"));
+    });
+  });
+  document.querySelectorAll("[data-spray-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      const stage = stageFor("pest");
+      stage.dataset.spray = stage.dataset.spray === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset.spray === "1"));
+    });
+  });
+
+  document.querySelector("[data-wallpaper]").addEventListener("click", () => {
+    const stage = stageFor(active);
+    stage.dataset.view = stage.dataset.view === "wallpaper" ? "page" : "wallpaper";
+    syncWallpaperButton();
+  });
+  document.querySelector("[data-auto]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "Auto demo";
+    } else {
+      timer = window.setInterval(() => advance(active), 3000);
+      button.setAttribute("aria-pressed", "true");
+      button.textContent = "Auto on";
+    }
+  });
+
+  document.querySelectorAll(".track-row").forEach((row) => {
+    const select = () => {
+      const id = row.closest(".stage").dataset.concept;
+      const track = Number(row.dataset.track);
+      let found = states[id].findIndex((state) => state.track === track);
+      if (found < 0) found = 0;
+      applyState(id, found, true);
+      if (id !== active) setConcept(id);
+    };
+    row.addEventListener("click", select);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("button, summary, a, input, textarea")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    setConcept(order[(order.indexOf(active) + step + order.length) % order.length]);
+  });
+
+  Object.keys(states).forEach((id) => applyState(id, 0, false));
+  setConcept("chem");
+})();
+</script>
+</body>
+</html>

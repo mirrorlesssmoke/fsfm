@@ -1,0 +1,1004 @@
+﻿<!doctype html>
+<!--
+  CONCEPT DECK 3 — NOT SITE CODE. Safe to delete this whole file.
+  Three additional Dotful directions derived from DOTFL.html.
+  Site source, audio, embed, and debug fixtures are untouched.
+  [Jesse + OpenCode, 2026-11-28]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotful — three more rehaul directions</title>
+<style>
+  :root {
+    --deck-bg: #0d0c0b;
+    --deck-panel: #181614;
+    --deck-line: #34302a;
+    --deck-cream: #fff4cf;
+    --deck-muted: #a9a093;
+    --deck-red: #ff3b24;
+    --deck-blue: #00a9e0;
+    --deck-green: #2fd15c;
+    --deck-yellow: #ffd400;
+    --cream: #fff4cf;
+    --ink: #17130f;
+    --red: #ff3b24;
+    --blue: #00a9e0;
+    --green: #2fd15c;
+    --yellow: #ffd400;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--deck-bg);
+    color: var(--deck-cream);
+    font-family: Consolas, "Lucida Console", monospace;
+    overflow-x: hidden;
+  }
+  button { font: inherit; }
+
+  /* ---------- DECK CHROME ---------- */
+  .deck-top {
+    position: sticky; top: 0; z-index: 5000;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    min-height: 56px; padding: 8px 22px;
+    background: rgba(13,12,11,.97); border-bottom: 1px solid var(--deck-line);
+  }
+  .deck-brand { display: flex; align-items: center; gap: 10px; font: 900 14px/1 "Arial Black", Arial, sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+  .deck-brand em { display: inline-grid; place-items: center; width: 24px; height: 24px; background: var(--deck-red); color: var(--deck-cream); font: 900 10px/1 Consolas, monospace; letter-spacing: .08em; }
+  .deck-tabs, .deck-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .deck-tabs button, .deck-action {
+    border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-muted);
+    padding: 7px 10px; font: 800 10px/1 Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  }
+  .deck-tabs button[aria-pressed="true"], .deck-action[aria-pressed="true"] { border-color: var(--deck-yellow); background: var(--deck-yellow); color: var(--ink); }
+  .deck-tabs button:hover, .deck-action:hover { border-color: var(--deck-cream); color: var(--deck-cream); }
+  .deck-tabs button[aria-pressed="true"]:hover, .deck-action[aria-pressed="true"]:hover { color: var(--ink); }
+  .deck-tabs button.secret { border-color: var(--deck-red); color: var(--deck-red); }
+  .deck-tabs button.secret[aria-pressed="true"] { background: var(--deck-red); color: var(--cream); border-color: var(--deck-red); }
+
+  .intro { max-width: 1400px; margin: 0 auto; padding: 34px 24px 12px; }
+  .intro h1 { margin: 0 0 10px; max-width: 980px; font: 900 clamp(28px,4vw,52px)/1 "Arial Black", Arial, sans-serif; letter-spacing: -.04em; }
+  .intro p { margin: 0; max-width: 1060px; color: var(--deck-muted); font-size: 13px; line-height: 1.6; }
+  .intro strong { color: var(--deck-cream); }
+
+  .index-grid { max-width: 1400px; margin: 18px auto 30px; padding: 0 24px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .index-card { border: 1px solid transparent; background: var(--deck-panel); color: var(--deck-cream); padding: 12px; text-align: left; cursor: pointer; }
+  .index-card:hover, .index-card:focus-visible { border-color: var(--deck-yellow); outline: none; }
+  .index-card.secret { border-color: rgba(255,59,36,.5); }
+  .index-card.secret strong { color: var(--deck-red); }
+  .mini { height: 64px; margin-bottom: 12px; overflow: hidden; position: relative; }
+  .mini::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(255,244,207,.16); }
+  .mini-phase { background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,244,207,.14) 0deg 3deg, transparent 3deg 30deg), linear-gradient(135deg,#ff3b24,#00a9e0 50%,#17130f); }
+  .mini-ripen { background: radial-gradient(circle at 52% 46%, #ffd400 0 18%, #2fd15c 19% 34%, transparent 35%), repeating-linear-gradient(45deg, rgba(47,209,92,.28) 0 6px, transparent 6px 12px), #fff4cf; }
+  .mini-vhs { background: repeating-linear-gradient(0deg, rgba(255,244,207,.14) 0 1px, transparent 1px 5px), linear-gradient(90deg, transparent 0 62%, rgba(255,59,36,.55) 63% 66%, transparent 67%), #04161d; }
+  .index-card strong { display: block; font: 900 13px/1 "Arial Black", Arial, sans-serif; letter-spacing: -.01em; }
+  .index-card span { display: block; margin-top: 6px; color: var(--deck-muted); font-size: 10px; line-height: 1.4; }
+
+  /* ---------- CONCEPT LAYOUT ---------- */
+  .concept { display: none; }
+  .concept.is-active { display: block; }
+  .concept-head { max-width: 1400px; margin: 0 auto 16px; padding: 0 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+  .concept-head h2 { margin: 0; font: 900 clamp(22px,3vw,34px)/1 "Arial Black", Arial, sans-serif; letter-spacing: -.035em; }
+  .concept-head p { margin: 0; max-width: 680px; color: var(--deck-muted); font-size: 11px; line-height: 1.55; text-align: right; }
+  .concept-body { max-width: 1400px; margin: 0 auto; padding: 0 24px 72px; display: grid; grid-template-columns: minmax(0,980px) minmax(280px,320px); gap: 28px; align-items: start; }
+  .stage-wrap { overflow-x: auto; }
+  .stage { position: relative; width: 980px; height: 1080px; overflow: hidden; isolation: isolate; }
+  .stage-wallpaper, .wall-layer, .sweep { position: absolute; inset: 0; pointer-events: none; }
+  .stage-wallpaper { z-index: 0; overflow: hidden; transition: background-color 2s ease; }
+  .wall-layer { transition: opacity 2s ease, transform 2s ease, filter 2s ease; }
+  .wall-word { position: absolute; z-index: 1; pointer-events: none; white-space: nowrap; font: 900 156px/.78 "Arial Black", Arial, sans-serif; letter-spacing: -.07em; opacity: .13; }
+  .fake-scroll { position: absolute; z-index: 30; top: 0; right: 0; bottom: 0; width: 8px; background: var(--scroll-rail, var(--cream)); }
+  .fake-scroll::before { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 38%; background: var(--scroll-thumb, var(--blue)); }
+  .fake-scroll::after { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 11%; background: var(--scroll-tip, var(--green)); }
+  .mock-page { position: relative; z-index: 2; width: 920px; height: 100%; margin: 0 auto; transition: opacity 2s ease; }
+  .stage[data-view="wallpaper"] .mock-page { opacity: 0; pointer-events: none; }
+
+  /* ---------- SHARED MOCK COMPONENTS ---------- */
+  .mock-header { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 43px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px; background: var(--ui); color: var(--ui-ink); border-bottom: 2px solid var(--rule); }
+  .brand { display: flex; align-items: center; gap: 8px; font: 900 13px/1 "Arial Black", Arial, sans-serif; letter-spacing: -.015em; white-space: nowrap; text-transform: uppercase; }
+  .apple { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--red); color: var(--cream); font-size: 11px; line-height: 1; transform: translateY(.5px); }
+  .pages { position: relative; flex: 0 0 auto; }
+  .pages > summary { list-style: none; padding: 6px 9px; border: 1px solid var(--rule); color: var(--ui-ink); background: transparent; font: 800 9px Consolas, "Lucida Console", monospace; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+  .pages > summary::-webkit-details-marker { display: none; }
+  .pages > summary::marker { content: ""; }
+  .pages-panel { position: absolute; top: 32px; right: 0; width: 210px; padding: 6px; background: var(--ui); border: 1px solid var(--rule); font-family: Consolas, "Lucida Console", monospace; }
+  .pages-panel a { display: block; padding: 5px 7px; color: var(--ui-ink); font-size: 9px; letter-spacing: .04em; text-decoration: none; text-transform: uppercase; }
+  .pages-panel a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+  .star { flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 14px; line-height: 1; cursor: pointer; }
+  .star span { display: block; transform: translate(.5px,.5px); }
+
+  /* The 74px shell offset is the locked 43px header + 31px header→hero gap. */
+  .shell { position: absolute; top: 74px; left: 0; right: 0; bottom: 0; }
+  .hero { position: absolute; left: 0; top: 0; width: 640px; height: 470px; overflow: hidden; background: var(--panel); color: var(--panel-ink); }
+  .hero-bar, .player-bar { position: relative; z-index: 6; height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; background: var(--bar); color: var(--bar-ink); font: 900 11px/1 "Arial Black", Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .hero-art { position: absolute; inset: 34px 0 0; overflow: hidden; background: var(--art-bg, var(--screen)); }
+  .art-blur { position: absolute; inset: -18%; filter: blur(52px) saturate(1.6) brightness(.55); opacity: .9; }
+  .art-main { position: absolute; inset: 0; overflow: hidden; }
+  .art-disc { position: absolute; width: 286px; height: 286px; right: 52px; top: 44px; }
+  .art-strip { position: absolute; width: 62px; height: 150%; left: 132px; top: -22%; transform: rotate(24deg); }
+  .art-word { position: absolute; left: 30px; bottom: 38px; font: 900 112px/.78 "Arial Black", Arial, sans-serif; letter-spacing: -.08em; white-space: nowrap; }
+  .hero-shade { position: absolute; inset: 34px 0 0; z-index: 2; }
+  .hero-inner { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 0 28px 30px; }
+  .coupon-stub { display: inline-grid; place-items: center; height: 34px; padding: 0 13px; background: var(--stub); color: var(--stub-ink); font: 900 11px/1 Consolas, "Lucida Console", monospace; letter-spacing: .12em; text-transform: uppercase; }
+  .hero h1 { margin: 14px 0 8px; max-width: 580px; font: 900 clamp(38px,4.4vw,58px)/1.02 "Arial Black", Arial, sans-serif; letter-spacing: -.035em; }
+  .artist { margin: 0; font: 800 12px/1.2 Consolas, "Lucida Console", monospace; letter-spacing: .1em; text-transform: uppercase; }
+
+  .quote { position: absolute; left: 664px; top: 0; width: 256px; height: 120px; padding: 28px 14px 12px; background: var(--quote); color: var(--quote-ink); overflow: hidden; }
+  .quote p { margin: 0; font: 900 17px/1.12 "Arial Black", Arial, sans-serif; letter-spacing: -.02em; }
+  .tag { position: absolute; padding: 4px 5px; background: var(--tag); color: var(--tag-ink); font: 800 8px/1 Consolas, "Lucida Console", monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .tag-a { top: 6px; left: 8px; }
+  .tag-b { right: 8px; bottom: 6px; }
+  .rule { position: absolute; left: 664px; top: 140px; width: 256px; height: 2px; background: var(--rule); }
+  .spotify { position: absolute; left: 664px; top: 162px; width: 256px; height: 150px; padding: 10px; background: var(--panel); color: var(--panel-ink); }
+  .spotify-label { font: 900 10px/1 Consolas, "Lucida Console", monospace; letter-spacing: .12em; text-transform: uppercase; }
+  .embed-preview { height: 104px; margin-top: 6px; padding: 18px 12px; background: #253344; color: var(--cream); font: 700 9px/1.4 Consolas, "Lucida Console", monospace; }
+  .embed-preview strong { display: block; font: 900 14px/1 "Arial Black", Arial, sans-serif; }
+  .embed-preview span { display: block; margin-top: 8px; opacity: .72; }
+  .deals { position: absolute; left: 664px; top: 332px; width: 256px; height: 46px; display: grid; place-items: center; background: var(--button); color: var(--button-ink); font: 900 13px/1 "Arial Black", Arial, sans-serif; text-decoration: none; }
+  .copy { position: absolute; left: 664px; top: 396px; width: 256px; text-align: right; color: var(--panel-muted); font: 800 9px/1 Consolas, "Lucida Console", monospace; letter-spacing: .1em; }
+
+  .player { position: absolute; left: 0; top: 501px; width: 920px; height: 360px; overflow: hidden; background: var(--panel); color: var(--panel-ink); }
+  .player-bar { position: absolute; top: 0; left: 0; right: 0; height: 35px; }
+  .player-inner { position: absolute; inset: 35px 0 0; display: grid; grid-template-columns: 320px minmax(0,1fr); gap: 20px; padding: 20px; }
+  .screen { height: 285px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; background: var(--screen); color: var(--screen-ink); }
+  .screen-top { display: flex; justify-content: space-between; gap: 12px; font: 800 9px/1 Consolas, "Lucida Console", monospace; letter-spacing: .12em; text-transform: uppercase; opacity: .78; }
+  .lyric { margin: 0; color: var(--yellow); font: 900 24px/1.1 "Arial Black", Arial, sans-serif; text-shadow: none; }
+  .wave { display: flex; align-items: flex-end; gap: 4px; height: 46px; margin-top: 12px; }
+  .wave i { width: 7px; height: var(--h); background: var(--accent); opacity: .88; }
+  .transport, .receipt-transport { display: flex; align-items: center; gap: 8px; }
+  .tbutton { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: var(--button); color: var(--button-ink); font: 900 15px/1 "Arial Black", Arial, sans-serif; cursor: pointer; }
+  .tbutton.primary { background: var(--primary); color: var(--primary-ink); }
+  .time { margin-left: auto; font: 800 11px/1 Consolas, "Lucida Console", monospace; }
+  .receipt { padding-top: 2px; }
+  .receipt-head, .track-row, .receipt-total { display: grid; grid-template-columns: 18.1px minmax(0,1fr) 56px; gap: 12px; align-items: center; width: 524.5px; }
+  .receipt-head { padding-bottom: 8px; border-bottom: 2px dashed var(--rule); color: var(--panel-muted); font: 900 9px/1 Consolas, "Lucida Console", monospace; letter-spacing: .12em; text-transform: uppercase; }
+  /* Five-track final album receipt; 34px keeps the locked player box intact. */
+  .track-row { height: 34px; border-bottom: 1px dashed var(--rule); font: 800 13px/1 "Arial Narrow", Arial, sans-serif; cursor: pointer; }
+  .track-row small { text-align: right; color: var(--panel-muted); font: 800 10px/1 Consolas, "Lucida Console", monospace; }
+  .track-row.is-active { background: var(--accent); color: var(--accent-ink); }
+  .track-row.is-active small { color: var(--accent-ink); }
+  .num { width: 18.1px; height: 18px; display: grid; place-items: center; background: var(--num); color: var(--num-ink); font: 900 9px/1 Consolas, "Lucida Console", monospace; }
+  .receipt-transport { margin-top: 12px; }
+  .receipt-total { margin-top: 8px; font: 900 11px/1 Consolas, "Lucida Console", monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .receipt-total span:last-child { grid-column: 3; text-align: right; }
+
+  /* ---------- NOTES ---------- */
+  .notes { position: sticky; top: 72px; padding: 16px; background: var(--deck-panel); border: 1px solid var(--deck-line); }
+  .notes .kicker { color: var(--deck-yellow); font: 800 9px/1 Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; }
+  .notes h3 { margin: 8px 0 12px; font: 900 20px/1.05 "Arial Black", Arial, sans-serif; letter-spacing: -.03em; }
+  .notes dl { margin: 0; }
+  .notes dt { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--deck-line); color: var(--deck-yellow); font: 800 9px/1 Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  .notes dd { margin: 6px 0 0; color: var(--deck-muted); font-size: 11px; line-height: 1.55; }
+  .notes dd strong { color: var(--deck-cream); }
+  .notes code { padding: 1px 4px; border: 1px solid var(--deck-line); background: #100f0e; color: var(--deck-cream); font: 800 10px/1.2 Consolas, monospace; white-space: nowrap; }
+  .evidence { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--deck-line); color: var(--deck-cream); font-style: italic; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .swatch { width: 34px; height: 24px; border: 1px solid rgba(255,244,207,.24); display: grid; place-items: center; color: rgba(23,19,15,.78); font: 800 7px/1 Consolas, monospace; }
+  .demo-card { margin-top: 16px; padding: 12px; background: #100f0e; border: 1px solid var(--deck-line); }
+  .demo-card p { margin: 0 0 10px; color: var(--deck-muted); font-size: 10px; line-height: 1.5; }
+  .demo-card button { width: 100%; padding: 8px 10px; border: 1px solid var(--deck-line); background: var(--deck-cream); color: var(--ink); font: 900 10px/1 Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .demo-row { display: flex; gap: 6px; }
+  .demo-row button { font-size: 9px; padding: 8px 4px; letter-spacing: .04em; }
+  .state-line { margin-top: 10px; color: var(--deck-yellow); font: 800 10px/1.4 Consolas, monospace; }
+
+  @media (max-width: 1160px) { .concept-body { grid-template-columns: minmax(0,1fr); } .notes { position: static; max-width: 980px; } }
+  @media (max-width: 760px) { .deck-top { flex-wrap: wrap; } .index-grid { grid-template-columns: minmax(0,1fr); } .concept-head { flex-direction: column; } .concept-head p { text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { .wall-layer, .mock-page, .bolt, .after-ghost, .storm, .wind, .hair, .coda-glow, .zoom-world, .planet, .shoe, .wave i { animation: none !important; transition-duration: .01ms !important; } }
+
+  /* ---------- 01 / AFTERIMAGE ---------- */
+  .stage[data-concept="after"] {
+    --ui: #04161d; --ui-ink: var(--cream);
+    --panel: #04161d; --panel-ink: var(--cream); --panel-muted: rgba(255,244,207,.64);
+    --rule: rgba(0,169,224,.72); --bar: #0b1e27; --bar-ink: var(--yellow);
+    --stub: var(--yellow); --stub-ink: var(--ink);
+    --quote: #0b2a33; --quote-ink: var(--cream);
+    --tag: var(--blue); --tag-ink: var(--ink);
+    --button: var(--blue); --button-ink: var(--ink);
+    --screen: #02090d; --screen-ink: var(--cream);
+    --accent: var(--blue); --accent-ink: var(--ink); --accent2: var(--yellow);
+    --primary: var(--red); --primary-ink: var(--cream);
+    --num: var(--yellow); --num-ink: var(--ink);
+    --scroll-rail: #04161d; --scroll-thumb: var(--yellow); --scroll-tip: var(--green);
+    --art-bg: #02090d;
+    --flash: #00a9e0;
+  }
+  .stage[data-concept="after"][data-flash="room"] { --flash: #ffd400; --accent: var(--yellow); --accent2: var(--blue); }
+  .stage[data-concept="after"][data-flash="you"] { --flash: #fff4cf; --accent: var(--cream); --accent-ink: var(--ink); --accent2: var(--blue); }
+  .stage[data-concept="after"][data-flash="eyes"] { --flash: #ff3b24; --accent: var(--red); --accent-ink: var(--cream); --accent2: var(--blue); }
+  .stage[data-concept="after"][data-flash="fire"] { --flash: #ff8b24; --accent: var(--red); --accent-ink: var(--cream); --accent2: var(--yellow); }
+  .stage[data-concept="after"][data-flash="never"] { --flash: #17130f; --accent: var(--cream); --accent-ink: var(--ink); --accent2: var(--red); }
+
+  .stage[data-concept="after"] .wall-1 { background: radial-gradient(circle at 30% 18%, rgba(0,169,224,.28), transparent 34%), linear-gradient(180deg,#02090d,#04161d 58%,#17130f); }
+  .stage[data-concept="after"] .wall-2 { background: radial-gradient(circle at 18% 22%, rgba(255,244,207,.12), transparent 26%), radial-gradient(circle at 76% 12%, rgba(0,169,224,.16), transparent 30%); animation: storm-drift 18s ease-in-out infinite alternate; }
+  @keyframes storm-drift { from { transform: translate3d(-2%,0,0) scale(1.1); } to { transform: translate3d(3%,2%,0) scale(1.18); } }
+  .window-frame { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+  .window-frame::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 10px; transform: translateX(-50%); background: rgba(255,244,207,.09); }
+  .window-frame::after { content: ""; position: absolute; top: 46%; left: 0; right: 0; height: 10px; background: rgba(255,244,207,.09); }
+  .bolt { position: absolute; z-index: 3; left: var(--bx, 62%); top: -6%; width: 120px; height: 62%; background: var(--flash); clip-path: polygon(46% 0, 12% 46%, 42% 46%, 22% 100%, 88% 38%, 54% 38%, 82% 0); opacity: 0; }
+  .bolt.is-flashing { animation: bolt-strike .95s steps(2,end) both; }
+  @keyframes bolt-strike { 0% { opacity: 0; transform: translateY(-40px) scaleY(.6); } 12% { opacity: 1; transform: translateY(0) scaleY(1); } 28% { opacity: .15; } 42% { opacity: .9; } 100% { opacity: 0; transform: translateY(10px) scaleY(.9); } }
+  .after-ghost { position: absolute; z-index: 4; right: 4%; top: 30%; font: 900 172px/.8 "Arial Black", Arial, sans-serif; letter-spacing: -.08em; color: var(--flash); white-space: nowrap; opacity: 0; }
+  .after-ghost.is-flashing { animation: after-decay 2.4s ease-out both; }
+  @keyframes after-decay { 0% { opacity: .72; transform: scale(1.04); } 100% { opacity: 0; transform: scale(1); } }
+  .stage[data-concept="after"] .art-blur { background: radial-gradient(circle at 50% 34%, var(--flash), transparent 62%); }
+  .stage[data-concept="after"] .art-disc { border-radius: 50%; background: radial-gradient(circle, var(--flash) 0 8%, var(--ink) 9% 44%, var(--blue) 45% 52%, var(--ink) 53% 100%); border: 2px solid var(--flash); }
+  .stage[data-concept="after"] .art-strip { width: 12px; height: 120%; left: 56%; top: -20%; transform: rotate(12deg); background: var(--flash); clip-path: polygon(46% 0, 12% 46%, 42% 46%, 22% 100%, 88% 38%, 54% 38%, 82% 0); }
+  .stage[data-concept="after"] .art-word { color: rgba(255,244,207,.62); font-family: Consolas, monospace; }
+  .stage[data-concept="after"] .hero-shade { background: linear-gradient(180deg, rgba(4,22,29,.08), rgba(2,9,13,.82)); }
+  .stage[data-concept="after"] .wave i:nth-child(3n+1) { background: var(--flash); }
+
+  /* ---------- 02 / SUNROOF 6/8 ---------- */
+  .stage[data-concept="sunroof"] {
+    --ui: var(--cream); --ui-ink: var(--ink);
+    --panel: var(--cream); --panel-ink: var(--ink); --panel-muted: rgba(23,19,15,.68);
+    --rule: var(--blue); --bar: var(--blue); --bar-ink: var(--ink);
+    --stub: var(--yellow); --stub-ink: var(--ink);
+    --quote: var(--red); --quote-ink: var(--cream);
+    --tag: var(--cream); --tag-ink: var(--red);
+    --button: var(--red); --button-ink: var(--cream);
+    --screen: #17130f; --screen-ink: var(--cream);
+    --accent: var(--yellow); --accent-ink: var(--ink); --accent2: var(--blue);
+    --primary: var(--blue); --primary-ink: var(--ink);
+    --num: var(--yellow); --num-ink: var(--ink);
+    --scroll-rail: #e2f2c8; --scroll-thumb: var(--blue); --scroll-tip: var(--yellow);
+    --art-bg: #d9f2c0;
+    --wind-speed: 4s; --sway: 1.6s; --wind-opacity: .34; --glow: 0;
+  }
+  .stage[data-concept="sunroof"][data-wind="2"] { --wind-speed: 3s; --wind-opacity: .5; --glow: .18; }
+  .stage[data-concept="sunroof"][data-wind="3"] { --wind-speed: 2.2s; --wind-opacity: .72; --glow: .42; --accent: var(--yellow); }
+  .stage[data-concept="sunroof"][data-wind="4"] { --wind-speed: 1.7s; --wind-opacity: .58; --glow: .24; --accent: var(--cream); --accent2: var(--red); }
+  .stage[data-concept="sunroof"][data-wind="5"] { --wind-speed: 1.1s; --wind-opacity: .92; --glow: 1; --accent: var(--red); --accent-ink: var(--cream); --accent2: var(--yellow); }
+
+  .stage[data-concept="sunroof"] .wall-1 { background: linear-gradient(180deg,#fff4cf 0%,#ffe7a8 46%,#ffb65c 100%); }
+  .stage[data-concept="sunroof"] .wall-2 { background: repeating-linear-gradient(104deg, rgba(0,169,224,.24) 0 2px, transparent 2px 26px); opacity: var(--wind-opacity); animation: wind-drift var(--wind-speed) linear infinite, wind-sway var(--sway) ease-in-out infinite alternate; }
+  @keyframes wind-drift { from { transform: translate3d(-40px,-20px,0); } to { transform: translate3d(80px,40px,0); } }
+  @keyframes wind-sway { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
+  .stage[data-concept="sunroof"] .wall-3 { background: radial-gradient(circle at 68% 20%, rgba(255,212,0,.5), transparent 38%); opacity: var(--glow); }
+  .sunroof-frame { position: absolute; z-index: 2; left: 12%; right: 12%; top: 6%; height: 30%; border: 10px solid rgba(23,19,15,.5); border-radius: 120px 120px 12px 12px; pointer-events: none; }
+  .hair-lines { position: absolute; z-index: 3; left: -10%; right: -10%; top: 14%; height: 34%; background: repeating-radial-gradient(ellipse at 20% 0%, transparent 0 14px, rgba(23,19,15,.18) 15px 17px, transparent 18px 34px); opacity: var(--wind-opacity); animation: wind-sway var(--sway) ease-in-out infinite alternate; }
+  .coda-glow { position: absolute; z-index: 4; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255,212,0,.7), transparent 52%); opacity: var(--glow); }
+  .gap-mark { position: absolute; z-index: 5; left: 50%; top: 44%; transform: translate(-50%,-50%); padding: 8px 14px; border: 2px dashed var(--ink); color: var(--ink); font: 900 22px/1 Consolas, monospace; letter-spacing: .16em; }
+  .stage[data-concept="sunroof"][data-coda="1"] .gap-mark { opacity: 0; }
+  .stage[data-concept="sunroof"][data-coda="0"] .wall-2,
+  .stage[data-concept="sunroof"][data-coda="0"] .hair-lines,
+  .stage[data-concept="sunroof"][data-coda="0"] .coda-glow { opacity: 0 !important; }
+  .stage[data-concept="sunroof"] .art-blur { background: radial-gradient(circle at 50% 30%, var(--yellow), var(--blue) 50%, transparent 72%); }
+  .stage[data-concept="sunroof"] .art-disc { border-radius: 50%; background: radial-gradient(circle, var(--yellow) 0 32%, var(--blue) 33% 60%, var(--ink) 61% 100%); border: 2px solid var(--ink); }
+  .stage[data-concept="sunroof"] .art-strip { width: 70px; height: 160%; left: 48%; top: -30%; transform: rotate(18deg); background: repeating-linear-gradient(0deg, var(--cream) 0 4px, transparent 4px 16px); opacity: .8; }
+  .stage[data-concept="sunroof"] .art-word { color: rgba(23,19,15,.58); }
+  .stage[data-concept="sunroof"] .hero-shade { background: linear-gradient(180deg, rgba(255,244,207,.06), rgba(23,19,15,.58)); }
+  .stage[data-concept="sunroof"] .wave i:nth-child(3n+2) { background: var(--blue); }
+
+  /* ---------- 03 / GALACTUS PICNIC ---------- */
+  .stage[data-concept="galactus"] {
+    --ui: var(--cream); --ui-ink: var(--ink);
+    --panel: var(--cream); --panel-ink: var(--ink); --panel-muted: rgba(23,19,15,.7);
+    --rule: var(--red); --bar: var(--red); --bar-ink: var(--cream);
+    --stub: var(--yellow); --stub-ink: var(--ink);
+    --quote: var(--blue); --quote-ink: var(--cream);
+    --tag: var(--yellow); --tag-ink: var(--ink);
+    --button: var(--blue); --button-ink: var(--cream);
+    --screen: var(--ink); --screen-ink: var(--cream);
+    --accent: var(--yellow); --accent-ink: var(--ink); --accent2: var(--red);
+    --primary: var(--red); --primary-ink: var(--cream);
+    --num: var(--red); --num-ink: var(--cream);
+    --scroll-rail: #e2f2c8; --scroll-thumb: var(--red); --scroll-tip: var(--yellow);
+    --art-bg: #fff4cf;
+    --zoom: 1; --cloth: 1; --stars: 0; --shoe: 0;
+  }
+  .stage[data-concept="galactus"][data-scale="2"] { --zoom: 1.6; --cloth: .82; --stars: .12; --shoe: .5; }
+  .stage[data-concept="galactus"][data-scale="3"] { --zoom: 2.4; --cloth: .54; --stars: .4; --shoe: 1; --accent: var(--green); --accent2: var(--yellow); }
+  .stage[data-concept="galactus"][data-scale="4"] { --zoom: 3.6; --cloth: .18; --stars: .8; --shoe: .2; --accent: var(--blue); --accent-ink: var(--cream); --accent2: var(--yellow); }
+  .stage[data-concept="galactus"][data-scale="5"] { --zoom: 5; --cloth: 0; --stars: 1; --shoe: 0; --accent: var(--red); --accent-ink: var(--cream); --accent2: var(--blue); }
+  .stage[data-concept="galactus"][data-scale="6"] { --zoom: 6.4; --cloth: 0; --stars: 1; --shoe: 0; --accent: var(--yellow); --accent2: var(--green); }
+
+  .stage[data-concept="galactus"] .wall-1 { background: linear-gradient(180deg,#fff4cf,#ffd9a8 60%,#04161d); }
+  .zoom-world { position: absolute; inset: 0; transform: scale(var(--zoom)); transform-origin: 52% 46%; transition: transform 2s ease; }
+  .picnic-cloth { position: absolute; inset: -10%; background: repeating-conic-gradient(from 45deg, rgba(255,59,36,.22) 0deg 90deg, transparent 90deg 180deg) 0 0/64px 64px, repeating-conic-gradient(from 45deg, rgba(47,209,92,.2) 0deg 90deg, transparent 90deg 180deg) 32px 32px/64px 64px; opacity: var(--cloth); transition: opacity 2s ease; }
+  .starfield { position: absolute; inset: -10%; background: radial-gradient(circle, rgba(255,244,207,.9) 1px, transparent 2px) 0 0/38px 38px, radial-gradient(circle at 30% 20%, rgba(0,169,224,.5), transparent 30%); opacity: var(--stars); transition: opacity 2s ease; }
+  .planet { position: absolute; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--yellow), var(--red) 52%, #17130f 76%); opacity: var(--stars); transition: opacity 2s ease; }
+  .planet.a { left: 14%; top: 18%; width: 120px; height: 120px; }
+  .planet.b { right: 16%; top: 34%; width: 180px; height: 180px; background: radial-gradient(circle at 34% 30%, var(--blue), var(--green) 54%, #17130f 78%); }
+  .planet.c { left: 42%; bottom: 8%; width: 92px; height: 92px; background: radial-gradient(circle at 34% 30%, var(--cream), var(--yellow) 58%, #17130f 80%); }
+  .shoe { position: absolute; z-index: 2; right: 8%; top: 16%; width: 300px; height: 150px; border-radius: 60% 18% 16% 40%; background: var(--ink); transform: rotate(-18deg) translateY(calc((1 - var(--shoe)) * -420px)); opacity: var(--shoe); transition: transform 2s ease, opacity 2s ease; }
+  .scale-word { position: absolute; z-index: 1; left: 4%; top: 26%; font: 900 150px/.8 "Arial Black", Arial, sans-serif; letter-spacing: -.08em; color: transparent; -webkit-text-stroke: 4px var(--red); opacity: calc(.06 + var(--stars) * .16); transform: scale(calc(.7 + var(--zoom) * .12)); white-space: nowrap; }
+  .stage[data-concept="galactus"] .art-blur { background: radial-gradient(circle at 60% 34%, var(--accent), var(--cream) 48%, transparent 72%); }
+  .stage[data-concept="galactus"] .art-disc { border-radius: 50%; background: radial-gradient(circle at 34% 28%, var(--yellow), var(--red) 48%, var(--ink) 72%); border: 2px solid var(--ink); transform: scale(calc(.7 + var(--zoom) * .06)); }
+  .stage[data-concept="galactus"] .art-strip { width: 120px; height: 34px; left: 50%; top: 56%; transform: rotate(-12deg); background: var(--ink); border-radius: 60% 18% 16% 40%; opacity: var(--shoe); }
+  .stage[data-concept="galactus"] .art-word { color: rgba(255,244,207,.72); font-size: 92px; }
+  .stage[data-concept="galactus"] .hero-shade { background: linear-gradient(180deg, rgba(255,244,207,.04), rgba(23,19,15,.7)); }
+  .stage[data-concept="galactus"] .wave i:nth-child(4n+1) { background: var(--red); }
+
+</style>
+</head>
+<body>
+<header class="deck-top">
+  <div class="deck-brand"><em>D3</em> CONCEPT DECK 03 · THREE MORE FROM DOTFL.HTML</div>
+  <nav class="deck-tabs" aria-label="Concept directions">
+    <button type="button" data-tab="after" aria-pressed="true">01 Afterimage</button>
+    <button type="button" data-tab="sunroof" aria-pressed="false">02 Sunroof 6/8</button>
+    <button type="button" data-tab="galactus" aria-pressed="false">03 Galactus Picnic</button>
+  </nav>
+  <div class="deck-actions">
+    <button type="button" class="deck-action" data-wallpaper aria-pressed="false">Wallpaper only</button>
+    <button type="button" class="deck-action" data-auto aria-pressed="false">Auto demo</button>
+  </div>
+</header>
+
+<div class="intro">
+  <h1>Three more directions from the lines the first two decks <strong>didn't use</strong>.</h1>
+  <p>Pinned source remains <strong>DOTFL.html</strong>, final five tracks, total <strong>26:37</strong>. This deck takes the lightning flashes in <strong>loved*</strong>, the hidden 6/8 <strong>hairblows</strong> coda after its silence, and the Galactus / family-picnic scale joke in <strong>PENDULUM SUMMON!</strong>. Nothing here repeats Phase Engine, Ripening, Tape Deck, Boss Fight, Mart, Signal, or Press. Standalone mockups only — site source, audio, embed, and debug fixtures are untouched.</p>
+</div>
+
+<div class="index-grid">
+  <button type="button" class="index-card" data-jump="after">
+    <span class="mini" style="background:repeating-linear-gradient(0deg,rgba(255,244,207,.14) 0 1px,transparent 1px 5px),linear-gradient(135deg,#04161d,#00a9e0,#fff4cf)"></span>
+    <strong>01 · AFTERIMAGE</strong>
+    <span>Lightning as memory. Every interaction strikes a bolt and leaves an afterimage that decays while the accent colour becomes the most recent flash.</span>
+  </button>
+  <button type="button" class="index-card" data-jump="sunroof">
+    <span class="mini" style="background:repeating-linear-gradient(104deg,rgba(0,169,224,.35) 0 2px,transparent 2px 18px),linear-gradient(180deg,#fff4cf,#ffb65c)"></span>
+    <strong>02 · SUNROOF 6/8</strong>
+    <span>The hidden coda. The page waits in silence, then reveals wind lines that sway in compound meter rather than four-on-the-floor.</span>
+  </button>
+  <button type="button" class="index-card" data-jump="galactus">
+    <span class="mini" style="background:repeating-conic-gradient(from 45deg,#ff3b24 0 90deg,#fff4cf 90deg 180deg) 0 0/32px 32px,radial-gradient(circle,#ffd400,#04161d)"></span>
+    <strong>03 · GALACTUS PICNIC</strong>
+    <span>Scale as navigation. A family picnic zooms into a starfield with planets, a descending shoe, and a word that grows with the universe.</span>
+  </button>
+</div>
+
+<section class="concept is-active" data-concept="after">
+  <div class="concept-head">
+    <h2>01 · AFTERIMAGE</h2>
+    <p>“loved*” is a storm seen through a window: lightning outside, flashes in the room, flashes of a person, then lightning in eyes that never flash back. This direction makes the page remember the last flash you caused.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="after" data-flash="window" data-word="WINDOW" data-view="page">
+        <div class="stage-wallpaper" aria-hidden="true">
+          <div class="wall-layer wall-1"></div>
+          <div class="wall-layer wall-2"></div>
+          <div class="wall-layer wall-3"></div>
+          <div class="wall-word" data-word-slot>WINDOW</div>
+          <div class="window-frame"></div>
+          <div class="bolt"></div>
+          <div class="after-ghost" data-ghost-slot>WINDOW</div>
+        </div>
+        <div class="fake-scroll" aria-hidden="true"></div>
+
+        <div class="mock-page">
+          <header class="mock-header">
+            <div class="brand"><span class="apple">🍎</span><span>FAKE SPACE FOG MACHINE</span></div>
+            <details class="pages">
+              <summary>Pages</summary>
+              <div class="pages-panel">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <button type="button" class="star" data-star aria-label="Strike a new flash"><span>✦</span></button>
+          </header>
+
+          <div class="shell">
+            <section class="hero">
+              <div class="hero-bar"><span>DOTFUL / FLASH LOG</span><span data-hero-code>FLASH 01 · WINDOW</span></div>
+              <div class="hero-art">
+                <div class="art-blur"></div>
+                <div class="art-main">
+                  <span class="art-disc"></span>
+                  <span class="art-strip"></span>
+                  <span class="art-word" data-art-slot>01</span>
+                </div>
+              </div>
+              <div class="hero-shade"></div>
+              <div class="hero-inner">
+                <span class="coupon-stub" data-stub>FLASH / WINDOW</span>
+                <h1>Deals On The Food Ü Love</h1>
+                <p class="artist">by Fake Space Fog Machine</p>
+              </div>
+            </section>
+
+            <aside class="quote">
+              <span class="tag tag-a" data-quote-a>118 BPM</span>
+              <p>lightning inside of your eyes</p>
+              <span class="tag tag-b" data-quote-b>CM</span>
+            </aside>
+            <div class="rule"></div>
+            <section class="spotify">
+              <div class="spotify-label">OUT ON SPOTIFY</div>
+              <div class="embed-preview">
+                <strong>SPOTIFY / NO EMBED URL</strong>
+                <span>five tracks · blank embed preserved</span>
+              </div>
+            </section>
+            <a class="deals" href="https://youtu.be/dVYKyCg29EI">deals....</a>
+            <footer class="copy">© 2026 FAKE SPACE FOG MACHINE</footer>
+
+            <section class="player">
+              <div class="player-bar"><span>DOTFUL RECEIPT</span><small data-player-code>118 BPM · FLASH 01</small></div>
+              <div class="player-inner">
+                <div class="screen">
+                  <div class="screen-top"><span>FLASH WIRE</span><span data-screen-mode>WINDOW</span></div>
+                  <div>
+                    <p class="lyric" data-lyric-slot>and the lightning’s outside my window</p>
+                    <div class="wave" aria-hidden="true">
+                      <i style="--h:18px"></i><i style="--h:32px"></i><i style="--h:24px"></i><i style="--h:42px"></i>
+                      <i style="--h:28px"></i><i style="--h:38px"></i><i style="--h:20px"></i><i style="--h:44px"></i>
+                      <i style="--h:26px"></i><i style="--h:34px"></i><i style="--h:22px"></i><i style="--h:40px"></i>
+                    </div>
+                  </div>
+                  <div class="transport">
+                    <button type="button" class="tbutton" aria-label="Previous">⏮</button>
+                    <button type="button" class="tbutton primary" aria-label="Play">▶</button>
+                    <button type="button" class="tbutton" aria-label="Next">⏭</button>
+                    <span class="time" data-time-slot>0:12 / 6:19</span>
+                  </div>
+                </div>
+
+                <div class="receipt">
+                  <div class="receipt-head"><span>#</span><span>ITEM</span><span>TIME</span></div>
+                  <div class="track-list">
+                    <div class="track-row" data-track="0" role="button" tabindex="0"><span class="num">1</span><span>lemonade / bass after bass</span><small>4:50</small></div>
+                    <div class="track-row" data-track="1" role="button" tabindex="0"><span class="num">2</span><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+                    <div class="track-row is-active" data-track="2" role="button" tabindex="0"><span class="num">3</span><span>loved*</span><small>6:19</small></div>
+                    <div class="track-row" data-track="3" role="button" tabindex="0"><span class="num">4</span><span>looking like friends</span><small>3:10</small></div>
+                    <div class="track-row" data-track="4" role="button" tabindex="0"><span class="num">5</span><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+                    <div class="receipt-transport">
+                      <button type="button" class="tbutton" aria-label="Previous track">⏮</button>
+                      <button type="button" class="tbutton primary" aria-label="Play track">▶</button>
+                      <button type="button" class="tbutton" aria-label="Next track">⏭</button>
+                      <span class="time" data-time-slot>0:12 / 6:19</span>
+                    </div>
+                  </div>
+                  <div class="receipt-total"><span>Total</span><span>26:37</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 01 · art direction sheet</div>
+      <h3>The last flash owns the page</h3>
+      <dl>
+        <dt>Palette</dt>
+        <dd>Storm teal <code>#04161d</code> and black <code>#02090d</code> hold the frame. The flash colour is the only live variable: blue outside, yellow in the room, cream for “you”, red for eyes that never flash back, orange for the fire that torched the wrong person, ink for “never love again”.
+          <div class="swatches">
+            <span class="swatch" style="background:#04161d;color:#fff4cf">TEAL</span>
+            <span class="swatch" style="background:#00a9e0">BLU</span>
+            <span class="swatch" style="background:#ffd400">YEL</span>
+            <span class="swatch" style="background:#fff4cf">CRM</span>
+            <span class="swatch" style="background:#ff3b24;color:#fff4cf">RD</span>
+          </div>
+        </dd>
+        <dt>Wallpaper</dt>
+        <dd>A storm layer drifts behind a fixed window mullion. Each state change fires a zigzag bolt from a different horizontal position and leaves a giant outlined afterimage — <code>WINDOW</code>, <code>ROOM</code>, <code>YOU</code>, <code>EYES</code>, <code>FIRE</code>, <code>NEVER</code> — that decays over 2.4 seconds. The accent colour, hero art disc, strip, and waveform all adopt that same flash. In wallpaper-only view you are left watching the memory fade.</dd>
+        <dt>Gimmick</dt>
+        <dd>Flash history. The star, six buttons, the <code>loved*</code> receipt row, and auto demo all strike a bolt; whichever flash happened last owns the whole page until the next one. That is stronger than day/night because the page has a <em>memory</em> rather than a schedule — the current look is a consequence of what you just did, and the afterimage visually decays to prove it.</dd>
+        <dt>Type</dt>
+        <dd>Arial Black for the <code>h1</code>, quote, afterimage word, and art numeral; Arial Narrow for the receipt; Consolas for the flash log, tags, stub, artist line, and timecode. The afterimage is outline-free so the flash colour fills it completely.</dd>
+        <dt>Evidence</dt>
+        <dd class="evidence">“and the lightning’s outside my window”, “i see flashes of light in my room”, “it’s flashes of you”, “i see the lightning inside of your eyes / they never flash for me”, “i wanted to set your world on fire / it ended up torching you instead”, and the “[halftime breakdown]” of “never love again”.</dd>
+      </dl>
+      <div class="demo-card">
+        <p>Strike the flash. Watch the ghost word fade while the accent colour stays behind.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="after" data-index="0">Window</button>
+          <button type="button" data-advance="after" data-index="1">Room</button>
+          <button type="button" data-advance="after" data-index="2">You</button>
+        </div>
+        <div class="demo-row" style="margin-top:6px">
+          <button type="button" data-advance="after" data-index="3">Eyes</button>
+          <button type="button" data-advance="after" data-index="4">Fire</button>
+          <button type="button" data-advance="after" data-index="5">Never</button>
+        </div>
+        <div class="state-line" data-readout>FLASH 01 / WINDOW</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="concept" data-concept="sunroof">
+  <div class="concept-head">
+    <h2>02 · SUNROOF 6/8</h2>
+    <p>After the silence at the end of <code>loved*</code> there is a hidden song in 6/8 about hair blowing out of a sunroof. The page starts in that silence and refuses to move until you enter the coda — then everything sways in three, not four.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="sunroof" data-coda="0" data-wind="1" data-word="SILENCE" data-view="page">
+        <div class="stage-wallpaper" aria-hidden="true">
+          <div class="wall-layer wall-1"></div>
+          <div class="wall-layer wall-2"></div>
+          <div class="wall-layer wall-3"></div>
+          <div class="wall-word" data-word-slot>SILENCE</div>
+          <div class="sunroof-frame"></div>
+          <div class="hair-lines"></div>
+          <div class="coda-glow"></div>
+          <div class="gap-mark">[silence]</div>
+        </div>
+        <div class="fake-scroll" aria-hidden="true"></div>
+
+        <div class="mock-page">
+          <header class="mock-header">
+            <div class="brand"><span class="apple">🍎</span><span>FAKE SPACE FOG MACHINE</span></div>
+            <details class="pages">
+              <summary>Pages</summary>
+              <div class="pages-panel">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <button type="button" class="star" data-star aria-label="Enter next coda state"><span>✦</span></button>
+          </header>
+
+          <div class="shell">
+            <section class="hero">
+              <div class="hero-bar"><span>DOTFUL / HIDDEN CODA</span><span data-hero-code>GAP 02 · SILENCE</span></div>
+              <div class="hero-art">
+                <div class="art-blur"></div>
+                <div class="art-main">
+                  <span class="art-disc"></span>
+                  <span class="art-strip"></span>
+                  <span class="art-word" data-art-slot>GAP</span>
+                </div>
+              </div>
+              <div class="hero-shade"></div>
+              <div class="hero-inner">
+                <span class="coupon-stub" data-stub>SILENCE / CODA</span>
+                <h1>Deals On The Food Ü Love</h1>
+                <p class="artist">by Fake Space Fog Machine</p>
+              </div>
+            </section>
+
+            <aside class="quote">
+              <span class="tag tag-a" data-quote-a>6/8</span>
+              <p>hanging out the sunroof, i love it when your hair blows</p>
+              <span class="tag tag-b" data-quote-b>HIDDEN</span>
+            </aside>
+            <div class="rule"></div>
+            <section class="spotify">
+              <div class="spotify-label">OUT ON SPOTIFY</div>
+              <div class="embed-preview">
+                <strong>SPOTIFY / NO EMBED URL</strong>
+                <span>five tracks · blank embed preserved</span>
+              </div>
+            </section>
+            <a class="deals" href="https://youtu.be/dVYKyCg29EI">deals....</a>
+            <footer class="copy">© 2026 FAKE SPACE FOG MACHINE</footer>
+
+            <section class="player">
+              <div class="player-bar"><span>DOTFUL RECEIPT</span><small data-player-code>--- BPM · GAP 02</small></div>
+              <div class="player-inner">
+                <div class="screen">
+                  <div class="screen-top"><span>CODA WIRE</span><span data-screen-mode>SILENCE</span></div>
+                  <div>
+                    <p class="lyric" data-lyric-slot>[silence]</p>
+                    <div class="wave" aria-hidden="true">
+                      <i style="--h:18px"></i><i style="--h:32px"></i><i style="--h:24px"></i><i style="--h:42px"></i>
+                      <i style="--h:28px"></i><i style="--h:38px"></i><i style="--h:20px"></i><i style="--h:44px"></i>
+                      <i style="--h:26px"></i><i style="--h:34px"></i><i style="--h:22px"></i><i style="--h:40px"></i>
+                    </div>
+                  </div>
+                  <div class="transport">
+                    <button type="button" class="tbutton" aria-label="Previous">⏮</button>
+                    <button type="button" class="tbutton primary" aria-label="Play">▶</button>
+                    <button type="button" class="tbutton" aria-label="Next">⏭</button>
+                    <span class="time" data-time-slot>5:02 / 6:19</span>
+                  </div>
+                </div>
+
+                <div class="receipt">
+                  <div class="receipt-head"><span>#</span><span>ITEM</span><span>TIME</span></div>
+                  <div class="track-list">
+                    <div class="track-row" data-track="0" role="button" tabindex="0"><span class="num">1</span><span>lemonade / bass after bass</span><small>4:50</small></div>
+                    <div class="track-row" data-track="1" role="button" tabindex="0"><span class="num">2</span><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+                    <div class="track-row is-active" data-track="2" role="button" tabindex="0"><span class="num">3</span><span>loved*</span><small>6:19</small></div>
+                    <div class="track-row" data-track="3" role="button" tabindex="0"><span class="num">4</span><span>looking like friends</span><small>3:10</small></div>
+                    <div class="track-row" data-track="4" role="button" tabindex="0"><span class="num">5</span><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+                    <div class="receipt-transport">
+                      <button type="button" class="tbutton" aria-label="Previous track">⏮</button>
+                      <button type="button" class="tbutton primary" aria-label="Play track">▶</button>
+                      <button type="button" class="tbutton" aria-label="Next track">⏭</button>
+                      <span class="time" data-time-slot>5:02 / 6:19</span>
+                    </div>
+                  </div>
+                  <div class="receipt-total"><span>Total</span><span>26:37</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 02 · art direction sheet</div>
+      <h3>Discover the hidden coda</h3>
+      <dl>
+        <dt>Palette</dt>
+        <dd>Cream, yellow, blue, red and ink as a sunlit interior. Wind is blue, warmth is yellow, the secret is red. Nothing is dark except the gap state, which is deliberately almost blank.
+          <div class="swatches">
+            <span class="swatch" style="background:#fff4cf">CR</span>
+            <span class="swatch" style="background:#ffd400">YEL</span>
+            <span class="swatch" style="background:#00a9e0">BLU</span>
+            <span class="swatch" style="background:#ff3b24;color:#fff4cf">RD</span>
+            <span class="swatch" style="background:#17130f;color:#fff4cf">INK</span>
+          </div>
+        </dd>
+        <dt>Wallpaper</dt>
+        <dd>At <code>data-coda="0"</code> the wind, hair lines, and warm glow are all suppressed and a <code>[silence]</code> tag sits in the middle. Reveal the coda and diagonal wind lines drift at <code>--wind-speed</code> while the whole field sways at <code>--sway</code> — a 1.6s compound-meter pulse instead of a 4/4 downbeat. Five wind states accelerate from 4s to 1.1s and raise the glow from 0 to full for the <code>but i love it when your hair!-</code> burst.</dd>
+        <dt>Gimmick</dt>
+        <dd>Hidden-state discovery plus meter change. The reveal is gated: the page sits in silence until you click the <code>loved*</code> row, the star, or “Enter coda”. Once revealed, the wallpaper moves in 6/8 and the lyric wire changes from <code>[silence]</code> to <code>blows / when it blows / when your hair blows</code>. This beats day/night because it has a <em>secret</em>: a whole state that does not exist until you find it, exactly like the track hidden after the silence.</dd>
+        <dt>Type</dt>
+        <dd>Arial Black for the <code>h1</code>, quote, and gap tag; Arial Narrow for receipt rows; Consolas for the coda log, tags, stub, artist line, and timecode. The gap tag uses a dashed border so it reads as an editorial marker rather than a button.</dd>
+        <dt>Evidence</dt>
+        <dd class="evidence">“[instrumental outro] · [silence]”, “[“hairblows” by tyler, the creator, me] [6/8]”, “hanging out the sunroof, i love it when your hair blows”, “but i love it when your hair!-”, and “never love again (when it blows)”.</dd>
+      </dl>
+      <div class="demo-card">
+        <p>Enter the coda, then push the wind through all five states.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="sunroof" data-index="0">Gap</button>
+          <button type="button" data-advance="sunroof" data-index="1">Blows</button>
+          <button type="button" data-advance="sunroof" data-index="2">Sunroof</button>
+        </div>
+        <div class="demo-row" style="margin-top:6px">
+          <button type="button" data-advance="sunroof" data-index="3">Counterpoint</button>
+          <button type="button" data-advance="sunroof" data-index="4">But I love it</button>
+        </div>
+        <div class="state-line" data-readout>GAP / silence</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="concept" data-concept="galactus">
+  <div class="concept-head">
+    <h2>03 · GALACTUS PICNIC</h2>
+    <p>Phase I opens with someone swallowing planets and ruining a family picnic, then calls the opponent a pest to be erased with the butt of a shoe. This direction makes scale the navigation: the same world gets bigger until the joke becomes cosmic.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="galactus" data-scale="1" data-word="PICNIC" data-view="page">
+        <div class="stage-wallpaper" aria-hidden="true">
+          <div class="wall-layer wall-1"></div>
+          <div class="zoom-world">
+            <div class="picnic-cloth"></div>
+            <div class="starfield"></div>
+            <div class="planet a"></div>
+            <div class="planet b"></div>
+            <div class="planet c"></div>
+          </div>
+          <div class="wall-word" data-word-slot>PICNIC</div>
+          <div class="scale-word" data-scale-slot>PICNIC</div>
+          <div class="shoe"></div>
+        </div>
+        <div class="fake-scroll" aria-hidden="true"></div>
+
+        <div class="mock-page">
+          <header class="mock-header">
+            <div class="brand"><span class="apple">🍎</span><span>FAKE SPACE FOG MACHINE</span></div>
+            <details class="pages">
+              <summary>Pages</summary>
+              <div class="pages-panel">
+                <a href="#" aria-current="page">Deals On The Food Ü Love</a>
+                <a href="#">Homepage</a>
+                <a href="#">Early Bird</a>
+              </div>
+            </details>
+            <button type="button" class="star" data-star aria-label="Zoom to next scale"><span>✦</span></button>
+          </header>
+
+          <div class="shell">
+            <section class="hero">
+              <div class="hero-bar"><span>DOTFUL / SCALE MONITOR</span><span data-hero-code>SCALE 01 · PICNIC</span></div>
+              <div class="hero-art">
+                <div class="art-blur"></div>
+                <div class="art-main">
+                  <span class="art-disc"></span>
+                  <span class="art-strip"></span>
+                  <span class="art-word" data-art-slot>01</span>
+                </div>
+              </div>
+              <div class="hero-shade"></div>
+              <div class="hero-inner">
+                <span class="coupon-stub" data-stub>PICNIC / 01</span>
+                <h1>Deals On The Food Ü Love</h1>
+                <p class="artist">by Fake Space Fog Machine</p>
+              </div>
+            </section>
+
+            <aside class="quote">
+              <span class="tag tag-a" data-quote-a>154 BPM</span>
+              <p>like galactus, i’ll swallow up planets and spit ’em</p>
+              <span class="tag tag-b" data-quote-b>ABM</span>
+            </aside>
+            <div class="rule"></div>
+            <section class="spotify">
+              <div class="spotify-label">OUT ON SPOTIFY</div>
+              <div class="embed-preview">
+                <strong>SPOTIFY / NO EMBED URL</strong>
+                <span>five tracks · blank embed preserved</span>
+              </div>
+            </section>
+            <a class="deals" href="https://youtu.be/dVYKyCg29EI">deals....</a>
+            <footer class="copy">© 2026 FAKE SPACE FOG MACHINE</footer>
+
+            <section class="player">
+              <div class="player-bar"><span>DOTFUL RECEIPT</span><small data-player-code>154 BPM · SCALE 01</small></div>
+              <div class="player-inner">
+                <div class="screen">
+                  <div class="screen-top"><span>SCALE WIRE</span><span data-screen-mode>PICNIC</span></div>
+                  <div>
+                    <p class="lyric" data-lyric-slot>and the most you can ruin’s a family picnic!</p>
+                    <div class="wave" aria-hidden="true">
+                      <i style="--h:18px"></i><i style="--h:32px"></i><i style="--h:24px"></i><i style="--h:42px"></i>
+                      <i style="--h:28px"></i><i style="--h:38px"></i><i style="--h:20px"></i><i style="--h:44px"></i>
+                      <i style="--h:26px"></i><i style="--h:34px"></i><i style="--h:22px"></i><i style="--h:40px"></i>
+                    </div>
+                  </div>
+                  <div class="transport">
+                    <button type="button" class="tbutton" aria-label="Previous">⏮</button>
+                    <button type="button" class="tbutton primary" aria-label="Play">▶</button>
+                    <button type="button" class="tbutton" aria-label="Next">⏭</button>
+                    <span class="time" data-time-slot>0:20 / 9:21</span>
+                  </div>
+                </div>
+
+                <div class="receipt">
+                  <div class="receipt-head"><span>#</span><span>ITEM</span><span>TIME</span></div>
+                  <div class="track-list">
+                    <div class="track-row" data-track="0" role="button" tabindex="0"><span class="num">1</span><span>lemonade / bass after bass</span><small>4:50</small></div>
+                    <div class="track-row is-active" data-track="1" role="button" tabindex="0"><span class="num">2</span><span>PENDULUM SUMMON!</span><small>9:21</small></div>
+                    <div class="track-row" data-track="2" role="button" tabindex="0"><span class="num">3</span><span>loved*</span><small>6:19</small></div>
+                    <div class="track-row" data-track="3" role="button" tabindex="0"><span class="num">4</span><span>looking like friends</span><small>3:10</small></div>
+                    <div class="track-row" data-track="4" role="button" tabindex="0"><span class="num">5</span><span>Intertwined carrots.jpg</span><small>2:57</small></div>
+                    <div class="receipt-transport">
+                      <button type="button" class="tbutton" aria-label="Previous track">⏮</button>
+                      <button type="button" class="tbutton primary" aria-label="Play track">▶</button>
+                      <button type="button" class="tbutton" aria-label="Next track">⏭</button>
+                      <span class="time" data-time-slot>0:20 / 9:21</span>
+                    </div>
+                  </div>
+                  <div class="receipt-total"><span>Total</span><span>26:37</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Direction 03 · art direction sheet</div>
+      <h3>One picnic, zoomed into space</h3>
+      <dl>
+        <dt>Palette</dt>
+        <dd>Red-and-cream gingham for the picnic, green caterpillar, blue starfield, yellow planets, ink shoe. The palette does not swap so much as <em>get further away</em>: cloth fades out, stars fade in, and the same five inks stay in play.
+          <div class="swatches">
+            <span class="swatch" style="background:#fff4cf">CR</span>
+            <span class="swatch" style="background:#ff3b24;color:#fff4cf">RD</span>
+            <span class="swatch" style="background:#2fd15c">GRN</span>
+            <span class="swatch" style="background:#00a9e0">BLU</span>
+            <span class="swatch" style="background:#ffd400">YEL</span>
+          </div>
+        </dd>
+        <dt>Wallpaper</dt>
+        <dd><code>--zoom</code> scales the whole world from 1 to 6.4 over six states. <code>--cloth</code> crossfades the gingham to nothing, <code>--stars</code> brings up a starfield and three planets, <code>--shoe</code> drops a giant black shoe out of the sky for the “butt of my shoe” state, and the outlined <code>GALACTUS</code> word grows with the scale. The hero art disc scales with the same variable, so the artwork and the wallpaper are the same joke at different magnitudes.</dd>
+        <dt>Gimmick</dt>
+        <dd>Scale as navigation. Six buttons, the star, the <code>PENDULUM</code> receipt row, and auto demo all zoom the world. The header, quote, Spotify block, and receipt stay locked while everything behind them grows — so the reader feels the page shrinking inside an expanding universe without losing any of the protected geometry. This beats day/night because it is a <em>camera move</em>, not a colour switch, and it turns a throwaway insult into the organising principle of the design.</dd>
+        <dt>Type</dt>
+        <dd>Arial Black for the <code>h1</code>, quote, scale word, and oversized art numeral; Arial Narrow for receipt rows; Consolas for the scale monitor, tags, stub, artist line, and timecode.</dd>
+        <dt>Evidence</dt>
+        <dd class="evidence">“...like galactus, i’ll swallow up planets and spit ’em”, “and the most you can ruin’s a family picnic!”, “you’re just another level i will leave beat!”, “mama told me to eat my green greens!”, “and all it’ll take is the butt of my shoe and this caterpillar won’t need to play dead…”, and “whats a fruit meant to do when he just ripened”.</dd>
+      </dl>
+      <div class="demo-card">
+        <p>Zoom the joke from a picnic to a swallowed planet.</p>
+        <div class="demo-row">
+          <button type="button" data-advance="galactus" data-index="0">Picnic</button>
+          <button type="button" data-advance="galactus" data-index="1">Pest</button>
+          <button type="button" data-advance="galactus" data-index="2">Shoe</button>
+        </div>
+        <div class="demo-row" style="margin-top:6px">
+          <button type="button" data-advance="galactus" data-index="3">Level</button>
+          <button type="button" data-advance="galactus" data-index="4">Planets</button>
+          <button type="button" data-advance="galactus" data-index="5">Spit</button>
+        </div>
+        <div class="state-line" data-readout>SCALE 01 / PICNIC</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const order = ["after", "sunroof", "galactus"];
+  const indices = { after: 0, sunroof: 0, galactus: 0 };
+  let active = "after";
+  let timer = null;
+
+  const states = {
+    after: [
+      { flash: "window", color: "#00a9e0", bx: "62%", word: "WINDOW", art: "01", stub: "FLASH / WINDOW", hero: "FLASH 01 · WINDOW", qa: "118 BPM", qb: "CM", player: "118 BPM · FLASH 01", screen: "WINDOW", lyric: "and the lightning’s outside my window", track: 2, time: "0:12 / 6:19", readout: "FLASH 01 / WINDOW" },
+      { flash: "room", color: "#ffd400", bx: "28%", word: "ROOM", art: "02", stub: "FLASH / ROOM", hero: "FLASH 02 · ROOM", qa: "FLASHES", qb: "IN MY ROOM", player: "118 BPM · FLASH 02", screen: "ROOM", lyric: "i see flashes of light in my room", track: 2, time: "0:48 / 6:19", readout: "FLASH 02 / ROOM" },
+      { flash: "you", color: "#fff4cf", bx: "74%", word: "YOU", art: "03", stub: "FLASH / YOU", hero: "FLASH 03 · YOU", qa: "AGAINST ALL", qb: "KNOWN & LOVED", player: "118 BPM · FLASH 03", screen: "YOU", lyric: "it’s flashes of you", track: 2, time: "1:31 / 6:19", readout: "FLASH 03 / YOU" },
+      { flash: "eyes", color: "#ff3b24", bx: "40%", word: "EYES", art: "04", stub: "FLASH / EYES", hero: "FLASH 04 · EYES", qa: "NO FLASH", qb: "FOR ME", player: "118 BPM · FLASH 04", screen: "EYES", lyric: "i see the lightning inside of your eyes", track: 2, time: "2:26 / 6:19", readout: "FLASH 04 / EYES" },
+      { flash: "fire", color: "#ff8b24", bx: "82%", word: "FIRE", art: "05", stub: "FLASH / FIRE", hero: "FLASH 05 · FIRE", qa: "TORCHED", qb: "YOU INSTEAD", player: "118 BPM · FLASH 05", screen: "FIRE", lyric: "i wanted to set your world on fire", track: 2, time: "3:22 / 6:19", readout: "FLASH 05 / FIRE" },
+      { flash: "never", color: "#17130f", bx: "52%", word: "NEVER", art: "06", stub: "FLASH / NEVER", hero: "FLASH 06 · NEVER LOVE", qa: "HALFTIME", qb: "BREAKDOWN", player: "118 BPM · FLASH 06", screen: "NEVER", lyric: "i’ll never love again", track: 2, time: "5:18 / 6:19", readout: "FLASH 06 / NEVER" }
+    ],
+    sunroof: [
+      { coda: 0, wind: 1, word: "SILENCE", art: "GAP", stub: "SILENCE / CODA", hero: "GAP 02 · SILENCE", qa: "6/8", qb: "HIDDEN", player: "--- BPM · GAP 02", screen: "SILENCE", lyric: "[silence]", track: 2, time: "5:02 / 6:19", readout: "GAP / silence" },
+      { coda: 1, wind: 1, word: "BLOWS", art: "01", stub: "HAIRBLOWS / 6/8", hero: "CODA 01 · BLOWS", qa: "6/8", qb: "HIDDEN", player: "6/8 · BLOWS", screen: "BEGIN", lyric: "blows / when it blows / when your hair blows", track: 2, time: "5:12 / 6:19", readout: "CODA / blows" },
+      { coda: 1, wind: 2, word: "SUNROOF", art: "02", stub: "SUNROOF / 6/8", hero: "CODA 02 · SUNROOF", qa: "WIND", qb: "HAIR", player: "6/8 · SUNROOF", screen: "SWAY", lyric: "hanging out the sunroof, i love it when your hair blows", track: 2, time: "5:31 / 6:19", readout: "CODA / sunroof" },
+      { coda: 1, wind: 3, word: "COUNTERPOINT", art: "03", stub: "NEVER / BLOWS", hero: "CODA 03 · COUNTERPOINT", qa: "6/8", qb: "OVERLAP", player: "6/8 · COUNTERPOINT", screen: "ENTWINED", lyric: "never love again (when it blows)", track: 2, time: "5:52 / 6:19", readout: "CODA / counterpoint" },
+      { coda: 1, wind: 5, word: "BURST", art: "04", stub: "BURST / 6/8", hero: "CODA 04 · BUT I LOVE IT", qa: "FULL WIND", qb: "BURST", player: "6/8 · BURST", screen: "BURST", lyric: "but i love it when your hair!-", track: 2, time: "6:05 / 6:19", readout: "CODA / but i love it" }
+    ],
+    galactus: [
+      { scale: 1, word: "PICNIC", art: "01", stub: "PICNIC / 01", hero: "SCALE 01 · PICNIC", qa: "154 BPM", qb: "ABM", player: "154 BPM · SCALE 01", screen: "PICNIC", lyric: "and the most you can ruin’s a family picnic!", track: 1, time: "0:20 / 9:21", readout: "SCALE 01 / PICNIC" },
+      { scale: 2, word: "PEST", art: "02", stub: "PEST / 02", hero: "SCALE 02 · PEST", qa: "GREEN GREENS", qb: "SEVEN DAYS", player: "154 BPM · SCALE 02", screen: "PEST", lyric: "mama told me to eat my green greens!", track: 1, time: "0:52 / 9:21", readout: "SCALE 02 / PEST" },
+      { scale: 3, word: "SHOE", art: "03", stub: "SHOE / 03", hero: "SCALE 03 · SHOE", qa: "PLAY DEAD", qb: "BUTT OF SHOE", player: "154 BPM · SCALE 03", screen: "STOMP", lyric: "this caterpillar won’t need to play dead…", track: 1, time: "1:18 / 9:21", readout: "SCALE 03 / SHOE" },
+      { scale: 4, word: "LEVEL", art: "04", stub: "LEVEL / 04", hero: "SCALE 04 · LEVEL", qa: "ANOTHER WAY", qb: "154 BPM", player: "154 BPM · SCALE 04", screen: "LEVEL", lyric: "you’re just another level i will leave beat!", track: 1, time: "2:04 / 9:21", readout: "SCALE 04 / LEVEL" },
+      { scale: 5, word: "PLANETS", art: "05", stub: "PLANETS / 05", hero: "SCALE 05 · PLANETS", qa: "GALACTUS", qb: "SWALLOW", player: "154 BPM · SCALE 05", screen: "SWALLOW", lyric: "like galactus, i’ll swallow up planets and spit ’em", track: 1, time: "3:40 / 9:21", readout: "SCALE 05 / PLANETS" },
+      { scale: 6, word: "RIPENED", art: "06", stub: "RIPENED / +1ST", hero: "SCALE 06 · RIPENED", qa: "179 BPM", qb: "JUNE!", player: "179 BPM · SCALE 06", screen: "RIPEN", lyric: "whats a fruit meant to do when he just ripened", track: 4, time: "2:12 / 2:57", readout: "SCALE 06 / RIPENED" }
+    ]
+  };
+
+  function stageFor(id) {
+    return document.querySelector('.stage[data-concept="' + id + '"]');
+  }
+
+  function setText(stage, selector, value) {
+    if (value === undefined) return;
+    const node = stage.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+
+  function applyState(id, index) {
+    const list = states[id];
+    if (!list || !list.length) return;
+    indices[id] = ((index % list.length) + list.length) % list.length;
+    const state = list[indices[id]];
+    const stage = stageFor(id);
+    if (!stage) return;
+
+    if (state.flash !== undefined) {
+      stage.dataset.flash = state.flash;
+      stage.style.setProperty("--flash", state.color);
+      const bolt = stage.querySelector(".bolt");
+      const ghost = stage.querySelector(".after-ghost");
+      bolt.style.setProperty("--bx", state.bx);
+      [bolt, ghost].forEach((node) => {
+        node.classList.remove("is-flashing");
+        void node.offsetWidth;
+        node.classList.add("is-flashing");
+      });
+    }
+    if (state.coda !== undefined) {
+      stage.dataset.coda = String(state.coda);
+      stage.dataset.wind = String(state.wind);
+    }
+    if (state.scale !== undefined) {
+      stage.dataset.scale = String(state.scale);
+      setText(stage, "[data-scale-slot]", state.word);
+    }
+
+    stage.dataset.word = state.word;
+    setText(stage, "[data-word-slot]", state.word);
+    setText(stage, "[data-ghost-slot]", state.word);
+    setText(stage, "[data-art-slot]", state.art);
+    setText(stage, "[data-stub]", state.stub);
+    setText(stage, "[data-hero-code]", state.hero);
+    setText(stage, "[data-quote-a]", state.qa);
+    setText(stage, "[data-quote-b]", state.qb);
+    setText(stage, "[data-player-code]", state.player);
+    setText(stage, "[data-screen-mode]", state.screen);
+    setText(stage, "[data-lyric-slot]", state.lyric);
+    stage.querySelectorAll("[data-time-slot]").forEach((node) => { node.textContent = state.time; });
+
+    stage.querySelectorAll(".track-row").forEach((row) => {
+      row.classList.toggle("is-active", Number(row.dataset.track) === state.track);
+    });
+
+    const readout = document.querySelector('.concept[data-concept="' + id + '"] [data-readout]');
+    if (readout) readout.textContent = state.readout;
+  }
+
+  function syncWallpaperButton() {
+    const button = document.querySelector("[data-wallpaper]");
+    const stage = stageFor(active);
+    const on = Boolean(stage && stage.dataset.view === "wallpaper");
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Show full mock" : "Wallpaper only";
+  }
+
+  function setConcept(id) {
+    if (!states[id]) return;
+    active = id;
+    document.querySelectorAll(".concept").forEach((node) => {
+      node.classList.toggle("is-active", node.dataset.concept === id);
+    });
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === id));
+    });
+    syncWallpaperButton();
+  }
+
+  function advance(id) {
+    const target = id || active;
+    applyState(target, indices[target] + 1);
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.tab));
+  });
+  document.querySelectorAll("[data-jump]").forEach((button) => {
+    button.addEventListener("click", () => setConcept(button.dataset.jump));
+  });
+  document.querySelectorAll("[data-star]").forEach((button) => {
+    button.addEventListener("click", () => advance(button.closest(".stage").dataset.concept));
+  });
+  document.querySelectorAll("[data-advance]").forEach((button) => {
+    button.addEventListener("click", () => applyState(button.dataset.advance, Number(button.dataset.index)));
+  });
+
+  document.querySelector("[data-wallpaper]").addEventListener("click", () => {
+    const stage = stageFor(active);
+    stage.dataset.view = stage.dataset.view === "wallpaper" ? "page" : "wallpaper";
+    syncWallpaperButton();
+  });
+
+  document.querySelector("[data-auto]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "Auto demo";
+    } else {
+      timer = window.setInterval(() => advance(active), 2400);
+      button.setAttribute("aria-pressed", "true");
+      button.textContent = "Auto on";
+    }
+  });
+
+  document.querySelectorAll(".track-row").forEach((row) => {
+    const select = () => {
+      const id = row.closest(".stage").dataset.concept;
+      const track = Number(row.dataset.track);
+      let found = states[id].findIndex((state) => state.track === track);
+      if (id === "sunroof" && track === 2) found = 1;
+      applyState(id, found < 0 ? 0 : found);
+      if (id !== active) setConcept(id);
+    };
+    row.addEventListener("click", select);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.target.closest("button, summary, a, input, textarea")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const next = (order.indexOf(active) + step + order.length) % order.length;
+    setConcept(order[next]);
+  });
+
+  Object.keys(states).forEach((id) => applyState(id, 0));
+  setConcept("after");
+})();
+</script>
+</body>
+</html>

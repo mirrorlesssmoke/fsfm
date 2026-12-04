@@ -1,0 +1,1082 @@
+<!doctype html>
+<!--
+  CONCEPT DECK 9 — NOT SITE CODE. Safe to delete this whole file.
+  Five deliberately unruly full rehauls from the same DOTFL.html source.
+  The five required components are present, but they overlap, rotate, interrupt and misbehave.
+  Site source, audio, embed and debug fixtures are untouched.
+  [Jesse + OpenCode, 2026-11-29]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotful — five things that refuse to sit still</title>
+<style>
+  :root {
+    --deck-bg: #050506;
+    --deck-panel: #111116;
+    --deck-ink: #f4f1e8;
+    --deck-muted: rgba(244,241,232,.62);
+    --deck-line: rgba(244,241,232,.18);
+    --deck-acid: #c8ff2e;
+    --deck-hot: #ff2f6d;
+    --font-deck: "Courier New", Courier, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--deck-bg); }
+  body { margin: 0; background: var(--deck-bg); color: var(--deck-ink); font-family: var(--font-deck); }
+  button { font: inherit; }
+  a { color: inherit; }
+
+  /* ---------- DECK CHROME ---------- */
+  .deck-top {
+    position: sticky; top: 0; z-index: 9000;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;
+    min-height: 66px; padding: 9px 24px;
+    background: #050506; border-bottom: 3px solid var(--deck-acid);
+  }
+  .deck-brand { display: flex; align-items: center; gap: 11px; font: 900 14px/1 var(--font-deck); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  .deck-brand b { display: inline-grid; place-items: center; width: 32px; height: 26px; background: var(--deck-acid); color: #050506; font-size: 14px; }
+  .deck-tabs, .deck-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  .deck-tabs button, .deck-action {
+    border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-muted);
+    padding: 8px 11px; font: 900 10px/1 var(--font-deck); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  }
+  .deck-tabs button[aria-pressed="true"], .deck-action[aria-pressed="true"] { border-color: var(--deck-acid); background: var(--deck-acid); color: #050506; }
+  .deck-tabs button:hover, .deck-action:hover { border-color: var(--deck-ink); color: var(--deck-ink); }
+  .deck-tabs button[aria-pressed="true"]:hover, .deck-action[aria-pressed="true"]:hover { color: #050506; }
+  .deck-action.chaos { border-color: var(--deck-hot); color: var(--deck-hot); }
+  .deck-action.chaos[aria-pressed="true"] { background: var(--deck-hot); color: #050506; }
+
+  .intro { max-width: 1660px; margin: 0 auto; padding: 38px 30px 8px; }
+  .intro .overline { color: var(--deck-hot); font: 900 10px/1 var(--font-deck); letter-spacing: .22em; text-transform: uppercase; }
+  .intro h1 { margin: 12px 0 14px; max-width: 1500px; font: 900 clamp(38px,4.6vw,68px)/.88 "Haettenschweiler", "Arial Narrow MT", Impact, sans-serif; letter-spacing: -.02em; text-transform: uppercase; transform: skewX(-5deg); }
+  .intro h1 em { font-style: normal; color: var(--deck-acid); }
+  .intro p { margin: 0; max-width: 1420px; color: var(--deck-muted); font-size: 12px; line-height: 1.7; }
+  .intro strong { color: var(--deck-ink); }
+
+  .index-grid { max-width: 1660px; margin: 22px auto 34px; padding: 0 30px; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; }
+  .index-card { border: 1px solid var(--deck-line); background: var(--deck-panel); color: var(--deck-ink); padding: 12px; text-align: left; cursor: pointer; display: grid; gap: 10px; }
+  .index-card:hover, .index-card:focus-visible { border-color: var(--deck-acid); outline: none; }
+  .index-card.hot { border-color: rgba(255,47,109,.5); }
+  .index-art { height: 66px; position: relative; overflow: hidden; }
+  .index-card strong { display: block; font: 900 12px/1.05 "Haettenschweiler", Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+  .index-card span:last-child { display: block; margin-top: 6px; color: var(--deck-muted); font: 700 9px/1.45 var(--font-deck); }
+
+  /* ---------- CONCEPT CHROME ---------- */
+  .concept { display: none; }
+  .concept.is-active { display: block; }
+  .concept-head { max-width: 1660px; margin: 0 auto 18px; padding: 0 30px; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 30px; }
+  .concept-head h2 { margin: 0; font: 900 clamp(24px,2.9vw,40px)/.92 "Haettenschweiler", Impact, sans-serif; letter-spacing: -.01em; text-transform: uppercase; transform: skewX(-4deg); }
+  .concept-head p { margin: 0; max-width: 780px; color: var(--deck-muted); font: 700 11px/1.55 var(--font-deck); text-align: right; }
+  .concept-body { max-width: 1660px; margin: 0 auto; padding: 0 30px 80px; display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 26px; align-items: start; }
+  .stage-wrap { overflow-x: auto; padding-bottom: 8px; }
+
+  /* ---------- SHARED STAGE SKELETON ---------- */
+  .stage {
+    position: relative; width: 1600px; height: 1200px; overflow: hidden; isolation: isolate;
+    --ink1: #fff; --ink2: #000; --ink3: #c8ff2e; --ink4: #ff2f6d;
+    --rot-hero: 0deg; --rot-quote: 0deg; --rot-embed: 0deg; --rot-deals: 0deg; --rot-player: 0deg;
+  }
+  .wall-layer { position: absolute; inset: 0; pointer-events: none; }
+  .z-noise { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.055) 3px 4px); mix-blend-mode: overlay; animation: noise-jump .35s steps(2) infinite; }
+  @keyframes noise-jump { 0% { transform: translateY(0); } 100% { transform: translateY(3px); } }
+  .z-deco { position: absolute; z-index: 1; pointer-events: none; }
+  .z-ticker { position: absolute; z-index: 8; left: -12%; width: 124%; height: 38px; overflow: hidden; pointer-events: none; transform: rotate(-2deg); }
+  .z-ticker::before { content: attr(data-ticker); display: block; white-space: nowrap; font: 900 22px/38px var(--font-deck); letter-spacing: .16em; animation: ticker-run 16s linear infinite; }
+  @keyframes ticker-run { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+  .fake-scroll { position: absolute; z-index: 60; top: 0; right: 0; bottom: 0; width: 10px; background: var(--ink2); }
+  .fake-scroll::before { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 33%; background: var(--ink3); }
+  .fake-scroll::after { content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 8%; background: var(--ink4); }
+
+  .stage[data-view="wallpaper"] .z-ui,
+  .stage[data-view="wallpaper"] .z-ticker { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: none !important; }
+
+  .z-ui { position: absolute; inset: 0; z-index: 5; transition: opacity 1s ease; }
+  .z-header { position: absolute; left: 0; right: 0; top: 0; height: 62px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: var(--ink2); color: var(--ink1); border-bottom: 6px solid var(--ink3); }
+  .z-brand { display: flex; align-items: center; gap: 12px; font: 900 17px/1 var(--font-deck); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+  .z-apple { width: 28px; height: 28px; display: grid; place-items: center; background: var(--ink3); color: var(--ink2); font-size: 13px; }
+  .z-state { color: var(--ink3); font: 900 11px/1 var(--font-deck); letter-spacing: .16em; text-transform: uppercase; }
+  .z-pages { padding: 8px 13px; border: 2px solid var(--ink1); color: var(--ink1); font: 900 9px/1 var(--font-deck); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .z-pages::-webkit-details-marker { display: none; }
+  .z-menu { position: absolute; right: 34px; top: 68px; width: 292px; padding: 8px; background: var(--ink1); color: var(--ink2); z-index: 12; }
+  .z-menu a { display: block; padding: 7px; font: 900 10px/1 var(--font-deck); text-decoration: none; text-transform: uppercase; }
+  .z-menu a[aria-current="page"] { background: var(--ink3); color: var(--ink2); }
+
+  .z-hero { position: absolute; left: 60px; top: 96px; width: 900px; height: 440px; padding: 24px; background: var(--ink1); color: var(--ink2); border: 6px solid var(--ink2); overflow: hidden; transform: rotate(var(--rot-hero)); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .z-hero::before { content: "OBJECT 01 / HERO"; position: absolute; left: 18px; top: 14px; font: 900 9px/1 var(--font-deck); letter-spacing: .22em; opacity: .65; }
+  .z-title { position: relative; z-index: 4; margin: 52px 0 0; max-width: 760px; font: 900 72px/.84 var(--font-display, "Haettenschweiler", Impact, sans-serif); letter-spacing: -.03em; text-transform: uppercase; }
+  .z-title span { display: block; }
+  .z-title em { font-style: normal; color: var(--ink4); }
+  .z-extra { position: absolute; z-index: 5; left: 24px; bottom: 24px; width: 520px; padding: 12px 14px; background: var(--ink2); color: var(--ink3); font: 900 13px/1 var(--font-deck); letter-spacing: .1em; }
+  .z-extra small { display: block; margin-top: 8px; color: var(--ink1); font-size: 9px; letter-spacing: .14em; }
+
+  .z-quote { position: absolute; left: 60px; top: 566px; width: 800px; height: 176px; padding: 18px 22px; background: var(--ink3); color: var(--ink2); border: 6px solid var(--ink2); transform: rotate(var(--rot-quote)); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .z-kicker { color: var(--ink4); font: 900 9px/1 var(--font-deck); letter-spacing: .22em; text-transform: uppercase; }
+  .z-line1 { margin: 12px 0 0; font: 900 25px/1.04 var(--font-display, "Haettenschweiler", Impact, sans-serif); text-transform: uppercase; }
+  .z-line2 { margin: 9px 0 0; font: 800 14px/1.25 var(--font-label, var(--font-deck)); }
+  .z-private { margin: 9px 0 0; font: italic 19px/1.2 Georgia, serif; }
+
+  .z-embed { position: absolute; right: 60px; top: 96px; width: 580px; height: 372px; padding: 20px 24px; background: var(--ink1); color: var(--ink2); border: 6px solid var(--ink2); transform: rotate(var(--rot-embed)); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .z-embed-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 3px double var(--ink2); }
+  .z-embed-head strong { font: 900 24px/1 var(--font-display, "Haettenschweiler", Impact, sans-serif); text-transform: uppercase; }
+  .z-embed-head span { font: 900 9px/1 var(--font-deck); letter-spacing: .12em; }
+  .z-embed-row { display: grid; grid-template-columns: 52px 1fr 82px; gap: 10px; align-items: center; padding: 11px 2px; border-bottom: 2px dashed rgba(0,0,0,.35); font: 900 11px/1 var(--font-label, var(--font-deck)); text-transform: uppercase; }
+  .z-embed-row b { display: grid; place-items: center; width: 42px; height: 32px; background: var(--ink2); color: var(--ink3); font: 900 10px/1 var(--font-deck); }
+  .z-embed-row.is-lit { background: var(--ink3); transform: translateX(8px) rotate(-1deg); }
+  .z-embed-row.is-lit b { background: var(--ink1); color: var(--ink2); }
+  .z-stamp { position: absolute; right: 22px; bottom: 44px; padding: 7px 12px; border: 4px double var(--ink4); color: var(--ink4); font: 900 15px/1 var(--font-display, "Haettenschweiler", Impact, sans-serif); transform: rotate(-9deg); }
+  .z-embed-foot { position: absolute; left: 24px; right: 24px; bottom: 16px; display: flex; justify-content: space-between; font: 900 9px/1 var(--font-deck); letter-spacing: .14em; }
+
+  .z-deals { position: absolute; z-index: 9; right: 126px; top: 504px; width: 270px; height: 94px; border: 6px solid var(--ink2); background: var(--ink4); color: var(--ink1); cursor: pointer; font: 900 26px/.92 var(--font-display, "Haettenschweiler", Impact, sans-serif); text-transform: uppercase; transform: rotate(var(--rot-deals)); box-shadow: 10px 10px 0 var(--ink3); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .z-deals:hover { background: var(--ink3); color: var(--ink2); }
+  .z-deals small { display: block; margin-top: 8px; font: 900 9px/1 var(--font-deck); letter-spacing: .12em; }
+
+  .z-player { position: absolute; left: 0; right: 0; bottom: 0; height: 400px; background: var(--ink2); color: var(--ink1); border-top: 8px solid var(--ink3); transform: rotate(var(--rot-player)) scaleY(1.02); transform-origin: bottom center; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .z-player::before { content: "TRANSPORT / FIVE TRACKS / ONE TOTAL"; position: absolute; left: 60px; top: 16px; color: var(--ink3); font: 900 10px/1 var(--font-deck); letter-spacing: .2em; }
+  .z-list { position: absolute; left: 60px; top: 54px; width: 1220px; display: grid; gap: 9px; }
+  .z-row { height: 50px; padding: 0 16px; display: grid; grid-template-columns: 62px 1fr 82px; gap: 14px; align-items: center; background: var(--ink1); color: var(--ink2); border: 3px solid var(--ink2); font: 900 12px/1 var(--font-label, var(--font-deck)); cursor: pointer; }
+  .z-row b { color: var(--ink4); font: 900 11px/1 var(--font-deck); letter-spacing: .1em; }
+  .z-row small { text-align: right; }
+  .z-row.is-active { background: var(--ink3); transform: translateX(10px) rotate(-.5deg); }
+  .z-console { position: absolute; right: 60px; top: 54px; width: 250px; height: 290px; padding: 16px; background: var(--ink4); color: var(--ink1); border: 4px solid var(--ink3); }
+  .z-console-title { color: var(--ink1); font: 900 9px/1 var(--font-deck); letter-spacing: .16em; }
+  .z-console-led { margin-top: 12px; height: 70px; display: grid; place-items: center; background: var(--ink2); color: var(--ink3); font: 900 27px/1 var(--font-deck); }
+  .z-keys { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 12px; }
+  .z-keys button { height: 36px; border: 2px solid var(--ink1); background: transparent; color: var(--ink1); font: 900 9px/1 var(--font-deck); cursor: pointer; }
+  .z-keys button:hover { background: var(--ink1); color: var(--ink2); }
+  .z-console-foot { margin-top: 12px; display: flex; justify-content: space-between; color: var(--ink1); font: 900 9px/1 var(--font-deck); letter-spacing: .1em; }
+  .z-footnote { position: absolute; left: 60px; bottom: 18px; color: var(--ink3); font: 900 9px/1 var(--font-deck); letter-spacing: .12em; }
+
+  /* ---------- CHAOS / GLITCH / SHAKE ---------- */
+  .stage[data-chaos="1"] .z-hero { transform: rotate(calc(var(--rot-hero) + 9deg)) translate(26px,-18px) scale(1.03); }
+  .stage[data-chaos="1"] .z-quote { transform: rotate(calc(var(--rot-quote) - 11deg)) translate(-28px,16px); }
+  .stage[data-chaos="1"] .z-embed { transform: rotate(calc(var(--rot-embed) + 8deg)) translate(18px,22px); }
+  .stage[data-chaos="1"] .z-deals { transform: rotate(calc(var(--rot-deals) - 15deg)) scale(1.12); }
+  .stage[data-chaos="1"] .z-player { transform: rotate(var(--rot-player)) skewY(2deg) translateY(-10px); }
+  .stage[data-chaos="1"] .z-ticker { transform: rotate(6deg) scale(1.1); }
+  .stage[data-chaos="1"] .z-header { transform: skewX(-4deg) scaleX(1.03); transform-origin: left center; }
+  .stage[data-glitch="1"] .z-ui,
+  .stage[data-glitch-hit="1"] .z-ui { animation: ui-glitch .8s steps(2) 2; }
+  @keyframes ui-glitch {
+    0%,100% { filter: none; transform: none; }
+    20% { filter: hue-rotate(90deg) contrast(2); transform: translate(8px,-4px); }
+    40% { filter: invert(1); transform: translate(-12px,3px); }
+    60% { filter: hue-rotate(220deg) saturate(3); transform: translate(5px,6px); }
+    80% { filter: contrast(3); transform: translate(-4px,-2px); }
+  }
+  .stage[data-shake="1"] .z-hero,
+  .stage[data-shake-hit="1"] .z-hero { animation: obj-shake .55s steps(3); }
+  .stage[data-shake="1"] .z-deals,
+  .stage[data-shake-hit="1"] .z-deals { animation: obj-shake .55s steps(3); }
+  @keyframes obj-shake {
+    0%,100% { transform: rotate(var(--rot-hero)); }
+    25% { transform: rotate(calc(var(--rot-hero) - 5deg)) translate(-14px,8px); }
+    50% { transform: rotate(calc(var(--rot-hero) + 6deg)) translate(12px,-8px); }
+    75% { transform: rotate(calc(var(--rot-hero) - 3deg)) translate(-6px,4px); }
+  }
+
+  /* ---------- NOTES ---------- */
+  .notes { position: sticky; top: 78px; padding: 18px; background: var(--deck-panel); border: 1px solid var(--deck-line); }
+  .notes .kicker { color: var(--deck-acid); font: 900 9px/1 var(--font-deck); letter-spacing: .2em; text-transform: uppercase; }
+  .notes h3 { margin: 10px 0 14px; font: 900 23px/.95 "Haettenschweiler", Impact, sans-serif; text-transform: uppercase; }
+  .theme-map { display: grid; gap: 10px; }
+  .theme-item { padding-top: 10px; border-top: 1px solid var(--deck-line); }
+  .theme-item b { display: block; color: var(--deck-acid); font: 900 9px/1 var(--font-deck); letter-spacing: .13em; text-transform: uppercase; }
+  .theme-item p { margin: 6px 0 0; color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .theme-item q { color: var(--deck-ink); font-family: Georgia, serif; font-style: italic; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .swatch { width: 39px; height: 25px; display: grid; place-items: center; border: 1px solid rgba(244,241,232,.22); color: rgba(5,5,6,.8); font: 900 7px/1 var(--font-deck); }
+  .motifs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .motif { padding: 5px 7px; border: 1px solid var(--deck-line); color: var(--deck-ink); font: 900 8px/1 var(--font-deck); letter-spacing: .06em; text-transform: uppercase; }
+  .demo-card { margin-top: 16px; padding: 12px; background: #08080b; border: 1px solid var(--deck-line); }
+  .demo-card p { margin: 0 0 10px; color: var(--deck-muted); font: 700 9px/1.5 var(--font-deck); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .demo-card button { padding: 8px 9px; border: 1px solid var(--deck-line); background: var(--deck-ink); color: #050506; font: 900 9px/1 var(--font-deck); cursor: pointer; }
+  .demo-card button:hover { background: var(--deck-acid); }
+  .state-line { margin-top: 10px; color: var(--deck-acid); font: 900 10px/1.4 var(--font-deck); }
+  .type-line { margin-top: 12px; padding: 9px; border-left: 3px solid var(--deck-hot); color: var(--deck-muted); font: 700 10px/1.5 var(--font-deck); }
+  .type-line strong { color: var(--deck-ink); }
+
+  @media (max-width: 1360px) { .index-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  @media (max-width: 1260px) { .concept-body { grid-template-columns: minmax(0,1fr); } .notes { position: static; max-width: 1600px; } }
+  @media (prefers-reduced-motion: reduce) { .z-noise, .z-ticker::before, .z-ui, .z-hero, .z-quote, .z-embed, .z-deals, .z-player { animation: none !important; transition-duration: .01ms !important; } }
+
+  /* ---------- 01 / DO NOT SUMMON / CURSED KIOSK ---------- */
+  .stage[data-concept="summon"] {
+    --ink1: #f6f7fb; --ink2: #001a3d; --ink3: #2f7bff; --ink4: #ff2f3e;
+    --rot-hero: -3deg; --rot-quote: 3deg; --rot-embed: 2deg; --rot-deals: -6deg; --rot-player: -1deg;
+    --font-display: "Comic Sans MS", "Comic Sans", cursive; --font-label: "Times New Roman", Times, serif;
+  }
+  .stage[data-concept="summon"] .z-bg { background: radial-gradient(circle at 78% 18%,rgba(47,123,255,.5),transparent 40%), linear-gradient(150deg,#00030a,#001a3d); }
+  .stage[data-concept="summon"][data-state="2"] { --ink2: #000b22; --ink3: #ff2f3e; --rot-hero: 4deg; --rot-quote: -5deg; --rot-deals: 8deg; }
+  .stage[data-concept="summon"][data-state="3"] { --ink2: #02113a; --ink3: #f6f7fb; --rot-hero: -7deg; --rot-quote: 7deg; --rot-embed: -4deg; }
+  .stage[data-concept="summon"][data-state="4"] { --ink2: #1d0018; --ink3: #ff2f3e; --rot-hero: 6deg; --rot-quote: -8deg; --rot-deals: -12deg; }
+  .stage[data-concept="summon"][data-state="5"] { --ink2: #001a3d; --ink3: #2f7bff; --rot-hero: -2deg; --rot-quote: 4deg; --rot-embed: 5deg; }
+  .stage[data-concept="summon"][data-state="6"] { --ink2: #001a3d; --ink3: #f6f7fb; --rot-hero: 0deg; --rot-quote: 0deg; --rot-embed: 0deg; --rot-deals: 0deg; }
+  .stage[data-concept="summon"] .z-header { transform: skewX(-6deg) scaleX(1.05); transform-origin: left center; background: #00030a; }
+  .stage[data-concept="summon"] .z-hero { box-shadow: 18px 18px 0 var(--ink4); border-width: 10px; }
+  .stage[data-concept="summon"] .z-hero::before { content: "taskmgr.exe / DO NOT CLOSE"; background: var(--ink2); color: var(--ink1); padding: 5px 8px; }
+  .stage[data-concept="summon"] .z-title { font-family: "Comic Sans MS", cursive; font-size: 82px; letter-spacing: -.05em; }
+  .stage[data-concept="summon"] .z-quote { background: var(--ink3); color: var(--ink1); border-style: double; border-width: 12px; box-shadow: 12px 12px 0 rgba(0,0,0,.5); }
+  .stage[data-concept="summon"] .z-embed { box-shadow: 14px 14px 0 rgba(0,0,0,.45); }
+  .stage[data-concept="summon"] .z-deals { left: 620px; right: auto; top: 548px; width: 440px; height: 112px; font-size: 34px; background: var(--ink4); }
+  .stage[data-concept="summon"] .z-player { background: #00030a; border-top-color: var(--ink4); }
+  .stage[data-concept="summon"] .z-row { background: var(--ink1); }
+  .stage[data-concept="summon"] .z-deco.d1 { left: 1040px; top: 470px; width: 480px; height: 280px; border: 18px solid rgba(255,47,62,.35); transform: rotate(14deg); animation: blink-box 1.6s steps(2) infinite; }
+  @keyframes blink-box { 0%,49% { opacity: .35; } 50%,100% { opacity: .9; } }
+  .stage[data-concept="summon"] .z-deco.d2 { left: 330px; top: 520px; color: rgba(47,123,255,.45); font: 900 150px/1 "Comic Sans MS", cursive; content: "!"; }
+  .stage[data-concept="summon"] .z-deco.d2::after { content: "!"; }
+  .stage[data-concept="summon"] .z-deco.d3 { left: 1180px; top: 720px; width: 280px; height: 90px; background: repeating-linear-gradient(90deg,var(--ink3) 0 22px,transparent 22px 44px); transform: rotate(-8deg); }
+  .stage[data-concept="summon"] .z-ticker { top: 66px; background: var(--ink4); color: var(--ink1); border: 4px solid #000; }
+  .stage[data-concept="summon"] .z-ticker::before { content: "DO NOT SUMMON ME BABE / DO NOT SUMMON ME BABE / DO NOT SUMMON ME BABE / "; }
+
+  /* ---------- 02 / LEMONADE ERROR 404 ---------- */
+  .stage[data-concept="lemon"] {
+    --ink1: #f7efcf; --ink2: #0a0a0c; --ink3: #d6ff2e; --ink4: #ff2fa4;
+    --rot-hero: 2deg; --rot-quote: -5deg; --rot-embed: 1deg; --rot-deals: 4deg; --rot-player: 0deg;
+    --font-display: "Haettenschweiler", "Arial Narrow MT", Impact, sans-serif; --font-label: "Gill Sans MT", sans-serif;
+  }
+  .stage[data-concept="lemon"] .z-bg { background: radial-gradient(circle at 22% 24%,rgba(214,255,46,.25),transparent 35%), repeating-conic-gradient(from 12deg at 75% 0deg,rgba(255,47,164,.1) 0 12deg,transparent 12deg 24deg), #0a0a0c; }
+  .stage[data-concept="lemon"][data-state="2"] { --ink3: #ff2fa4; --ink4: #d6ff2e; --rot-hero: -6deg; --rot-quote: 7deg; --rot-deals: -8deg; }
+  .stage[data-concept="lemon"][data-state="3"] { --ink3: #f7efcf; --ink4: #ff2fa4; --rot-hero: 8deg; --rot-embed: -5deg; }
+  .stage[data-concept="lemon"][data-state="4"] { --ink3: #d6ff2e; --ink4: #2f7bff; --rot-quote: -9deg; --rot-deals: 10deg; }
+  .stage[data-concept="lemon"][data-state="5"] { --ink3: #ff2fa4; --ink4: #f7efcf; --rot-hero: -3deg; --rot-quote: 5deg; }
+  .stage[data-concept="lemon"][data-state="6"] { --ink3: #d6ff2e; --ink4: #ff2fa4; --rot-hero: 0deg; --rot-quote: 0deg; --rot-embed: 0deg; --rot-deals: 0deg; }
+  .stage[data-concept="lemon"] .z-hero { clip-path: polygon(0 8%,94% 0,100% 92%,6% 100%); box-shadow: 18px 18px 0 var(--ink4); }
+  .stage[data-concept="lemon"] .z-title { font-family: "Haettenschweiler", Impact, sans-serif; font-size: 96px; letter-spacing: -.02em; }
+  .stage[data-concept="lemon"] .z-quote { background: var(--ink4); color: var(--ink1); box-shadow: 14px 14px 0 var(--ink2); }
+  .stage[data-concept="lemon"] .z-embed { background: var(--ink1); box-shadow: -16px 16px 0 var(--ink3); }
+  .stage[data-concept="lemon"] .z-embed::after { content: ""; position: absolute; left: 0; right: 0; top: 52%; height: 12px; background: repeating-linear-gradient(90deg,var(--ink4) 0 18px,transparent 18px 36px); }
+  .stage[data-concept="lemon"] .z-deals { left: 126px; right: auto; top: 520px; width: 410px; height: 110px; background: var(--ink2); color: var(--ink3); border-color: var(--ink3); font-size: 36px; box-shadow: 12px 12px 0 var(--ink4); }
+  .stage[data-concept="lemon"] .z-player { background: #0a0a0c; border-top-color: var(--ink4); }
+  .stage[data-concept="lemon"] .z-row { background: var(--ink3); }
+  .stage[data-concept="lemon"] .z-console { background: var(--ink4); color: var(--ink2); }
+  .stage[data-concept="lemon"] .z-deco.d1 { left: 980px; top: 500px; width: 170px; height: 170px; border-radius: 50%; background: var(--ink3); box-shadow: -40px 30px 0 -30px var(--ink3); transform: rotate(18deg); }
+  .stage[data-concept="lemon"] .z-deco.d1::after { content: ""; position: absolute; right: -34px; top: -18px; width: 40px; height: 40px; background: var(--ink4); clip-path: polygon(50% 0,100% 100%,0 100%); }
+  .stage[data-concept="lemon"] .z-deco.d2 { left: 1120px; top: 690px; width: 300px; height: 70px; background: repeating-linear-gradient(90deg,var(--ink1) 0 4px,transparent 4px 11px); transform: rotate(-6deg); }
+  .stage[data-concept="lemon"] .z-deco.d3 { left: 700px; top: 640px; color: rgba(214,255,46,.24); font: 900 130px/1 "Haettenschweiler", Impact, sans-serif; transform: rotate(-11deg); }
+  .stage[data-concept="lemon"] .z-deco.d3::after { content: "404"; }
+  .stage[data-concept="lemon"] .z-ticker { top: 66px; background: var(--ink3); color: var(--ink2); border: 4px solid var(--ink2); }
+  .stage[data-concept="lemon"] .z-ticker::before { content: "LEMONADE / LEMONADE / SYSTEM WILL NOT SETTLE / LEMONADE / "; }
+
+  /* ---------- 03 / CRYPT KARAOKE / VHS BASEMENT ---------- */
+  .stage[data-concept="karaoke"] {
+    --ink1: #eafcff; --ink2: #090014; --ink3: #ff2fd0; --ink4: #39ffd0;
+    --rot-hero: -2deg; --rot-quote: 2deg; --rot-embed: -1deg; --rot-deals: -5deg; --rot-player: 1deg;
+    --font-display: "Vladimir Script", "Brush Script MT", cursive; --font-label: "Tw Cen MT", sans-serif;
+  }
+  .stage[data-concept="karaoke"] .z-bg { background: radial-gradient(circle at 50% 20%,rgba(57,255,208,.18),transparent 42%), linear-gradient(160deg,#090014,#24003a); }
+  .stage[data-concept="karaoke"] .z-noise { background: repeating-linear-gradient(0deg,transparent 0 2px,rgba(57,255,208,.08) 2px 4px); }
+  .stage[data-concept="karaoke"][data-state="2"] { --ink3: #39ffd0; --ink4: #ff2fd0; --rot-hero: 5deg; --rot-quote: -4deg; --rot-deals: 7deg; }
+  .stage[data-concept="karaoke"][data-state="3"] { --ink3: #c8ff2e; --ink4: #ff2fd0; --rot-hero: -6deg; --rot-embed: 4deg; }
+  .stage[data-concept="karaoke"][data-state="4"] { --ink3: #ff2fd0; --ink4: #c8ff2e; --rot-quote: 8deg; --rot-deals: -10deg; }
+  .stage[data-concept="karaoke"][data-state="5"] { --ink3: #39ffd0; --ink4: #f6f7fb; --rot-hero: 3deg; --rot-embed: -5deg; }
+  .stage[data-concept="karaoke"][data-state="6"] { --ink3: #ff2fd0; --ink4: #39ffd0; --rot-hero: 0deg; --rot-quote: 0deg; --rot-embed: 0deg; --rot-deals: 0deg; }
+  .stage[data-concept="karaoke"] .z-hero { background: #090014; color: var(--ink1); border-color: var(--ink4); box-shadow: 0 0 0 8px rgba(255,47,208,.4), 20px 20px 0 rgba(57,255,208,.25); }
+  .stage[data-concept="karaoke"] .z-title { font-family: "Vladimir Script", cursive; font-size: 94px; text-shadow: 5px 0 0 var(--ink3), -5px 0 0 var(--ink4); }
+  .stage[data-concept="karaoke"] .z-extra { background: var(--ink3); color: var(--ink2); }
+  .stage[data-concept="karaoke"] .z-quote { background: var(--ink3); color: var(--ink2); border-color: var(--ink4); }
+  .stage[data-concept="karaoke"] .z-quote::after { content: "♪ ♪ ♪"; position: absolute; right: 18px; top: -28px; color: var(--ink4); font-size: 30px; animation: note-bounce .8s steps(2) infinite; }
+  @keyframes note-bounce { 0%,100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-14px) rotate(8deg); } }
+  .stage[data-concept="karaoke"] .z-embed { background: #090014; color: var(--ink1); border-color: var(--ink4); }
+  .stage[data-concept="karaoke"] .z-embed-row { border-bottom-color: rgba(234,252,255,.28); }
+  .stage[data-concept="karaoke"] .z-embed-row.is-lit { background: var(--ink3); color: var(--ink2); text-shadow: none; }
+  .stage[data-concept="karaoke"] .z-deals { background: var(--ink4); color: var(--ink2); border-color: var(--ink1); font-family: "Vladimir Script", cursive; font-size: 33px; }
+  .stage[data-concept="karaoke"] .z-player { background: #090014; border-top-color: var(--ink3); }
+  .stage[data-concept="karaoke"] .z-row { background: var(--ink3); }
+  .stage[data-concept="karaoke"] .z-row:nth-child(even) { background: var(--ink4); }
+  .stage[data-concept="karaoke"] .z-console { background: var(--ink4); color: var(--ink2); }
+  .stage[data-concept="karaoke"] .z-deco.d1 { left: 60px; top: 520px; width: 1480px; height: 26px; background: repeating-linear-gradient(90deg,var(--ink3) 0 90px,var(--ink4) 90px 180px); opacity: .45; animation: track-slide 2.4s linear infinite; }
+  @keyframes track-slide { from { transform: translateX(-80px); } to { transform: translateX(80px); } }
+  .stage[data-concept="karaoke"] .z-deco.d2 { left: 1230px; top: 620px; color: rgba(255,47,208,.22); font: 900 160px/1 "Haettenschweiler", Impact, sans-serif; transform: rotate(12deg); }
+  .stage[data-concept="karaoke"] .z-deco.d2::after { content: "PLAY"; }
+  .stage[data-concept="karaoke"] .z-deco.d3 { left: 1000px; top: 740px; width: 120px; height: 120px; border: 6px solid var(--ink4); border-radius: 50%; box-shadow: 0 0 0 14px rgba(255,47,208,.18); }
+  .stage[data-concept="karaoke"] .z-ticker { top: 66px; background: var(--ink3); color: var(--ink2); border: 4px solid var(--ink4); }
+
+  /* ---------- 04 / FRUIT COURT / EXHIBIT 26:37 ---------- */
+  .stage[data-concept="court"] {
+    --ink1: #fff3d0; --ink2: #2a0d3a; --ink3: #ffc83d; --ink4: #e53057;
+    --rot-hero: -1deg; --rot-quote: 4deg; --rot-embed: -2deg; --rot-deals: -8deg; --rot-player: 0deg;
+    --font-display: "Algerian", "Haettenschweiler", Impact, serif; --font-label: "Gill Sans MT", sans-serif;
+  }
+  .stage[data-concept="court"] .z-bg { background: radial-gradient(circle at 80% 24%,rgba(255,200,61,.22),transparent 36%), repeating-linear-gradient(135deg,rgba(255,243,208,.035) 0 2px,transparent 2px 18px), #2a0d3a; }
+  .stage[data-concept="court"][data-state="2"] { --ink3: #e53057; --ink4: #ffc83d; --rot-hero: 4deg; --rot-quote: -6deg; --rot-deals: 9deg; }
+  .stage[data-concept="court"][data-state="3"] { --ink3: #fff3d0; --ink4: #e53057; --rot-hero: -5deg; --rot-embed: 5deg; }
+  .stage[data-concept="court"][data-state="4"] { --ink3: #ffc83d; --ink4: #2a0d3a; --rot-quote: 8deg; --rot-deals: -12deg; }
+  .stage[data-concept="court"][data-state="5"] { --ink3: #e53057; --ink4: #ffc83d; --rot-hero: 3deg; --rot-embed: -4deg; }
+  .stage[data-concept="court"][data-state="6"] { --ink3: #ffc83d; --ink4: #e53057; --rot-hero: 0deg; --rot-quote: 0deg; --rot-embed: 0deg; --rot-deals: 0deg; }
+  .stage[data-concept="court"] .z-hero { box-shadow: 20px 20px 0 var(--ink4); }
+  .stage[data-concept="court"] .z-title { font-family: "Algerian", serif; font-size: 68px; }
+  .stage[data-concept="court"] .z-quote { background: var(--ink3); color: var(--ink2); border-style: double; border-width: 12px; box-shadow: 12px 12px 0 rgba(0,0,0,.35); }
+  .stage[data-concept="court"] .z-embed { box-shadow: -14px 14px 0 var(--ink4); }
+  .stage[data-concept="court"] .z-embed-row.is-lit { background: var(--ink4); color: var(--ink1); }
+  .stage[data-concept="court"] .z-deals { background: var(--ink4); color: var(--ink1); border-color: var(--ink3); font-family: "Algerian", serif; font-size: 24px; }
+  .stage[data-concept="court"] .z-player { background: var(--ink2); border-top-color: var(--ink4); }
+  .stage[data-concept="court"] .z-row { background: var(--ink1); }
+  .stage[data-concept="court"] .z-console { background: var(--ink3); color: var(--ink2); }
+  .stage[data-concept="court"] .z-deco.d1 { left: 1110px; top: 520px; width: 340px; height: 130px; border: 8px solid rgba(255,200,61,.4); transform: rotate(-12deg); }
+  .stage[data-concept="court"] .z-deco.d1::after { content: "EXHIBIT A"; position: absolute; left: 22px; top: 34px; color: rgba(255,200,61,.5); font: 900 42px/1 "Algerian", serif; }
+  .stage[data-concept="court"] .z-deco.d2 { left: 1020px; top: 700px; width: 420px; height: 36px; background: var(--ink3); transform: rotate(7deg); }
+  .stage[data-concept="court"] .z-deco.d2::after { content: "EVIDENCE / EVIDENCE / EVIDENCE / "; display: block; font: 900 18px/36px var(--font-deck); color: var(--ink2); white-space: nowrap; overflow: hidden; }
+  .stage[data-concept="court"] .z-deco.d3 { left: 760px; top: 650px; color: rgba(255,243,208,.18); font: 900 170px/1 "Algerian", serif; transform: rotate(-8deg); }
+  .stage[data-concept="court"] .z-deco.d3::after { content: "?"; }
+  .stage[data-concept="court"] .z-ticker { top: 66px; background: var(--ink4); color: var(--ink1); border: 4px solid var(--ink3); }
+
+  /* ---------- 05 / LOVED* GLITCH SHRINE ---------- */
+  .stage[data-concept="shrine"] {
+    --ink1: #f4f4f6; --ink2: #08080a; --ink3: #ff2f8e; --ink4: #d8dce8;
+    --rot-hero: 1deg; --rot-quote: -3deg; --rot-embed: 2deg; --rot-deals: 5deg; --rot-player: 0deg;
+    --font-display: "Wide Latin", "Bodoni MT", Georgia, serif; --font-label: "Baskerville", Georgia, serif;
+  }
+  .stage[data-concept="shrine"] .z-bg { background: radial-gradient(circle at 28% 22%,rgba(255,47,142,.28),transparent 38%), linear-gradient(155deg,#08080a,#20202a 58%,#08080a); }
+  .stage[data-concept="shrine"][data-state="2"] { --ink3: #d8dce8; --ink4: #ff2f8e; --rot-hero: -4deg; --rot-quote: 6deg; --rot-deals: -9deg; }
+  .stage[data-concept="shrine"][data-state="3"] { --ink3: #ff2f8e; --ink4: #f4f4f6; --rot-hero: 6deg; --rot-embed: -5deg; }
+  .stage[data-concept="shrine"][data-state="4"] { --ink3: #c8ff2e; --ink4: #ff2f8e; --rot-quote: -8deg; --rot-deals: 11deg; }
+  .stage[data-concept="shrine"][data-state="5"] { --ink3: #ff2f8e; --ink4: #d8dce8; --rot-hero: -2deg; --rot-quote: 4deg; }
+  .stage[data-concept="shrine"][data-state="6"] { --ink3: #f4f4f6; --ink4: #ff2f8e; --rot-hero: 0deg; --rot-quote: 0deg; --rot-embed: 0deg; --rot-deals: 0deg; }
+  .stage[data-concept="shrine"] .z-hero { background: linear-gradient(135deg,#f4f4f6 0 46%,#d8dce8 46% 54%,#f4f4f6 54%); box-shadow: 18px 18px 0 var(--ink3); }
+  .stage[data-concept="shrine"] .z-title { font-family: "Wide Latin", "Bodoni MT", serif; font-size: 64px; text-shadow: 3px 3px 0 var(--ink3); }
+  .stage[data-concept="shrine"] .z-quote { background: var(--ink3); color: var(--ink1); border-style: double; border-width: 14px; }
+  .stage[data-concept="shrine"] .z-embed { background: #08080a; color: var(--ink1); border-color: var(--ink4); }
+  .stage[data-concept="shrine"] .z-embed-row { border-bottom-color: rgba(244,244,246,.28); }
+  .stage[data-concept="shrine"] .z-embed-row.is-lit { background: var(--ink3); color: var(--ink1); }
+  .stage[data-concept="shrine"] .z-deals { background: var(--ink4); color: var(--ink2); border-color: var(--ink3); font-family: "Wide Latin", serif; font-size: 22px; }
+  .stage[data-concept="shrine"] .z-player { background: #08080a; border-top-color: var(--ink3); }
+  .stage[data-concept="shrine"] .z-row { background: var(--ink4); }
+  .stage[data-concept="shrine"] .z-console { background: var(--ink3); color: var(--ink1); }
+  .stage[data-concept="shrine"] .z-deco.d1 { left: 1040px; top: 490px; color: rgba(255,47,142,.2); font: 900 140px/1 Georgia, serif; letter-spacing: -.08em; text-shadow: 16px 0 0 rgba(216,220,232,.16); transform: rotate(-8deg); }
+  .stage[data-concept="shrine"] .z-deco.d1::after { content: "♥♥♥"; }
+  .stage[data-concept="shrine"] .z-deco.d2 { left: 1120px; top: 700px; width: 340px; height: 220px; border: 8px solid rgba(216,220,232,.24); transform: rotate(11deg); box-shadow: inset 0 0 0 18px rgba(255,47,142,.12); }
+  .stage[data-concept="shrine"] .z-deco.d3 { left: 820px; top: 630px; width: 180px; height: 180px; background: conic-gradient(from 45deg,var(--ink3),transparent 25%,var(--ink4),transparent 75%,var(--ink3)); border-radius: 50%; animation: shrine-spin 12s linear infinite; }
+  @keyframes shrine-spin { to { transform: rotate(360deg); } }
+  .stage[data-concept="shrine"] .z-ticker { top: 66px; background: var(--ink3); color: var(--ink1); border: 4px solid var(--ink4); }
+  .stage[data-concept="shrine"] .z-ticker::before { content: "I LOVED AGAIN / I LOVED AGAIN / I LOVED AGAIN / "; }
+</style>
+</head>
+<body>
+
+<div class="deck-top">
+  <div class="deck-brand"><b>🍎</b><span>Deals On The Food Ü Love</span></div>
+  <div class="deck-tabs" aria-label="Concept tabs">
+    <button type="button" data-tab="summon" aria-pressed="true">01 Do Not Summon</button>
+    <button type="button" data-tab="lemon" aria-pressed="false">02 Lemonade 404</button>
+    <button type="button" data-tab="karaoke" aria-pressed="false">03 Crypt Karaoke</button>
+    <button type="button" data-tab="court" aria-pressed="false">04 Fruit Court</button>
+    <button type="button" data-tab="shrine" aria-pressed="false">05 Loved* Shrine</button>
+  </div>
+  <div class="deck-actions">
+    <button class="deck-action chaos" type="button" data-chaos-all aria-pressed="false">Break layout</button>
+    <button class="deck-action" type="button" data-wallpaper aria-pressed="false">Wallpaper only</button>
+    <button class="deck-action" type="button" data-auto aria-pressed="false">Auto demo</button>
+  </div>
+</div>
+
+<header class="intro">
+  <div class="overline">Concept deck 09 / five unruly rehauls / not site code</div>
+  <h1>Cooler? No. <em>Stranger. Louder. WrongER.</em></h1>
+  <p>Take the exact same five parts and stop arranging them like a website. Panels collide, type shouts, tickers interrupt, buttons get too big, and the player refuses to sit politely at the bottom. This is a concept stress-test, not site code: no site source, audio, embed or debug fixture was touched.</p>
+</header>
+
+<nav class="index-grid" aria-label="Concept index">
+  <button class="index-card hot" type="button" data-jump="summon">
+    <span class="index-art" style="background:repeating-linear-gradient(90deg,#2f7bff 0 18px,#ff2f3e 18px 30px);"></span>
+    <strong>01 DO NOT SUMMON / CURSED KIOSK</strong>
+    <span>Comic Sans error windows · blue-screen comedy · oversized red button</span>
+  </button>
+  <button class="index-card" type="button" data-jump="lemon">
+    <span class="index-art" style="background:linear-gradient(135deg,#d6ff2e 0 46%,#ff2fa4 46%);"></span>
+    <strong>02 LEMONADE ERROR 404</strong>
+    <span>Acid conveyor · clipped panels · missing ingredients</span>
+  </button>
+  <button class="index-card hot" type="button" data-jump="karaoke">
+    <span class="index-art" style="background:repeating-linear-gradient(0deg,#090014 0 4px,#ff2fd0 4px 6px,#39ffd0 6px 8px);"></span>
+    <strong>03 CRYPT KARAOKE / VHS BASEMENT</strong>
+    <span>Tracking bars · bouncing lyrics · neon on black</span>
+  </button>
+  <button class="index-card" type="button" data-jump="court">
+    <span class="index-art" style="background:linear-gradient(135deg,#2a0d3a 0 52%,#ffc83d 52%);"></span>
+    <strong>04 FRUIT COURT / EXHIBIT 26:37</strong>
+    <span>Evidence tags · double borders · gavel-shaped chaos</span>
+  </button>
+  <button class="index-card" type="button" data-jump="shrine">
+    <span class="index-art" style="background:radial-gradient(circle at 30% 50%,#ff2f8e 0 18%,transparent 19%),#08080a;"></span>
+    <strong>05 LOVED* GLITCH SHRINE</strong>
+    <span>Mirrored silver · hot-pink votives · rotating broken halo</span>
+  </button>
+</nav>
+
+<!-- 01 --------------------------------------------------------------- -->
+<section class="concept is-active" data-concept="summon">
+  <div class="concept-head">
+    <h2>01 DO NOT SUMMON / CURSED KIOSK</h2>
+    <p data-note>A fake system kiosk built from “don’t summon me babe.” The five components are still here; they just interrupt each other like badly managed windows.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="summon" data-state="1" data-view="page" data-chaos="0" data-glitch="0" data-shake="0">
+        <div class="wall-layer z-bg"></div>
+        <div class="z-deco d1"></div><div class="z-deco d2"></div><div class="z-deco d3"></div>
+        <div class="z-noise"></div>
+        <div class="z-ticker" data-ticker="DO NOT SUMMON ME BABE / "></div>
+        <div class="fake-scroll"></div>
+        <div class="z-ui">
+          <header class="z-header">
+            <div class="z-brand"><span class="z-apple">🍎</span><span>Deals On The Food Ü Love</span></div>
+            <div class="z-state" data-state-label>SUMMON 01 / ARMED</div>
+            <details>
+              <summary class="z-pages">Pages</summary>
+              <nav class="z-menu" aria-label="Pages">
+                <a href="#" aria-current="page">Dotful / Cursed kiosk</a>
+                <a href="#">Pending summons</a>
+                <a href="#">Pendulum desk</a>
+                <a href="#">Deals On The Food Ü Love</a>
+              </nav>
+            </details>
+          </header>
+
+          <div class="z-hero">
+            <h3 class="z-title">Do not<br><em>summon</em></h3>
+            <div class="z-extra" data-extra>ZONE: 01 / ARMED<small>ERROR 26:37 · TASK MANAGER CANNOT CLOSE</small></div>
+          </div>
+
+          <div class="z-quote">
+            <div class="z-kicker" data-kicker>SUMMON LOG 01 / WARNING</div>
+            <div class="z-line1" data-line1>“Bitch I feel like a pendulum, don’t summon me babe”</div>
+            <div class="z-line2" data-line2>“Everything you say, Mouker gon’ take away”</div>
+            <div class="z-private" data-private>“So you say I don’t respect what you spitting”</div>
+          </div>
+
+          <div class="z-embed">
+            <div class="z-embed-head"><strong>Task manager</strong><span data-embed>NO EMBED URL / TASK 1</span></div>
+            <div class="z-embed-row" data-row data-row-index="0"><b>01</b><span>Pendulum.dll</span><small>RUNNING</small></div>
+            <div class="z-embed-row" data-row data-row-index="1"><b>02</b><span>Spell with a zone</span><small>ARMED</small></div>
+            <div class="z-embed-row" data-row data-row-index="2"><b>03</b><span>Puzzle top.exe</span><small>OPEN</small></div>
+            <div class="z-embed-row" data-row data-row-index="3"><b>04</b><span>Loved again</span><small>WAIT</small></div>
+            <div class="z-stamp">DO NOT</div>
+            <div class="z-embed-foot"><span data-foot>TASK I / VI · 26:37</span><span>🍎 · NO URL</span></div>
+          </div>
+
+          <button class="z-deals" type="button" data-deals="summon">Deals On The Food Ü Love<small>Summon again →</small></button>
+
+          <div class="z-player">
+            <div class="z-list">
+              <div class="z-row track-row" data-track="0" tabindex="0"><b>01</b><span>lemonade / bass after bass</span><small>04:50</small></div>
+              <div class="z-row track-row" data-track="1" tabindex="0"><b>02</b><span>PENDULUM SUMMON!</span><small>09:21</small></div>
+              <div class="z-row track-row" data-track="2" tabindex="0"><b>03</b><span>loved*</span><small>06:19</small></div>
+              <div class="z-row track-row" data-track="3" tabindex="0"><b>04</b><span>looking like friends</span><small>03:10</small></div>
+              <div class="z-row track-row" data-track="4" tabindex="0"><b>05</b><span>Intertwined carrots.jpg</span><small>02:57</small></div>
+            </div>
+            <div class="z-console">
+              <div class="z-console-title">KIOSK TRANSPORT</div>
+              <div class="z-console-led" data-led>03:12</div>
+              <div class="z-keys"><button type="button" data-toggle="summon" data-key="chaos">Break</button><button type="button" data-toggle="summon" data-key="glitch">Glitch</button><button type="button" data-shake="summon">Shake</button></div>
+              <div class="z-console-foot"><span data-time>3:12 / 9:21</span><span>TOTAL 26:37</span></div>
+            </div>
+            <div class="z-footnote" data-footnote>SUMMON 01 / PENDULUM · SPELL WITH A ZONE · DO NOT</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Lookbook / 01</div>
+      <h3>Nothing is aligned. Good.</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Live state</b><p><q data-z-readout>SUMMON 01 / ARMED</q> · six summon logs, same five parts, worsening window management.</p></div>
+        <div class="theme-item"><b>Palette</b><p>Blue-screen blue, alarm red, blown-out white.</p><div class="swatches"><span class="swatch" style="background:#001a3d">01</span><span class="swatch" style="background:#2f7bff">02</span><span class="swatch" style="background:#ff2f3e">03</span><span class="swatch" style="background:#f6f7fb">04</span></div></div>
+        <div class="theme-item"><b>Motifs</b><div class="motifs"><span class="motif">Task manager</span><span class="motif">Blinking box</span><span class="motif">Red button</span><span class="motif">Error window</span></div></div>
+      </div>
+      <div class="demo-card">
+        <p>Break = layout chaos. Glitch = full-screen interference. Shake = one-shot collision.</p>
+        <div class="demo-row"><button type="button" data-advance="summon" data-index="0">01</button><button type="button" data-advance="summon" data-index="1">02</button><button type="button" data-advance="summon" data-index="2">03</button><button type="button" data-advance="summon" data-index="3">04</button><button type="button" data-advance="summon" data-index="4">05</button><button type="button" data-advance="summon" data-index="5">06</button></div>
+        <div class="state-line">STATE / <span data-readout>SUMMON 01 / ARMED</span></div>
+      </div>
+      <div class="type-line"><strong>Type:</strong> Comic Sans MS / Times New Roman / Courier New. Deliberately not site fonts.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- 02 --------------------------------------------------------------- -->
+<section class="concept" data-concept="lemon">
+  <div class="concept-head">
+    <h2>02 LEMONADE ERROR 404</h2>
+    <p data-note>A conveyor belt that cannot find its own chorus. Ingredients arrive, get clipped, and turn into lemonade anyway.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="lemon" data-state="1" data-view="page" data-chaos="0" data-glitch="0" data-shake="0">
+        <div class="wall-layer z-bg"></div>
+        <div class="z-deco d1"></div><div class="z-deco d2"></div><div class="z-deco d3"></div>
+        <div class="z-noise"></div>
+        <div class="z-ticker" data-ticker="LEMONADE / LEMONADE / SYSTEM WILL NOT SETTLE / "></div>
+        <div class="fake-scroll"></div>
+        <div class="z-ui">
+          <header class="z-header">
+            <div class="z-brand"><span class="z-apple">🍎</span><span>Deals On The Food Ü Love</span></div>
+            <div class="z-state" data-state-label>ERROR 01 / PEN</div>
+            <details>
+              <summary class="z-pages">Pages</summary>
+              <nav class="z-menu" aria-label="Pages">
+                <a href="#" aria-current="page">Dotful / Lemonade 404</a>
+                <a href="#">Missing ingredients</a>
+                <a href="#">Conveyor log</a>
+                <a href="#">Deals On The Food Ü Love</a>
+              </nav>
+            </details>
+          </header>
+
+          <div class="z-hero">
+            <h3 class="z-title">Lemonade<br><em>404</em></h3>
+            <div class="z-extra" data-extra>CRATE: 01 / PEN<small>PILOT LIGHT: DOPAMINE · BOTTLING FAULT</small></div>
+          </div>
+
+          <div class="z-quote">
+            <div class="z-kicker" data-kicker>ERROR LOG 01 / CHORUS</div>
+            <div class="z-line1" data-line1>“ill kill em all im never gon settle”</div>
+            <div class="z-line2" data-line2>“i have a pen and a pineapple and a lemon”</div>
+            <div class="z-private" data-private>“easy peasy lemon squeasy ‘til i get my dopamine”</div>
+          </div>
+
+          <div class="z-embed">
+            <div class="z-embed-head"><strong>Conveyor manifest</strong><span data-embed>NO EMBED URL / LINE 1</span></div>
+            <div class="z-embed-row" data-row data-row-index="0"><b>01</b><span>Pen / sharp</span><small>IN</small></div>
+            <div class="z-embed-row" data-row data-row-index="1"><b>02</b><span>Pineapple / whole</span><small>IN</small></div>
+            <div class="z-embed-row" data-row data-row-index="2"><b>03</b><span>Lemon / missing</span><small>404</small></div>
+            <div class="z-embed-row" data-row data-row-index="3"><b>04</b><span>Bass / too much</span><small>OK</small></div>
+            <div class="z-stamp">BLEND</div>
+            <div class="z-embed-foot"><span data-foot>LINE I / VI · 26:37</span><span>🍎 · NO URL</span></div>
+          </div>
+
+          <button class="z-deals" type="button" data-deals="lemon">Deals On The Food Ü Love<small>Blend it again →</small></button>
+
+          <div class="z-player">
+            <div class="z-list">
+              <div class="z-row track-row" data-track="0" tabindex="0"><b>01</b><span>lemonade / bass after bass</span><small>04:50</small></div>
+              <div class="z-row track-row" data-track="1" tabindex="0"><b>02</b><span>PENDULUM SUMMON!</span><small>09:21</small></div>
+              <div class="z-row track-row" data-track="2" tabindex="0"><b>03</b><span>loved*</span><small>06:19</small></div>
+              <div class="z-row track-row" data-track="3" tabindex="0"><b>04</b><span>looking like friends</span><small>03:10</small></div>
+              <div class="z-row track-row" data-track="4" tabindex="0"><b>05</b><span>Intertwined carrots.jpg</span><small>02:57</small></div>
+            </div>
+            <div class="z-console">
+              <div class="z-console-title">FACTORY TRANSPORT</div>
+              <div class="z-console-led" data-led>01:18</div>
+              <div class="z-keys"><button type="button" data-toggle="lemon" data-key="chaos">Break</button><button type="button" data-toggle="lemon" data-key="glitch">Glitch</button><button type="button" data-shake="lemon">Shake</button></div>
+              <div class="z-console-foot"><span data-time>1:18 / 4:50</span><span>TOTAL 26:37</span></div>
+            </div>
+            <div class="z-footnote" data-footnote>ERROR 01 / PEN · PINEAPPLE · LEMON 404</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Lookbook / 02</div>
+      <h3>Bottling failure</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Live state</b><p><q data-z-readout>ERROR 01 / PEN</q> · six factory errors, one missing lemon.</p></div>
+        <div class="theme-item"><b>Palette</b><p>Acid green, magenta, cream, black.</p><div class="swatches"><span class="swatch" style="background:#d6ff2e">01</span><span class="swatch" style="background:#ff2fa4">02</span><span class="swatch" style="background:#f7efcf">03</span><span class="swatch" style="background:#0a0a0c">04</span></div></div>
+        <div class="theme-item"><b>Motifs</b><div class="motifs"><span class="motif">Cut-corner panel</span><span class="motif">404</span><span class="motif">Barcode</span><span class="motif">Lemon</span></div></div>
+      </div>
+      <div class="demo-card">
+        <p>Every state rewrites the conveyor fault. Break sends the whole factory sideways.</p>
+        <div class="demo-row"><button type="button" data-advance="lemon" data-index="0">01</button><button type="button" data-advance="lemon" data-index="1">02</button><button type="button" data-advance="lemon" data-index="2">03</button><button type="button" data-advance="lemon" data-index="3">04</button><button type="button" data-advance="lemon" data-index="4">05</button><button type="button" data-advance="lemon" data-index="5">06</button></div>
+        <div class="state-line">STATE / <span data-readout>ERROR 01 / PEN</span></div>
+      </div>
+      <div class="type-line"><strong>Type:</strong> Haettenschweiler / Gill Sans MT / Courier New.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- 03 --------------------------------------------------------------- -->
+<section class="concept" data-concept="karaoke">
+  <div class="concept-head">
+    <h2>03 CRYPT KARAOKE / VHS BASEMENT</h2>
+    <p data-note>A basement tape player with opinions. Lyrics bounce, scanlines crawl, and the darkslide routine becomes a singalong you cannot stop.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="karaoke" data-state="1" data-view="page" data-chaos="0" data-glitch="0" data-shake="0">
+        <div class="wall-layer z-bg"></div>
+        <div class="z-deco d1"></div><div class="z-deco d2"></div><div class="z-deco d3"></div>
+        <div class="z-noise"></div>
+        <div class="z-ticker" data-ticker="STRAIGHT TO CRYPT / SING IT AGAIN / NO CHASE / "></div>
+        <div class="fake-scroll"></div>
+        <div class="z-ui">
+          <header class="z-header">
+            <div class="z-brand"><span class="z-apple">🍎</span><span>Deals On The Food Ü Love</span></div>
+            <div class="z-state" data-state-label>TAKE 01 / GRIP</div>
+            <details>
+              <summary class="z-pages">Pages</summary>
+              <nav class="z-menu" aria-label="Pages">
+                <a href="#" aria-current="page">Dotful / Crypt karaoke</a>
+                <a href="#">Bouncing lyrics</a>
+                <a href="#">Tape 26:37</a>
+                <a href="#">Deals On The Food Ü Love</a>
+              </nav>
+            </details>
+          </header>
+
+          <div class="z-hero">
+            <h3 class="z-title">Crypt<br><em>karaoke</em></h3>
+            <div class="z-extra" data-extra>TAKE: 01 / GRIP<small>TRACKING ERROR · MIC ALWAYS ON</small></div>
+          </div>
+
+          <div class="z-quote">
+            <div class="z-kicker" data-kicker>LYRIC 01 / DARKSLIDE</div>
+            <div class="z-line1" data-line1>“put the grip to the metal that’s a darkslide”</div>
+            <div class="z-line2" data-line2>“took my nails off, getting freaky with the bassline”</div>
+            <div class="z-private" data-private>“if you press me then im gonna take you straight to crypt”</div>
+          </div>
+
+          <div class="z-embed">
+            <div class="z-embed-head"><strong>Singalong queue</strong><span data-embed>NO EMBED URL / TAKE 1</span></div>
+            <div class="z-embed-row" data-row data-row-index="0"><b>01</b><span>Grip to metal</span><small>PLAY</small></div>
+            <div class="z-embed-row" data-row data-row-index="1"><b>02</b><span>Ruler clip?</span><small>NEXT</small></div>
+            <div class="z-embed-row" data-row data-row-index="2"><b>03</b><span>Lavender face</span><small>QUEUE</small></div>
+            <div class="z-embed-row" data-row data-row-index="3"><b>04</b><span>Loved again</span><small>END</small></div>
+            <div class="z-stamp">REWIND</div>
+            <div class="z-embed-foot"><span data-foot>TAKE I / VI · 26:37</span><span>🍎 · NO URL</span></div>
+          </div>
+
+          <button class="z-deals" type="button" data-deals="karaoke">Deals On The Food Ü Love<small>Sing the next take →</small></button>
+
+          <div class="z-player">
+            <div class="z-list">
+              <div class="z-row track-row" data-track="0" tabindex="0"><b>01</b><span>lemonade / bass after bass</span><small>04:50</small></div>
+              <div class="z-row track-row" data-track="1" tabindex="0"><b>02</b><span>PENDULUM SUMMON!</span><small>09:21</small></div>
+              <div class="z-row track-row" data-track="2" tabindex="0"><b>03</b><span>loved*</span><small>06:19</small></div>
+              <div class="z-row track-row" data-track="3" tabindex="0"><b>04</b><span>looking like friends</span><small>03:10</small></div>
+              <div class="z-row track-row" data-track="4" tabindex="0"><b>05</b><span>Intertwined carrots.jpg</span><small>02:57</small></div>
+            </div>
+            <div class="z-console">
+              <div class="z-console-title">VHS TRANSPORT</div>
+              <div class="z-console-led" data-led>01:42</div>
+              <div class="z-keys"><button type="button" data-toggle="karaoke" data-key="chaos">Break</button><button type="button" data-toggle="karaoke" data-key="glitch">Glitch</button><button type="button" data-shake="karaoke">Shake</button></div>
+              <div class="z-console-foot"><span data-time>1:42 / 4:50</span><span>TOTAL 26:37</span></div>
+            </div>
+            <div class="z-footnote" data-footnote>TAKE 01 / GRIP · DARKSLIDE · STRAIGHT TO CRYPT</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Lookbook / 03</div>
+      <h3>Tracking off, volume up</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Live state</b><p><q data-z-readout>TAKE 01 / GRIP</q> · six takes from grip tape to irreversible words.</p></div>
+        <div class="theme-item"><b>Palette</b><p>Magenta, cyan, acid, black.</p><div class="swatches"><span class="swatch" style="background:#ff2fd0">01</span><span class="swatch" style="background:#39ffd0">02</span><span class="swatch" style="background:#c8ff2e">03</span><span class="swatch" style="background:#090014">04</span></div></div>
+        <div class="theme-item"><b>Motifs</b><div class="motifs"><span class="motif">Scanline</span><span class="motif">Bouncing note</span><span class="motif">PLAY ghost</span><span class="motif">Neon halo</span></div></div>
+      </div>
+      <div class="demo-card">
+        <p>The quote card bounces notes; Glitch turns the whole tape inside out.</p>
+        <div class="demo-row"><button type="button" data-advance="karaoke" data-index="0">01</button><button type="button" data-advance="karaoke" data-index="1">02</button><button type="button" data-advance="karaoke" data-index="2">03</button><button type="button" data-advance="karaoke" data-index="3">04</button><button type="button" data-advance="karaoke" data-index="4">05</button><button type="button" data-advance="karaoke" data-index="5">06</button></div>
+        <div class="state-line">STATE / <span data-readout>TAKE 01 / GRIP</span></div>
+      </div>
+      <div class="type-line"><strong>Type:</strong> Vladimir Script / Tw Cen MT / Courier New.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- 04 --------------------------------------------------------------- -->
+<section class="concept" data-concept="court">
+  <div class="concept-head">
+    <h2>04 FRUIT COURT / EXHIBIT 26:37</h2>
+    <p data-note>The pen, pineapple and lemon appear as evidence. The court is not functional, the exhibits are over-labelled, and the verdict is already in the tracklist.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="court" data-state="1" data-view="page" data-chaos="0" data-glitch="0" data-shake="0">
+        <div class="wall-layer z-bg"></div>
+        <div class="z-deco d1"></div><div class="z-deco d2"></div><div class="z-deco d3"></div>
+        <div class="z-noise"></div>
+        <div class="z-ticker" data-ticker="EXHIBIT A / EXHIBIT A / ORDER IN THE CRATE / "></div>
+        <div class="fake-scroll"></div>
+        <div class="z-ui">
+          <header class="z-header">
+            <div class="z-brand"><span class="z-apple">🍎</span><span>Deals On The Food Ü Love</span></div>
+            <div class="z-state" data-state-label>COURT 01 / CALLED</div>
+            <details>
+              <summary class="z-pages">Pages</summary>
+              <nav class="z-menu" aria-label="Pages">
+                <a href="#" aria-current="page">Dotful / Fruit Court</a>
+                <a href="#">Exhibit register</a>
+                <a href="#">Verdict 26:37</a>
+                <a href="#">Deals On The Food Ü Love</a>
+              </nav>
+            </details>
+          </header>
+
+          <div class="z-hero">
+            <h3 class="z-title">Fruit<br><em>court</em></h3>
+            <div class="z-extra" data-extra>CASE: 01 / CALLED<small>EXHIBITS: PEN · PINEAPPLE · LEMON</small></div>
+          </div>
+
+          <div class="z-quote">
+            <div class="z-kicker" data-kicker>EXHIBIT 01 / THE CHORUS</div>
+            <div class="z-line1" data-line1>“i have a pen and a pineapple and a lemon”</div>
+            <div class="z-line2" data-line2>“ill kill em all im never gon settle”</div>
+            <div class="z-private" data-private>“then i turned up and then i turned him to lemonade”</div>
+          </div>
+
+          <div class="z-embed">
+            <div class="z-embed-head"><strong>Exhibit register</strong><span data-embed>NO EMBED URL / CASE 1</span></div>
+            <div class="z-embed-row" data-row data-row-index="0"><b>01</b><span>Pen / instrument</span><small>SWORN</small></div>
+            <div class="z-embed-row" data-row data-row-index="1"><b>02</b><span>Pineapple / fruit</span><small>HELD</small></div>
+            <div class="z-embed-row" data-row data-row-index="2"><b>03</b><span>Lemon / juice</span><small>SEALED</small></div>
+            <div class="z-embed-row" data-row data-row-index="3"><b>04</b><span>Verdict / loved*</span><small>PENDING</small></div>
+            <div class="z-stamp">OBJECTION</div>
+            <div class="z-embed-foot"><span data-foot>CASE I / VI · 26:37</span><span>🍎 · NO URL</span></div>
+          </div>
+
+          <button class="z-deals" type="button" data-deals="court">Deals On The Food Ü Love<small>Call the next case →</small></button>
+
+          <div class="z-player">
+            <div class="z-list">
+              <div class="z-row track-row" data-track="0" tabindex="0"><b>01</b><span>lemonade / bass after bass</span><small>04:50</small></div>
+              <div class="z-row track-row" data-track="1" tabindex="0"><b>02</b><span>PENDULUM SUMMON!</span><small>09:21</small></div>
+              <div class="z-row track-row" data-track="2" tabindex="0"><b>03</b><span>loved*</span><small>06:19</small></div>
+              <div class="z-row track-row" data-track="3" tabindex="0"><b>04</b><span>looking like friends</span><small>03:10</small></div>
+              <div class="z-row track-row" data-track="4" tabindex="0"><b>05</b><span>Intertwined carrots.jpg</span><small>02:57</small></div>
+            </div>
+            <div class="z-console">
+              <div class="z-console-title">COURT TRANSPORT</div>
+              <div class="z-console-led" data-led>01:18</div>
+              <div class="z-keys"><button type="button" data-toggle="court" data-key="chaos">Break</button><button type="button" data-toggle="court" data-key="glitch">Glitch</button><button type="button" data-shake="court">Shake</button></div>
+              <div class="z-console-foot"><span data-time>1:18 / 4:50</span><span>TOTAL 26:37</span></div>
+            </div>
+            <div class="z-footnote" data-footnote>COURT 01 / PEN · PINEAPPLE · LEMON · OBJECTION</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Lookbook / 04</div>
+      <h3>Order? Never.</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Live state</b><p><q data-z-readout>COURT 01 / CALLED</q> · six exhibits, zero procedure.</p></div>
+        <div class="theme-item"><b>Palette</b><p>Court purple, gold, cream, objection red.</p><div class="swatches"><span class="swatch" style="background:#2a0d3a">01</span><span class="swatch" style="background:#ffc83d">02</span><span class="swatch" style="background:#fff3d0">03</span><span class="swatch" style="background:#e53057">04</span></div></div>
+        <div class="theme-item"><b>Motifs</b><div class="motifs"><span class="motif">Double border</span><span class="motif">Exhibit tape</span><span class="motif">Stamp</span><span class="motif">Question mark</span></div></div>
+      </div>
+      <div class="demo-card">
+        <p>The register rotates like bad evidence handling. Break makes it worse.</p>
+        <div class="demo-row"><button type="button" data-advance="court" data-index="0">01</button><button type="button" data-advance="court" data-index="1">02</button><button type="button" data-advance="court" data-index="2">03</button><button type="button" data-advance="court" data-index="3">04</button><button type="button" data-advance="court" data-index="4">05</button><button type="button" data-advance="court" data-index="5">06</button></div>
+        <div class="state-line">STATE / <span data-readout>COURT 01 / CALLED</span></div>
+      </div>
+      <div class="type-line"><strong>Type:</strong> Algerian / Gill Sans MT / Courier New.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- 05 --------------------------------------------------------------- -->
+<section class="concept" data-concept="shrine">
+  <div class="concept-head">
+    <h2>05 LOVED* GLITCH SHRINE</h2>
+    <p data-note>A silver memorial with a broken halo. Lightning windows, unreturned flashes and the final “i loved again” get stacked until the shrine starts repeating itself.</p>
+  </div>
+  <div class="concept-body">
+    <div class="stage-wrap">
+      <div class="stage" data-concept="shrine" data-state="1" data-view="page" data-chaos="0" data-glitch="0" data-shake="0">
+        <div class="wall-layer z-bg"></div>
+        <div class="z-deco d1"></div><div class="z-deco d2"></div><div class="z-deco d3"></div>
+        <div class="z-noise"></div>
+        <div class="z-ticker" data-ticker="I LOVED AGAIN / I LOVED AGAIN / I LOVED AGAIN / "></div>
+        <div class="fake-scroll"></div>
+        <div class="z-ui">
+          <header class="z-header">
+            <div class="z-brand"><span class="z-apple">🍎</span><span>Deals On The Food Ü Love</span></div>
+            <div class="z-state" data-state-label>SHRINE 01 / WINDOW</div>
+            <details>
+              <summary class="z-pages">Pages</summary>
+              <nav class="z-menu" aria-label="Pages">
+                <a href="#" aria-current="page">Dotful / Loved* shrine</a>
+                <a href="#">Lightning window</a>
+                <a href="#">Unsaid words</a>
+                <a href="#">Deals On The Food Ü Love</a>
+              </nav>
+            </details>
+          </header>
+
+          <div class="z-hero">
+            <h3 class="z-title">Loved<span>*</span></h3>
+            <div class="z-extra" data-extra>VOTIVE: 01 / WINDOW<small>FLASHES OF YOU · NO FLASH BACK</small></div>
+          </div>
+
+          <div class="z-quote">
+            <div class="z-kicker" data-kicker>VOTIVE 01 / OUTSIDE</div>
+            <div class="z-line1" data-line1>“and the lightning’s outside my window”</div>
+            <div class="z-line2" data-line2>“i see the flashes of light in my room”</div>
+            <div class="z-private" data-private>“its flashes of you”</div>
+          </div>
+
+          <div class="z-embed">
+            <div class="z-embed-head"><strong>Votive register</strong><span data-embed>NO EMBED URL / SHRINE 1</span></div>
+            <div class="z-embed-row" data-row data-row-index="0"><b>01</b><span>Lightning outside</span><small>LIT</small></div>
+            <div class="z-embed-row" data-row data-row-index="1"><b>02</b><span>Eyes inside</span><small>DARK</small></div>
+            <div class="z-embed-row" data-row data-row-index="2"><b>03</b><span>Stones unturned</span><small>FIXED</small></div>
+            <div class="z-embed-row" data-row data-row-index="3"><b>04</b><span>Loved again</span><small>ON</small></div>
+            <div class="z-stamp">AGAIN</div>
+            <div class="z-embed-foot"><span data-foot>SHRINE I / VI · 26:37</span><span>🍎 · NO URL</span></div>
+          </div>
+
+          <button class="z-deals" type="button" data-deals="shrine">Deals On The Food Ü Love<small>Light another votive →</small></button>
+
+          <div class="z-player">
+            <div class="z-list">
+              <div class="z-row track-row" data-track="0" tabindex="0"><b>01</b><span>lemonade / bass after bass</span><small>04:50</small></div>
+              <div class="z-row track-row" data-track="1" tabindex="0"><b>02</b><span>PENDULUM SUMMON!</span><small>09:21</small></div>
+              <div class="z-row track-row" data-track="2" tabindex="0"><b>03</b><span>loved*</span><small>06:19</small></div>
+              <div class="z-row track-row" data-track="3" tabindex="0"><b>04</b><span>looking like friends</span><small>03:10</small></div>
+              <div class="z-row track-row" data-track="4" tabindex="0"><b>05</b><span>Intertwined carrots.jpg</span><small>02:57</small></div>
+            </div>
+            <div class="z-console">
+              <div class="z-console-title">SHRINE TRANSPORT</div>
+              <div class="z-console-led" data-led>03:41</div>
+              <div class="z-keys"><button type="button" data-toggle="shrine" data-key="chaos">Break</button><button type="button" data-toggle="shrine" data-key="glitch">Glitch</button><button type="button" data-shake="shrine">Shake</button></div>
+              <div class="z-console-foot"><span data-time>3:41 / 6:19</span><span>TOTAL 26:37</span></div>
+            </div>
+            <div class="z-footnote" data-footnote>SHRINE 01 / WINDOW · FLASHES · NEVER FLASH BACK</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="kicker">Lookbook / 05</div>
+      <h3>Loved, again and again</h3>
+      <div class="theme-map">
+        <div class="theme-item"><b>Live state</b><p><q data-z-readout>SHRINE 01 / WINDOW</q> · six votives from lightning to the carrots file.</p></div>
+        <div class="theme-item"><b>Palette</b><p>Hot pink, silver, black, blown-out white.</p><div class="swatches"><span class="swatch" style="background:#ff2f8e">01</span><span class="swatch" style="background:#d8dce8">02</span><span class="swatch" style="background:#f4f4f6">03</span><span class="swatch" style="background:#08080a">04</span></div></div>
+        <div class="theme-item"><b>Motifs</b><div class="motifs"><span class="motif">Mirrored silver</span><span class="motif">Hearts</span><span class="motif">Broken halo</span><span class="motif">Votive</span></div></div>
+      </div>
+      <div class="demo-card">
+        <p>The halo keeps spinning. Glitch makes the memorial argue with itself.</p>
+        <div class="demo-row"><button type="button" data-advance="shrine" data-index="0">01</button><button type="button" data-advance="shrine" data-index="1">02</button><button type="button" data-advance="shrine" data-index="2">03</button><button type="button" data-advance="shrine" data-index="3">04</button><button type="button" data-advance="shrine" data-index="4">05</button><button type="button" data-advance="shrine" data-index="5">06</button></div>
+        <div class="state-line">STATE / <span data-readout>SHRINE 01 / WINDOW</span></div>
+      </div>
+      <div class="type-line"><strong>Type:</strong> Wide Latin / Baskerville / Courier New.</div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const order = ["summon", "lemon", "karaoke", "court", "shrine"];
+  const indices = { summon: 0, lemon: 0, karaoke: 0, court: 0, shrine: 0 };
+  const embedLabels = { summon: "TASK", lemon: "LINE", karaoke: "TAKE", court: "CASE", shrine: "SHRINE" };
+  const footLabels = { summon: "TASK", lemon: "LINE", karaoke: "TAKE", court: "CASE", shrine: "SHRINE" };
+  const roman = ["I", "II", "III", "IV", "V", "VI"];
+  let active = "summon";
+  let timer = null;
+  const pulseTokens = new WeakMap();
+
+  const states = {
+    summon: [
+      { label: "SUMMON 01 / ARMED", note: "A fake system kiosk built from “don’t summon me babe.” The five components are still here; they just interrupt each other like badly managed windows.", kicker: "SUMMON LOG 01 / WARNING", line1: "“Bitch I feel like a pendulum, don’t summon me babe”", line2: "“Everything you say, Mouker gon’ take away”", priv: "“So you say I don’t respect what you spitting”", extra: "ZONE: 01 / ARMED", row: 0, led: "03:12", time: "3:12 / 9:21", footnote: "SUMMON 01 / PENDULUM · SPELL WITH A ZONE · DO NOT", track: 1, readout: "SUMMON 01 / ARMED" },
+      { label: "SUMMON 02 / GUN", note: "The kiosk opens a second window about love and guns.", kicker: "SUMMON LOG 02 / NO LOVE", line1: "“I don’t need no love, playin’ with my gun”", line2: "“(Cuz’ I feel like a pendulum, a spell with a zone)”", priv: "“Oh, I’m fuckin’ with you, what you kidding”", extra: "ZONE: 02 / LOADED", row: 1, led: "04:02", time: "4:02 / 9:21", footnote: "SUMMON 02 / NO LOVE · SPELL ZONE · LOADED", track: 1, pulse: "shake", readout: "SUMMON 02 / GUN" },
+      { label: "SUMMON 03 / PUZZLE", note: "Seto Kaiba and Juno arrive as unauthorised processes.", kicker: "SUMMON LOG 03 / PUZZLE TOP", line1: "“Brainblast Seto Kaiba, tryna tell Juno she handsome”", line2: "“Open up that box, take another shot, puzzle top”", priv: "“I got that strapped around my neck, I point and click, let’s take a photo”", extra: "ZONE: 03 / OPEN", row: 1, led: "05:18", time: "5:18 / 9:21", footnote: "SUMMON 03 / PUZZLE TOP · BRAINBLAST · CLICK", track: 1, pulse: "glitch", readout: "SUMMON 03 / PUZZLE" },
+      { label: "SUMMON 04 / SAVED", note: "The terrible man's parking-space aside becomes a stuck dialog.", kicker: "SUMMON LOG 04 / PARKING", line1: "“(A wise man once told me— not a wise man, a very terrible man— that the road to happiness is paved with loads and loads of very tempting parking spaces.)”", line2: "“(I saved you a spot…)”", priv: "“UGH!”", extra: "ZONE: 04 / SAVED", row: 2, led: "06:24", time: "6:24 / 9:21", footnote: "SUMMON 04 / SAVED SPOT · HAPPINESS · UGH", track: 1, readout: "SUMMON 04 / SAVED" },
+      { label: "SUMMON 05 / SIX STRIKES", note: "The bad-guy count runs from one to six and keeps going.", kicker: "SUMMON LOG 05 / STRIKE SIX", line1: "“Like to be the bad guy (Strike one, two, three, four, five, and six)”", line2: "“I hate you, I love you, oh, don’t you leave me”", priv: "“You don’t know what it’s”", extra: "ZONE: 05 / STRIKES", row: 2, led: "07:01", time: "7:01 / 9:21", footnote: "SUMMON 05 / STRIKE SIX · HATE YOU · LOVE YOU", track: 1, pulse: "shake", readout: "SUMMON 05 / SIX STRIKES" },
+      { label: "SUMMON 06 / LOVED", note: "The kiosk finally closes on the record's last line.", kicker: "SUMMON LOG 06 / CLOSING", line1: "“i loved again, i loved again”", line2: "“when we wake tomorrow morning, ill be glad to see your face”", priv: "“i cant wait to be with my home”", extra: "ZONE: 06 / CLOSED", row: 3, led: "26:37", time: "2:57 / 2:57", footnote: "SUMMON 06 / LOVED AGAIN · KIOSK CLOSED · 179 BPM", track: 4, pulse: "glitch", readout: "SUMMON 06 / LOVED" }
+    ],
+    lemon: [
+      { label: "ERROR 01 / PEN", note: "A conveyor belt that cannot find its own chorus. Ingredients arrive, get clipped, and turn into lemonade anyway.", kicker: "ERROR LOG 01 / CHORUS", line1: "“ill kill em all im never gon settle”", line2: "“i have a pen and a pineapple and a lemon”", priv: "“easy peasy lemon squeasy ‘til i get my dopamine”", extra: "CRATE: 01 / PEN", row: 0, led: "01:18", time: "1:18 / 4:50", footnote: "ERROR 01 / PEN · PINEAPPLE · LEMON 404", track: 0, readout: "ERROR 01 / PEN" },
+      { label: "ERROR 02 / JUICE", note: "They said make something; the machine made lemonade.", kicker: "ERROR LOG 02 / JUICE", line1: "“and they said if i didnt make something id be gay”", line2: "“then i turned up and then i turned him to lemonade”", priv: "“sipping shirley temple cause it’s clearing up my temperament”", extra: "CRATE: 02 / JUICE", row: 0, led: "02:10", time: "2:10 / 4:50", footnote: "ERROR 02 / LEMONADE · SHIRLEY TEMPLE · JUICE", track: 0, pulse: "shake", readout: "ERROR 02 / JUICE" },
+      { label: "ERROR 03 / TREBLE", note: "The bass forklift removes the treble by force.", kicker: "ERROR LOG 03 / TREBLE", line1: "“i have a pen and a pineapple and a lemon”", line2: "“and i said that im gonna be the sickest fake space”", priv: "“then i turned up the bass and i killed the *beep* treble”", extra: "CRATE: 03 / TREBLE", row: 1, led: "03:14", time: "3:14 / 4:50", footnote: "ERROR 03 / SICKEST FAKE SPACE · TREBLE KILLED", track: 0, pulse: "glitch", readout: "ERROR 03 / TREBLE" },
+      { label: "ERROR 04 / GRIP", note: "A darkslide gets bottled as a physical ingredient.", kicker: "ERROR LOG 04 / GRIP", line1: "“put the grip to the metal that’s a darkslide”", line2: "“took my nails off, getting freaky with the bassline”", priv: "“feelin’ pretty chipper that monoiodotyrosine”", extra: "CRATE: 04 / GRIP", row: 1, led: "03:41", time: "3:41 / 4:50", footnote: "ERROR 04 / DARKSLIDE · GRIP · MONOIODOTYROSINE", track: 0, readout: "ERROR 04 / GRIP" },
+      { label: "ERROR 05 / OWNED", note: "The factory declares itself the owner of reality.", kicker: "ERROR LOG 05 / OWNED", line1: "“reality is whatever i want i fucking own this space”", line2: "“i just feel so good already i cant wait for fucking pay”", priv: "“and im fake, never a machine, i make silly errors”", extra: "CRATE: 05 / OWNED", row: 2, led: "04:14", time: "4:14 / 4:50", footnote: "ERROR 05 / OWN THIS SPACE · SILLY ERRORS · PAY", track: 0, pulse: "shake", readout: "ERROR 05 / OWNED" },
+      { label: "ERROR 06 / RIPE", note: "The ripened-fruit question is the final fault report.", kicker: "ERROR LOG 06 / RIPE", line1: "“whats a fruit meant to do when he just ripened”", line2: "“i loved again, i loved again”", priv: "“when we wake tomorrow morning, ill be glad to see your face”", extra: "CRATE: 06 / RIPE", row: 3, led: "26:37", time: "2:57 / 2:57", footnote: "ERROR 06 / RIPE · LOVED AGAIN · 179 BPM", track: 4, pulse: "glitch", readout: "ERROR 06 / RIPE" }
+    ],
+    karaoke: [
+      { label: "TAKE 01 / GRIP", note: "A basement tape player with opinions. Lyrics bounce, scanlines crawl, and the darkslide routine becomes a singalong you cannot stop.", kicker: "LYRIC 01 / DARKSLIDE", line1: "“put the grip to the metal that’s a darkslide”", line2: "“took my nails off, getting freaky with the bassline”", priv: "“if you press me then im gonna take you straight to crypt”", extra: "TAKE: 01 / GRIP", row: 0, led: "01:42", time: "1:42 / 4:50", footnote: "TAKE 01 / GRIP · DARKSLIDE · STRAIGHT TO CRYPT", track: 0, readout: "TAKE 01 / GRIP" },
+      { label: "TAKE 02 / RULER", note: "Ruler clip becomes a percussion break.", kicker: "LYRIC 02 / RULER", line1: "“fuck a pistol, don’t know jack-shit about a ruler clip”", line2: "“yeah this fucking shit was the best decision i ever made”", priv: "“elderly niggas cant hope to catch this fucking wave”", extra: "TAKE: 02 / RULER", row: 0, led: "02:23", time: "2:23 / 4:50", footnote: "TAKE 02 / RULER CLIP · BEST DECISION · WAVE", track: 0, pulse: "shake", readout: "TAKE 02 / RULER" },
+      { label: "TAKE 03 / LAVENDER", note: "The tape rewinds into bass-after-bass fallout.", kicker: "LYRIC 03 / LAVENDER", line1: "“bloody my face, i smell like lavender”", line2: "“bass after bass, that song was my challenger”", priv: "“i was geometry dashing and hanging myself because momma she aint use a hanger”", extra: "TAKE: 03 / LAV", row: 1, led: "04:36", time: "4:36 / 9:21", footnote: "TAKE 03 / LAVENDER · CHALLENGER · GEOMETRY DASH", track: 1, pulse: "glitch", readout: "TAKE 03 / LAVENDER" },
+      { label: "TAKE 04 / EXCALIBUR", note: "The wounded blade takes a verse.", kicker: "LYRIC 04 / EXCALIBUR", line1: "“third is the one with the hairest chest, bpep till i die, thats my saviour”", line2: "“im the excalibur, i do most damage when i write a beat that is covered in bandages”", priv: "“june! whats a fool gotta do when he need a hug”", extra: "TAKE: 04 / BLADE", row: 1, led: "06:24", time: "6:24 / 9:21", footnote: "TAKE 04 / EXCALIBUR · BANDAGES · NEED A HUG", track: 1, readout: "TAKE 04 / EXCALIBUR" },
+      { label: "TAKE 05 / WINDOW", note: "Lightning outside, lightning inside, neither for me.", kicker: "LYRIC 05 / WINDOW", line1: "“and the lightning’s outside my window”", line2: "“its flashes of you”", priv: "“they never flash for me / it makes me sad”", extra: "TAKE: 05 / FLASH", row: 2, led: "03:41", time: "3:41 / 6:19", footnote: "TAKE 05 / LIGHTNING · FLASHES · NEVER FOR ME", track: 2, pulse: "glitch", readout: "TAKE 05 / WINDOW" },
+      { label: "TAKE 06 / UNSAY", note: "The tape stops on words that cannot be unsaid.", kicker: "LYRIC 06 / UNSAY", line1: "“and there's some stones you can't unturn”", line2: "“there are some words i can't unsay”", priv: "“i loved again, i loved again”", extra: "TAKE: 06 / END", row: 3, led: "26:37", time: "2:57 / 2:57", footnote: "TAKE 06 / UNSAY · LOVED AGAIN · 179 BPM", track: 4, pulse: "shake", readout: "TAKE 06 / UNSAY" }
+    ],
+    court: [
+      { label: "COURT 01 / CALLED", note: "The pen, pineapple and lemon appear as evidence. The court is not functional, the exhibits are over-labelled, and the verdict is already in the tracklist.", kicker: "EXHIBIT 01 / THE CHORUS", line1: "“i have a pen and a pineapple and a lemon”", line2: "“ill kill em all im never gon settle”", priv: "“then i turned up and then i turned him to lemonade”", extra: "CASE: 01 / CALLED", row: 0, led: "01:18", time: "1:18 / 4:50", footnote: "COURT 01 / PEN · PINEAPPLE · LEMON · OBJECTION", track: 0, readout: "COURT 01 / CALLED" },
+      { label: "COURT 02 / JUICE", note: "Exhibit B is a drink with a suspiciously short ingredient list.", kicker: "EXHIBIT 02 / LEMONADE", line1: "“and they said if i didnt make something id be gay”", line2: "“then i turned up and then i turned him to lemonade”", priv: "“easy peasy lemon squeasy ‘til i get my dopamine”", extra: "CASE: 02 / JUICE", row: 0, led: "02:10", time: "2:10 / 4:50", footnote: "COURT 02 / LEMONADE · DOPAMINE · SEALED", track: 0, pulse: "shake", readout: "COURT 02 / JUICE" },
+      { label: "COURT 03 / TEMPERAMENT", note: "Shirley Temple is submitted as character evidence.", kicker: "EXHIBIT 03 / TEMPERAMENT", line1: "“i don’t give a damn about these hoes, izel in lowercase”", line2: "“sipping shirley temple cause it’s clearing up my temperament”", priv: "“molly with the sugar cause it’s better than the medicine”", extra: "CASE: 03 / SIP", row: 1, led: "02:40", time: "2:40 / 4:50", footnote: "COURT 03 / SHIRLEY TEMPLE · LOWERCASE · MEDICINE", track: 0, readout: "COURT 03 / TEMPERAMENT" },
+      { label: "COURT 04 / CHRONOPHAGE", note: "Time itself is called to the stand and refuses to answer.", kicker: "EXHIBIT 04 / TIME", line1: "“deep in cambridge campus, creepy crawly like the chronophage”", line2: "“time equates to money, slow shit down, i want my minutes made”", priv: "“i just feel so good already i cant wait for fucking pay”", extra: "CASE: 04 / TIME", row: 1, led: "03:20", time: "3:20 / 4:50", footnote: "COURT 04 / CHRONOPHAGE · MINUTES · PAY", track: 0, pulse: "glitch", readout: "COURT 04 / CHRONOPHAGE" },
+      { label: "COURT 05 / HEAD", note: "The witness admits something about a girl's head, then changes the subject.", kicker: "EXHIBIT 05 / TRIFLING", line1: "“you can tell with this song that im not trifling”", line2: "“you can tell that i played with a girls head? head.”", priv: "“whats a fruit meant to do when he just ripened”", extra: "CASE: 05 / HEAD", row: 2, led: "02:59", time: "2:59 / 3:10", footnote: "COURT 05 / NOT TRIFLING · HEAD · RIPENED", track: 3, pulse: "shake", readout: "COURT 05 / HEAD" },
+      { label: "COURT 06 / VERDICT", note: "Verdict delivered in the only possible format.", kicker: "EXHIBIT 06 / VERDICT", line1: "“i loved again, i loved again”", line2: "“when we wake tomorrow morning, ill be glad to see your face”", priv: "“i cant wait to be with my home”", extra: "CASE: 06 / LOVED", row: 3, led: "26:37", time: "2:57 / 2:57", footnote: "COURT 06 / VERDICT · LOVED AGAIN · 179 BPM", track: 4, pulse: "glitch", readout: "COURT 06 / VERDICT" }
+    ],
+    shrine: [
+      { label: "SHRINE 01 / WINDOW", note: "A silver memorial with a broken halo. Lightning windows, unreturned flashes and the final “i loved again” get stacked until the shrine starts repeating itself.", kicker: "VOTIVE 01 / OUTSIDE", line1: "“and the lightning’s outside my window”", line2: "“i see the flashes of light in my room”", priv: "“its flashes of you”", extra: "VOTIVE: 01 / WINDOW", row: 0, led: "03:41", time: "3:41 / 6:19", footnote: "SHRINE 01 / WINDOW · FLASHES · NEVER FLASH BACK", track: 2, readout: "SHRINE 01 / WINDOW" },
+      { label: "SHRINE 02 / EYES", note: "The lightning has a face and it isn't looking back.", kicker: "VOTIVE 02 / INSIDE", line1: "“i see the lightning inside of your eyes”", line2: "“they never flash for me / it makes me sad”", priv: "“i wanted to set your world on fire”", extra: "VOTIVE: 02 / EYES", row: 0, led: "04:08", time: "4:08 / 6:19", footnote: "SHRINE 02 / EYES · NOT FOR ME · SAD", track: 2, pulse: "glitch", readout: "SHRINE 02 / EYES" },
+      { label: "SHRINE 03 / FIRE", note: "Setting the world on fire targets the wrong person.", kicker: "VOTIVE 03 / FIRE", line1: "“it ended up torching you instead”", line2: "“i wanted to be the apple of your naked eye”", priv: "“and mildew’s everywhere on your face”", extra: "VOTIVE: 03 / FIRE", row: 1, led: "05:02", time: "5:02 / 6:19", footnote: "SHRINE 03 / FIRE · APPLE · MILDEW", track: 2, pulse: "shake", readout: "SHRINE 03 / FIRE" },
+      { label: "SHRINE 04 / UNSAY", note: "Stones stay turned and words stay said.", kicker: "VOTIVE 04 / STONES", line1: "“and there's some stones you can't unturn”", line2: "“there are some words i can't unsay”", priv: "“and all i wanted was for you to be the all of mine”", extra: "VOTIVE: 04 / STONE", row: 1, led: "05:29", time: "5:29 / 6:19", footnote: "SHRINE 04 / STONES · UNSAY · ALL OF MINE", track: 2, readout: "SHRINE 04 / UNSAY" },
+      { label: "SHRINE 05 / AGAIN", note: "The shrine starts repeating itself on purpose.", kicker: "VOTIVE 05 / AGAIN", line1: "“i loved again, i loved again”", line2: "“when we wake tomorrow morning, ill be glad to see your face”", priv: "“i cant wait to be with my home”", extra: "VOTIVE: 05 / AGAIN", row: 2, led: "02:57", time: "2:57 / 2:57", footnote: "SHRINE 05 / LOVED AGAIN · WAKING · HOME", track: 4, pulse: "glitch", readout: "SHRINE 05 / AGAIN" },
+      { label: "SHRINE 06 / CARROTS", note: "Last votive: the carrots file and a closeness that will not resolve.", kicker: "VOTIVE 06 / CARROTS", line1: "“Intertwined carrots.jpg”", line2: "“closer to god when i am closer to you”", priv: "“i swear it’s not that bad, this is just what we do”", extra: "VOTIVE: 06 / FILE", row: 3, led: "26:37", time: "2:57 / 2:57", footnote: "SHRINE 06 / CARROTS.JPG · CLOSER · 179 BPM", track: 4, pulse: "shake", readout: "SHRINE 06 / CARROTS" }
+    ]
+  };
+
+  function stageFor(id) { return document.querySelector('.stage[data-concept="' + id + '"]'); }
+  function conceptFor(id) { return document.querySelector('.concept[data-concept="' + id + '"]'); }
+
+  function setText(root, selector, value) {
+    if (!root || !selector || value === undefined) return;
+    const node = root.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+
+  function pulse(stage, key, ms) {
+    if (!stage || !key) return;
+    const attr = key + "Hit";
+    const tokens = pulseTokens.get(stage) || {};
+    const token = (tokens[key] || 0) + 1;
+    tokens[key] = token;
+    pulseTokens.set(stage, tokens);
+    stage.dataset[attr] = "1";
+    window.setTimeout(() => {
+      const latest = pulseTokens.get(stage);
+      if (latest && latest[key] === token) stage.dataset[attr] = "0";
+    }, ms);
+  }
+
+  function applyState(id, index, animate) {
+    const list = states[id];
+    if (!list || !list.length) return;
+    indices[id] = ((index % list.length) + list.length) % list.length;
+    const state = list[indices[id]];
+    const stage = stageFor(id);
+    const concept = conceptFor(id);
+    if (!stage || !concept) return;
+
+    stage.dataset.state = String(indices[id] + 1);
+    if (animate && state.pulse) pulse(stage, state.pulse, 900);
+
+    setText(concept, "[data-note]", state.note);
+    setText(stage, "[data-state-label]", state.label);
+    setText(stage, "[data-kicker]", state.kicker);
+    setText(stage, "[data-line1]", state.line1);
+    setText(stage, "[data-line2]", state.line2);
+    setText(stage, "[data-private]", state.priv);
+    setText(stage, "[data-extra]", state.extra);
+    setText(stage, "[data-embed]", "NO EMBED URL / " + embedLabels[id] + " " + (indices[id] + 1));
+    setText(stage, "[data-foot]", footLabels[id] + " " + roman[indices[id]] + " / VI · 26:37");
+    setText(stage, "[data-led]", state.led);
+    setText(stage, "[data-time]", state.time);
+    setText(stage, "[data-footnote]", state.footnote);
+
+    stage.querySelectorAll("[data-row]").forEach((row) => {
+      row.classList.toggle("is-lit", Number(row.dataset.rowIndex) === state.row);
+    });
+    stage.querySelectorAll(".track-row").forEach((row) => {
+      row.classList.toggle("is-active", Number(row.dataset.track) === state.track);
+    });
+    setText(concept, "[data-readout]", state.readout);
+    setText(concept, "[data-z-readout]", state.readout);
+  }
+
+  function syncWallpaperButton() {
+    const button = document.querySelector("[data-wallpaper]");
+    const stage = stageFor(active);
+    const on = Boolean(stage && stage.dataset.view === "wallpaper");
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Show full mock" : "Wallpaper only";
+  }
+
+  function setConcept(id) {
+    if (!states[id]) return;
+    active = id;
+    document.querySelectorAll(".concept").forEach((node) => {
+      node.classList.toggle("is-active", node.dataset.concept === id);
+    });
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === id));
+    });
+    syncWallpaperButton();
+  }
+
+  function advance(id) {
+    const target = id || active;
+    applyState(target, indices[target] + 1, true);
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", () => setConcept(button.dataset.tab)));
+  document.querySelectorAll("[data-jump]").forEach((button) => button.addEventListener("click", () => setConcept(button.dataset.jump)));
+  document.querySelectorAll("[data-deals]").forEach((button) => button.addEventListener("click", () => advance(button.dataset.deals)));
+  document.querySelectorAll("[data-advance]").forEach((button) => button.addEventListener("click", () => applyState(button.dataset.advance, Number(button.dataset.index), true)));
+  document.querySelectorAll("[data-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      const stage = stageFor(button.dataset.toggle);
+      if (!stage) return;
+      const key = button.dataset.key;
+      stage.dataset[key] = stage.dataset[key] === "1" ? "0" : "1";
+      button.setAttribute("aria-pressed", String(stage.dataset[key] === "1"));
+    });
+  });
+  document.querySelectorAll("[data-shake]").forEach((button) => button.addEventListener("click", () => pulse(stageFor(button.dataset.shake), "shake", 700)));
+
+  document.querySelector("[data-chaos-all]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    const stage = stageFor(active);
+    stage.dataset.chaos = stage.dataset.chaos === "1" ? "0" : "1";
+    button.setAttribute("aria-pressed", String(stage.dataset.chaos === "1"));
+    document.querySelectorAll('[data-toggle="' + active + '"][data-key="chaos"]').forEach((toggle) => {
+      toggle.setAttribute("aria-pressed", String(stage.dataset.chaos === "1"));
+    });
+  });
+
+  document.querySelector("[data-wallpaper]").addEventListener("click", () => {
+    const stage = stageFor(active);
+    stage.dataset.view = stage.dataset.view === "wallpaper" ? "page" : "wallpaper";
+    syncWallpaperButton();
+  });
+
+  document.querySelector("[data-auto]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "Auto demo";
+    } else {
+      timer = window.setInterval(() => advance(active), 3000);
+      button.setAttribute("aria-pressed", "true");
+      button.textContent = "Auto on";
+    }
+  });
+
+  document.querySelectorAll(".track-row").forEach((row) => {
+    const select = () => {
+      const id = row.closest(".stage").dataset.concept;
+      const track = Number(row.dataset.track);
+      let found = states[id].findIndex((state) => state.track === track);
+      if (found < 0) found = 0;
+      applyState(id, found, true);
+      if (id !== active) setConcept(id);
+    };
+    row.addEventListener("click", select);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("button, summary, a, input, textarea")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    setConcept(order[(order.indexOf(active) + step + order.length) % order.length]);
+  });
+
+  Object.keys(states).forEach((id) => applyState(id, 0, false));
+  setConcept("summon");
+})();
+</script>
+</body>
+</html>
+
+

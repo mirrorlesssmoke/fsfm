@@ -1,0 +1,1364 @@
+<!doctype html>
+<!--
+  BACKGROUND ITERATION — NOT SITE CODE. Safe to delete this whole file.
+  Tuh'u / Electric Superposition v2: demo starts on a black field with stars
+  and grid; simulated playback reveals the galaxy and BPM-synced effects.
+  Light mode is still available by turning off Black start in Studio.
+  No connecting strings. [Jesse + OpenCode, 2026-12-01]
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuh'u — Electric Superposition v2</title>
+<style>
+  :root {
+    --ui-bg: rgba(255, 250, 240, 0.74);
+    --ui-ink: #1a1711;
+    --ui-border: rgba(26, 23, 17, 0.12);
+    --ui-accent: #c95a1a;
+    --ui-soft: rgba(26, 23, 17, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #f7f2e4;
+  }
+  body.playing, body.black-start {
+    --ui-bg: rgba(10, 12, 16, 0.56);
+    --ui-ink: #f4f1df;
+    --ui-border: rgba(244, 241, 223, 0.14);
+    --ui-accent: #d7ff6a;
+    --ui-soft: rgba(244, 241, 223, 0.08);
+    background: #05070a;
+  }
+
+  #field {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .1;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.045) 0 1px, transparent 1px 4px);
+    mix-blend-mode: multiply;
+    transition: opacity .8s ease, mix-blend-mode .8s ease;
+  }
+  body.playing .grain, body.black-start .grain { opacity: .16; mix-blend-mode: overlay; }
+
+  .controls {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-bg);
+    color: var(--ui-ink);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.07);
+    transition: background .6s ease, color .6s ease, border-color .6s ease;
+  }
+  .play {
+    appearance: none;
+    border: 1px solid var(--ui-border);
+    background: transparent;
+    color: var(--ui-ink);
+    font: 700 11px/1 "Consolas", "Lucida Console", monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 9px 12px;
+    cursor: pointer;
+    min-width: 92px;
+  }
+  .play:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
+  .play.metro { min-width: 0; padding: 9px 10px; font-size: 10px; opacity: .92; }
+  .play.metro[aria-pressed="false"] { opacity: .45; }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 180px;
+  }
+  .meta strong {
+    font: 700 10px/1.2 "Consolas", "Lucida Console", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .meta span {
+    font: 500 11px/1.3 "Bahnschrift", "Arial Narrow", sans-serif;
+    opacity: .78;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    opacity: .45;
+    transform: scale(.8);
+    transition: opacity .08s linear, transform .08s linear;
+    flex: 0 0 auto;
+  }
+  body.playing .dot, body.black-start .dot { opacity: .9; }
+
+  .beats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 10px;
+    border-left: 1px solid var(--ui-border);
+  }
+  .beats-label {
+    font: 700 9px/1 "Consolas", "Lucida Console", monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: .55;
+    margin-right: 2px;
+  }
+  .beat {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-soft);
+    color: var(--ui-ink);
+    font: 700 10px/1 "Consolas", "Lucida Console", monospace;
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+    transition: border-color .2s ease, background .2s ease, color .2s ease, transform .12s ease;
+  }
+  .beat:hover { border-color: var(--ui-accent); }
+  .beat[aria-pressed="true"] {
+    background: rgba(201, 90, 26, 0.12);
+    border-color: rgba(201, 90, 26, 0.45);
+    color: var(--ui-accent);
+  }
+  body.playing .beat[aria-pressed="true"], body.black-start .beat[aria-pressed="true"] {
+    background: rgba(215, 255, 106, 0.12);
+    border-color: rgba(215, 255, 106, 0.45);
+  }
+  .beat.is-now {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px var(--ui-accent) inset;
+  }
+  .beat.is-now::after {
+    content: "";
+    position: absolute;
+    left: 5px; right: 5px; bottom: 3px;
+    height: 2px;
+    background: var(--ui-accent);
+    opacity: .9;
+  }
+
+  .hint {
+    position: fixed;
+    right: 18px;
+    bottom: 20px;
+    z-index: 10;
+    color: rgba(21,19,15,.42);
+    font: 700 9px/1.3 "Consolas", "Lucida Console", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    transition: color .6s ease;
+    user-select: none;
+    text-align: right;
+  }
+  body.playing .hint, body.black-start .hint { color: rgba(244,241,223,.35); }
+
+  .hidden { display: none !important; }
+  .studio {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    bottom: 18px;
+    width: min(360px, calc(100vw - 24px));
+    z-index: 20;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-bg);
+    color: var(--ui-ink);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 14px 40px rgba(0,0,0,.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .studio-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border-bottom: 1px solid var(--ui-border);
+  }
+  .studio-head strong {
+    font: 700 11px/1 "Consolas", "Lucida Console", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .studio-body { padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+  .studio-section { display: flex; flex-direction: column; gap: 8px; }
+  .studio-label {
+    font: 700 9px/1 "Consolas", "Lucida Console", monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .6;
+  }
+  .field {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 8px;
+    align-items: center;
+    font: 500 11px/1.2 "Bahnschrift", "Arial Narrow", sans-serif;
+  }
+  .field span { opacity: .85; }
+  .field input[type="text"], .field input[type="number"], .field select {
+    width: 100%;
+    border: 1px solid var(--ui-border);
+    background: rgba(255,255,255,.18);
+    color: var(--ui-ink);
+    padding: 6px 7px;
+    font: 500 11px/1.2 "Consolas", "Lucida Console", monospace;
+  }
+  .field input[type="color"] { width: 100%; height: 30px; border: 1px solid var(--ui-border); background: transparent; padding: 0; }
+  .field input[type="checkbox"] { justify-self: end; width: 16px; height: 16px; }
+
+  .rgb-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--ui-border);
+    background: rgba(255,255,255,.08);
+  }
+  .rgb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 700 9px/1 "Consolas", "Lucida Console", monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .rgb-head span:last-child { opacity: .65; letter-spacing: .04em; }
+  .rgb-slider {
+    display: grid;
+    grid-template-columns: 12px 1fr 30px;
+    gap: 8px;
+    align-items: center;
+    font: 700 9px/1 "Consolas", "Lucida Console", monospace;
+    opacity: .9;
+  }
+  .rgb-slider input[type="range"] { width: 100%; height: 14px; accent-color: var(--ui-accent); }
+  .rgb-val { text-align: right; opacity: .6; }
+
+  @media (max-width: 760px) {
+    .controls { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; }
+    .meta { min-width: 0; flex: 1; }
+    .beats { padding-left: 0; border-left: 0; width: 100%; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grain, .controls, .play, .dot, .hint, body, .beat { transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body class="black-start">
+
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="controls" aria-label="Playback simulation">
+  <button class="play" type="button" id="playBtn" aria-pressed="false">Play</button>
+  <div class="dot" id="beatDot" aria-hidden="true"></div>
+  <div class="meta">
+    <strong id="modeLabel">Light field / At rest</strong>
+    <span id="trackLabel">Tuh'u · lemonade / bass after bass · 160 BPM</span>
+  </div>
+  <div class="beats" aria-label="Beat pattern">
+    <span class="beats-label">Beats</span>
+    <button class="beat" type="button" data-beat="0" aria-pressed="true">1</button>
+    <button class="beat" type="button" data-beat="1" aria-pressed="false">2</button>
+    <button class="beat" type="button" data-beat="2" aria-pressed="true">3</button>
+    <button class="beat" type="button" data-beat="3" aria-pressed="false">4</button>
+  </div>
+  <button class="play metro" type="button" id="metroBtn" aria-pressed="true">Metro</button>
+  <button class="play metro" type="button" id="studioBtn" aria-pressed="false">Studio</button>
+</div>
+
+<div class="studio hidden" id="studioPanel" aria-label="Studio config">
+  <div class="studio-head">
+    <strong>Studio Config</strong>
+    <button class="play metro" type="button" id="studioClose">Close</button>
+  </div>
+  <div class="studio-body">
+    <div class="studio-section">
+      <div class="studio-label">Song</div>
+      <label class="field"><span>Track</span><select id="cfgTrack"></select></label>
+      <label class="field"><span>URL</span><input id="cfgUrl" type="text" placeholder="https://..." /></label>
+      <label class="field"><span>BPM</span><input id="cfgBpm" type="number" min="1" step="1" /></label>
+      <label class="field"><span>Instrumental</span><input id="cfgInst" type="checkbox" /></label>
+      <label class="field"><span>Modulation</span><input id="cfgModOn" type="checkbox" /></label>
+      <label class="field"><span>Mod timestamp (s)</span><input id="cfgModTs" type="number" min="0" step="0.1" /></label>
+      <label class="field"><span>New BPM</span><input id="cfgModBpm" type="number" min="1" step="1" /></label>
+      <label class="field"><span>Color 1</span><input id="cfgC1" type="color" /></label>
+      <label class="field"><span>Color 2</span><input id="cfgC2" type="color" /></label>
+    </div>
+    <div class="studio-section">
+      <div class="studio-label">Light galaxies (RGB · light mode)</div>
+      <div class="rgb-row">
+        <div class="rgb-head"><span>Source A</span><span id="rgbAHex">#de6a1d</span></div>
+        <label class="rgb-slider"><span>R</span><input id="rgbAR" type="range" min="0" max="255" step="1" value="222" /><span class="rgb-val" id="rgbARv">222</span></label>
+        <label class="rgb-slider"><span>G</span><input id="rgbAG" type="range" min="0" max="255" step="1" value="106" /><span class="rgb-val" id="rgbAGv">106</span></label>
+        <label class="rgb-slider"><span>B</span><input id="rgbAB" type="range" min="0" max="255" step="1" value="29" /><span class="rgb-val" id="rgbABv">29</span></label>
+      </div>
+      <div class="rgb-row">
+        <div class="rgb-head"><span>Source B</span><span id="rgbBHex">#f08a2b</span></div>
+        <label class="rgb-slider"><span>R</span><input id="rgbBR" type="range" min="0" max="255" step="1" value="240" /><span class="rgb-val" id="rgbBRv">240</span></label>
+        <label class="rgb-slider"><span>G</span><input id="rgbBG" type="range" min="0" max="255" step="1" value="138" /><span class="rgb-val" id="rgbBGv">138</span></label>
+        <label class="rgb-slider"><span>B</span><input id="rgbBB" type="range" min="0" max="255" step="1" value="43" /><span class="rgb-val" id="rgbBBv">43</span></label>
+      </div>
+    </div>
+    <div class="studio-section">
+      <div class="studio-label">Mode (demo)</div>
+      <label class="field"><span>Black start</span><input id="cfgBlackStart" type="checkbox" checked /></label>
+    </div>
+    <div class="studio-section">
+      <div class="studio-label">Effects</div>
+      <label class="field"><span>Time synced stars</span><input id="fxStars" type="checkbox" checked /></label>
+      <label class="field"><span>Galaxy</span><input id="fxGalaxy" type="checkbox" checked /></label>
+      <label class="field"><span>Rectangles</span><input id="fxRects" type="checkbox" checked /></label>
+      <label class="field"><span>Corner lights</span><input id="fxCorners" type="checkbox" checked /></label>
+      <label class="field"><span>Impulse</span><input id="fxImpulse" type="checkbox" checked /></label>
+      <label class="field"><span>Cursor sun</span><input id="fxSun" type="checkbox" checked /></label>
+      <label class="field"><span>Metronome</span><input id="fxMetro" type="checkbox" checked /></label>
+    </div>
+  </div>
+</div>
+
+<div class="hint" aria-hidden="true">Space play/pause · 1-5 track · click beats to select galaxy hits</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("field");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const playBtn = document.getElementById("playBtn");
+  const modeLabel = document.getElementById("modeLabel");
+  const trackLabel = document.getElementById("trackLabel");
+  const beatDot = document.getElementById("beatDot");
+  const grainEl = document.querySelector(".grain");
+  const beatButtons = Array.from(document.querySelectorAll(".beat"));
+  const metroBtn = document.getElementById("metroBtn");
+  const studioBtn = document.getElementById("studioBtn");
+  const studioPanel = document.getElementById("studioPanel");
+  const studioClose = document.getElementById("studioClose");
+  const cfgTrack = document.getElementById("cfgTrack");
+  const cfgUrl = document.getElementById("cfgUrl");
+  const cfgBpm = document.getElementById("cfgBpm");
+  const cfgInst = document.getElementById("cfgInst");
+  const cfgModOn = document.getElementById("cfgModOn");
+  const cfgModTs = document.getElementById("cfgModTs");
+  const cfgModBpm = document.getElementById("cfgModBpm");
+  const cfgC1 = document.getElementById("cfgC1");
+  const cfgC2 = document.getElementById("cfgC2");
+  const cfgBlackStart = document.getElementById("cfgBlackStart");
+  const fxStars = document.getElementById("fxStars");
+  const fxGalaxy = document.getElementById("fxGalaxy");
+  const fxRects = document.getElementById("fxRects");
+  const fxCorners = document.getElementById("fxCorners");
+  const fxImpulse = document.getElementById("fxImpulse");
+  const fxSun = document.getElementById("fxSun");
+  const fxMetro = document.getElementById("fxMetro");
+  const rgbAR = document.getElementById("rgbAR");
+  const rgbAG = document.getElementById("rgbAG");
+  const rgbAB = document.getElementById("rgbAB");
+  const rgbBR = document.getElementById("rgbBR");
+  const rgbBG = document.getElementById("rgbBG");
+  const rgbBB = document.getElementById("rgbBB");
+  const rgbAHex = document.getElementById("rgbAHex");
+  const rgbBHex = document.getElementById("rgbBHex");
+  const rgbARv = document.getElementById("rgbARv");
+  const rgbAGv = document.getElementById("rgbAGv");
+  const rgbABv = document.getElementById("rgbABv");
+  const rgbBRv = document.getElementById("rgbBRv");
+  const rgbBGv = document.getElementById("rgbBGv");
+  const rgbBBv = document.getElementById("rgbBBv");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const tracks = [
+    // lemonade / bass after bass: user noted bass after bass @107 + tempo modulation later; timing TBD.
+    { title: "lemonade / bass after bass", bpm: 160, url: "", instrumental: false, modulation: null, color1: "#ffe84a", color2: "#7dff6b", darkA: "#ffe84a", darkB: "#7dff6b", flareA: "#ffe84a", flareB: "#7dff6b" },
+    { title: "PENDULUM SUMMON!", bpm: 154, url: "", instrumental: false, modulation: null, color1: "#7dff8a", color2: "#ff5fa2", darkA: "#7dff8a", darkB: "#ff5fa2", flareA: "#7dff8a", flareB: "#ff5fa2" },
+    { title: "loved*", bpm: 118, url: "", instrumental: false, modulation: null, color1: "#ff3b3b", color2: "#ff8a8a", darkA: "#ff3b3b", darkB: "#ff6b6b", flareA: "#ff2d2d", flareB: "#ff8a8a" },
+    { title: "looking like friends", bpm: 128, url: "", instrumental: false, modulation: null, color1: "#4d8dff", color2: "#7a5cff", darkA: "#4d8dff", darkB: "#7a5cff", flareA: "#4d8dff", flareB: "#8b7cff" },
+    { title: "Intertwined carrots.jpg", bpm: 179, url: "", instrumental: false, modulation: null, color1: "#7a5cff", color2: "#ffffff", darkA: "#7a5cff", darkB: "#ffffff", flareA: "#8d7aff", flareB: "#ffffff" }
+  ];
+
+  const states = [
+    { darkA: "#b8ff4f", darkB: "#ff4f8b" },
+    { darkA: "#4dff9f", darkB: "#8a5cff" },
+    { darkA: "#ffd947", darkB: "#ff6a2b" },
+    { darkA: "#ff2f6a", darkB: "#6f4dff" },
+    { darkA: "#4bd6ff", darkB: "#eafcff" },
+    { darkA: "#ffb04a", darkB: "#ff6b8a" }
+  ];
+
+  // Light-mode galaxy palette (editable via RGB sliders in Studio).
+  const lightPalette = {
+    a: "#de6a1d",
+    aAlt: "#f08a2b",
+    b: "#f08a2b",
+    bAlt: "#f2b04a"
+  };
+
+  let width = 0, height = 0, dpr = 1;
+  let playing = false;
+  let blackStart = true;
+  let galaxyReveal = 0;
+  let trackIndex = 0;
+  let stateIndex = 0;
+  let lastNow = performance.now();
+  let playStartedAt = 0;
+  let beatPulse = 0;
+  let flarePulse = 0;
+  let lastBeatIndex = -1;
+  let grainOpacity = -1;
+  let metroOn = true;
+  let audioCtx = null;
+  let cornerPairAlt = false;
+  let currentBeatIndex = -1;
+  let currentBeatPhase = 0;
+  const fx = {
+    timeSyncedStars: true,
+    galaxy: true,
+    rectangles: true,
+    cornerLights: true,
+    impulse: true,
+    cursorSun: true
+  };
+
+  const beatPattern = [true, false, true, false]; // selected = galaxy flash; unselected = party flares
+  const pointer = { x: 0.5, y: 0.45, tx: 0.5, ty: 0.45 };
+  const ringLag = { x: 0, y: 0, vx: 0, vy: 0 };
+  const particles = [];
+  const flares = [];
+  const MAX_FLARES = 24;
+  const pageFlashes = [];
+  const MAX_PAGE_FLASHES = 4;
+  const cornerFlashes = [];
+  const MAX_CORNER_FLASHES = 8;
+  const CORNERS = [
+    { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }
+  ]; // TL, TR, BL, BR
+
+  for (let i = 0; i < 72; i++) {
+    particles.push({
+      x: Math.random(), y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.000016,
+      vy: (Math.random() - 0.5) * 0.000016,
+      phase: Math.random() * Math.PI * 2,
+      size: i % 11 === 0 ? 1.8 : 1.0
+    });
+  }
+
+  const stars = [];
+  for (let i = 0; i < 900; i++) {
+    stars.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() < 0.78 ? 0.7 : (Math.random() < 0.72 ? 1.1 : 1.8),
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.35 + Math.random() * 1.6,
+      tint: Math.random()
+    });
+  }
+
+  const current = {
+    bg0: "#fbf7ee", bg1: "#f4ecda", bg2: "#efe3c9",
+    roomA: "#d96a1f", roomB: "#e07a2e",
+    sigA: "#d96a1f", sigB: "#ef9442",
+    glow: 0.8, ringAlpha: 0.2, particleAlpha: 0.28, grain: 0.08, dark: 0
+  };
+  const target = { ...current };
+
+  function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function toRgb(color) {
+    if (color.charCodeAt(0) !== 35) { // not '#'
+      const m = color.match(/rgba?\(([^)]+)\)/);
+      if (m) {
+        const parts = m[1].split(",");
+        return [+parts[0], +parts[1], +parts[2]];
+      }
+    }
+    const hex = color.slice(1);
+    const full = hex.length === 3 ? hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2] : hex;
+    const n = parseInt(full, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mixHex(a, b, t) {
+    const ca = toRgb(a), cb = toRgb(b);
+    const r = Math.round(ca[0] + (cb[0] - ca[0]) * t);
+    const g = Math.round(ca[1] + (cb[1] - ca[1]) * t);
+    const bl = Math.round(ca[2] + (cb[2] - ca[2]) * t);
+    return "rgb(" + r + "," + g + "," + bl + ")";
+  }
+  function rgba(color, alpha) {
+    if (color.indexOf("rgba(") === 0) return color.replace(/,\s*[\d.]+\)$/, "," + alpha + ")");
+    if (color.indexOf("rgb(") === 0) return "rgba(" + color.slice(4, -1) + "," + alpha + ")";
+    const c = toRgb(color);
+    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + alpha + ")";
+  }
+  function rgbHex(r, g, b) {
+    const h = (n) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, "0");
+    return "#" + h(r) + h(g) + h(b);
+  }
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function metroClick(strong) {
+    if (!metroOn || !playing) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(strong ? 1760 : 1320, t);
+    osc.frequency.exponentialRampToValueAtTime(strong ? 880 : 740, t + 0.045);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(strong ? 0.045 : 0.028, t + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    osc.connect(gain).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + 0.075);
+  }
+
+  function setTargets() {
+    const s = states[stateIndex];
+    const t = tracks[trackIndex];
+    if (blackStart || playing) {
+      target.bg0 = "#05070a"; target.bg1 = "#0a0d12"; target.bg2 = "#030406";
+      target.roomA = s.darkA; target.roomB = s.darkB;
+      target.sigA = t.darkA; target.sigB = t.darkB;
+      target.glow = 1; target.ringAlpha = 0.2; target.particleAlpha = 0.5; target.grain = 0.16; target.dark = 1;
+    } else {
+      target.bg0 = "#fffaf1"; target.bg1 = "#f5ebd8"; target.bg2 = "#efe0c4";
+      target.roomA = lightPalette.a; target.roomB = lightPalette.aAlt;
+      target.sigA = lightPalette.b; target.sigB = lightPalette.bAlt;
+      target.glow = 0.95; target.ringAlpha = 0.24; target.particleAlpha = 0.34; target.grain = 0.07; target.dark = 0;
+    }
+  }
+
+  function updateLabels() {
+    const t = tracks[trackIndex];
+    if (blackStart) {
+      modeLabel.textContent = playing ? "Galaxy / Playback synced" : "Stars + grid / At rest";
+    } else {
+      modeLabel.textContent = playing ? "Dark field / Playback synced" : "Light field / At rest";
+    }
+    trackLabel.textContent = "Tuh'u · " + t.title + " · " + t.bpm + " BPM";
+    playBtn.textContent = playing ? "Pause" : "Play";
+    playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+
+  function updateBeatButtons(nowBeat) {
+    for (let i = 0; i < 4; i++) {
+      const btn = beatButtons[i];
+      const on = beatPattern[i];
+      if (btn.getAttribute("aria-pressed") !== (on ? "true" : "false")) btn.setAttribute("aria-pressed", on ? "true" : "false");
+      const active = playing && nowBeat === i;
+      if (btn.classList.contains("is-now") !== active) btn.classList.toggle("is-now", active);
+    }
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.max(1, Math.round(width * dpr));
+    canvas.height = Math.max(1, Math.round(height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnFlares(pair, now, beatIdx) {
+    const t = tracks[trackIndex];
+    const count = 4 + (beatIdx % 2 === 0 ? 1 : 2);
+    for (let i = 0; i < count; i++) {
+      if (flares.length >= MAX_FLARES) flares.shift();
+      const anchor = Math.random() < 0.5 ? pair.a : pair.b;
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 40 + Math.random() * Math.min(width, height) * 0.22;
+      flares.push({
+        x: anchor.x + Math.cos(angle) * dist,
+        y: anchor.y + Math.sin(angle) * dist * 0.65,
+        vx: (Math.random() - 0.5) * 0.018,
+        vy: (Math.random() - 0.5) * 0.018,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.01,
+        size: 18 + Math.random() * 42,
+        color: i % 2 === 0 ? t.flareA : t.flareB,
+        streak: Math.random() < 0.45,
+        angle: Math.random() * Math.PI
+      });
+    }
+    // Corner party lights: on unselected beats, alternate opposite pairs with different colors
+    const cornerPair = cornerPairAlt ? [1, 2] : [0, 3]; // alternate TR+BL, TL+BR
+    cornerPairAlt = !cornerPairAlt;
+    const colors = Math.random() < 0.5 ? [t.flareA, t.flareB] : [t.flareB, t.flareA];
+    for (let i = 0; i < 2; i++) {
+      if (cornerFlashes.length >= MAX_CORNER_FLASHES) cornerFlashes.shift();
+      cornerFlashes.push({
+        corner: cornerPair[i],
+        life: 1,
+        decay: 0.065 + Math.random() * 0.02,
+        color: colors[i]
+      });
+    }
+    // subtle full-page wash to sell the hit
+    if (pageFlashes.length >= MAX_PAGE_FLASHES) pageFlashes.shift();
+    pageFlashes.push({
+      life: 1,
+      decay: 0.1,
+      x: 0.5, y: 0.5,
+      color: colors[0],
+      color2: colors[1]
+    });
+  }
+
+  function sourcePair(now) {
+    const t = now * 0.00016;
+    const drift = playing ? 1 : 0.4;
+    const px = (pointer.x - 0.5) * 0.025;
+    const py = (pointer.y - 0.5) * 0.018;
+    return {
+      a: {
+        x: width * (0.31 + 0.045 * Math.sin(t * 1.15) + px),
+        y: height * (0.39 + 0.055 * Math.cos(t * 0.9) + py),
+        color: current.roomA, alt: current.roomB
+      },
+      b: {
+        x: width * (0.71 + 0.04 * Math.cos(t * 1.02 + 0.8) * drift - px * 0.8),
+        y: height * (0.61 + 0.065 * Math.sin(t * 0.82 + 0.6) * drift + py),
+        color: current.sigA, alt: current.sigB
+      }
+    };
+  }
+
+  function drawBackground() {
+    const bg = ctx.createLinearGradient(0, 0, width * 0.35, height);
+    bg.addColorStop(0, current.bg0);
+    bg.addColorStop(0.55, current.bg1);
+    bg.addColorStop(1, current.bg2);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+    if (current.dark < 0.98) {
+      const v = ctx.createRadialGradient(width * 0.5, height * 0.45, Math.min(width, height) * 0.2, width * 0.5, height * 0.5, Math.max(width, height) * 0.75);
+      v.addColorStop(0, "rgba(255,255,255,0)");
+      v.addColorStop(1, rgba("#d8c7a0", 0.08 * (1 - current.dark)));
+      ctx.fillStyle = v;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+
+  function drawGlow(x, y, r, color, alpha) {
+    if (alpha <= 0.001) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(color, alpha));
+    g.addColorStop(0.42, rgba(color, alpha * 0.32));
+    g.addColorStop(1, rgba(color, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Light-mode: large, slow warm gradient blobs behind the grid (aurora mesh).
+  function drawAurora(now) {
+    const light = 1 - current.dark;
+    if (light < 0.02) return;
+    const minDim = Math.min(width, height);
+    const t = reduceMotion ? 0 : now * 0.00006;
+    const blobs = [
+      { x: 0.2 + Math.sin(t * 1.1) * 0.05, y: 0.22 + Math.cos(t * 0.9) * 0.04, r: 0.54, c: "#ffd6a6", a: 0.3 },
+      { x: 0.79 + Math.cos(t * 0.8) * 0.05, y: 0.3 + Math.sin(t * 1.2) * 0.05, r: 0.48, c: "#ffc48f", a: 0.24 },
+      { x: 0.3 + Math.cos(t * 1.3) * 0.06, y: 0.8 + Math.sin(t * 0.7) * 0.04, r: 0.5, c: "#ffe7b0", a: 0.22 },
+      { x: 0.72 + Math.sin(t * 0.9) * 0.06, y: 0.78 + Math.cos(t * 1.1) * 0.05, r: 0.44, c: "#ffd0b8", a: 0.2 }
+    ];
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    for (const b of blobs) {
+      const x = width * b.x;
+      const y = height * b.y;
+      const r = minDim * b.r;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(b.c, b.a * light));
+      g.addColorStop(0.45, rgba(b.c, b.a * 0.4 * light));
+      g.addColorStop(1, rgba(b.c, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Light-mode: fine near-black contour ellipses so the field reads as drawn ink.
+  function drawInkContours(pair, now) {
+    const light = 1 - current.dark;
+    if (light < 0.02) return;
+    const speed = now * 0.0002;
+    const sets = [
+      { p: pair.a, rot: -0.18, squash: 0.84, off: 1 },
+      { p: pair.b, rot: 0.22, squash: 0.82, off: -1 }
+    ];
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    for (const s of sets) {
+      for (let i = 0; i < 11; i++) {
+        const rr = 32 + i * 22;
+        const wob = 1 + (reduceMotion ? 0 : Math.sin(speed * 3 + i * 0.6) * 0.012);
+        const a = (0.058 - i * 0.0044) * light;
+        if (a <= 0.002) continue;
+        ctx.strokeStyle = rgba("#241d14", a);
+        ctx.lineWidth = i % 3 === 0 ? 1.05 : 0.8;
+        ctx.beginPath();
+        ctx.ellipse(
+          s.p.x + s.off * (i * 0.8),
+          s.p.y + s.off * (i * 0.5),
+          rr * 1.06 * wob,
+          rr * s.squash * wob,
+          s.rot,
+          0,
+          Math.PI * 2
+        );
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Light-mode: pointer as a soft warm sunlight pool.
+  function drawCursorSun(now) {
+    if (!fx.cursorSun) return;
+    const light = 1 - current.dark;
+    if (light < 0.02) return;
+    const cx = pointer.x * width;
+    const cy = pointer.y * height;
+    const minDim = Math.min(width, height);
+    const drift = reduceMotion ? 0 : Math.sin(now * 0.0008) * 0.015;
+    const breathe = reduceMotion ? 1 : 0.92 + 0.08 * Math.sin(now * 0.0011);
+    const a = light * breathe;
+    ctx.save();
+    // Warm golden pool: reads clearly against the cream paper.
+    ctx.globalCompositeOperation = "source-over";
+    drawGlow(cx, cy, minDim * (0.56 + drift), "#ffb85c", 0.16 * a);
+    drawGlow(cx, cy, minDim * 0.3, "#ffc46e", 0.22 * a);
+    // White-hot core.
+    ctx.globalCompositeOperation = "screen";
+    drawGlow(cx, cy, minDim * 0.24, "#ffe3a6", 0.34 * a);
+    drawGlow(cx, cy, minDim * 0.1, "#fff1cd", 0.44 * a);
+    drawGlow(cx, cy, minDim * 0.035, "#ffffff", 0.45 * a);
+    // Gentle exposure falloff away from the light.
+    ctx.globalCompositeOperation = "multiply";
+    const shade = ctx.createRadialGradient(cx, cy, minDim * 0.16, cx, cy, minDim * 0.72);
+    shade.addColorStop(0, "rgba(72,48,24,0)");
+    shade.addColorStop(1, "rgba(72,48,24,0.05)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
+
+  function drawStars(now) {
+    const d = current.dark;
+    if (d < 0.01 || !fx.timeSyncedStars) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const tw = 0.55 + 0.45 * Math.sin(now * 0.001 * s.speed + s.phase);
+      const a = d * (0.12 + tw * 0.22) * (s.r > 1.2 ? 1 : 0.8);
+      if (a < 0.01) continue;
+      const x = s.x * width;
+      const y = s.y * height;
+      if (s.tint > 0.92) ctx.fillStyle = rgba("#b8d8ff", a);
+      else if (s.tint > 0.84) ctx.fillStyle = rgba("#ffd8b0", a);
+      else ctx.fillStyle = rgba("#ffffff", a);
+      ctx.fillRect(x, y, s.r, s.r);
+      if (s.r > 1.4 && tw > 0.8) {
+        ctx.fillStyle = rgba("#ffffff", a * 0.35);
+        ctx.fillRect(x - 1, y, s.r + 2, 1);
+        ctx.fillRect(x, y - 1, 1, s.r + 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawBeatSegments() {
+    if (!playing || currentBeatIndex < 0) return;
+    const t = tracks[trackIndex];
+    const c1 = t.color1 || "#ffffff";
+    const c2 = t.color2 || "#ffffff";
+    // TL=beat1=color2, TR=beat2=color1, BL=beat3=color1, BR=beat4=color2
+    const color = (currentBeatIndex === 1 || currentBeatIndex === 2) ? c1 : c2;
+    const a = 0.12 * Math.exp(-currentBeatPhase * 1.35);
+    if (a < 0.002) return;
+    const hw = width * 0.5;
+    const hh = height * 0.5;
+    let x = 0, y = 0;
+    if (currentBeatIndex === 0) { x = 0; y = 0; }
+    else if (currentBeatIndex === 1) { x = hw; y = 0; }
+    else if (currentBeatIndex === 2) { x = 0; y = hh; }
+    else { x = hw; y = hh; }
+    ctx.save();
+    ctx.fillStyle = rgba(color, a);
+    ctx.fillRect(x, y, hw, hh);
+    ctx.restore();
+  }
+
+  function drawGrid(now) {
+    ctx.save();
+    const gridColor = blackStart
+      ? (playing ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.065)")
+      : (playing ? "rgba(255,255,255,0.028)" : "rgba(20,18,14,0.12)");
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    const drift = reduceMotion ? 0 : (now * (playing ? 0.008 : 0.0035)) % 34;
+    for (let x = -34 + drift; x < width + 34; x += 34) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+    }
+    for (let y = -34 + drift * 0.6; y < height + 34; y += 34) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawField(pair, now) {
+    const bpm = tracks[trackIndex].bpm;
+    const beatMs = 60000 / bpm;
+    const elapsed = playing ? Math.max(0, now - playStartedAt) : 0;
+    const beatFloat = elapsed / beatMs;
+    const beatIndex = playing ? Math.floor(beatFloat) % 4 : -1;
+    const beatPhase = playing ? beatFloat % 1 : 0;
+    currentBeatIndex = beatIndex;
+    currentBeatPhase = beatPhase;
+    const selected = beatIndex >= 0 ? beatPattern[beatIndex] : false;
+
+    if (playing && beatIndex !== lastBeatIndex) {
+      lastBeatIndex = beatIndex;
+      metroClick(beatIndex === 0);
+      if (!selected && fx.cornerLights) spawnFlares(pair, now, beatIndex);
+    }
+    if (!playing) lastBeatIndex = -1;
+
+    // Galaxy pulse on selected beats, softer ambient pulse otherwise; gentle breath in light mode
+    const selectedPulse = playing && selected ? Math.exp(-beatPhase * 4.8) : 0;
+    const ambientPulse = playing ? Math.exp(-beatPhase * 6.2) * 0.28 : 0;
+    const idleBreath = !playing ? (0.5 + 0.5 * Math.sin(now * 0.00075)) * 0.22 : 0;
+    beatPulse = Math.max(selectedPulse, ambientPulse, idleBreath);
+    flarePulse = playing && !selected ? Math.exp(-beatPhase * 5.4) : 0;
+
+    updateBeatButtons(beatIndex);
+
+    const pulse = 1 + beatPulse * (playing ? 0.085 : 0.045);
+    const ringBoost = 1 + beatPulse * (playing ? (selected ? 0.85 : 0.35) : 0.45);
+    const speed = playing ? now * 0.00042 * (bpm / 120) : now * 0.0002;
+
+    drawGrid(now);
+
+    const minDim = Math.min(width, height);
+    const mx = (pair.a.x + pair.b.x) * 0.5;
+    const my = (pair.a.y + pair.b.y) * 0.5;
+    if (fx.galaxy && galaxyReveal > 0.01) {
+      // Glows
+      ctx.save();
+      ctx.globalAlpha = galaxyReveal;
+      ctx.globalCompositeOperation = playing ? "screen" : "source-over";
+      const glowR = minDim * (playing ? 0.44 + beatPulse * 0.055 : 0.42);
+      drawGlow(pair.a.x, pair.a.y, glowR, pair.a.color, current.glow * (playing ? 0.22 + selectedPulse * 0.06 : 0.2));
+      drawGlow(pair.b.x, pair.b.y, glowR * 0.95, pair.b.color, current.glow * (playing ? 0.2 + selectedPulse * 0.05 : 0.18));
+      const bloomR = minDim * (playing ? 0.14 + beatPulse * 0.05 : 0.16);
+      drawGlow(mx, my, bloomR, mixHex(pair.a.color, pair.b.color, 0.5), playing ? 0.07 + selectedPulse * 0.08 : 0.085);
+      if (!playing) {
+        // warm ambient depth in light mode
+        const drift = now * 0.00018;
+        drawGlow(width * (0.18 + 0.03 * Math.sin(drift)), height * (0.2 + 0.02 * Math.cos(drift * 0.9)), minDim * 0.52, "#f7c45d", 0.065);
+        drawGlow(width * (0.82 + 0.02 * Math.cos(drift * 0.8)), height * (0.76 + 0.03 * Math.sin(drift)), minDim * 0.46, "#f28a2b", 0.055);
+        drawGlow(width * (0.52 + 0.04 * Math.sin(drift * 0.7)), height * (0.52 + 0.03 * Math.cos(drift * 0.6)), minDim * 0.36, "#ffb65c", 0.035);
+      }
+      ctx.restore();
+
+      if (!playing) {
+        drawInkContours(pair, now);
+      }
+
+      // Rings
+      ctx.save();
+      ctx.globalAlpha = galaxyReveal;
+      ctx.globalCompositeOperation = playing ? "screen" : "source-over";
+      const rings = playing ? 30 : 24;
+      const lagX = playing ? 0 : ringLag.x;
+      const lagY = playing ? 0 : ringLag.y;
+      for (let i = 0; i < rings; i++) {
+        const phase = reduceMotion ? i : i + Math.sin(speed * 4.1 + i * 0.42) * (playing ? 0.35 : 0.28);
+        const base = (24 + phase * 18) * pulse;
+        const fade = i * (playing ? 0.0032 : 0.0038);
+        const aA = (current.ringAlpha - fade) * ringBoost;
+        const bA = (current.ringAlpha - fade) * ringBoost;
+        if (aA > 0.002) {
+          ctx.strokeStyle = rgba(pair.a.color, aA);
+          ctx.lineWidth = playing ? 1.15 : 1.4;
+          ctx.beginPath();
+          if (playing) ctx.ellipse(pair.a.x, pair.a.y, base * 1.18, base * 0.72, -0.32, 0, Math.PI * 2);
+          else ctx.ellipse(pair.a.x + lagX, pair.a.y + lagY, base * 1.08, base * 0.84, -0.18, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        if (bA > 0.002) {
+          ctx.strokeStyle = rgba(pair.b.color, bA);
+          ctx.lineWidth = playing ? 1.15 : 1.4;
+          ctx.beginPath();
+          if (playing) ctx.ellipse(pair.b.x, pair.b.y, base * 1.05, base * 0.78, 0.28, 0, Math.PI * 2);
+          else ctx.ellipse(pair.b.x - lagX * 0.6, pair.b.y - lagY * 0.6, base * 0.98, base * 0.82, 0.22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Interference nodes
+      const dx = pair.b.x - pair.a.x;
+      const dy = pair.b.y - pair.a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist, ny = dx / dist;
+      ctx.save();
+      ctx.globalAlpha = galaxyReveal;
+      ctx.globalCompositeOperation = playing ? "screen" : "source-over";
+      const nodes = playing ? 22 : 16;
+      for (let i = 0; i < nodes; i++) {
+        const t = i / (nodes - 1);
+        const wave = reduceMotion ? 0 : Math.sin(speed * 6 + i * 0.7) * (playing ? 16 : 9);
+        const spread = (t - 0.5) * dist * 0.44;
+        const px = mx + (dx / dist) * spread + nx * wave;
+        const py = my + (dy / dist) * spread + ny * wave;
+        const da = Math.hypot(px - pair.a.x, py - pair.a.y);
+        const db = Math.hypot(px - pair.b.x, py - pair.b.y);
+        const near = Math.abs(da - db);
+        const node = 1 - near / 95;
+        if (node < 0.08) continue;
+        const c = da < db ? pair.a.alt : pair.b.alt;
+        const a = (playing ? 0.11 : 0.1) * node * (1 + beatPulse * 1.1);
+        ctx.fillStyle = rgba(c, a);
+        ctx.beginPath();
+        ctx.arc(px, py, 1.1 + node * (playing ? 2.3 : 1.8), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    if (fx.cornerLights) {
+      drawFlares(now);
+      drawCornerFlashes(now);
+      drawPageFlashes();
+    }
+
+    // Beat dot reflects selected-beat galaxy pulse
+    const dotScale = playing ? 0.75 + beatPulse * 1.0 : 0.8;
+    beatDot.style.transform = "scale(" + dotScale.toFixed(3) + ")";
+    beatDot.style.opacity = playing ? (0.35 + beatPulse * 0.65).toFixed(3) : "0.45";
+  }
+
+  function drawFlares(now) {
+    if (!flares.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (let i = flares.length - 1; i >= 0; i--) {
+      const f = flares[i];
+      f.life -= f.decay;
+      if (f.life <= 0) { flares.splice(i, 1); continue; }
+      if (!reduceMotion) { f.x += f.vx; f.y += f.vy; }
+      const a = f.life * 0.22;
+      drawGlow(f.x, f.y, f.size * (1.1 - f.life * 0.2), f.color, a);
+      if (f.streak) {
+        ctx.strokeStyle = rgba(f.color, a * 0.85);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const len = f.size * 0.9;
+        ctx.moveTo(f.x - Math.cos(f.angle) * len, f.y - Math.sin(f.angle) * len * 0.35);
+        ctx.lineTo(f.x + Math.cos(f.angle) * len, f.y + Math.sin(f.angle) * len * 0.35);
+        ctx.stroke();
+      }
+      ctx.fillStyle = rgba("#ffffff", a * 0.45);
+      ctx.fillRect(f.x - 1, f.y - 1, 2, 2);
+    }
+    ctx.restore();
+  }
+
+  function drawPageFlashes() {
+    if (!pageFlashes.length || !playing) { pageFlashes.length = 0; return; }
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (let i = pageFlashes.length - 1; i >= 0; i--) {
+      const f = pageFlashes[i];
+      f.life -= f.decay;
+      if (f.life <= 0) { pageFlashes.splice(i, 1); continue; }
+      const a = f.life * f.life;
+      ctx.fillStyle = rgba(f.color, 0.04 * a);
+      ctx.fillRect(0, 0, width, height);
+      drawGlow(width * f.x, height * f.y, Math.max(width, height) * 0.7, f.color, 0.1 * a);
+      drawGlow(width * f.x, height * f.y, Math.max(width, height) * 0.45, f.color2, 0.07 * a);
+    }
+    ctx.restore();
+  }
+
+  function drawCornerFlashes(now) {
+    const d = current.dark;
+    if (d < 0.01 && !cornerFlashes.length) return;
+    const t = tracks[trackIndex];
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+
+    // Ambient corner fixtures in dark mode
+    if (d > 0.01 && (!blackStart || galaxyReveal > 0.01)) {
+      const baseR = Math.max(width, height) * 0.34;
+      const ambient = 0.035 * d * (blackStart ? galaxyReveal : 1);
+      for (let i = 0; i < 4; i++) {
+        const c = CORNERS[i];
+        const cx = c.x * width;
+        const cy = c.y * height;
+        const color = i % 2 === 0 ? t.flareA : t.flareB;
+        drawGlow(cx, cy, baseR, color, ambient);
+      }
+    }
+
+    // Big beat flashes on opposite pairs
+    for (let i = cornerFlashes.length - 1; i >= 0; i--) {
+      const f = cornerFlashes[i];
+      f.life -= f.decay;
+      if (f.life <= 0) { cornerFlashes.splice(i, 1); continue; }
+      if (!playing) { f.life = 0; cornerFlashes.splice(i, 1); continue; }
+      const c = CORNERS[f.corner];
+      const cx = c.x * width;
+      const cy = c.y * height;
+      const a = f.life * f.life;
+      const r = Math.max(width, height) * (0.62 + (1 - f.life) * 0.12);
+      // Huge corner wash
+      drawGlow(cx, cy, r, f.color, 0.34 * a);
+      drawGlow(cx, cy, r * 0.55, "#ffffff", 0.08 * a);
+      // Corner beam sweep
+      ctx.save();
+      ctx.translate(cx, cy);
+      const ang = (f.corner === 0 ? 0.78 : f.corner === 1 ? 2.36 : f.corner === 2 ? -0.78 : -2.36);
+      ctx.rotate(ang + Math.sin(now * 0.002 + f.corner) * 0.03);
+      const grad = ctx.createLinearGradient(0, 0, Math.max(width, height) * 0.8, 0);
+      grad.addColorStop(0, rgba(f.color, 0.18 * a));
+      grad.addColorStop(0.45, rgba(f.color, 0.05 * a));
+      grad.addColorStop(1, rgba(f.color, 0));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, Math.max(width, height) * 0.85, -0.35, 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawParticles(pair, now) {
+    if (blackStart && galaxyReveal <= 0.01) return;
+    ctx.save();
+    if (blackStart) ctx.globalAlpha = galaxyReveal;
+    ctx.globalCompositeOperation = playing ? "screen" : "source-over";
+    const bpm = tracks[trackIndex].bpm;
+    const speedMul = playing ? (bpm / 140) : 0.35;
+    const minDim = Math.min(width, height);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (!reduceMotion) {
+        p.x += p.vx * speedMul * 16;
+        p.y += p.vy * speedMul * 16;
+        p.phase += 0.0025 * speedMul;
+      }
+      if (p.x < -0.05) p.x = 1.05; else if (p.x > 1.05) p.x = -0.05;
+      if (p.y < -0.05) p.y = 1.05; else if (p.y > 1.05) p.y = -0.05;
+      const wobbleX = reduceMotion ? 0 : Math.sin(now * 0.00022 + p.phase) * 7;
+      const wobbleY = reduceMotion ? 0 : Math.cos(now * 0.0002 + p.phase) * 7;
+      const x = p.x * width + wobbleX;
+      const y = p.y * height + wobbleY;
+      const da = Math.hypot(x - pair.a.x, y - pair.a.y);
+      const db = Math.hypot(x - pair.b.x, y - pair.b.y);
+      const near = da < db ? da : db;
+      const alpha = current.particleAlpha - near / (minDim * 2.1);
+      if (alpha <= 0.01) continue;
+      ctx.fillStyle = rgba(da < db ? pair.a.color : pair.b.color, alpha);
+      ctx.fillRect(x, y, p.size, p.size * (p.size > 1.5 ? 2.2 : 1));
+    }
+    ctx.restore();
+  }
+
+  function drawImpulse() {
+    if (!playing || currentBeatIndex < 0) return;
+    const selected = beatPattern[currentBeatIndex];
+    const p = selected ? Math.exp(-currentBeatPhase * 4.6) : Math.exp(-currentBeatPhase * 7.5) * 0.25;
+    if (p < 0.01) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    // full-screen wash - visible even if center is covered
+    ctx.fillStyle = rgba("#ffffff", p * (selected ? 0.07 : 0.025));
+    ctx.fillRect(0, 0, width, height);
+    // edge glow
+    const r = Math.max(width, height) * 0.8;
+    const edgeA = p * (selected ? 0.12 : 0.04);
+    drawGlow(0, 0, r * 0.55, "#fff7e6", edgeA);
+    drawGlow(width, 0, r * 0.55, "#fff7e6", edgeA);
+    drawGlow(0, height, r * 0.55, "#fff7e6", edgeA);
+    drawGlow(width, height, r * 0.55, "#fff7e6", edgeA);
+    ctx.restore();
+  }
+
+  function render(now) {
+    if (!width || !height) return;
+    const dt = clamp((now - lastNow) / 1000, 0, 0.05);
+    lastNow = now;
+
+    pointer.x = lerp(pointer.x, pointer.tx, 1 - Math.pow(0.001, dt));
+    pointer.y = lerp(pointer.y, pointer.ty, 1 - Math.pow(0.001, dt));
+    if (!reduceMotion && !playing && fx.cursorSun) {
+      const lagTX = (pointer.x - 0.5) * 34;
+      const lagTY = (pointer.y - 0.5) * 26;
+      ringLag.vx += (lagTX - ringLag.x) * 0.09;
+      ringLag.vy += (lagTY - ringLag.y) * 0.09;
+      ringLag.vx *= 0.8;
+      ringLag.vy *= 0.8;
+      ringLag.x += ringLag.vx;
+      ringLag.y += ringLag.vy;
+    } else {
+      ringLag.x = 0; ringLag.y = 0; ringLag.vx = 0; ringLag.vy = 0;
+    }
+
+    const k = 1 - Math.pow(playing ? 0.075 : 0.14, dt);
+    current.bg0 = mixHex(current.bg0, target.bg0, k);
+    current.bg1 = mixHex(current.bg1, target.bg1, k);
+    current.bg2 = mixHex(current.bg2, target.bg2, k);
+    current.roomA = mixHex(current.roomA, target.roomA, k);
+    current.roomB = mixHex(current.roomB, target.roomB, k);
+    current.sigA = mixHex(current.sigA, target.sigA, k);
+    current.sigB = mixHex(current.sigB, target.sigB, k);
+    current.glow = lerp(current.glow, target.glow, k);
+    current.ringAlpha = lerp(current.ringAlpha, target.ringAlpha, k);
+    current.particleAlpha = lerp(current.particleAlpha, target.particleAlpha, k);
+    current.grain = lerp(current.grain, target.grain, k);
+    current.dark = lerp(current.dark, target.dark, k);
+
+    const revealTarget = blackStart ? (playing ? 1 : 0) : 1;
+    galaxyReveal = lerp(galaxyReveal, revealTarget, 1 - Math.pow(0.07, dt));
+
+    drawBackground();
+    drawAurora(now);
+    drawStars(now);
+    if (playing) {
+      const beatMs = 60000 / tracks[trackIndex].bpm;
+      const bf = Math.max(0, now - playStartedAt) / beatMs;
+      currentBeatIndex = Math.floor(bf) % 4;
+      currentBeatPhase = bf % 1;
+    } else {
+      currentBeatIndex = -1;
+      currentBeatPhase = 0;
+    }
+    if (fx.rectangles) drawBeatSegments();
+    const pair = sourcePair(now);
+    drawField(pair, now);
+    drawParticles(pair, now);
+    drawCursorSun(now);
+    if (fx.impulse) drawImpulse();
+
+    if (Math.abs(current.grain - grainOpacity) > 0.008) {
+      grainOpacity = current.grain;
+      grainEl.style.opacity = String(current.grain);
+    }
+  }
+
+  function tick() { render(performance.now()); }
+
+  function togglePlayback() {
+    playing = !playing;
+    document.body.classList.toggle("playing", playing);
+    if (playing) { playStartedAt = performance.now(); lastBeatIndex = -1; ensureAudio(); }
+    if (!playing) { flares.length = 0; pageFlashes.length = 0; cornerFlashes.length = 0; updateBeatButtons(-1); }
+    setTargets();
+    updateLabels();
+  }
+
+  function selectTrack(index) {
+    trackIndex = (index + tracks.length) % tracks.length;
+    stateIndex = trackIndex % states.length;
+    if (playing) { playStartedAt = performance.now(); lastBeatIndex = -1; flares.length = 0; pageFlashes.length = 0; cornerFlashes.length = 0; }
+    setTargets();
+    updateLabels();
+    if (!studioPanel.classList.contains("hidden")) loadStudio();
+  }
+
+  function toggleBeat(i) {
+    beatPattern[i] = !beatPattern[i];
+    updateBeatButtons(playing ? Math.floor(Math.max(0, performance.now() - playStartedAt) / (60000 / tracks[trackIndex].bpm)) % 4 : -1);
+  }
+
+  function syncLightRGB() {
+    const a = toRgb(lightPalette.a);
+    const b = toRgb(lightPalette.b);
+    rgbAR.value = String(a[0]); rgbAG.value = String(a[1]); rgbAB.value = String(a[2]);
+    rgbBR.value = String(b[0]); rgbBG.value = String(b[1]); rgbBB.value = String(b[2]);
+    rgbARv.textContent = String(a[0]); rgbAGv.textContent = String(a[1]); rgbABv.textContent = String(a[2]);
+    rgbBRv.textContent = String(b[0]); rgbBGv.textContent = String(b[1]); rgbBBv.textContent = String(b[2]);
+    rgbAHex.textContent = lightPalette.a;
+    rgbBHex.textContent = lightPalette.b;
+  }
+
+  function applyLightGalaxy() {
+    lightPalette.a = rgbHex(+rgbAR.value, +rgbAG.value, +rgbAB.value);
+    lightPalette.aAlt = mixHex(lightPalette.a, "#ffffff", 0.2);
+    lightPalette.b = rgbHex(+rgbBR.value, +rgbBG.value, +rgbBB.value);
+    lightPalette.bAlt = mixHex(lightPalette.b, "#ffffff", 0.2);
+    syncLightRGB();
+    setTargets();
+  }
+
+  function applyModeConfig() {
+    blackStart = !!cfgBlackStart.checked;
+    document.body.classList.toggle("black-start", blackStart);
+    setTargets();
+    updateLabels();
+  }
+
+  function loadStudio() {
+    cfgTrack.innerHTML = tracks.map((t, i) => `<option value="${i}">${i + 1}. ${t.title}</option>`).join("");
+    cfgTrack.value = String(trackIndex);
+    const t = tracks[trackIndex];
+    cfgUrl.value = t.url || "";
+    cfgBpm.value = String(t.bpm);
+    cfgInst.checked = !!t.instrumental;
+    cfgModOn.checked = !!(t.modulation && t.modulation.enabled);
+    cfgModTs.value = t.modulation ? String(t.modulation.atSec ?? "") : "";
+    cfgModBpm.value = t.modulation ? String(t.modulation.bpm ?? "") : "";
+    cfgC1.value = t.color1 || "#ffffff";
+    cfgC2.value = t.color2 || "#ffffff";
+    cfgBlackStart.checked = !!blackStart;
+    fxStars.checked = !!fx.timeSyncedStars;
+    fxGalaxy.checked = !!fx.galaxy;
+    fxRects.checked = !!fx.rectangles;
+    fxCorners.checked = !!fx.cornerLights;
+    fxImpulse.checked = !!fx.impulse;
+    fxSun.checked = !!fx.cursorSun;
+    fxMetro.checked = !!metroOn;
+    syncLightRGB();
+  }
+
+  function applySongConfig() {
+    const t = tracks[trackIndex];
+    t.url = cfgUrl.value.trim();
+    const bpm = Number(cfgBpm.value);
+    if (Number.isFinite(bpm) && bpm > 0) t.bpm = bpm;
+    t.instrumental = !!cfgInst.checked;
+    const modOn = !!cfgModOn.checked;
+    const atSec = Number(cfgModTs.value);
+    const modBpm = Number(cfgModBpm.value);
+    t.modulation = modOn ? { enabled: true, atSec: Number.isFinite(atSec) ? atSec : 0, bpm: Number.isFinite(modBpm) ? modBpm : t.bpm } : null;
+    t.color1 = cfgC1.value || t.color1;
+    t.color2 = cfgC2.value || t.color2;
+    // keep flare colors in sync for now
+    t.flareA = t.color1; t.flareB = t.color2;
+    t.darkA = t.color1; t.darkB = t.color2;
+    setTargets();
+    updateLabels();
+  }
+
+  function applyFxConfig() {
+    fx.timeSyncedStars = !!fxStars.checked;
+    fx.galaxy = !!fxGalaxy.checked;
+    fx.rectangles = !!fxRects.checked;
+    fx.cornerLights = !!fxCorners.checked;
+    fx.impulse = !!fxImpulse.checked;
+    fx.cursorSun = !!fxSun.checked;
+    metroOn = !!fxMetro.checked;
+    metroBtn.setAttribute("aria-pressed", metroOn ? "true" : "false");
+  }
+
+  function openStudio(open) {
+    studioPanel.classList.toggle("hidden", !open);
+    studioBtn.setAttribute("aria-pressed", open ? "true" : "false");
+    if (open) loadStudio();
+  }
+
+  playBtn.addEventListener("click", togglePlayback);
+  metroBtn.addEventListener("click", () => {
+    metroOn = !metroOn;
+    metroBtn.setAttribute("aria-pressed", metroOn ? "true" : "false");
+    fxMetro.checked = metroOn;
+    if (metroOn) ensureAudio();
+  });
+  studioBtn.addEventListener("click", () => openStudio(studioPanel.classList.contains("hidden")));
+  studioClose.addEventListener("click", () => openStudio(false));
+  for (const btn of beatButtons) {
+    btn.addEventListener("click", () => toggleBeat(+btn.dataset.beat));
+  }
+  cfgTrack.addEventListener("change", () => { selectTrack(+cfgTrack.value); loadStudio(); });
+  cfgBlackStart.addEventListener("change", applyModeConfig);
+  [cfgUrl, cfgBpm, cfgInst, cfgModOn, cfgModTs, cfgModBpm, cfgC1, cfgC2].forEach(el => el.addEventListener("change", applySongConfig));
+  [fxStars, fxGalaxy, fxRects, fxCorners, fxImpulse, fxSun, fxMetro].forEach(el => el.addEventListener("change", applyFxConfig));
+  [rgbAR, rgbAG, rgbAB, rgbBR, rgbBG, rgbBB].forEach(el => el.addEventListener("input", applyLightGalaxy));
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("pointermove", (e) => {
+    pointer.tx = e.clientX / Math.max(1, window.innerWidth);
+    pointer.ty = e.clientY / Math.max(1, window.innerHeight);
+  }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      const tag = e.target && e.target.tagName;
+      if (tag === "BUTTON" || tag === "INPUT") return;
+      e.preventDefault();
+      togglePlayback();
+      return;
+    }
+    if (e.key >= "1" && e.key <= "5") selectTrack(+e.key - 1);
+  });
+
+  resize();
+  document.body.classList.toggle("black-start", blackStart);
+  setTargets();
+  if (blackStart) Object.assign(current, target);
+  galaxyReveal = blackStart ? 0 : 1;
+  updateLabels();
+  updateBeatButtons(-1);
+  render(performance.now());
+  window.__tuhuRender = render;
+  window.__dbg = { get current() { return { ...current }; }, get target() { return { ...target }; }, get playing() { return playing; }, get blackStart() { return blackStart; }, get galaxyReveal() { return galaxyReveal; }, beatPattern, flares };
+  window.setInterval(tick, reduceMotion ? 1000 : 1000 / 30);
+})();
+</script>
+</body>
+</html>

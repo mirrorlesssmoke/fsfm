@@ -44,9 +44,9 @@
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   };
   const setStatus = (message) => { playerStatus.textContent = message; };
-  /* The duration column belongs to the Dotful receipt only. Other album
+  /* The duration column belongs to the Tuhu receipt only. Other album
      players keep the original number + title rows. */
-  const receiptPlayer = Boolean(root.closest?.('.variant-dotful-player') || document.body?.getAttribute('data-page-slug') === 'dotful');
+  const receiptPlayer = Boolean(root.closest?.('.variant-tuhu-player') || document.body?.getAttribute('data-page-slug') === 'tuhu');
   /* The receipt's bottom strip is a readout only: the same rectangle fills as
      the track plays, with no handle or clickable playback bar. timeupdate is
      too coarse for a smooth fill, so playback advances it once per frame;
@@ -54,14 +54,14 @@
   const setDurationProgress = (timeOverride) => {
     if (!receiptPlayer) return;
     if (durationFinished) {
-      root.style.setProperty('--dotful-duration-progress', '100.000%');
+      root.style.setProperty('--tuhu-duration-progress', '100.000%');
       return;
     }
     const elapsed = Number.isFinite(timeOverride) ? timeOverride : (audio.currentTime || 0);
     const ratio = Number.isFinite(audio.duration) && audio.duration > 0
       ? Math.min(0.999, Math.max(0, elapsed / audio.duration))
       : 0;
-    root.style.setProperty('--dotful-duration-progress', `${(ratio * 100).toFixed(3)}%`);
+    root.style.setProperty('--tuhu-duration-progress', `${(ratio * 100).toFixed(3)}%`);
   };
   function stopDurationLoop() {
     if (!durationFrame) return;
@@ -166,7 +166,7 @@
   }
 
   function renderTrackList() {
-    /* The Dotful receipt keeps its transport and total row after the track
+    /* The Tuhu receipt keeps its transport and total row after the track
        buttons. Rebuild only the buttons; the static receipt children survive
        every track change. Other players keep the original empty rebuild. */
     const receiptExtras = receiptPlayer

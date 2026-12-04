@@ -2,7 +2,7 @@
  *
  *  A font set is content, not a theme file: pages choose one ID and the shared
  *  stylesheet swaps the heading, subheading, body, quote and utility families.
- *  The `Vista` set preserves the current FSFM look; Early Bird and Dotful are
+ *  The `Vista` set preserves the current FSFM look; Early Bird and Tuhu are
  *  named after the albums Jesse associates with those fonts.
  *
  *  [Jesse + OpenCode, 2026-11-26]
@@ -33,16 +33,16 @@ export const FONT_SETS = Object.freeze({
     quote: '"Roboto Mono", Consolas, monospace',
     utility: '"Roboto Mono", Consolas, monospace'
   }),
-  dotful: Object.freeze({
-    id: 'dotful',
-    label: 'Dotful',
-    description: 'Arial Black posters, Arial Narrow receipts and crisp Consolas labels.',
-    glyph: 'Aa',
-    heading: '"Arial Black", "Arial", sans-serif',
-    subheading: '"Arial Narrow", "Arial", sans-serif',
-    body: '"Arial Narrow", "Arial", sans-serif',
-    quote: '"Arial Black", "Arial", sans-serif',
-    utility: '"Consolas", "Lucida Console", monospace'
+  tuhu: Object.freeze({
+    id: 'tuhu',
+    label: "Tuh'u",
+    description: 'High-contrast serif display, a warm old-style text face and crisp mono labels.',
+    glyph: 'T',
+    heading: '"Bodoni MT", Didot, "Times New Roman", serif',
+    subheading: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
+    body: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
+    quote: '"Bodoni MT", Didot, "Times New Roman", serif',
+    utility: '"Roboto Mono", Consolas, monospace'
   })
 });
 

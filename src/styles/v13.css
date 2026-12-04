@@ -1,3 +1,18 @@
+/* Tuh'u accent clock. Registering the two beat colours as real colours lets
+   the body tween them once; every descendant inherits the same in-between
+   value on every frame, so text, rules, gradients and the wallpaper all fade
+   together on play, pause and track changes. [Jesse + OpenCode, 2026-12-03] */
+@property --tuhu-c1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --tuhu-c2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
 :root {
   color-scheme: dark;
   --ink: #f8f8ff;
@@ -33,12 +48,12 @@ body[data-font-set="early-bird"] {
   --fsfm-font-quote: "Roboto Mono", Consolas, monospace;
   --fsfm-font-utility: "Roboto Mono", Consolas, monospace;
 }
-body[data-font-set="dotful"] {
-  --fsfm-font-heading: "Arial Black", "Arial", sans-serif;
-  --fsfm-font-subheading: "Arial Narrow", "Arial", sans-serif;
-  --fsfm-font-body: "Arial Narrow", "Arial", sans-serif;
-  --fsfm-font-quote: "Arial Black", "Arial", sans-serif;
-  --fsfm-font-utility: "Consolas", "Lucida Console", monospace;
+body[data-font-set="tuhu"] {
+  --fsfm-font-heading: "Bodoni MT", Didot, "Times New Roman", serif;
+  --fsfm-font-subheading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --fsfm-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --fsfm-font-quote: "Bodoni MT", Didot, "Times New Roman", serif;
+  --fsfm-font-utility: "Roboto Mono", Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html { min-width: 320px; min-height: 100%; scroll-behavior: smooth; }
@@ -55,9 +70,9 @@ body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s 
 .site-wallpaper[data-active-preset="album-amber"] { background-image: radial-gradient(ellipse at 16% 20%, rgba(189, 139, 78, .20), transparent 42%), radial-gradient(ellipse at 85% 70%, rgba(99, 65, 35, .30), transparent 44%), linear-gradient(140deg, #0a0806, #22160d 55%, #100b07); }
 .site-wallpaper[data-active-preset="early-bird-satellite"] { background-image: radial-gradient(circle at 18% 20%, rgba(254,245,222,.88) 0 2px, transparent 3px), radial-gradient(circle at 74% 16%, rgba(167,139,250,.62) 0 1.5px, transparent 2.5px), radial-gradient(circle at 48% 78%, rgba(189,139,78,.42) 0 2px, transparent 3px), radial-gradient(ellipse at 50% 46%, rgba(255,236,194,.22), transparent 62%), linear-gradient(145deg, #020104, #0b060a 48%, #22160d); }
 .site-wallpaper[data-active-preset="early-bird-satellite"]::before { content: ""; position: absolute; inset: -24px; pointer-events: none; opacity: .74; background-image: radial-gradient(circle at center, rgba(254,245,222,.38) 1.2px, transparent 1.6px), radial-gradient(circle at center, rgba(167,139,250,.28) 2px, transparent 2.5px); background-size: 19px 19px, 47px 47px; background-position: 0 0, 9px 11px; mix-blend-mode: screen; }
-.site-wallpaper[data-active-preset="dotful-produce"] { background-image: radial-gradient(circle at 12% 14%, rgba(47,209,92,.95) 0 8%, transparent 9%), radial-gradient(circle at 86% 18%, rgba(255,212,0,.95) 0 7%, transparent 8%), radial-gradient(circle at 74% 78%, rgba(229,0,125,.86) 0 9%, transparent 10%), repeating-linear-gradient(135deg, rgba(255,244,207,.12) 0 12px, rgba(255,122,0,.10) 12px 24px), linear-gradient(140deg, #0b5d3a, #00a9e0 52%, #ff3b24); }
-.site-wallpaper[data-active-preset="dotful-produce"]::before { content: ""; position: absolute; inset: -24px; pointer-events: none; opacity: .78; background-image: radial-gradient(circle at center, rgba(255,244,207,.56) 2px, transparent 2.5px), radial-gradient(circle at center, rgba(47,209,92,.42) 4px, transparent 4.6px); background-size: 15px 15px, 37px 37px; background-position: 0 0, 7px 9px; mix-blend-mode: screen; }
-.site-wallpaper[data-active-preset="dotful-produce"]::after { background: linear-gradient(180deg, rgba(255,244,207,.10), rgba(23,19,15,.38)); }
+.site-wallpaper[data-active-preset="tuhu-produce"] { background-image: radial-gradient(circle at 12% 14%, rgba(47,209,92,.95) 0 8%, transparent 9%), radial-gradient(circle at 86% 18%, rgba(255,212,0,.95) 0 7%, transparent 8%), radial-gradient(circle at 74% 78%, rgba(229,0,125,.86) 0 9%, transparent 10%), repeating-linear-gradient(135deg, rgba(255,244,207,.12) 0 12px, rgba(255,122,0,.10) 12px 24px), linear-gradient(140deg, #0b5d3a, #00a9e0 52%, #ff3b24); }
+.site-wallpaper[data-active-preset="tuhu-produce"]::before { content: ""; position: absolute; inset: -24px; pointer-events: none; opacity: .78; background-image: radial-gradient(circle at center, rgba(255,244,207,.56) 2px, transparent 2.5px), radial-gradient(circle at center, rgba(47,209,92,.42) 4px, transparent 4.6px); background-size: 15px 15px, 37px 37px; background-position: 0 0, 7px 9px; mix-blend-mode: screen; }
+.site-wallpaper[data-active-preset="tuhu-produce"]::after { background: linear-gradient(180deg, rgba(255,244,207,.10), rgba(23,19,15,.38)); }
 .site-wallpaper[data-active-preset="custom"] { background-repeat: no-repeat; background-position: center; }
 .site-shell { position: relative; width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 22px 0 32px; }
 .global-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 66px; padding: 11px 18px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.07) 34%, rgba(9,19,44,.50)); box-shadow: 0 8px 28px rgba(2, 7, 27, .18), inset 0 1px rgba(255,255,255,.48); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%); }
@@ -221,7 +236,7 @@ body.template-album {
 }
 .template-album .site-wallpaper { opacity: .08; }
 .site-wallpaper[data-active-preset="early-bird-satellite"] { opacity: 1; }
-.site-wallpaper[data-active-preset="dotful-produce"] { opacity: 1; }
+.site-wallpaper[data-active-preset="tuhu-produce"] { opacity: 1; }
 .template-album .album-atmosphere { position: fixed; top: -4%; left: -4%; z-index: 0; display: block; width: 108%; height: 108%; pointer-events: none; opacity: .92; mix-blend-mode: normal; }
 /* Full mode gets a slow opacity breath only. The canvas is never repainted,
    no transform or scroll listener is involved, and lite/off stay static.
@@ -723,8 +738,8 @@ body.template-vista-window .vista-window.window-minimized > .window-body{display
 .content-section.bg-dark .component-body,.vista-window.bg-dark .window-body{background:linear-gradient(145deg,rgba(10,24,42,.78),rgba(6,16,30,.86));color:#f0f7ff}
 
 
-/* ---------- ALBUM VARIANTS + DOTFUL FLAT REPAINT ----------
-   Early Bird Orbit/Glow and Dotful Ad/Player/Block are new choices on the
+/* ---------- ALBUM VARIANTS + TUHU FLAT REPAINT ----------
+   Early Bird Orbit/Glow and Tuhu Ad/Player/Block are new choices on the
    existing window, wallpaper and shell paints. The live Early Bird record
    keeps amber-editorial/amber-player/album-amber and is not repainted here.
    [Jesse + OpenCode, 2026-11-26] */
@@ -736,14 +751,14 @@ body[data-chrome-paint="early-bird-glow"] {
   --early-gold: #bd8b4e;
   --early-flash: #a78bfa;
 }
-html:has(body[data-chrome-paint="dotful-block"]),
-body[data-chrome-paint="dotful-block"] {
-  --dotful-cream: #fff4cf;
-  --dotful-red: #ff3b24;
-  --dotful-blue: #00a9e0;
-  --dotful-green: #2fd15c;
-  --dotful-yellow: #ffd400;
-  --dotful-ink: #17130f;
+html:has(body[data-chrome-paint="tuhu-block"]),
+body[data-chrome-paint="tuhu-block"] {
+  --tuhu-cream: #fff4cf;
+  --tuhu-red: #ff3b24;
+  --tuhu-blue: #00a9e0;
+  --tuhu-green: #2fd15c;
+  --tuhu-yellow: #ffd400;
+  --tuhu-ink: #17130f;
 }
 
 /* Early Bird counterparts — declared now, unused by the live page. */
@@ -791,20 +806,20 @@ body[data-chrome-paint="early-bird-glow"] *::-webkit-scrollbar-thumb {
   box-shadow: 0 0 14px rgba(189,139,78,.45);
 }
 
-/* Dotful: a coupon-poster descendant of Early Bird. Same art-forward album
+/* Tuhu: a coupon-poster descendant of Early Bird. Same art-forward album
    shell, 40px header overhang and menu geometry; the duplicate outer section
    window is dissolved so the hero and player are the only frames. Cream returns
    little by little through opaque blocky chrome and flashy coupon surfaces.
    Ink is text only; no hard offset shadows.
    [Jesse + OpenCode, 2026-11-26] */
-body[data-chrome-paint="dotful-block"] .album-atmosphere,
-body[data-chrome-paint="dotful-block"] .bloom-vignette { display: none; }
-body[data-chrome-paint="dotful-block"] .page-content { gap: clamp(24px, 3.6vw, 44px); }
+body[data-chrome-paint="tuhu-block"] .album-atmosphere,
+body[data-chrome-paint="tuhu-block"] .bloom-vignette { display: none; }
+body[data-chrome-paint="tuhu-block"] .page-content { gap: clamp(24px, 3.6vw, 44px); }
 
 /* No outer window: .content-section is transparent, untitled and unpadded. */
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player {
-  color: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player {
+  color: var(--tuhu-cream);
   border: 0;
   border-radius: 0;
   background: none;
@@ -813,71 +828,71 @@ body[data-chrome-paint="dotful-block"] .variant-dotful-player {
   -webkit-backdrop-filter: none;
   overflow: visible;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad .component-titlebar,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .component-titlebar { display: none; }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad .component-body,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .component-body {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad .component-titlebar,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .component-titlebar { display: none; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad .component-body,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .component-body {
   padding: 0;
   background: transparent;
 }
 
 /* Header and menu: opaque cream blocks, square corners, loud red/blue rules. */
-body[data-chrome-paint="dotful-block"] .global-header {
+body[data-chrome-paint="tuhu-block"] .global-header {
   border: 0;
-  border-top: 4px solid var(--dotful-yellow);
-  border-bottom: 4px solid var(--dotful-red);
+  border-top: 4px solid var(--tuhu-yellow);
+  border-bottom: 4px solid var(--tuhu-red);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-body[data-chrome-paint="dotful-block"] .brand-link { color: var(--dotful-ink); text-shadow: none; }
-body[data-chrome-paint="dotful-block"] .brand-mark,
-body[data-chrome-paint="dotful-block"] .header-sound-orb {
-  border: 2px solid var(--dotful-red);
+body[data-chrome-paint="tuhu-block"] .brand-link { color: var(--tuhu-ink); text-shadow: none; }
+body[data-chrome-paint="tuhu-block"] .brand-mark,
+body[data-chrome-paint="tuhu-block"] .header-sound-orb {
+  border: 2px solid var(--tuhu-red);
   border-radius: 50%;
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .header-sound-orb.is-playing,
-body[data-chrome-paint="dotful-block"] .header-sound-orb.on-beat { box-shadow: 0 0 0 3px var(--dotful-yellow); }
-body[data-chrome-paint="dotful-block"] .site-menu > summary {
-  border: 2px solid var(--dotful-red);
+body[data-chrome-paint="tuhu-block"] .header-sound-orb.is-playing,
+body[data-chrome-paint="tuhu-block"] .header-sound-orb.on-beat { box-shadow: 0 0 0 3px var(--tuhu-yellow); }
+body[data-chrome-paint="tuhu-block"] .site-menu > summary {
+  border: 2px solid var(--tuhu-red);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-body[data-chrome-paint="dotful-block"] .site-menu-panel {
-  border: 2px solid var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"] .site-menu-panel {
+  border: 2px solid var(--tuhu-blue);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-body[data-chrome-paint="dotful-block"] .site-menu-panel a {
+body[data-chrome-paint="tuhu-block"] .site-menu-panel a {
   border: 0;
-  border-left: 4px solid var(--dotful-blue);
+  border-left: 4px solid var(--tuhu-blue);
   border-radius: 0;
-  color: var(--dotful-ink);
+  color: var(--tuhu-ink);
   background: transparent;
 }
-body[data-chrome-paint="dotful-block"] .site-menu-panel a:hover,
-body[data-chrome-paint="dotful-block"] .site-menu-panel a[aria-current="page"] {
-  border-left-color: var(--dotful-red);
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"] .site-menu-panel a:hover,
+body[data-chrome-paint="tuhu-block"] .site-menu-panel a[aria-current="page"] {
+  border-left-color: var(--tuhu-red);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
 }
-/* A quiet two-state price sticker beside the wordmark. It is the Dotful
+/* A quiet two-state price sticker beside the wordmark. It is the Tuhu
    cousin of the homepage marquee star: same small mark, no big label. */
-body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle {
+body[data-chrome-paint="tuhu-block"] .tuhu-wallpaper-toggle {
   flex: 0 0 auto;
   display: inline-grid;
   place-items: center;
@@ -885,29 +900,29 @@ body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle {
   height: 25px;
   margin-left: 2px;
   padding: 0;
-  border: 2px solid var(--dotful-red);
+  border: 2px solid var(--tuhu-red);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
   box-shadow: none;
   cursor: pointer;
   font: 900 13px/1 var(--fsfm-font-utility);
   transition: background .12s ease, color .12s ease, border-color .12s ease;
 }
-body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle[aria-pressed="true"] {
-  border-color: var(--dotful-cream);
-  color: var(--dotful-cream);
-  background: var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"] .tuhu-wallpaper-toggle[aria-pressed="true"] {
+  border-color: var(--tuhu-cream);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-blue);
 }
-body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle:hover,
-body[data-chrome-paint="dotful-block"] .dotful-wallpaper-toggle:focus-visible {
-  outline: 2px solid var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"] .tuhu-wallpaper-toggle:hover,
+body[data-chrome-paint="tuhu-block"] .tuhu-wallpaper-toggle:focus-visible {
+  outline: 2px solid var(--tuhu-blue);
   outline-offset: 2px;
 }
 
 /* Hero: the remaining window stays artwork-first so the cover is visible. */
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-window {
-  border: 3px solid var(--dotful-red);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero-window {
+  border: 3px solid var(--tuhu-red);
   border-radius: 0;
   background: linear-gradient(180deg, rgba(255,59,36,.20), rgba(23,19,15,.60));
   box-shadow: 0 0 32px rgba(0,169,224,.20), inset 0 1px 2px rgba(255,244,207,.28);
@@ -915,149 +930,149 @@ body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   transform: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-window::after {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero-window::after {
   height: 6px;
   border-radius: 0;
-  background: repeating-linear-gradient(90deg, var(--dotful-yellow) 0 24px, var(--dotful-red) 24px 48px);
+  background: repeating-linear-gradient(90deg, var(--tuhu-yellow) 0 24px, var(--tuhu-red) 24px 48px);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero { border-radius: 0; }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-window-symbol-art { border-radius: 0; }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-window-titlebar {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero { border-radius: 0; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-window-symbol-art { border-radius: 0; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-window-titlebar {
   height: 34px;
   border: 0;
   border-radius: 0;
-  color: var(--dotful-cream);
-  background: var(--dotful-blue);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-blue);
   text-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-window-symbol { color: var(--dotful-cream); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-window-symbol-art { border-color: var(--dotful-cream); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-art .album-hero-blur { opacity: .92; filter: blur(50px) saturate(1.6) brightness(.42); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-art .album-hero-sharp { opacity: .96; filter: contrast(1.2) saturate(1.3) brightness(1); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-shade {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-window-symbol { color: var(--tuhu-cream); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-window-symbol-art { border-color: var(--tuhu-cream); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero-art .album-hero-blur { opacity: .92; filter: blur(50px) saturate(1.6) brightness(.42); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero-art .album-hero-sharp { opacity: .96; filter: contrast(1.2) saturate(1.3) brightness(1); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero-shade {
   background: linear-gradient(180deg, rgba(23,19,15,.10), rgba(23,19,15,.48) 48%, rgba(23,19,15,.94));
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-window[data-hero-size="resize"] .album-hero-shade {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero-window[data-hero-size="resize"] .album-hero-shade {
   background: linear-gradient(180deg, rgba(23,19,15,0) 42%, rgba(23,19,15,.72) 76%, rgba(23,19,15,.96));
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero-inner {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero-inner {
   padding: clamp(80px, 9vw, 124px) clamp(24px, 5vw, 56px) clamp(56px, 7vw, 86px);
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-eyebrow {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-eyebrow {
   position: relative;
   z-index: 2;
-  border: 2px solid var(--dotful-red);
+  border: 2px solid var(--tuhu-red);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   letter-spacing: .18em;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-hero h1 {
-  color: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-hero h1 {
+  color: var(--tuhu-cream);
   text-shadow: 0 8px 26px rgba(23,19,15,.94), 0 0 34px rgba(255,59,36,.62);
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="album-header"] .album-artist-line {
-  color: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="album-header"] .album-artist-line {
+  color: var(--tuhu-yellow);
   text-shadow: 0 2px 12px rgba(23,19,15,.92);
 }
 
 /* Quote and buttons: cream coupon card with loud sticker labels. */
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="quote"] .editorial-quote {
   position: relative;
   margin: 0;
   padding: clamp(30px, 5vw, 52px);
-  border: 3px solid var(--dotful-blue);
+  border: 3px solid var(--tuhu-blue);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: none;
   transform: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="quote"] .editorial-quote::before {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::before {
   content: "FRESH DEAL";
   position: absolute;
   top: -16px; left: 16px;
   padding: 6px 10px;
-  border: 2px solid var(--dotful-yellow);
+  border: 2px solid var(--tuhu-yellow);
   border-radius: 0;
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
   font: 800 11px/1 var(--fsfm-font-utility);
   letter-spacing: .12em;
   text-transform: uppercase;
   transform: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="quote"] .editorial-quote::after {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::after {
   content: "LIMITED TIME";
   position: absolute;
   right: 16px; bottom: -14px;
   padding: 6px 10px;
-  border: 2px solid var(--dotful-red);
+  border: 2px solid var(--tuhu-red);
   border-radius: 0;
-  color: var(--dotful-cream);
-  background: var(--dotful-blue);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-blue);
   font: 800 11px/1 var(--fsfm-font-utility);
   letter-spacing: .12em;
   text-transform: uppercase;
   transform: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="quote"] .editorial-quote cite { color: var(--dotful-red); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen {
-  border: 2px dashed var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="quote"] .editorial-quote cite { color: var(--tuhu-red); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen {
+  border: 2px dashed var(--tuhu-blue);
   border-radius: 0;
-  color: var(--dotful-cream);
+  color: var(--tuhu-cream);
   background: #17130f;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="divider"] .content-divider {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="divider"] .content-divider {
   height: 0;
   border: 0;
-  border-top: 2px dashed var(--dotful-blue);
+  border-top: 2px dashed var(--tuhu-blue);
   background: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad .component-button.button-text {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad .component-button.button-text {
   min-height: 48px;
   margin: 12px auto 0;
   padding: 12px 22px;
-  border: 3px solid var(--dotful-red);
+  border: 3px solid var(--tuhu-red);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
   box-shadow: none;
   text-decoration: none;
   font-weight: 800;
   transform: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad .component-button.button-text::before { content: none; }
-body[data-chrome-paint="dotful-block"] .variant-dotful-ad[data-component="link-button"]::after { content: none; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad .component-button.button-text::before { content: none; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-ad[data-component="link-button"]::after { content: none; }
 
 /* Player: dark artwork screens with cream coupon controls underneath. */
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-window {
-  border: 2px solid var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-window {
+  border: 2px solid var(--tuhu-blue);
   border-radius: 0;
-  color: var(--dotful-cream);
+  color: var(--tuhu-cream);
   background: linear-gradient(145deg, #0b2a33, #17130f);
   box-shadow: 0 0 34px rgba(0,169,224,.16);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   transform: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-titlebar {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-titlebar {
   min-height: 35px;
   padding: 7px 14px;
   border: 0;
   border-radius: 0;
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
   text-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-titlebar small { color: var(--dotful-yellow); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-inner { padding: clamp(22px, 3.6vw, 38px); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-main-grid { gap: 20px; }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-titlebar small { color: var(--tuhu-yellow); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-inner { padding: clamp(22px, 3.6vw, 38px); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-main-grid { gap: 20px; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-visual {
   min-height: 265px;
   padding: 20px;
   border: 1px solid rgba(0,169,224,.55);
@@ -1065,163 +1080,163 @@ body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual {
   background: linear-gradient(180deg, #0b2a33, #17130f);
   box-shadow: inset 0 0 36px rgba(0,169,224,.10);
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual::after {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-visual::after {
   content: "STAFF PICK";
   position: absolute;
   z-index: 2;
   top: 14px;
   right: 14px;
   padding: 5px 8px;
-  border: 2px solid var(--dotful-red);
+  border: 2px solid var(--tuhu-red);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
   box-shadow: none;
   font: 800 10px/1 var(--fsfm-font-utility);
   letter-spacing: .12em;
   text-transform: uppercase;
   transform: rotate(2deg);
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-artwork { opacity: .58; filter: none; }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual-shade {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-artwork { opacity: .58; filter: none; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-visual-shade {
   background: linear-gradient(180deg, rgba(23,19,15,.14), rgba(23,19,15,.30) 36%, rgba(23,19,15,.92));
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-screen-label,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-track-count,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual h2,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-visual p {
-  color: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-screen-label,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-track-count,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-visual h2,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-visual p {
+  color: var(--tuhu-cream);
   text-shadow: 0 2px 10px rgba(23,19,15,.9);
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-track-count { color: rgba(255,244,207,.78); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-track-count { color: rgba(255,244,207,.78); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-screen {
   min-height: 265px;
   padding: clamp(26px, 4vw, 44px);
   border: 1px solid rgba(0,169,224,.55);
   border-radius: 0;
-  color: var(--dotful-cream);
+  color: var(--tuhu-cream);
   background: radial-gradient(ellipse at 50% 42%, #0b3a49, #17130f 58%, #0a0806);
   box-shadow: inset 0 0 52px rgba(0,169,224,.14), 0 0 30px rgba(255,59,36,.12);
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen::before,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen::after {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-screen::before,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-screen::after {
   width: 38px;
   height: 38px;
   border-radius: 0;
   filter: none;
   opacity: 1;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen::before {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-screen::before {
   top: 8px;
   left: 8px;
-  border-top: 3px solid var(--dotful-yellow);
-  border-left: 3px solid var(--dotful-yellow);
+  border-top: 3px solid var(--tuhu-yellow);
+  border-left: 3px solid var(--tuhu-yellow);
   background: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen::after {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-screen::after {
   right: 8px;
   bottom: 8px;
-  border-right: 3px solid var(--dotful-red);
-  border-bottom: 3px solid var(--dotful-red);
+  border-right: 3px solid var(--tuhu-red);
+  border-bottom: 3px solid var(--tuhu-red);
   background: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-screen-heading { color: var(--dotful-red); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line { color: var(--dotful-cream); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line.previous,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line.next { color: rgba(255,244,207,.52); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line.current {
-  color: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-screen-heading { color: var(--tuhu-red); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-line { color: var(--tuhu-cream); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-line.previous,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-line.next { color: rgba(255,244,207,.52); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-line.current {
+  color: var(--tuhu-yellow);
   text-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-line.current.line-enter { animation: none; }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-note { color: var(--dotful-blue); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .lyrics-note.instrumental {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-line.current.line-enter { animation: none; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-note { color: var(--tuhu-blue); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .lyrics-note.instrumental {
   border-radius: 0;
-  color: var(--dotful-cream);
+  color: var(--tuhu-cream);
   background: rgba(0,169,224,.86);
   box-shadow: none;
   animation: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-transport {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-transport {
   margin-top: 20px;
   padding: 16px;
-  border: 3px solid var(--dotful-red);
+  border: 3px solid var(--tuhu-red);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .timeline time { color: rgba(23,19,15,.76); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .timeline input[type="range"] { accent-color: var(--dotful-red); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .transport-button {
-  border: 2px solid var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .timeline time { color: rgba(23,19,15,.76); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .timeline input[type="range"] { accent-color: var(--tuhu-red); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .transport-button {
+  border: 2px solid var(--tuhu-blue);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .transport-button.primary {
-  border-color: var(--dotful-red);
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .transport-button.primary {
+  border-color: var(--tuhu-red);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .transport-button:hover,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .transport-button:focus-visible {
-  border-color: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .transport-button:hover,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .transport-button:focus-visible {
+  border-color: var(--tuhu-yellow);
   filter: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .player-status { color: rgba(23,19,15,.72); }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-list { gap: 10px; margin-top: 16px; }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-link {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .player-status { color: rgba(23,19,15,.72); }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .track-list { gap: 10px; margin-top: 16px; }
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .track-link {
   padding: 11px 13px;
   border: 1px solid rgba(0,169,224,.48);
   border-radius: 0;
-  color: var(--dotful-cream);
+  color: var(--tuhu-cream);
   background: #0b2a33;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-link:hover,
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-link:focus-visible {
-  border-color: var(--dotful-red);
-  color: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .track-link:hover,
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .track-link:focus-visible {
+  border-color: var(--tuhu-red);
+  color: var(--tuhu-cream);
   background: #0f3d4b;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-link[aria-pressed="true"] {
-  border-color: var(--dotful-green);
-  color: var(--dotful-ink);
-  background: var(--dotful-green);
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .track-link[aria-pressed="true"] {
+  border-color: var(--tuhu-green);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-green);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .variant-dotful-player .track-number { color: var(--dotful-yellow); }
-body[data-chrome-paint="dotful-block"] .player-listen {
+body[data-chrome-paint="tuhu-block"] .variant-tuhu-player .track-number { color: var(--tuhu-yellow); }
+body[data-chrome-paint="tuhu-block"] .player-listen {
   padding: 14px;
-  border: 3px solid var(--dotful-blue);
+  border: 3px solid var(--tuhu-blue);
   border-radius: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"] .player-listen-label { color: var(--dotful-red); }
+body[data-chrome-paint="tuhu-block"] .player-listen-label { color: var(--tuhu-red); }
 
 /* Blocky, fully opaque scrollbar: cream rail, blue thumb, green edge. The
    document scrollbar lives on <html>, where body tokens are not inherited, so
    root paint is written literally and the night skin overrides it below. */
-html:has(body[data-chrome-paint="dotful-block"]) {
+html:has(body[data-chrome-paint="tuhu-block"]) {
   scrollbar-width: auto;
   scrollbar-color: #00a9e0 #fff4cf;
 }
-html:has(body[data-chrome-paint="dotful-block"]) body,
-html:has(body[data-chrome-paint="dotful-block"]) *,
-body[data-chrome-paint="dotful-block"],
-body[data-chrome-paint="dotful-block"] * {
+html:has(body[data-chrome-paint="tuhu-block"]) body,
+html:has(body[data-chrome-paint="tuhu-block"]) *,
+body[data-chrome-paint="tuhu-block"],
+body[data-chrome-paint="tuhu-block"] * {
   scrollbar-width: auto;
-  scrollbar-color: var(--dotful-blue) var(--dotful-cream);
+  scrollbar-color: var(--tuhu-blue) var(--tuhu-cream);
 }
-html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar,
-html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar,
-body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar { width: 12px; height: 12px; }
-html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-track,
-html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-track,
-body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-track {
+html:has(body[data-chrome-paint="tuhu-block"])::-webkit-scrollbar,
+html:has(body[data-chrome-paint="tuhu-block"]) body::-webkit-scrollbar,
+body[data-chrome-paint="tuhu-block"] *::-webkit-scrollbar { width: 12px; height: 12px; }
+html:has(body[data-chrome-paint="tuhu-block"])::-webkit-scrollbar-track,
+html:has(body[data-chrome-paint="tuhu-block"]) body::-webkit-scrollbar-track,
+body[data-chrome-paint="tuhu-block"] *::-webkit-scrollbar-track {
   border: 0;
   border-radius: 0;
   background: #fff4cf;
@@ -1229,9 +1244,9 @@ body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-track {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-thumb,
-html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-thumb,
-body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-thumb {
+html:has(body[data-chrome-paint="tuhu-block"])::-webkit-scrollbar-thumb,
+html:has(body[data-chrome-paint="tuhu-block"]) body::-webkit-scrollbar-thumb,
+body[data-chrome-paint="tuhu-block"] *::-webkit-scrollbar-thumb {
   border: 0;
   border-radius: 0;
   background: #00a9e0;
@@ -1239,177 +1254,90 @@ body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-thumb {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-thumb:hover,
-html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-thumb:hover,
-body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-thumb:hover {
-  background: var(--dotful-red);
-  box-shadow: inset -3px 0 0 var(--dotful-yellow);
+html:has(body[data-chrome-paint="tuhu-block"])::-webkit-scrollbar-thumb:hover,
+html:has(body[data-chrome-paint="tuhu-block"]) body::-webkit-scrollbar-thumb:hover,
+body[data-chrome-paint="tuhu-block"] *::-webkit-scrollbar-thumb:hover {
+  background: var(--tuhu-red);
+  box-shadow: inset -3px 0 0 var(--tuhu-yellow);
 }
-html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-thumb:active,
-html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-thumb:active,
-body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-thumb:active { background: var(--dotful-green); }
-html:has(body[data-chrome-paint="dotful-block"])::-webkit-scrollbar-corner,
-html:has(body[data-chrome-paint="dotful-block"]) body::-webkit-scrollbar-corner,
-body[data-chrome-paint="dotful-block"] *::-webkit-scrollbar-corner { background: #fff4cf; }
+html:has(body[data-chrome-paint="tuhu-block"])::-webkit-scrollbar-thumb:active,
+html:has(body[data-chrome-paint="tuhu-block"]) body::-webkit-scrollbar-thumb:active,
+body[data-chrome-paint="tuhu-block"] *::-webkit-scrollbar-thumb:active { background: var(--tuhu-green); }
+html:has(body[data-chrome-paint="tuhu-block"])::-webkit-scrollbar-corner,
+html:has(body[data-chrome-paint="tuhu-block"]) body::-webkit-scrollbar-corner,
+body[data-chrome-paint="tuhu-block"] *::-webkit-scrollbar-corner { background: #fff4cf; }
 
-/* 🍎 easter egg: price stickers and the carrots coupon sign. */
-body[data-chrome-paint="dotful-block"] .dotful-egg { position: fixed; inset: 0; z-index: 900; overflow: hidden; pointer-events: none; }
-body[data-chrome-paint="dotful-block"] .dotful-egg__rain { position: absolute; inset: 0; }
-body[data-chrome-paint="dotful-block"] .dotful-price {
-  position: absolute; top: -14vh; left: var(--x, 10vw); padding: 7px 10px;
-  border: 2px solid var(--dotful-red); border-radius: 0; color: var(--dotful-ink);
-  background: var(--dotful-cream); box-shadow: 0 0 12px rgba(0,169,224,.34);
-  font: 800 11px/1 var(--fsfm-font-utility); letter-spacing: .04em; white-space: nowrap;
-  opacity: 0; animation: dotful-price-fall var(--dur, 1.8s) linear var(--delay, 0s) both;
-}
-body[data-chrome-paint="dotful-block"] .dotful-price:nth-child(3n) { background: var(--dotful-yellow); box-shadow: 0 0 12px rgba(47,209,92,.34); }
-body[data-chrome-paint="dotful-block"] .dotful-price:nth-child(3n+1) { background: var(--dotful-green); box-shadow: 0 0 12px rgba(0,169,224,.34); }
-@keyframes dotful-price-fall { 0% { opacity: 0; transform: translate3d(0,-6vh,0) rotate(var(--r, 0deg)); } 12% { opacity: 1; } 100% { opacity: 1; transform: translate3d(var(--drift, 0vw),112vh,0) rotate(calc(var(--r, 0deg) + 220deg)); } }
-body[data-chrome-paint="dotful-block"] .dotful-shelf-sign {
-  position: absolute; left: 50%; top: 48%; width: min(86vw, 620px); padding: 24px 26px 28px;
-  border: 3px solid var(--dotful-red); border-radius: 0; color: var(--dotful-ink);
-  background: var(--dotful-cream); box-shadow: 0 0 34px rgba(0,169,224,.36);
-  opacity: 0; animation: dotful-sign-drop .9s cubic-bezier(.2,1.5,.35,1) .55s both;
-}
-.dotful-shelf-sign__file {
-  display: inline-block; padding: 5px 9px; border: 2px solid var(--dotful-red);
-  color: var(--dotful-cream); background: var(--dotful-blue);
-  font: 800 12px/1.2 var(--fsfm-font-utility); letter-spacing: .08em; text-transform: uppercase;
-}
-.dotful-shelf-sign__old {
-  display: block; margin-top: 14px; color: var(--dotful-red);
-  font: 800 clamp(1rem,3vw,1.6rem)/1 var(--fsfm-font-heading);
-  text-decoration: line-through; text-decoration-color: var(--dotful-red); text-decoration-thickness: 3px;
-}
-.dotful-shelf-sign__now {
-  display: block; margin-top: 8px; color: var(--dotful-green);
-  font: 900 clamp(2rem,7vw,4.6rem)/.95 var(--fsfm-font-heading);
-  text-shadow: none;
-}
-.dotful-shelf-sign__stamp {
-  display: inline-block; margin-top: 14px; padding: 7px 13px; border: 3px solid var(--dotful-red);
-  color: var(--dotful-cream); background: var(--dotful-red);
-  font: 900 1.1rem/1 var(--fsfm-font-heading); transform: none;
-}
-@keyframes dotful-sign-drop {
-  0% { opacity: 0; transform: translate(-50%,-50%) scale(1.8); }
-  55% { opacity: 1; transform: translate(-50%,-50%) scale(.97); }
-  76% { transform: translate(-50%,-50%) scale(1.02); }
-  100% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
-}
-body[data-chrome-paint="dotful-block"] .dotful-egg.is-leaving { animation: dotful-egg-out .35s ease-in both; }
-@keyframes dotful-egg-out { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  body[data-chrome-paint="dotful-block"] .dotful-egg__rain { display: none; }
-  body[data-chrome-paint="dotful-block"] .dotful-shelf-sign { animation: dotful-sign-reduced 1.2s steps(1,end) both; }
-  body[data-chrome-paint="dotful-block"] .dotful-egg.is-leaving { animation: none; }
-}
-@keyframes dotful-sign-reduced { 0%, 90% { opacity: 1; transform: translate(-50%,-50%); } 100% { opacity: 0; transform: translate(-50%,-50%); } }
 
-/* Peelable rail coupons: each sticker lands on an actual rail block, with a
-   lifted paper corner and a short peel-away gesture. They are buttons, not
-   decoration, so keyboard and touch get the same easter egg. */
-body[data-chrome-paint="dotful-block"] .dotful-coupon {
-  position: absolute; z-index: 2; min-width: 104px; max-width: 116px;
-  padding: 8px 11px 7px; border: 2px dashed var(--dotful-red); border-radius: 0;
-  color: var(--dotful-ink); background: var(--dotful-yellow);
-  box-shadow: 3px 4px 0 rgba(0,169,224,.38);
-  font: 900 10px/1 var(--fsfm-font-utility); letter-spacing: .08em; text-transform: uppercase;
-  text-align: center; pointer-events: auto; cursor: pointer;
-  transform: rotate(var(--r, 0deg));
-  animation: dotful-coupon-stick .34s cubic-bezier(.2,1.35,.35,1) var(--coupon-delay, 0s) both;
-  transition: transform .22s ease, opacity .22s ease;
-}
-body[data-chrome-paint="dotful-block"] .dotful-coupon:nth-of-type(2n) { background: var(--dotful-cream); border-color: var(--dotful-blue); }
-body[data-chrome-paint="dotful-block"] .dotful-coupon::after {
-  content: ""; position: absolute; top: -1px; right: -1px;
-  width: 0; height: 0; border-top: 13px solid var(--dotful-cream); border-left: 13px solid transparent;
-  filter: drop-shadow(-1px 1px 0 rgba(23,19,15,.22));
-}
-body[data-chrome-paint="dotful-block"] .dotful-coupon:focus-visible { outline: 2px solid var(--dotful-blue); outline-offset: 3px; }
-body[data-chrome-paint="dotful-block"] .dotful-coupon.is-peeled {
-  opacity: 0; pointer-events: none;
-  transform: rotate(var(--r, 0deg)) translateY(-22px) scale(.82);
-}
-@keyframes dotful-coupon-stick {
-  from { opacity: 0; transform: translateY(-18px) rotate(calc(var(--r, 0deg) - 12deg)) scale(1.25); }
-  to { opacity: 1; transform: translateY(0) rotate(var(--r, 0deg)) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  body[data-chrome-paint="dotful-block"] .dotful-coupon { animation: none; transition: none; opacity: 1; }
-  body[data-chrome-paint="dotful-block"] .dotful-coupon.is-peeled { display: none; }
-}
-
-/* ---------- DOTFUL DAY/NIGHT BLOCK SKINS ----------
+/* ---------- TUHU DAY/NIGHT BLOCK SKINS ----------
    The hero stays artwork-first in both skins. Every other built-in block gets
    a day set and a night set. Switching only changes body attributes, so the
    album audio element is never rebuilt or reloaded.
    [Jesse + OpenCode, 2026-11-26] */
-body[data-page-slug="dotful"][data-dotful-time="day"] {
-  --dotful-panel: var(--dotful-cream);
-  --dotful-panel-ink: var(--dotful-ink);
-  --dotful-panel-muted: rgba(23,19,15,.72);
-  --dotful-panel-edge: var(--dotful-blue);
-  --dotful-scroll-rail: var(--dotful-cream);
-  --dotful-scroll-thumb: var(--dotful-blue);
-  --dotful-scroll-tip: var(--dotful-green);
+body[data-page-slug="tuhu"][data-tuhu-time="day"] {
+  --tuhu-panel: var(--tuhu-cream);
+  --tuhu-panel-ink: var(--tuhu-ink);
+  --tuhu-panel-muted: rgba(23,19,15,.72);
+  --tuhu-panel-edge: var(--tuhu-blue);
+  --tuhu-scroll-rail: var(--tuhu-cream);
+  --tuhu-scroll-thumb: var(--tuhu-blue);
+  --tuhu-scroll-tip: var(--tuhu-green);
 }
-body[data-page-slug="dotful"][data-dotful-time="night"] {
-  --dotful-panel: #0b1e27;
-  --dotful-panel-ink: var(--dotful-cream);
-  --dotful-panel-muted: rgba(255,244,207,.66);
-  --dotful-panel-edge: rgba(0,169,224,.72);
-  --dotful-scroll-rail: #04161d;
-  --dotful-scroll-thumb: var(--dotful-blue);
-  --dotful-scroll-tip: var(--dotful-green);
+body[data-page-slug="tuhu"][data-tuhu-time="night"] {
+  --tuhu-panel: #0b1e27;
+  --tuhu-panel-ink: var(--tuhu-cream);
+  --tuhu-panel-muted: rgba(255,244,207,.66);
+  --tuhu-panel-edge: rgba(0,169,224,.72);
+  --tuhu-scroll-rail: #04161d;
+  --tuhu-scroll-thumb: var(--tuhu-blue);
+  --tuhu-scroll-tip: var(--tuhu-green);
 }
 
-/* The rest of the Dotful skin crossfades with the wallpaper. Small controls
+/* The rest of the Tuhu skin crossfades with the wallpaper. Small controls
    still transition paint; large surfaces keep their day paint on the element
    and fade an opacity layer instead, because opacity is compositor-friendly
    and stays smooth when the private preview throttles main-thread paint.
    Layout, DOM and audio stay untouched. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] {
-  --dotful-skin-transition: color 2s ease, background-color 2s ease, border-color 2s ease, box-shadow 2s ease;
-  --dotful-skin-surface-transition: color 2s ease, border-color 2s ease;
-  --dotful-skin-fade: opacity 2s ease;
-  --dotful-night-chrome: #0b1e27;
-  --dotful-night-surface: #0b2a33;
-  --dotful-player-sheen: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,212,0,.16) 62%, rgba(0,169,224,.20));
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] {
+  --tuhu-skin-transition: color 2s ease, background-color 2s ease, border-color 2s ease, box-shadow 2s ease;
+  --tuhu-skin-surface-transition: color 2s ease, border-color 2s ease;
+  --tuhu-skin-fade: opacity 2s ease;
+  --tuhu-night-chrome: #0b1e27;
+  --tuhu-night-surface: #0b2a33;
+  --tuhu-player-sheen: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,212,0,.16) 62%, rgba(0,169,224,.20));
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] :is(
   .global-header,
   .site-menu > summary,
   .site-menu-panel,
   .global-footer,
   .brand-link,
   .site-menu-panel a,
-  .dotful-wallpaper-toggle,
-  .variant-dotful-ad[data-component="quote"] .editorial-quote,
-  .variant-dotful-ad[data-component="quote"] .editorial-quote cite,
-  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
-  .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label,
-  .variant-dotful-ad[data-component="divider"] .content-divider,
-  .variant-dotful-ad .component-button.button-text,
-  .variant-dotful-player .player-window,
-  .variant-dotful-player .player-titlebar,
-  .variant-dotful-player .player-transport,
-  .variant-dotful-player .player-listen,
-  .variant-dotful-player .transport-button,
-  .variant-dotful-player .player-status,
-  .variant-dotful-player .timeline time,
-  .variant-dotful-player .player-listen-label
+  .tuhu-wallpaper-toggle,
+  .variant-tuhu-ad[data-component="quote"] .editorial-quote,
+  .variant-tuhu-ad[data-component="quote"] .editorial-quote cite,
+  .variant-tuhu-ad[data-component="spotify-embed"] .player-listen,
+  .variant-tuhu-ad[data-component="spotify-embed"] .player-listen-label,
+  .variant-tuhu-ad[data-component="divider"] .content-divider,
+  .variant-tuhu-ad .component-button.button-text,
+  .variant-tuhu-player .player-window,
+  .variant-tuhu-player .player-titlebar,
+  .variant-tuhu-player .player-transport,
+  .variant-tuhu-player .player-listen,
+  .variant-tuhu-player .transport-button,
+  .variant-tuhu-player .player-status,
+  .variant-tuhu-player .timeline time,
+  .variant-tuhu-player .player-listen-label
 ) {
-  transition: var(--dotful-skin-transition);
+  transition: var(--tuhu-skin-transition);
 }
 @media (prefers-reduced-motion: reduce) {
-  html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"]) {
+  html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"]) {
     transition: none;
   }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] {
-    --dotful-skin-transition: none;
-    --dotful-skin-surface-transition: none;
-    --dotful-skin-fade: none;
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] {
+    --tuhu-skin-transition: none;
+    --tuhu-skin-surface-transition: none;
+    --tuhu-skin-fade: none;
   }
 }
 
@@ -1418,335 +1346,335 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
    element's own content, so a slow main thread cannot make the whole card
    step. The quote's two pseudo-elements already carry the FRESH DEAL and
    LIMITED TIME stickers, so its layer lives on the paragraph instead. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] :is(
   .site-menu > summary,
-  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
-  .variant-dotful-player .player-window,
-  .variant-dotful-player .player-transport,
-  .variant-dotful-player .player-listen,
-  .dotful-wallpaper-toggle
+  .variant-tuhu-ad[data-component="spotify-embed"] .player-listen,
+  .variant-tuhu-player .player-window,
+  .variant-tuhu-player .player-transport,
+  .variant-tuhu-player .player-listen,
+  .tuhu-wallpaper-toggle
 ),
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote {
   position: relative;
   isolation: isolate;
 }
 /* The header and menu panel already carry their own positioning: the album
    header is fixed to the top, and the panel is absolutely anchored to the
    menu. Only add a stacking context; never turn either back into in-flow. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-header,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-panel {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-header,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel {
   isolation: isolate;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] :is(
   .global-header,
   .site-menu > summary,
   .site-menu-panel,
-  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
-  .variant-dotful-player .player-window,
-  .variant-dotful-player .player-transport,
-  .variant-dotful-player .player-listen,
-  .dotful-wallpaper-toggle
+  .variant-tuhu-ad[data-component="spotify-embed"] .player-listen,
+  .variant-tuhu-player .player-window,
+  .variant-tuhu-player .player-transport,
+  .variant-tuhu-player .player-listen,
+  .tuhu-wallpaper-toggle
 )::before,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote > p::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   opacity: 0;
   border-radius: inherit;
-  background: var(--dotful-night-chrome);
+  background: var(--tuhu-night-chrome);
   box-shadow: inset 0 1px 0 rgba(255,244,207,.08), 0 0 24px rgba(0,169,224,.14);
   pointer-events: none;
-  transition: var(--dotful-skin-fade);
+  transition: var(--tuhu-skin-fade);
   will-change: opacity;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p::before {
-  background: var(--dotful-night-surface);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote > p::before {
+  background: var(--tuhu-night-surface);
   box-shadow: inset 0 1px 0 rgba(255,244,207,.08), 0 0 28px rgba(0,169,224,.16);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen::before {
-  background: var(--dotful-night-surface);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen::before {
+  background: var(--tuhu-night-surface);
   box-shadow: inset 0 1px 0 rgba(255,244,207,.08), 0 0 22px rgba(0,169,224,.14);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-window::before {
-  background-color: var(--dotful-night-surface);
-  background-image: var(--dotful-player-sheen);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-window::before {
+  background-color: var(--tuhu-night-surface);
+  background-image: var(--tuhu-player-sheen);
   box-shadow: inset 0 1px 0 rgba(255,244,207,.07);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-transport::before,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-listen::before {
-  background: var(--dotful-night-surface);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-transport::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-listen::before {
+  background: var(--tuhu-night-surface);
   box-shadow: inset 0 1px 0 rgba(255,244,207,.08);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-toggle::before {
-  background: var(--dotful-night-surface);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-toggle::before {
+  background: var(--tuhu-night-surface);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-toggle[aria-pressed="true"]::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-toggle[aria-pressed="true"]::before {
   background: transparent;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] :is(
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] :is(
   .global-header,
   .site-menu > summary,
   .site-menu-panel,
-  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
-  .variant-dotful-player .player-window,
-  .variant-dotful-player .player-transport,
-  .variant-dotful-player .player-listen,
-  .dotful-wallpaper-toggle
+  .variant-tuhu-ad[data-component="spotify-embed"] .player-listen,
+  .variant-tuhu-player .player-window,
+  .variant-tuhu-player .player-transport,
+  .variant-tuhu-player .player-listen,
+  .tuhu-wallpaper-toggle
 )::before,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="quote"] .editorial-quote > p::before {
   opacity: 1;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] :is(
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] :is(
   .global-header,
   .site-menu > summary,
   .site-menu-panel,
   .global-footer,
-  .variant-dotful-ad[data-component="quote"] .editorial-quote,
-  .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
-  .variant-dotful-player .player-window,
-  .variant-dotful-player .player-transport,
-  .variant-dotful-player .player-listen,
-  .dotful-wallpaper-toggle
+  .variant-tuhu-ad[data-component="quote"] .editorial-quote,
+  .variant-tuhu-ad[data-component="spotify-embed"] .player-listen,
+  .variant-tuhu-player .player-window,
+  .variant-tuhu-player .player-transport,
+  .variant-tuhu-player .player-listen,
+  .tuhu-wallpaper-toggle
 ) {
-  transition: var(--dotful-skin-surface-transition);
+  transition: var(--tuhu-skin-surface-transition);
 }
 
 /* Day chrome: paper counters, blue rules, soft paper highlights. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .global-header,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu > summary,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu-panel {
-  color: var(--dotful-panel-ink);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .global-header,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .site-menu > summary,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .site-menu-panel {
+  color: var(--tuhu-panel-ink);
+  background: var(--tuhu-cream);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
 }
 /* The footer is ink on open wallpaper, not another empty cream card. Only
    its text color fades with the skin. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .global-footer {
-  color: var(--dotful-panel-ink);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .global-footer {
+  color: var(--tuhu-panel-ink);
   background: transparent;
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .brand-link { color: var(--dotful-ink); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu-panel a {
-  border-left-color: var(--dotful-blue);
-  color: var(--dotful-panel-ink);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .brand-link { color: var(--tuhu-ink); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .site-menu-panel a {
+  border-left-color: var(--tuhu-blue);
+  color: var(--tuhu-panel-ink);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu-panel a:hover,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .site-menu-panel a[aria-current="page"] {
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .site-menu-panel a:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .site-menu-panel a[aria-current="page"] {
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .dotful-wallpaper-toggle {
-  border-color: var(--dotful-red);
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .tuhu-wallpaper-toggle {
+  border-color: var(--tuhu-red);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .dotful-wallpaper-toggle[aria-pressed="true"] {
-  border-color: var(--dotful-cream);
-  color: var(--dotful-cream);
-  background: var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .tuhu-wallpaper-toggle[aria-pressed="true"] {
+  border-color: var(--tuhu-cream);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-blue);
 }
 
 /* Day quote, Spotify fallback, divider and link button. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
-  color: var(--dotful-panel-ink);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-ad[data-component="quote"] .editorial-quote {
+  color: var(--tuhu-panel-ink);
+  background: var(--tuhu-cream);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="quote"] .editorial-quote cite { color: var(--dotful-red); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen {
-  border-color: var(--dotful-blue);
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-ad[data-component="quote"] .editorial-quote cite { color: var(--tuhu-red); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen {
+  border-color: var(--tuhu-blue);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label { color: var(--dotful-red); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="divider"] .content-divider { border-top-color: var(--dotful-blue); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad .component-button.button-text {
-  border-color: var(--dotful-red);
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen-label { color: var(--tuhu-red); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-ad[data-component="divider"] .content-divider { border-top-color: var(--tuhu-blue); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-ad .component-button.button-text {
+  border-color: var(--tuhu-red);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
 }
 
 /* Day player: cream counter and titlebar, dark poster screens, opaque controls. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-window {
-  border-color: var(--dotful-blue);
-  color: var(--dotful-ink);
-  background-color: var(--dotful-cream);
-  background-image: var(--dotful-player-sheen);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-player .player-window {
+  border-color: var(--tuhu-blue);
+  color: var(--tuhu-ink);
+  background-color: var(--tuhu-cream);
+  background-image: var(--tuhu-player-sheen);
   box-shadow: 0 0 26px rgba(0,169,224,.16), inset 0 1px 0 rgba(255,255,255,.72);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-titlebar {
-  color: var(--dotful-cream);
-  background: var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-player .player-titlebar {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-blue);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-transport,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-listen {
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-player .player-transport,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-player .player-listen {
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .transport-button {
-  color: var(--dotful-ink);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-player .transport-button {
+  color: var(--tuhu-ink);
+  background: var(--tuhu-cream);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .transport-button.primary {
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-player .transport-button.primary {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
 }
 
 /* Night chrome: deep window paint, blue hairlines and soft interior glow. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .global-header,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu > summary,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu-panel {
-  color: var(--dotful-panel-ink);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .global-header,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .site-menu > summary,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .site-menu-panel {
+  color: var(--tuhu-panel-ink);
+  background: var(--tuhu-cream);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .global-footer {
-  color: var(--dotful-panel-ink);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .global-footer {
+  color: var(--tuhu-panel-ink);
   background: transparent;
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .brand-link { color: var(--dotful-cream); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu-panel a {
-  border-left-color: var(--dotful-yellow);
-  color: var(--dotful-panel-ink);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .brand-link { color: var(--tuhu-cream); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .site-menu-panel a {
+  border-left-color: var(--tuhu-yellow);
+  color: var(--tuhu-panel-ink);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu-panel a:hover,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .site-menu-panel a[aria-current="page"] {
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .site-menu-panel a:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .site-menu-panel a[aria-current="page"] {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-toggle {
-  border-color: var(--dotful-blue);
-  color: var(--dotful-cream);
-  background: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .tuhu-wallpaper-toggle {
+  border-color: var(--tuhu-blue);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-toggle[aria-pressed="true"] {
-  border-color: var(--dotful-yellow);
-  color: var(--dotful-cream);
-  background: var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .tuhu-wallpaper-toggle[aria-pressed="true"] {
+  border-color: var(--tuhu-yellow);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-blue);
 }
 
 /* Night quote, Spotify fallback, divider and link button. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
-  color: var(--dotful-panel-ink);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="quote"] .editorial-quote {
+  color: var(--tuhu-panel-ink);
+  background: var(--tuhu-cream);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote cite { color: var(--dotful-yellow); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen {
-  border-color: var(--dotful-blue);
-  color: var(--dotful-cream);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="quote"] .editorial-quote cite { color: var(--tuhu-yellow); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen {
+  border-color: var(--tuhu-blue);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-cream);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label { color: var(--dotful-yellow); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="divider"] .content-divider { border-top-color: var(--dotful-yellow); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad .component-button.button-text {
-  border-color: var(--dotful-yellow);
-  color: var(--dotful-cream);
-  background: var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen-label { color: var(--tuhu-yellow); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="divider"] .content-divider { border-top-color: var(--tuhu-yellow); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad .component-button.button-text {
+  border-color: var(--tuhu-yellow);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-blue);
   box-shadow: 0 0 20px rgba(0,169,224,.24);
 }
 
 /* Night player: the same opaque player, now entirely on the night palette. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-window {
-  border-color: var(--dotful-blue);
-  color: var(--dotful-cream);
-  background-color: var(--dotful-cream);
-  background-image: var(--dotful-player-sheen);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-window {
+  border-color: var(--tuhu-blue);
+  color: var(--tuhu-cream);
+  background-color: var(--tuhu-cream);
+  background-image: var(--tuhu-player-sheen);
   box-shadow: 0 0 26px rgba(0,169,224,.16), inset 0 1px 0 rgba(255,255,255,.72);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-titlebar {
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-titlebar {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-transport,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-listen {
-  border-color: var(--dotful-blue);
-  color: var(--dotful-cream);
-  background: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-transport,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-listen {
+  border-color: var(--tuhu-blue);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-cream);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .timeline time,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-status { color: var(--dotful-panel-muted); }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .transport-button {
-  border-color: var(--dotful-blue);
-  color: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .timeline time,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-status { color: var(--tuhu-panel-muted); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .transport-button {
+  border-color: var(--tuhu-blue);
+  color: var(--tuhu-cream);
   background: #0b2a33;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .transport-button.primary {
-  border-color: var(--dotful-yellow);
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .transport-button.primary {
+  border-color: var(--tuhu-yellow);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-link {
   border-color: rgba(0,169,224,.58);
-  color: var(--dotful-cream);
+  color: var(--tuhu-cream);
   background: #071218;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link:hover,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link:focus-visible { background: #0b2a33; }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-listen-label { color: var(--dotful-yellow); }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-link:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-link:focus-visible { background: #0b2a33; }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-listen-label { color: var(--tuhu-yellow); }
 
 /* The scrollbar rail follows the skin; the thumb stays fully rectangular. */
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"]) {
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"]) {
   scrollbar-width: auto;
   scrollbar-color: #00a9e0 #fff4cf;
   transition: scrollbar-color 2s ease;
 }
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"]) {
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"]) {
   scrollbar-width: auto;
   scrollbar-color: #00a9e0 #04161d;
   transition: scrollbar-color 2s ease;
 }
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"]) body,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"],
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] * { scrollbar-width: auto; scrollbar-color: var(--dotful-scroll-thumb) var(--dotful-scroll-rail); }
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"]) body,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"],
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] * { scrollbar-width: auto; scrollbar-color: var(--dotful-scroll-thumb) var(--dotful-scroll-rail); }
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"])::-webkit-scrollbar-track { background: #fff4cf; }
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"])::-webkit-scrollbar-track { background: #04161d; }
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"])::-webkit-scrollbar-thumb,
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"])::-webkit-scrollbar-thumb { background: #00a9e0; box-shadow: inset -3px 0 0 #2fd15c; }
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"]) body::-webkit-scrollbar-track,
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"]) body::-webkit-scrollbar-track,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] ::-webkit-scrollbar-track,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] ::-webkit-scrollbar-track {
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"]) body,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"],
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] * { scrollbar-width: auto; scrollbar-color: var(--tuhu-scroll-thumb) var(--tuhu-scroll-rail); }
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"]) body,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"],
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] * { scrollbar-width: auto; scrollbar-color: var(--tuhu-scroll-thumb) var(--tuhu-scroll-rail); }
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"])::-webkit-scrollbar-track { background: #fff4cf; }
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"])::-webkit-scrollbar-track { background: #04161d; }
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"])::-webkit-scrollbar-thumb,
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"])::-webkit-scrollbar-thumb { background: #00a9e0; box-shadow: inset -3px 0 0 #2fd15c; }
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"]) body::-webkit-scrollbar-track,
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"]) body::-webkit-scrollbar-track,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] ::-webkit-scrollbar-track,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] ::-webkit-scrollbar-track {
   border-radius: 0;
-  background: var(--dotful-scroll-rail);
+  background: var(--tuhu-scroll-rail);
 }
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"]) body::-webkit-scrollbar-thumb,
-html:has(body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"]) body::-webkit-scrollbar-thumb,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] ::-webkit-scrollbar-thumb,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] ::-webkit-scrollbar-thumb {
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"]) body::-webkit-scrollbar-thumb,
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"]) body::-webkit-scrollbar-thumb,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] ::-webkit-scrollbar-thumb,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] ::-webkit-scrollbar-thumb {
   border: 0;
   border-radius: 0;
-  background: var(--dotful-scroll-thumb);
-  box-shadow: inset -3px 0 0 var(--dotful-scroll-tip);
+  background: var(--tuhu-scroll-thumb);
+  box-shadow: inset -3px 0 0 var(--tuhu-scroll-tip);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-/* ---------- DOTFUL LOCAL-TIME WALLPAPERS ----------
-   Dotful only. 08:00-19:59 is a huge flat produce poster; 20:00-07:59 is a
+/* ---------- TUHU LOCAL-TIME WALLPAPERS ----------
+   Tuhu only. 08:00-19:59 is a huge flat produce poster; 20:00-07:59 is a
    desolate window. The day art is the permanent base. The night art is a
    covering layer that fades in/out over two seconds when the client swaps
-   data-dotful-time. Both skins drift slowly; a broad full-sky wash replaces
+   data-tuhu-time. Both skins drift slowly; a broad full-sky wash replaces
    the old clipped bolt for ambient and beat flashes.
    [Jesse + OpenCode, 2026-11-27] */
 /* Day is one oversized flat poster: a hotter ringed sun, hard comic beams,
    two green produce circles, a blue ground disc and a red sale slash. The
    sun, rays and halftone sit on separate layers below, so this base stays a
    clean print field and the foreground never fights texture. */
-body[data-page-slug="dotful"] .site-wallpaper {
+body[data-page-slug="tuhu"] .site-wallpaper {
   inset: -2%;
-  background-color: var(--dotful-cream);
+  background-color: var(--tuhu-cream);
   background-image:
     radial-gradient(circle at center, rgba(255,244,207,.96) 0 8%, rgba(255,59,36,.95) 8.4% 10%, rgba(255,212,0,.62) 10.4% 15%, transparent 15.4%),
     radial-gradient(circle at center, #ffd400 0 12%, transparent 12.4%),
@@ -1756,7 +1684,7 @@ body[data-page-slug="dotful"] .site-wallpaper {
     radial-gradient(ellipse at 13% 86%, rgba(0,169,224,.50) 0 25%, transparent 25.4%),
     linear-gradient(118deg, transparent 0 28%, rgba(255,59,36,.42) 28% 50%, transparent 50%),
     linear-gradient(145deg, #fff4cf 0 22%, #ffd400 22% 58%, #00a9e0 58%) !important;
-  /* The renderer writes inline `background-size: cover`, so every Dotful
+  /* The renderer writes inline `background-size: cover`, so every Tuhu
      layer has to win at the same level. The sun, ring and rays are sized
      together and the wallpaper is overscanned for the slow transform drift. */
   background-size: 900px 900px, 900px 900px, 1040px 1040px, auto, auto, auto, auto, auto !important;
@@ -1764,10 +1692,10 @@ body[data-page-slug="dotful"] .site-wallpaper {
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
   opacity: 1;
 }
-body[data-page-slug="dotful"][data-dotful-time="day"] .site-wallpaper {
-  animation: dotful-day-drift 48s ease-in-out infinite alternate;
+body[data-page-slug="tuhu"][data-tuhu-time="day"] .site-wallpaper {
+  animation: tuhu-day-drift 48s ease-in-out infinite alternate;
 }
-@keyframes dotful-day-drift {
+@keyframes tuhu-day-drift {
   from { transform: translate3d(-.35%, -.25%, 0) scale(1.01); }
   to { transform: translate3d(.35%, .25%, 0) scale(1.025); }
 }
@@ -1776,7 +1704,7 @@ body[data-page-slug="dotful"][data-dotful-time="day"] .site-wallpaper {
    navy/teal air. No amber or gold enters this skin; the star-dot layer and
    depth veil below give it the same kind of richness as the night work on
    Early Bird, but in earth-night colors. */
-body[data-page-slug="dotful"] .site-wallpaper::before {
+body[data-page-slug="tuhu"] .site-wallpaper::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background-color: #04161d;
   background-image:
@@ -1797,17 +1725,17 @@ body[data-page-slug="dotful"] .site-wallpaper::before {
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   transition: opacity 2s ease;
 }
-body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::before {
+body[data-page-slug="tuhu"][data-tuhu-time="night"] .site-wallpaper::before {
   opacity: 1;
-  animation: dotful-night-flow 30s ease-in-out infinite alternate;
+  animation: tuhu-night-flow 30s ease-in-out infinite alternate;
 }
-@keyframes dotful-night-flow {
+@keyframes tuhu-night-flow {
   from { background-position: calc(76% - 210px) calc(22% - 210px), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
   to { background-position: calc(76% - 210px) calc(22% - 206px), -2px 1px, 1px -1px, 2px -2px, -2px 1px, 2px -1px, -1px 2px, 3px -2px, -2px 2px, 1px -2px, 2px 2px, 3px -3px; }
 }
 /* Ambient night light is a broad wash, not a narrow bolt. It stays almost
    invisible at rest and fills the whole sky for a pair of short pulses. */
-body[data-page-slug="dotful"] .site-wallpaper::after {
+body[data-page-slug="tuhu"] .site-wallpaper::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background:
     radial-gradient(circle at 50% 16%, rgba(255,255,255,.95) 0 10%, rgba(255,255,255,.52) 24%, rgba(255,255,255,.26) 52%, transparent 82%),
@@ -1815,11 +1743,11 @@ body[data-page-slug="dotful"] .site-wallpaper::after {
   clip-path: none;
   transition: opacity 2s ease;
 }
-body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::after {
+body[data-page-slug="tuhu"][data-tuhu-time="night"] .site-wallpaper::after {
   opacity: .06;
-  animation: dotful-night-flash 22s linear 2s infinite;
+  animation: tuhu-night-flash 22s linear 2s infinite;
 }
-@keyframes dotful-night-flash {
+@keyframes tuhu-night-flash {
   0%, 60.8%, 65.2%, 100% { opacity: .06; }
   61% { opacity: .5; }
   61.8% { opacity: .1; }
@@ -1827,24 +1755,24 @@ body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::after {
   63.4% { opacity: .06; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-page-slug="dotful"] .site-wallpaper,
-  body[data-page-slug="dotful"] .site-wallpaper::before,
-  body[data-page-slug="dotful"] .site-wallpaper::after { transition: none; animation: none; }
-  body[data-page-slug="dotful"][data-dotful-time="night"] .site-wallpaper::after { opacity: .06; }
+  body[data-page-slug="tuhu"] .site-wallpaper,
+  body[data-page-slug="tuhu"] .site-wallpaper::before,
+  body[data-page-slug="tuhu"] .site-wallpaper::after { transition: none; animation: none; }
+  body[data-page-slug="tuhu"][data-tuhu-time="night"] .site-wallpaper::after { opacity: .06; }
 }
 
 /* Beat-synced night lighting. A full-sky wash replaces the old clipped bolt:
    ambient nights use a rare slow flash, and each selected beat restarts a
    brighter two-pulse wash that holds, dips once, then trails out. No colored
    glow, wallpaper filter, beat picker or visible beat count. */
-body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-sync .site-wallpaper::after {
+body[data-page-slug="tuhu"][data-tuhu-time="night"].tuhu-beat-sync .site-wallpaper::after {
   animation: none;
   opacity: .06;
 }
-body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on .site-wallpaper::after {
-  animation: dotful-general-flash .62s linear both;
+body[data-page-slug="tuhu"][data-tuhu-time="night"].tuhu-beat-on .site-wallpaper::after {
+  animation: tuhu-general-flash .62s linear both;
 }
-@keyframes dotful-general-flash {
+@keyframes tuhu-general-flash {
   0% { opacity: .06; }
   8%, 22% { opacity: .88; }
   36% { opacity: .14; }
@@ -1852,28 +1780,28 @@ body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on .site-wal
   100% { opacity: .06; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-page-slug="dotful"][data-dotful-time="night"].dotful-beat-on .site-wallpaper::after { animation: none; opacity: .06; }
+  body[data-page-slug="tuhu"][data-tuhu-time="night"].tuhu-beat-on .site-wallpaper::after { animation: none; opacity: .06; }
 }
 
 /* ---------- TEMP DEBUG BUTTONS: REMOVE THIS WHOLE BLOCK ------------------
    Plain header buttons for wallpaper work only. No visual styling on purpose.
-   Delete together with dotfulDebugButtons() in src/render/shell.mjs and the
-   debug block in src/client/dotful-pass.js. [Jesse + OpenCode, 2026-11-26] */
-body[data-page-slug="dotful"] .dotful-debug-controls {
+   Delete together with tuhuDebugButtons() in src/render/shell.mjs and the
+   debug block in src/client/tuhu-pass.js. [Jesse + OpenCode, 2026-11-26] */
+body[data-page-slug="tuhu"] .tuhu-debug-controls {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9999;
   display: flex; gap: 6px;
 }
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .site-shell > :not(.global-header),
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .site-shell > :not(.global-header) *,
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .bloom-vignette,
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .album-grain {
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .site-shell > :not(.global-header),
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .site-shell > :not(.global-header) *,
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .bloom-vignette,
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .album-grain {
   visibility: hidden !important;
 }
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .global-header > :not(.dotful-debug-controls),
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .global-header > :not(.dotful-debug-controls) * {
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .global-header > :not(.tuhu-debug-controls),
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .global-header > :not(.tuhu-debug-controls) * {
   visibility: hidden !important;
 }
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .global-header {
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .global-header {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -1881,30 +1809,30 @@ body[data-page-slug="dotful"].dotful-debug-hide-foreground .global-header {
   -webkit-backdrop-filter: none !important;
   transition: none !important;
 }
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .global-header::before,
-body[data-page-slug="dotful"].dotful-debug-hide-foreground .global-header::after {
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .global-header::before,
+body[data-page-slug="tuhu"].tuhu-debug-hide-foreground .global-header::after {
   content: none !important;
 }
 /* Do not pin opacity with !important here: it outranks the animation
    keyframes and freezes the wash at its dim rest state. The keyframes own it. */
-body[data-page-slug="dotful"].dotful-debug-lightning .site-wallpaper::after {
-  animation: dotful-general-flash .62s linear both !important;
+body[data-page-slug="tuhu"].tuhu-debug-lightning .site-wallpaper::after {
+  animation: tuhu-general-flash .62s linear both !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-page-slug="dotful"].dotful-debug-lightning .site-wallpaper::after {
+  body[data-page-slug="tuhu"].tuhu-debug-lightning .site-wallpaper::after {
     animation: none !important;
     opacity: .7 !important;
   }
 }
 
-/* ---------- DOTFUL POSTER LAYOUT + RECEIPT PLAYER ------------------------
-   The approved left-rail/stage mockup, applied as new Dotful-only variants of
+/* ---------- TUHU POSTER LAYOUT + RECEIPT PLAYER ------------------------
+   The approved left-rail/stage mockup, applied as new Tuhu-only variants of
    the existing album sections. Document order, section IDs, audio element and
    every other page stay exactly as they were. The fixed album header is out of
    flow, so the grid below starts with the hero. No new architecture is added
    to other templates. [Jesse + OpenCode, 2026-11-27] */
 
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-shell {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-shell {
   display: grid;
   grid-template-columns: minmax(0, 640px) minmax(160px, 1fr);
   grid-template-rows: 120px 2px 172px 46px auto auto auto;
@@ -1913,13 +1841,13 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-shell {
   align-items: start;
   padding: 74.4px 0 32px;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .page-main,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .page-content {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .page-main,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .page-content {
   display: contents;
 }
 
 /* Header label stays one line: the 🍎 orb + uppercase FAKE SPACE FOG MACHINE. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .brand-link {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .brand-link {
   font-family: var(--fsfm-font-heading);
   font-size: 15px;
   font-weight: 900;
@@ -1930,7 +1858,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .brand-link {
 
 /* Grid placement: quote and its tail stack in the rail; hero spans to the
    empty row so the player starts below both columns. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] {
   grid-column: 1;
   grid-row: 1 / span 5;
   width: 640px;
@@ -1939,7 +1867,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   overflow: hidden;
   border-radius: 0;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] {
   grid-column: 2;
   grid-row: 1;
   width: 100%;
@@ -1947,14 +1875,14 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   padding-top: 0;
   overflow: visible;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="divider"] {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="divider"] {
   grid-column: 2;
   grid-row: 2;
   width: 100%;
   height: 2px;
   margin: 0;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] {
   position: relative;
   grid-column: 2;
   grid-row: 3;
@@ -1964,7 +1892,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
 }
 /* A real 2px rule centred in the rail gap: 21px from the Spotify card and
    21px from the deals button, so neither side owns the divider. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"]::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"]::after {
   content: "";
   position: absolute;
   left: 0;
@@ -1972,19 +1900,19 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   bottom: -23px;
   box-sizing: border-box;
   height: 2px;
-  background-color: var(--dotful-blue);
+  background-color: var(--tuhu-blue);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="spotify-embed"]::after {
-  background-color: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="spotify-embed"]::after {
+  background-color: var(--tuhu-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="link-button"] {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="link-button"] {
   grid-column: 2;
   grid-row: 4;
   width: 100%;
   height: 46px;
   padding-top: 2px;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player[data-component="album-player"] {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player[data-component="album-player"] {
   grid-column: 1 / -1;
   grid-row: 6;
   width: 100%;
@@ -1992,7 +1920,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
      31px header-to-hero gap on desktop. */
   margin-top: 11px;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer {
   grid-column: 2;
   grid-row: 5;
   justify-self: end;
@@ -2004,20 +1932,20 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
   line-height: 1;
   text-align: right;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer p { margin: 0; }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer p { margin: 0; }
 /* The Pages control and the copyright speak in the same small receipt voice. */
 /* The Pages button shares the receipt voice and the rail's right edge. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu {
   margin-right: 20px;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu > summary,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu > summary,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer {
   font: 800 9px/1 var(--fsfm-font-utility);
   letter-spacing: .1em;
   text-transform: uppercase;
 }
 /* The four-point glyph has uneven optical weight; nudge it inside the square. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-toggle span {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-toggle span {
   display: block;
   width: 1em;
   height: 1em;
@@ -2028,36 +1956,36 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpape
 }
 /* The 🍎 sits optically high and wide in its emoji font. A smaller glyph with
    a half-pixel nudge reads centred inside the hard red circle. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .header-sound-orb .header-sound-icon {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .header-sound-orb .header-sound-icon {
   font-size: 12px;
   line-height: 1;
   transform: translate(-.5px, .5px);
 }
 
 /* Hero: artwork first, with a flat coupon stub instead of a floating chip. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-hero-window {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero-window {
   height: 100%;
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-hero {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero {
   min-height: 436px;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-hero-inner {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero-inner {
   padding: clamp(44px, 6vw, 72px) clamp(24px, 4vw, 44px) clamp(40px, 5vw, 60px);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-hero-art .album-hero-blur { opacity: .65; }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-window-titlebar {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero-art .album-hero-blur { opacity: .65; }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-window-titlebar {
   height: 34px;
   padding: 0 12px;
   border: 0;
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
   font: 900 12px/1 var(--fsfm-font-heading);
   letter-spacing: .01em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-eyebrow {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-eyebrow {
   display: inline-grid;
   place-items: center;
   width: 132px;
@@ -2066,106 +1994,106 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   padding: 0;
   border: 0;
   border-radius: 0;
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
   box-shadow: none;
   font: 900 11px/1 var(--fsfm-font-utility);
   letter-spacing: .12em;
   transform: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-hero h1 {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero h1 {
   font-family: var(--fsfm-font-heading);
   font-size: clamp(2.2rem, 5vw, 3.4rem);
   line-height: 1.06;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="album-header"] .album-hero-shade {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-ad[data-component="album-header"] .album-hero-shade {
   background: linear-gradient(180deg, rgba(255,212,0,.06), rgba(23,19,15,.62));
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="album-header"] .album-window-titlebar {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="album-header"] .album-window-titlebar {
   background: #0b2a33;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="album-header"] .album-eyebrow {
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="album-header"] .album-eyebrow {
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="album-header"] .album-hero-shade {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="album-header"] .album-hero-shade {
   background: linear-gradient(180deg, rgba(4,22,29,.18), rgba(4,22,29,.88));
 }
 
 /* Quote sticker: same width as the Spotify card and the deals button. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote {
   height: 120px;
   padding: 28px 14px 12px;
   border: 0;
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote > p {
   font: 900 17px/1.12 var(--fsfm-font-quote);
   letter-spacing: -.02em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote::before,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::after {
   padding: 3px 5px;
   border: 0;
-  color: var(--dotful-red);
-  background: var(--dotful-cream);
+  color: var(--tuhu-red);
+  background: var(--tuhu-cream);
   font: 800 8px/1 var(--fsfm-font-utility);
   letter-spacing: .1em;
   transform: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote::before { top: 6px; left: 8px; }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote::after { right: 8px; bottom: 6px; }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::before { top: 6px; left: 8px; }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::after { right: 8px; bottom: 6px; }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-ad[data-component="quote"] .editorial-quote {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote {
-  color: var(--dotful-cream);
-  background: var(--dotful-night-chrome);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="quote"] .editorial-quote {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-night-chrome);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote::before,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad[data-component="quote"] .editorial-quote::after {
-  color: var(--dotful-night-chrome);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::after {
+  color: var(--tuhu-night-chrome);
 }
 
 /* Compact Spotify rail card. The embed URL/content itself is untouched. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen {
   height: 150px;
   margin: 0;
   padding: 10px;
   border: 0;
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen-label {
   margin-bottom: 6px;
   font: 900 10px/1 var(--fsfm-font-utility);
   letter-spacing: .12em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .component-fallback,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .embed-preview {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .component-fallback,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .embed-preview {
   min-height: 104px;
   margin: 0;
   padding: 18px 12px;
   border: 0;
   border-radius: 0;
-  color: var(--dotful-cream);
+  color: var(--tuhu-cream);
   background: #253344;
   font: 700 9px/1.4 var(--fsfm-font-utility);
 }
 /* The legacy Spotify frame has a 352px iframe min-height. Confine every
    descendant to this 150px rail card instead of letting the embed escape. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .fsfm-spotify-frame,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .component-fallback,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .embed-preview {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .fsfm-spotify-frame,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .component-fallback,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .embed-preview {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .fsfm-spotify-frame iframe {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .fsfm-spotify-frame iframe {
   display: block;
   width: 100%;
   height: 104px;
@@ -2174,12 +2102,12 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   border: 0;
   border-radius: 0;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="divider"] .content-divider {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="divider"] .content-divider {
   height: 2px;
   margin: 0;
-  border-top: 2px solid var(--dotful-blue);
+  border-top: 2px solid var(--tuhu-blue);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad .component-button.button-text {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad .component-button.button-text {
   display: grid;
   place-items: center;
   width: 100%;
@@ -2188,61 +2116,61 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   margin: 0;
   padding: 0;
   border: 0;
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
   font: 900 13px/1 var(--fsfm-font-heading);
   text-transform: lowercase;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-ad .component-button.button-text {
-  color: var(--dotful-cream);
-  background: var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-ad .component-button.button-text {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-blue);
 }
 
 /* Full-width opaque receipt player. Day is a cream counter and night is a
    deep window counter; the screens stay dark in both skins, so neither half
    is a cream/dark in-between. There is no playback bar or running indicator. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-window {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-window {
   border: 0;
-  border-top: 3px solid var(--dotful-blue);
+  border-top: 3px solid var(--tuhu-blue);
   border-radius: 0;
   box-shadow: none;
 }
 /* The day/night skin rules use three attributes, so the flat receipt override
-   has to match that level too. var(--dotful-panel) finishes each half fully. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-window {
-  border-color: var(--dotful-panel-edge);
-  background-color: var(--dotful-panel);
+   has to match that level too. var(--tuhu-panel) finishes each half fully. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time] .variant-tuhu-player .player-window {
+  border-color: var(--tuhu-panel-edge);
+  background-color: var(--tuhu-panel);
   background-image: none;
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-window::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time] .variant-tuhu-player .player-window::before {
   background: transparent;
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-titlebar {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-titlebar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   min-height: 35px;
   padding: 0 14px;
   border: 0;
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
   font: 900 12px/1 var(--fsfm-font-heading);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-titlebar small {
-  color: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-titlebar small {
+  color: var(--tuhu-yellow);
   font: 800 9px/1 var(--fsfm-font-utility);
   letter-spacing: .1em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-titlebar {
-  background: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-player .player-titlebar {
+  background: var(--tuhu-red);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-titlebar {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-titlebar {
   background: #0b2a33;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-inner {
-  --dotful-duration-fill: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-inner {
+  --tuhu-duration-fill: var(--tuhu-yellow);
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
   grid-template-rows: 320px 312px;
@@ -2253,10 +2181,10 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
 /* The existing main grid becomes a transparent layout wrapper so the cover
    square, receipt and lower lyric screen share one grid; the transport lives
    inside the receipt, between the last track and the total row. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-main-grid {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-main-grid {
   display: contents;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-visual {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual {
   grid-column: 1;
   grid-row: 1;
   width: 100%;
@@ -2265,26 +2193,26 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   aspect-ratio: 1;
   padding: 16px;
   border-color: rgba(255,244,207,.34);
-  background-color: var(--dotful-night-chrome);
+  background-color: var(--tuhu-night-chrome);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-visual .player-artwork {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual .player-artwork {
   opacity: .7;
   filter: saturate(1.08);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-visual .player-visual-shade {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual .player-visual-shade {
   background: linear-gradient(180deg, rgba(4,22,29,.18), rgba(4,22,29,.86));
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-visual::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual::after {
   top: 8px;
   right: 8px;
   padding: 3px 5px;
   font-size: 8px;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-visual h2 {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual h2 {
   font-size: clamp(18px, 2vw, 24px);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen {
   grid-column: 1 / -1;
   grid-row: 2;
   position: relative;
@@ -2311,7 +2239,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
 /* A torn backing sheet sits under the readable page, and a strip of tape
    holds the top corner. The jagged polygon is deliberately irregular so the
    window reads as paper rather than another flat ticket. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen::before {
   content: "";
   position: absolute;
   inset: -10px -8px -12px;
@@ -2323,7 +2251,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   clip-path: polygon(0 3%, 3% 0, 7% 2%, 11% 0, 16% 2.5%, 21% 0, 27% 2%, 32% 0, 38% 2.5%, 44% 0, 50% 2%, 56% 0, 62% 2.5%, 68% 0, 74% 2%, 80% 0, 86% 2.5%, 92% 0, 97% 2%, 100% 0, 98% 18%, 100% 34%, 98% 51%, 100% 68%, 98% 84%, 100% 100%, 94% 98%, 88% 100%, 82% 98%, 76% 100%, 70% 98%, 64% 100%, 58% 98%, 52% 100%, 46% 98%, 40% 100%, 34% 98%, 28% 100%, 22% 98%, 16% 100%, 10% 98%, 4% 100%, 0 98%, 2% 82%, 0 65%, 2% 48%, 0 31%, 2% 16%);
   filter: drop-shadow(0 6px 0 rgba(23,19,15,.12));
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen::after {
   content: "";
   position: absolute;
   z-index: 2;
@@ -2338,25 +2266,25 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   transform: rotate(3deg);
   pointer-events: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen-heading {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen-heading {
   grid-column: 1 / -1;
   grid-row: 1;
   justify-self: start;
   z-index: 1;
   margin: 0;
   padding: 5px 9px;
-  border: 1px dashed var(--dotful-blue);
+  border: 1px dashed var(--tuhu-blue);
   color: rgba(23,19,15,.78);
   background: rgba(255,244,207,.82);
   font: 900 10px/1 var(--fsfm-font-utility);
   letter-spacing: .14em;
   transform: rotate(-1deg);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen-heading::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen-heading::after {
   content: " · SCRAPBOOK";
-  color: var(--dotful-red);
+  color: var(--tuhu-red);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.previous {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.previous {
   grid-column: 1;
   grid-row: 2;
   justify-self: end;
@@ -2372,7 +2300,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   text-transform: uppercase;
   transform: rotate(-1deg);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.current {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.current {
   grid-column: 2;
   grid-row: 2;
   z-index: 1;
@@ -2380,23 +2308,23 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   justify-self: center;
   margin: 0;
   padding: 10px 18px;
-  border: 3px solid var(--dotful-red);
-  color: var(--dotful-yellow);
-  background: var(--dotful-red);
+  border: 3px solid var(--tuhu-red);
+  color: var(--tuhu-yellow);
+  background: var(--tuhu-red);
   box-shadow: 3px 5px 0 rgba(0,169,224,.42);
   font: 900 clamp(22px, 3vw, 38px)/1.05 var(--fsfm-font-quote);
   text-align: center;
   text-shadow: none;
   transform: rotate(-.6deg);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.current.line-enter {
-  animation: dotful-lyric-scrapbook .42s cubic-bezier(.2,.8,.2,1) both;
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.current.line-enter {
+  animation: tuhu-lyric-scrapbook .42s cubic-bezier(.2,.8,.2,1) both;
 }
-@keyframes dotful-lyric-scrapbook {
+@keyframes tuhu-lyric-scrapbook {
   from { opacity: 0; transform: translateY(8px) rotate(-.6deg); clip-path: inset(0 0 100% 0); }
   to { opacity: 1; transform: translateY(0) rotate(-.6deg); clip-path: inset(0 0 0 0); }
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.next {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.next {
   grid-column: 3;
   grid-row: 2;
   justify-self: start;
@@ -2412,7 +2340,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   text-transform: uppercase;
   transform: rotate(1deg);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-note {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-note {
   grid-column: 1 / -1;
   grid-row: 3;
   justify-self: center;
@@ -2420,59 +2348,59 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   margin: 0;
   padding: 4px 8px;
   border: 1px dashed rgba(0,169,224,.36);
-  color: var(--dotful-red);
+  color: var(--tuhu-red);
   background: rgba(255,244,207,.78);
   font: 800 9px/1 var(--fsfm-font-utility);
   letter-spacing: .12em;
   transform: rotate(.6deg);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-note.instrumental {
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-note.instrumental {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-screen {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-screen {
   background:
     radial-gradient(circle at 14% 20%, rgba(255,212,0,.18) 0 8%, transparent 8.4%),
     repeating-linear-gradient(90deg, rgba(255,244,207,.045) 0 1px, transparent 1px 8px),
-    linear-gradient(180deg, var(--dotful-night-surface), var(--dotful-night-chrome));
+    linear-gradient(180deg, var(--tuhu-night-surface), var(--tuhu-night-chrome));
   box-shadow: inset 0 2px 0 rgba(255,244,207,.12), inset 0 -10px 24px rgba(0,0,0,.34), 6px 8px 0 rgba(255,212,0,.16);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-screen::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-screen::before {
   background:
-    linear-gradient(180deg, var(--dotful-night-chrome), var(--dotful-night-surface) 62%, rgba(0,169,224,.24)),
+    linear-gradient(180deg, var(--tuhu-night-chrome), var(--tuhu-night-surface) 62%, rgba(0,169,224,.24)),
     repeating-linear-gradient(0deg, rgba(255,244,207,.05) 0 1px, transparent 1px 9px);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-screen::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-screen::after {
   background: linear-gradient(180deg, rgba(0,169,224,.88), rgba(255,244,207,.58));
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-screen-heading,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-line.previous,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-line.next {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-screen-heading,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-line.previous,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-line.next {
   color: rgba(255,244,207,.72);
   background: rgba(4,22,29,.60);
   border-color: rgba(255,244,207,.30);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-line.current {
-  border-color: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-line.current {
+  border-color: var(--tuhu-yellow);
   background: rgba(0,169,224,.28);
   box-shadow: 3px 5px 0 rgba(255,212,0,.24);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-note {
-  color: var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-note {
+  color: var(--tuhu-blue);
   background: rgba(4,22,29,.60);
   border-color: rgba(255,244,207,.30);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-note.instrumental {
-  color: var(--dotful-cream);
-  background: var(--dotful-red);
-  border-color: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-note.instrumental {
+  color: var(--tuhu-cream);
+  background: var(--tuhu-red);
+  border-color: var(--tuhu-red);
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen { transition: none; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.current.line-enter { animation: none; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen { transition: none; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.current.line-enter { animation: none; }
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-transport {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-transport {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2484,28 +2412,28 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   background: transparent;
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .transport-row {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-row {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0;
   width: 100%;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .transport-buttons {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-buttons {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .transport-button,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .transport-button.primary {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button.primary {
   width: 44px;
   height: 44px;
   padding: 0;
-  border-color: var(--dotful-blue);
+  border-color: var(--tuhu-blue);
   font: 900 15px/1 var(--fsfm-font-heading);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .transport-glyph {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-glyph {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2513,24 +2441,24 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   width: 100%;
   height: 100%;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .transport-bar {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-bar {
   display: block;
   width: 2px;
   height: 13px;
   background: currentColor;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .transport-arrow {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-arrow {
   display: block;
   font: 900 15px/1 var(--fsfm-font-heading);
   transform: translateY(-.5px);
 }
 /* No seek bar, time pair or status line: only the active receipt row moves. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .timeline,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-status {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .timeline,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-status {
   display: none !important;
 }
 
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-list {
   grid-column: 2;
   grid-row: 1;
   display: flex;
@@ -2541,22 +2469,22 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   margin: 0;
   overflow: hidden;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-list::before {
   content: "#    ITEM                                                                          TIME";
   flex: 0 0 auto;
   display: block;
   padding-bottom: 4px;
-  border-bottom: 2px dashed var(--dotful-blue);
+  border-bottom: 2px dashed var(--tuhu-blue);
   color: rgba(23,19,15,.72);
   font: 900 9px/1 var(--fsfm-font-utility);
   letter-spacing: .12em;
   text-transform: uppercase;
   white-space: pre;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-list::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-list::before {
   color: rgba(255,244,207,.66);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link {
   flex: 0 0 30px;
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) 48px;
@@ -2565,37 +2493,37 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   height: 30px;
   padding: 0;
   border: 0;
-  border-bottom: 2px dashed var(--dotful-blue);
-  color: var(--dotful-ink);
+  border-bottom: 2px dashed var(--tuhu-blue);
+  color: var(--tuhu-ink);
   background: transparent;
   box-shadow: none;
   transition: color .12s linear, background-color .12s linear, border-color .12s linear, box-shadow .12s linear;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link:hover,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link:focus-visible {
-  border-color: var(--dotful-red);
-  color: var(--dotful-ink);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link:focus-visible {
+  border-color: var(--tuhu-red);
+  color: var(--tuhu-ink);
   background: rgba(255,212,0,.24);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link[aria-pressed="true"] {
-  border-color: var(--dotful-red);
-  color: var(--dotful-ink);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link[aria-pressed="true"] {
+  border-color: var(--tuhu-red);
+  color: var(--tuhu-ink);
   background: rgba(255,212,0,.42);
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link:last-of-type {
-  border-bottom: 2px dashed var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link:last-of-type {
+  border-bottom: 2px dashed var(--tuhu-blue);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-number {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-number {
   display: grid;
   place-items: center;
   width: 22px;
   height: 22px;
-  color: var(--dotful-ink);
-  background: var(--dotful-yellow);
+  color: var(--tuhu-ink);
+  background: var(--tuhu-yellow);
   font: 900 9px/1 var(--fsfm-font-utility);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-name {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-name {
   overflow: hidden;
   font: 800 12px/1 var(--fsfm-font-body);
   letter-spacing: 0;
@@ -2603,7 +2531,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   text-transform: none;
   white-space: nowrap;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-duration {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-duration {
   justify-self: end;
   color: rgba(23,19,15,.68);
   font: 800 10px/1 var(--fsfm-font-utility);
@@ -2611,7 +2539,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   text-align: right;
   white-space: nowrap;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-total {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-total {
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) 48px;
@@ -2622,102 +2550,102 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
   max-width: 100%;
   margin-top: auto;
   padding-top: 8px;
-  border-top: 2px dashed var(--dotful-blue);
-  color: var(--dotful-ink);
+  border-top: 2px dashed var(--tuhu-blue);
+  color: var(--tuhu-ink);
   font: 900 10px/1 var(--fsfm-font-utility);
   letter-spacing: .04em;
   text-transform: uppercase;
   white-space: nowrap;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-total-label {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-total-label {
   grid-column: 1;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-total-value {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-total-value {
   grid-column: 3;
   justify-self: end;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link:hover,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link:focus-visible,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-link[aria-pressed="true"] {
-  color: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-link,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-link:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-link:focus-visible,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-link[aria-pressed="true"] {
+  color: var(--tuhu-cream);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-duration {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-duration {
   color: rgba(255,244,207,.66);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-total {
-  color: var(--dotful-cream);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-total {
+  color: var(--tuhu-cream);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-inner::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-inner::after {
   content: "";
   grid-column: 1 / -1;
   height: 8px;
   margin: 24px -24px -20px;
-  background: var(--dotful-yellow);
+  background: var(--tuhu-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-inner {
-  --dotful-duration-fill: var(--dotful-blue);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-inner {
+  --tuhu-duration-fill: var(--tuhu-blue);
 }
 
 /* Collapse the rail only on narrow screens; keep the same DOM and paint. */
 @media (max-width: 820px) {
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-shell {
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-shell {
     display: block;
     padding-top: 64px;
   }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .page-main,
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .page-content {
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .page-main,
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .page-content {
     display: block;
   }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"],
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"],
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="divider"],
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"],
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="link-button"],
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player[data-component="album-player"],
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"],
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"],
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="divider"],
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"],
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="link-button"],
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player[data-component="album-player"],
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer {
     grid-column: auto;
     grid-row: auto;
     width: 100%;
   }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] { height: 470px; margin: 0; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] { height: 120px; padding-top: 0; margin: 18px 0 0; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="divider"] { margin: 0; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] { height: auto; margin: 12px 0 0; padding-top: 0; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="link-button"] { height: 50px; margin: 12px 0 0; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player[data-component="album-player"] { margin: 24px 0 0; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer { justify-self: end; margin: 12px 0 0; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-inner {
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] { height: 470px; margin: 0; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] { height: 120px; padding-top: 0; margin: 18px 0 0; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="divider"] { margin: 0; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] { height: auto; margin: 12px 0 0; padding-top: 0; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="link-button"] { height: 50px; margin: 12px 0 0; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player[data-component="album-player"] { margin: 24px 0 0; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer { justify-self: end; margin: 12px 0 0; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-inner {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
   }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-visual,
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-transport,
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list,
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen {
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual,
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-transport,
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-list,
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen {
     grid-column: 1;
     grid-row: auto;
   }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-visual {
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual {
     width: min(320px, 100%);
     min-height: 0;
   }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list { margin-top: 18px; }
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen { min-height: 210px; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-list { margin-top: 18px; }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen { min-height: 210px; }
 }
 
 /* The transport sits on the receipt, not in another window. These late,
    equally-specific rules strip the skin layer's cream plate, inset highlight
    and blue halo; the tight flat coupon plate is added below. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time] .variant-tuhu-player .player-transport {
   border: 0;
   background: transparent;
   box-shadow: none;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport::before,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time] .variant-tuhu-player .player-transport::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time] .variant-tuhu-player .player-transport::after {
   content: none;
   border: 0;
   background: none;
@@ -2725,33 +2653,33 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
 }
 /* A compact coupon plate hugs the three buttons with a 10px bezel. Flat
    yellow by day, flat red by night; no radius, halo or extra pseudo-layer. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .player-transport {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time] .variant-tuhu-player .player-transport {
   align-self: center;
   justify-self: center;
   width: max-content;
   padding: 10px;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time] .variant-dotful-player .transport-row {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time] .variant-tuhu-player .transport-row {
   width: auto;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="day"] .variant-dotful-player .player-transport {
-  background: var(--dotful-yellow);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="day"] .variant-tuhu-player .player-transport {
+  background: var(--tuhu-yellow);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .player-transport {
-  background: var(--dotful-red);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .player-transport {
+  background: var(--tuhu-red);
 }
 /* The bottom strip keeps its exact rectangle; only its colored portion
    grows with the track's elapsed duration. No handle and no seek affordance. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-inner::after {
-  background: linear-gradient(90deg, var(--dotful-duration-fill) 0 var(--dotful-duration-progress, 0%), transparent var(--dotful-duration-progress, 0%) 100%);
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-inner::after {
+  background: linear-gradient(90deg, var(--tuhu-duration-fill) 0 var(--tuhu-duration-progress, 0%), transparent var(--tuhu-duration-progress, 0%) 100%);
 }
 /* The small dashed receipt notch belongs only to the instrumental notice. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-note:not(.instrumental) {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-note:not(.instrumental) {
   display: none;
 }
 
-/* ---------- DOTFUL TYPE + CONTRAST POLISH ----------
-   Dotful only. No new shapes, no new textures, no new layers, no geometry
+/* ---------- TUHU TYPE + CONTRAST POLISH ----------
+   Tuhu only. No new shapes, no new textures, no new layers, no geometry
    changes. This pass only makes the existing print read better: slightly more
    open tracking on small labels, calmer display tracking, and cleaner contrast
    on the fine type that was getting lost. Wallpapers, boxes, gaps, shapes,
@@ -2759,106 +2687,106 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-
    [Jesse + OpenCode, 2026-11-28] */
 
 /* Header and rail voice. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .brand-link {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .brand-link {
   letter-spacing: .005em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu > summary,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu > summary,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer {
   letter-spacing: .12em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .global-footer {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer {
   line-height: 1.1;
 }
 
 /* Hero poster labels breathe; the big title keeps its exact line height. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-window-titlebar {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-window-titlebar {
   letter-spacing: .06em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-eyebrow {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-eyebrow {
   letter-spacing: .14em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="album-header"] .album-hero h1 {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero h1 {
   letter-spacing: -.015em;
 }
 
 /* Quote and rail card copy read one step cleaner without moving any text box. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote > p {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote > p {
   line-height: 1.15;
   letter-spacing: -.01em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="quote"] .editorial-quote cite {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote cite {
   font-weight: 900;
   letter-spacing: .04em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .player-listen-label {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen-label {
   line-height: 1.1;
   letter-spacing: .14em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .component-fallback,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad[data-component="spotify-embed"] .embed-preview {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .component-fallback,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .embed-preview {
   line-height: 1.45;
   letter-spacing: .01em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-ad .component-button.button-text {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad .component-button.button-text {
   letter-spacing: .02em;
 }
 
 /* Receipt heading and rows. The column header spacing is deliberately left
    alone so the authored ITEM/TIME columns stay exactly where they are. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-titlebar {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-titlebar {
   letter-spacing: .04em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .player-titlebar small {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-titlebar small {
   letter-spacing: .14em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-name {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-name {
   line-height: 1.15;
   letter-spacing: .005em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-link[aria-pressed="true"] .track-name {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link[aria-pressed="true"] .track-name {
   font-weight: 900;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-duration {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-duration {
   color: rgba(23,19,15,.72);
   letter-spacing: .02em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .track-list::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-list::after {
   letter-spacing: .06em;
 }
 
 /* Lyric window: the same torn sheet and tape, just easier to read. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-screen-heading {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen-heading {
   color: rgba(23,19,15,.82);
   letter-spacing: .16em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.previous,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.next {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.previous,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.next {
   color: rgba(23,19,15,.78);
   line-height: 1.4;
   letter-spacing: .02em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-line.current {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.current {
   letter-spacing: -.01em;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .variant-dotful-player .lyrics-note {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-note {
   font-weight: 900;
   letter-spacing: .14em;
 }
 
 /* Night keeps the same refinement with cream-on-blue contrast. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .track-duration {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .track-duration {
   color: rgba(255,244,207,.72);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-screen-heading {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-screen-heading {
   color: rgba(255,244,207,.82);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-line.previous,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .variant-dotful-player .lyrics-line.next {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-line.previous,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .variant-tuhu-player .lyrics-line.next {
   color: rgba(255,244,207,.78);
 }
 
-/* ---------- DOTFUL WALLPAPER DEPTH + HALFTONE ----------
-   Four Dotful-only wallpaper layers stack over the poster/night base: a hard
+/* ---------- TUHU WALLPAPER DEPTH + HALFTONE ----------
+   Four Tuhu-only wallpaper layers stack over the poster/night base: a hard
    beam sheet, a three-scale halftone, an earth-night star grid and a final
    atmospheric veil that crossfades between day and night. They drift by CSS
    only, share the wallpaper's 2s skin transition, and never read, pause,
@@ -2868,7 +2796,7 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
 /* The beam sheet makes the day poster feel lit from one hot source. It sits
    above the base rays rather than replacing them, so the sun keeps its place
    and the extra light reads as depth instead of a second pattern. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-beams {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-beams {
   position: absolute;
   inset: -3%;
   opacity: .9;
@@ -2877,21 +2805,21 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpape
     radial-gradient(ellipse at 78% 16%, rgba(255,212,0,.55) 0 12%, rgba(255,59,36,.18) 24%, transparent 46%);
   mix-blend-mode: screen;
   transition: opacity 2s ease;
-  animation: dotful-beam-breathe 70s ease-in-out infinite alternate;
+  animation: tuhu-beam-breathe 70s ease-in-out infinite alternate;
   will-change: opacity, transform;
 }
-@keyframes dotful-beam-breathe {
+@keyframes tuhu-beam-breathe {
   from { transform: translate3d(-.2%, .1%, 0) scale(1.01); }
   to { transform: translate3d(.2%, -.1%, 0) scale(1.03); }
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-beams {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .tuhu-wallpaper-beams {
   opacity: 0;
 }
 
 /* The halftone is masked away near the sun and builds toward the edges. Three
    dot scales replace the old even matrix: fine ink, medium blue and occasional
    red hits. The slow position shift keeps it alive without touching playback. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-dots {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-dots {
   position: absolute;
   inset: -1%;
   opacity: .86;
@@ -2906,20 +2834,20 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpape
   mask-image: radial-gradient(ellipse at 78% 16%, transparent 0 14%, rgba(0,0,0,.55) 38%, rgba(0,0,0,.95) 68%, transparent 96%);
   -webkit-mask-image: radial-gradient(ellipse at 78% 16%, transparent 0 14%, rgba(0,0,0,.55) 38%, rgba(0,0,0,.95) 68%, transparent 96%);
   transition: opacity 2s ease;
-  animation: dotful-halftone-shift 88s ease-in-out infinite alternate;
+  animation: tuhu-halftone-shift 88s ease-in-out infinite alternate;
   will-change: opacity, background-position;
 }
-@keyframes dotful-halftone-shift {
+@keyframes tuhu-halftone-shift {
   from { background-position: 0 0, 6px 11px, 21px 17px; }
   to { background-position: 4px -3px, 12px 16px, 29px 11px; }
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-dots {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .tuhu-wallpaper-dots {
   opacity: 0;
 }
 
 /* The night grid borrows the Early Bird idea but stays earth-bound: cream,
    blue and a trace of green on deep navy, with screen blending for starlight. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-stars {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-stars {
   position: absolute;
   inset: -2%;
   opacity: 0;
@@ -2931,57 +2859,57 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpape
   background-position: 0 0, 11px 7px, 29px 37px;
   mix-blend-mode: screen;
   transition: opacity 2s ease;
-  animation: dotful-star-drift 80s ease-in-out infinite alternate;
+  animation: tuhu-star-drift 80s ease-in-out infinite alternate;
 }
-@keyframes dotful-star-drift {
+@keyframes tuhu-star-drift {
   from { background-position: 0 0, 11px 7px, 29px 37px; }
   to { background-position: -3px 2px, 7px 13px, 24px 31px; }
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-stars {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .tuhu-wallpaper-stars {
   opacity: .74;
 }
 
 /* A final veil gives both skins a foreground/background falloff. Its two
    pseudo-layers crossfade instead of swapping background images, so a wallpaper
    toggle never pops. Day keeps a clean sun bloom; night stays cool and deep. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-depth {
   position: absolute;
   inset: 0;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::before,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-depth::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-depth::after {
   content: "";
   position: absolute;
   inset: 0;
   transition: opacity 2s ease;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-depth::before {
   opacity: 1;
   background-image:
     radial-gradient(ellipse at 78% 16%, rgba(255,244,207,.34), transparent 34%),
     linear-gradient(180deg, transparent 0 56%, rgba(0,169,224,.18) 100%),
     radial-gradient(ellipse at 50% 116%, rgba(255,59,36,.18), transparent 56%);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-depth::after {
   opacity: 0;
   background-image:
     radial-gradient(ellipse at 76% 22%, rgba(255,244,207,.16), transparent 28%),
     radial-gradient(ellipse at 50% 102%, rgba(0,169,224,.26), transparent 56%),
     linear-gradient(180deg, rgba(4,22,29,.06) 0 44%, rgba(4,22,29,.60) 100%);
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-depth::before {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .tuhu-wallpaper-depth::before {
   opacity: 0;
 }
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time="night"] .dotful-wallpaper-depth::after {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"][data-tuhu-time="night"] .tuhu-wallpaper-depth::after {
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-beams,
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-dots,
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-stars,
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::before,
-  body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .dotful-wallpaper-depth::after {
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-beams,
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-dots,
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-stars,
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-depth::before,
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-wallpaper-depth::after {
     animation: none;
     transition: none;
   }
@@ -2989,9 +2917,590 @@ body[data-chrome-paint="dotful-block"][data-page-slug="dotful"][data-dotful-time
 
 /* The Pages menu interior uses the same mono voice as its control and the
    footer. Only the family changes; row size, colour and spacing stay exact. */
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-panel,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-panel a,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-panel a small,
-body[data-chrome-paint="dotful-block"][data-page-slug="dotful"] .site-menu-empty {
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel a,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel a small,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-empty {
   font-family: var(--fsfm-font-utility);
+}
+
+/* ---------- TUHU BLACK SKIN ----------
+   Tuh'u only. The album is now a pure-black field with a serif-led print
+   voice: no day/night clock, no cream poster, no wallpaper swap. Foreground
+   chrome is thin bone hairlines on black; the electric-superposition layers
+   below the document stay black at rest and only wake on playback.
+   Every rule here is scoped to the Tuhu slug, so the homepage and Early Bird
+   are untouched. Geometry, DOM and the audio element are unchanged.
+   [Jesse + OpenCode, 2026-12-02] */
+
+html:has(body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"]) {
+  background: #000;
+  scrollbar-color: rgba(242, 236, 223, .42) #000;
+}
+
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] {
+  --tuhu-bone: #f2ecdf;
+  --tuhu-bone-dim: rgba(242, 236, 223, .62);
+  --tuhu-bone-faint: rgba(242, 236, 223, .34);
+  --tuhu-hair: rgba(242, 236, 223, .16);
+  --tuhu-hair-strong: rgba(242, 236, 223, .34);
+  --tuhu-c1: #ffffff;
+  --tuhu-c2: #ffffff;
+  --tuhu-cx: 50vw;
+  --tuhu-cy: 50vh;
+  /* The body stays transparent so the fixed wallpaper (z-index:-2) paints
+     above the root canvas instead of being hidden by an opaque body box.
+     The wallpaper itself is solid black, and html is black behind it. */
+  background: transparent;
+  color: var(--tuhu-bone);
+  /* One accent fade for the whole page. Descendants inherit the tweened
+     colour, so play and pause use exactly the same duration and easing. */
+  transition: --tuhu-c1 1s ease, --tuhu-c2 1s ease;
+}
+
+/* The wallpaper is a flat black field. The old poster, night window, flash
+   wash and their pseudo-layers are removed at the same specificity. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-wallpaper {
+  inset: 0 !important;
+  background-color: #000 !important;
+  background-image: none !important;
+  background-size: auto !important;
+  background-position: 0 0 !important;
+  background-repeat: no-repeat !important;
+  opacity: 1 !important;
+  filter: none !important;
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-wallpaper::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-wallpaper::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+/* Electric Superposition is a real canvas field, ported from
+   preview-mocks/tuhu-electric-superposition-v2.html. The canvas sits inside
+   the fixed wallpaper and paints stars, grid, galaxy rings, interference
+   nodes, particles, flares, corner sweeps, impulse and cursor light. It is
+   painted by tuhu-pass.js and is inert until playback starts. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .tuhu-field {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---- Chrome: bone hairlines on black ---- */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-header {
+  border: 0;
+  border-top: 1px solid var(--tuhu-hair-strong);
+  border-bottom: 1px solid var(--tuhu-hair);
+  border-radius: 0;
+  color: var(--tuhu-bone);
+  background: rgba(0, 0, 0, .82);
+  box-shadow: none;
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .brand-link {
+  color: var(--tuhu-bone);
+  font-family: var(--fsfm-font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .brand-mark,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .header-sound-orb {
+  border: 1px solid var(--tuhu-hair-strong);
+  border-radius: 50%;
+  color: var(--tuhu-bone);
+  background: #000;
+  box-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .header-sound-orb.is-playing,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .header-sound-orb.on-beat {
+  box-shadow: 0 0 0 2px var(--tuhu-c1);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu > summary {
+  border: 1px solid var(--tuhu-hair);
+  border-radius: 0;
+  color: var(--tuhu-bone);
+  background: #000;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel {
+  border: 1px solid var(--tuhu-hair-strong);
+  border-radius: 0;
+  color: var(--tuhu-bone);
+  background: #000;
+  box-shadow: 0 20px 50px rgba(0,0,0,.72);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel a {
+  border: 0;
+  border-left: 2px solid var(--tuhu-c1);
+  border-radius: 0;
+  color: var(--tuhu-bone);
+  background: transparent;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel a:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel a[aria-current="page"] {
+  border-left-color: var(--tuhu-bone);
+  color: #000;
+  background: var(--tuhu-bone);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer {
+  color: var(--tuhu-bone-dim);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---- Hero ---- */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero-window {
+  border: 1px solid var(--tuhu-hair);
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-window-titlebar {
+  border: 0;
+  border-bottom: 1px solid var(--tuhu-hair);
+  color: var(--tuhu-bone);
+  background: #000;
+  font: 600 11px/1 var(--fsfm-font-utility);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-eyebrow {
+  display: inline-grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  margin: 0 0 14px;
+  padding: 6px 10px;
+  border: 1px solid var(--tuhu-hair-strong);
+  border-radius: 0;
+  color: var(--tuhu-bone);
+  background: rgba(0,0,0,.45);
+  box-shadow: none;
+  font: 600 10px/1 var(--fsfm-font-utility);
+  letter-spacing: .22em;
+  transform: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero h1 {
+  color: var(--tuhu-bone);
+  font-family: var(--fsfm-font-heading);
+  font-size: clamp(2.6rem, 6vw, 4.1rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: .01em;
+  text-transform: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-artist-line {
+  color: var(--tuhu-bone-dim);
+  font-family: var(--fsfm-font-subheading);
+  font-style: italic;
+  letter-spacing: .02em;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero-shade {
+  background: linear-gradient(180deg, rgba(0,0,0,.02) 0 34%, rgba(0,0,0,.58) 72%, #000 100%);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero-art .album-hero-sharp {
+  opacity: .9;
+  filter: contrast(1.06) saturate(.92);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero-art .album-hero-blur {
+  opacity: .5;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="album-header"] .album-hero-window::after {
+  height: 1px;
+  background: var(--tuhu-c1);
+  box-shadow: none;
+}
+
+/* ---- Quote: a black epigraph card ---- */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote {
+  height: 120px;
+  padding: 30px 18px 14px;
+  border: 1px solid var(--tuhu-hair);
+  border-radius: 0;
+  color: var(--tuhu-bone);
+  background: #000;
+  box-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote > p {
+  color: var(--tuhu-bone);
+  font: italic 400 18px/1.2 var(--fsfm-font-quote);
+  letter-spacing: .01em;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::after {
+  padding: 3px 6px;
+  border: 1px solid var(--tuhu-hair);
+  color: var(--tuhu-bone-faint);
+  background: #000;
+  font: 600 8px/1 var(--fsfm-font-utility);
+  letter-spacing: .18em;
+  transform: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::before { top: 7px; left: 9px; }
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="quote"] .editorial-quote::after { right: 9px; bottom: 7px; }
+
+/* ---- Spotify rail card + divider + link ---- */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen {
+  border: 1px solid var(--tuhu-hair);
+  border-radius: 0;
+  color: var(--tuhu-bone);
+  background: #000;
+  box-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen-label {
+  color: var(--tuhu-c1);
+  font-family: var(--fsfm-font-utility);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .component-fallback,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .embed-preview {
+  border: 1px dashed var(--tuhu-hair);
+  border-radius: 0;
+  color: var(--tuhu-bone-dim);
+  background: #050505;
+  font-family: var(--fsfm-font-utility);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"]::after {
+  background-color: var(--tuhu-hair-strong);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="divider"] .content-divider {
+  height: 1px;
+  border-top: 1px solid var(--tuhu-hair-strong);
+  background: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad .component-button.button-text {
+  color: #000;
+  background: var(--tuhu-bone);
+  font: 500 15px/1 var(--fsfm-font-heading);
+  letter-spacing: .06em;
+  text-transform: lowercase;
+  transition: background-color .16s ease, color .16s ease;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad .component-button.button-text:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad .component-button.button-text:focus-visible {
+  color: #000;
+  background: var(--tuhu-c1);
+}
+
+/* ---- Receipt player ---- */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-window {
+  border: 1px solid var(--tuhu-hair);
+  border-top: 1px solid var(--tuhu-c1);
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-window::before {
+  content: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-titlebar {
+  border: 0;
+  border-bottom: 1px solid var(--tuhu-hair);
+  color: var(--tuhu-bone);
+  background: #000;
+  font: 500 13px/1 var(--fsfm-font-heading);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-titlebar small {
+  color: var(--tuhu-c1);
+  font: 600 9px/1 var(--fsfm-font-utility);
+  letter-spacing: .16em;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-inner {
+  --tuhu-duration-fill: var(--tuhu-c1);
+  background: #000;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual {
+  border: 1px solid var(--tuhu-hair);
+  background-color: #000;
+  box-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual .player-artwork {
+  opacity: .82;
+  filter: saturate(.95) contrast(1.04);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual .player-visual-shade {
+  background: linear-gradient(180deg, rgba(0,0,0,.06) 0 30%, rgba(0,0,0,.78) 100%);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual h2 {
+  color: var(--tuhu-bone);
+  font-family: var(--fsfm-font-heading);
+  font-weight: 400;
+}
+
+/* Lyrics: a plain black sheet with serif lines instead of the scrapbook. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen {
+  border: 1px solid var(--tuhu-hair);
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+  transition: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen::after {
+  content: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen-heading {
+  border: 1px solid var(--tuhu-hair);
+  color: var(--tuhu-bone-dim);
+  background: transparent;
+  font: 600 9px/1 var(--fsfm-font-utility);
+  letter-spacing: .22em;
+  transform: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-screen-heading::after {
+  content: " · BLACK FIELD";
+  color: var(--tuhu-c1);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.previous,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.next {
+  border: 0;
+  color: var(--tuhu-bone-faint);
+  background: transparent;
+  box-shadow: none;
+  font: italic 400 13px/1.4 var(--fsfm-font-subheading);
+  text-transform: none;
+  transform: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.current {
+  border: 0;
+  color: var(--tuhu-bone);
+  background: transparent;
+  box-shadow: none;
+  font: italic 400 clamp(24px, 3.2vw, 40px)/1.1 var(--fsfm-font-quote);
+  letter-spacing: .005em;
+  text-shadow: none;
+  transform: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.current.line-enter {
+  animation: tuhu-black-lyric .42s ease-out both;
+}
+@keyframes tuhu-black-lyric {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-note {
+  border: 1px dashed var(--tuhu-hair-strong);
+  color: var(--tuhu-bone-dim);
+  background: transparent;
+  font: 600 9px/1 var(--fsfm-font-utility);
+  letter-spacing: .18em;
+  transform: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-note.instrumental {
+  border-color: var(--tuhu-c1);
+  color: var(--tuhu-c1);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Receipt rows and controls. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-list::before {
+  border-bottom: 1px solid var(--tuhu-hair);
+  color: var(--tuhu-bone-faint);
+  font-family: var(--fsfm-font-utility);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link {
+  border-bottom: 1px solid var(--tuhu-hair);
+  color: var(--tuhu-bone);
+  background: transparent;
+  box-shadow: none;
+  transition: color .12s linear, background-color .12s linear, box-shadow .12s linear;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link:focus-visible {
+  border-color: var(--tuhu-hair-strong);
+  color: var(--tuhu-bone);
+  background: rgba(242,236,223,.06);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link[aria-pressed="true"] {
+  border-color: var(--tuhu-c1);
+  color: var(--tuhu-bone);
+  background: rgba(242,236,223,.09);
+  box-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link:last-of-type {
+  border-bottom: 1px solid var(--tuhu-hair);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-number {
+  border: 1px solid var(--tuhu-hair-strong);
+  color: var(--tuhu-bone);
+  background: transparent;
+  font-family: var(--fsfm-font-utility);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-name {
+  color: inherit;
+  font-family: var(--fsfm-font-subheading);
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link[aria-pressed="true"] .track-name {
+  color: var(--tuhu-c1);
+  font-weight: 600;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-duration {
+  color: var(--tuhu-bone-dim);
+  font-family: var(--fsfm-font-utility);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-total {
+  border-top: 1px solid var(--tuhu-hair-strong);
+  color: var(--tuhu-bone);
+  font-family: var(--fsfm-font-utility);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-transport {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 10px;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-transport::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-transport::after {
+  content: none;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-row {
+  width: auto;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button.primary {
+  border: 1px solid var(--tuhu-hair-strong);
+  border-radius: 0;
+  color: var(--tuhu-bone);
+  background: #000;
+  box-shadow: none;
+  font-family: var(--fsfm-font-heading);
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button.primary {
+  border-color: var(--tuhu-c1);
+  color: #000;
+  background: var(--tuhu-c1);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button:focus-visible {
+  border-color: var(--tuhu-bone);
+  background: rgba(242,236,223,.12);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button.primary:hover,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button.primary:focus-visible {
+  border-color: var(--tuhu-bone);
+  background: var(--tuhu-bone);
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-inner::after {
+  background: linear-gradient(90deg, var(--tuhu-c1) 0 var(--tuhu-duration-progress, 0%), transparent var(--tuhu-duration-progress, 0%) 100%);
+  transition: opacity .45s ease !important;
+}
+
+/* Quiet playback: five seconds without pointer movement lets the foreground
+   recede to 25% so the field carries the page. The player's opaque black
+   sheets fade to transparent so the canvas actually shows through instead of
+   only dimming text against black. The lyric window keeps its own opaque
+   sheet and the transport buttons stay at full contrast. The dim runs slowly
+   and the next pointer move restores full contrast quickly. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-header,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .global-footer,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .page-content > .content-section,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-titlebar,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-visual,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-link,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-total {
+  transition: opacity .45s ease !important;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .track-list::before {
+  transition: opacity .45s ease !important;
+}
+/* Only the window and inner sheets are opaque behind the player. Fading their
+   background to transparent is what reveals the canvas; background-color alone
+   is tweened so the accent border keeps following the body clock directly. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-window,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .player-inner {
+  transition: background-color .45s ease !important;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .global-header,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .global-footer,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .page-content > .content-section:not([data-component="album-player"]),
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .variant-tuhu-player .player-titlebar,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .variant-tuhu-player .player-visual,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .variant-tuhu-player .track-link,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .variant-tuhu-player .track-total {
+  opacity: .25;
+  transition: opacity 8s ease !important;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .variant-tuhu-player .track-list::before,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .variant-tuhu-player .player-inner::after {
+  opacity: .25;
+  transition: opacity 8s ease !important;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .variant-tuhu-player .player-window,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"].tuhu-idle-dim .variant-tuhu-player .player-inner {
+  background-color: transparent;
+  transition: background-color 8s ease !important;
+}
+
+/* Scrollbars keep the same blocky shape but read bone-on-black. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] {
+  scrollbar-color: rgba(242,236,223,.42) #000;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] *::-webkit-scrollbar-track {
+  border-radius: 0;
+  background: #000;
+  backdrop-filter: none;
+}
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] *::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 0;
+  background: rgba(242,236,223,.30);
+  backdrop-filter: none;
+}
+
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] ::selection {
+  color: #000;
+  background: var(--tuhu-c1);
+}
+
+/* The accent already tweens on the body. Any second colour transition on a
+   component would ease the already-easing value and drift out of step, so the
+   accent-bearing surfaces follow the body directly. Motion-only transitions
+   (opacity, transform, filter, drift) stay where they are. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .header-sound-orb,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-ad[data-component="spotify-embed"] .player-listen-label,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-note,
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button.primary {
+  transition: none !important;
+}
+/* The menu edge is the only accent paint on the link; its text and hover
+   wash keep the old fade. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-menu-panel a {
+  transition: color 2s ease, background-color 2s ease, box-shadow 2s ease !important;
+}
+/* Secondary transport controls do not use the accent; restore their short
+   hover fade while the primary button follows the body clock. */
+body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .transport-button:not(.primary) {
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] {
+    transition: none;
+  }
+  body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .variant-tuhu-player .lyrics-line.current.line-enter {
+    animation: none;
+  }
 }

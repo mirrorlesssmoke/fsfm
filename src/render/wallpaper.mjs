@@ -2,9 +2,10 @@ import { escapeHtml, safeImageUrl, safeJsonForHtml } from './html.mjs';
 
 export const CSS_WALLPAPER_BACKGROUNDS = Object.freeze({
   aurora: 'radial-gradient(ellipse at 18% 18%, rgba(53, 207, 174, .82), transparent 42%), radial-gradient(ellipse at 77% 23%, rgba(93, 123, 230, .74), transparent 44%), radial-gradient(ellipse at 50% 83%, rgba(25, 116, 139, .8), transparent 45%), linear-gradient(145deg, #06162d, #0b3046 52%, #171a45)',
-  'dotful-newsprint': 'radial-gradient(ellipse at 18% 12%, rgba(255,236,193,.20), transparent 38%), radial-gradient(ellipse at 82% 78%, rgba(189,139,78,.24), transparent 45%), linear-gradient(140deg, #241a12, #3a2a1b 52%, #1c140e)',
+  'tuhu-newsprint': 'radial-gradient(ellipse at 18% 12%, rgba(255,236,193,.20), transparent 38%), radial-gradient(ellipse at 82% 78%, rgba(189,139,78,.24), transparent 45%), linear-gradient(140deg, #241a12, #3a2a1b 52%, #1c140e)',
   'early-bird-satellite': 'radial-gradient(circle at 18% 20%, rgba(254,245,222,.88) 0 2px, transparent 3px), radial-gradient(circle at 74% 16%, rgba(167,139,250,.62) 0 1.5px, transparent 2.5px), radial-gradient(circle at 48% 78%, rgba(189,139,78,.42) 0 2px, transparent 3px), radial-gradient(ellipse at 50% 46%, rgba(255,236,194,.22), transparent 62%), linear-gradient(145deg, #020104, #0b060a 48%, #22160d)',
-  'dotful-produce': 'radial-gradient(circle at 12% 14%, rgba(47,209,92,.85) 0 8%, transparent 9%), radial-gradient(circle at 86% 18%, rgba(255,212,0,.9) 0 7%, transparent 8%), repeating-linear-gradient(0deg, rgba(0,169,224,.08) 0 1px, transparent 1px 28px), linear-gradient(140deg, #fff4cf, #00a9e0 55%, #ff3b24)'
+  'tuhu-produce': 'radial-gradient(circle at 12% 14%, rgba(47,209,92,.85) 0 8%, transparent 9%), radial-gradient(circle at 86% 18%, rgba(255,212,0,.9) 0 7%, transparent 8%), repeating-linear-gradient(0deg, rgba(0,169,224,.08) 0 1px, transparent 1px 28px), linear-gradient(140deg, #fff4cf, #00a9e0 55%, #ff3b24)',
+  'tuhu-black': 'linear-gradient(0deg, #000, #000)'
 });
 
 export function wallpaperBackground(preset) {
@@ -60,11 +61,10 @@ export function renderWallpaperLayer(page, catalogue) {
   const controls = config.cycle.manualControl && config.mode === 'cycle'
     ? '<button class="wallpaper-next" type="button" data-wallpaper-next aria-label="Change wallpaper">Change wallpaper</button>'
     : '';
-  const depthLayers = page?.identity?.slug === 'dotful'
-    ? '<span class="dotful-wallpaper-beams" aria-hidden="true"></span>'
-      + '<span class="dotful-wallpaper-dots" aria-hidden="true"></span>'
-      + '<span class="dotful-wallpaper-stars" aria-hidden="true"></span>'
-      + '<span class="dotful-wallpaper-depth" aria-hidden="true"></span>'
+  /* Tuh'u's Electric Superposition field is one canvas, not seven DOM layers.
+     tuhu-pass.js owns the renderer; the canvas is the only extra node. */
+  const fxLayers = page?.identity?.slug === 'tuhu'
+    ? '<canvas class="tuhu-field" data-tuhu-field aria-hidden="true"></canvas>'
     : '';
-  return `<div class="site-wallpaper" data-wallpaper-layer${inlineStyle} data-wallpaper-config="${escapeHtml(safeJsonForHtml(data))}" data-active-preset="${escapeHtml(initial)}" aria-hidden="true">${depthLayers}</div>${controls}`;
+  return `<div class="site-wallpaper" data-wallpaper-layer${inlineStyle} data-wallpaper-config="${escapeHtml(safeJsonForHtml(data))}" data-active-preset="${escapeHtml(initial)}" aria-hidden="true">${fxLayers}</div>${controls}`;
 }

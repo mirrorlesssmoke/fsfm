@@ -15,9 +15,9 @@ const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
 
 function otherAlbum() {
   const copy = JSON.parse(JSON.stringify(album));
-  copy.identity.name = 'Deals On The Food Ü Love';
-  copy.identity.slug = 'dotful';
-  copy.identity.route = '/albums/dotful/';
+  copy.identity.name = "Tuh'u";
+  copy.identity.slug = 'tuhu';
+  copy.identity.route = '/albums/tuhu/';
   return copy;
 }
 
@@ -25,7 +25,7 @@ test('the dawn flash is keyed to Early Bird identity, not the album template', (
   const earlyHtml = renderPage(album, { site, pages: [album], wallpapers });
   const otherHtml = renderPage(otherAlbum(), { site, pages: [otherAlbum()], wallpapers });
   assert.match(earlyHtml, /data-page-slug="the-early-bird"/);
-  assert.match(otherHtml, /data-page-slug="dotful"/);
+  assert.match(otherHtml, /data-page-slug="tuhu"/);
   assert.match(client, /getAttribute\('data-page-slug'\) === 'the-early-bird'/);
   assert.doesNotMatch(client, /classList\.contains\('template-album'\)/);
   assert.match(css, /body\[data-page-slug="the-early-bird"\] \.dawn-flash/);
@@ -40,6 +40,20 @@ test('the dawn wash stays behind the album shell and never lives in Studio', () 
 test('new album pages start with the site copyright footer', () => {
   const starter = readJson('content/v13/page-starters/album.json');
   assert.equal(starter.templateData.footerText, site.footerText);
+});
+
+test('an album hero can use its own artwork without changing the window icon or cover', () => {
+  const heroUrl = 'https://raw.githubusercontent.com/jesseiskewl01/fsfm/refs/heads/main/media/images/Untitled20_20261125135346.jpg';
+  const custom = JSON.parse(JSON.stringify(album));
+  custom.templateData.album.heroArtwork = heroUrl;
+  const html = renderPage(custom, { site, pages: [custom], wallpapers });
+  assert.ok(html.includes(`<img class="album-hero-blur" src="${heroUrl}" alt="">`));
+  assert.ok(html.includes(`<img class="album-hero-sharp" src="${heroUrl}" alt="">`));
+  assert.ok(html.includes(`<img class="album-window-symbol album-window-symbol-art" src="${custom.templateData.album.artwork}"`));
+  assert.ok(html.includes(`<img class="player-artwork" src="${custom.templateData.album.artwork}"`));
+
+  const fallback = renderPage(album, { site, pages: [album], wallpapers });
+  assert.ok(fallback.includes(`<img class="album-hero-blur" src="${album.templateData.album.artwork}" alt="">`));
 });
 
 test('album hero size defaults to the rectangle and can resize to the full artwork', () => {
