@@ -141,9 +141,9 @@ export function renderAlbumPlayer(page) {
   const transportMarkup = `<div class="player-transport">
   <div class="transport-row">
     <div class="transport-buttons">
-      <button class="transport-button" id="previousTrack" type="button" aria-label="Previous track" title="Previous track"><span class="transport-glyph" aria-hidden="true"><span class="transport-bar"></span><span class="transport-arrow">◀</span></span></button>
+      <button class="transport-button" id="previousTrack" type="button" aria-label="Previous track" title="Previous track"><span class="transport-glyph transport-prev" aria-hidden="true"><span class="transport-bar"></span><span class="transport-arrow">◀</span></span></button>
       <button class="transport-button primary" id="playPause" type="button" aria-label="Play" title="Play">▶</button>
-      <button class="transport-button" id="nextTrack" type="button" aria-label="Next track" title="Next track"><span class="transport-glyph" aria-hidden="true"><span class="transport-arrow">▶</span><span class="transport-bar"></span></span></button>
+      <button class="transport-button" id="nextTrack" type="button" aria-label="Next track" title="Next track"><span class="transport-glyph transport-next" aria-hidden="true"><span class="transport-arrow">▶</span><span class="transport-bar"></span></span></button>
     </div>
     <div class="timeline"><time id="currentTime">0:00</time><input id="seekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within track"><time id="trackDuration">--:--</time></div>
   </div>
@@ -154,6 +154,15 @@ export function renderAlbumPlayer(page) {
   <span class="track-total-label">Total</span>
   <span class="track-total-value">${albumTotal}</span>
 </div>`;
+  const trackCount = `TRACK 01 / ${String(safeTracks.length).padStart(2, '0')}`;
+  const trackTitleMarkup = `<h2 id="currentTrackTitle">${escapeHtml(editableText(firstTrack?.title, 'SELECT A TRACK'))}</h2><p>${escapeHtml(editableText(player.artistName, editableText(album.artistLine, 'Fake Space Fog Machine')))}</p>`;
+  /* Tuh'u moves NOW PLAYING down beside the title/artist block; every other
+     template keeps the original top-corner label. */
+  const playerVisualMarkup = tuhuReceipt
+    ? `<div class="player-visual-top"><div class="player-track-count" id="playerTrackCount">${trackCount}</div></div>
+          <div class="player-visual-bottom"><div class="player-visual-caption">${trackTitleMarkup}</div><div class="player-screen-label player-now-playing">NOW PLAYING</div></div>`
+    : `<div class="player-visual-top"><div class="player-screen-label">NOW PLAYING</div><div class="player-track-count" id="playerTrackCount">${trackCount}</div></div>
+          <div class="player-visual-bottom">${trackTitleMarkup}</div>`;
 
   return `<div class="player-window" data-album-player>
     <div class="player-titlebar"><span>${escapeHtml(editableText(player.windowTitle, 'FSFM Media Player'))}</span><small>FAKE SPACE FOG MACHINE</small></div>
@@ -161,8 +170,7 @@ export function renderAlbumPlayer(page) {
       <div class="player-main-grid">
         <div class="player-visual">
           ${artLayer}<div class="player-visual-shade" aria-hidden="true"></div>
-          <div class="player-visual-top"><div class="player-screen-label">NOW PLAYING</div><div class="player-track-count" id="playerTrackCount">TRACK 01 / ${String(safeTracks.length).padStart(2, '0')}</div></div>
-          <div class="player-visual-bottom"><h2 id="currentTrackTitle">${escapeHtml(editableText(firstTrack?.title, 'SELECT A TRACK'))}</h2><p>${escapeHtml(editableText(player.artistName, editableText(album.artistLine, 'Fake Space Fog Machine')))}</p></div>
+          ${playerVisualMarkup}
         </div>
         <div class="lyrics-screen" aria-live="polite" aria-atomic="true">
           <p class="lyrics-screen-heading">SYNCHRONISED LYRICS</p>

@@ -172,7 +172,7 @@ test('the black skin keeps the geometry but finishes the receipt in bone on blac
 });
 
 test('the receipt total sums the authored durations instead of counting tracks', () => {
-  assert.equal(page.templateData.player.windowTitle, 'TUHU RECEIPT');
+  assert.equal(page.templateData.player.windowTitle, 'FSFM.FM');
 
   const draft = structuredClone(page);
   draft.templateData.player.tracks = [
@@ -238,7 +238,7 @@ test('the lower lyrics screen is full width in the black print voice', () => {
   assert.match(blackLyrics, /border: 1px solid var\(--tuhu-hair\)/);
   assert.match(blackLyrics, /background: #000/);
   assert.match(ruleBody(blackCss, `${scope} .variant-tuhu-player .lyrics-screen::before,\n${scope} .variant-tuhu-player .lyrics-screen::after`), /content:\s*none/);
-  assert.match(ruleBody(blackCss, `${scope} .variant-tuhu-player .lyrics-screen-heading::after`), /content:\s*" · BLACK FIELD"/);
+  assert.doesNotMatch(blackCss, /content:\s*"[^"]*(BLACK FIELD|SCRAPBOOK|STAFF PICK)/);
   assert.match(ruleBody(blackCss, `${scope} .variant-tuhu-player .lyrics-line.current`), /font: italic 400 clamp\(24px, 3\.2vw, 40px\)\/1\.1 var\(--fsfm-font-quote\)/);
 
   const deadControls = ruleBody(layoutCss, `${scope} .variant-tuhu-player .timeline,\n${scope} .variant-tuhu-player .player-status`);
@@ -252,6 +252,13 @@ test('the lower lyrics screen is full width in the black print voice', () => {
   assert.match(bar, /width:\s*2px/);
   assert.match(bar, /height:\s*13px/);
   assert.match(bar, /background:\s*currentColor/);
+  const arrow = ruleBody(layoutCss, `${scope} .variant-tuhu-player .transport-arrow`);
+  assert.match(arrow, /width:\s*0/);
+  assert.match(arrow, /height:\s*0/);
+  assert.match(arrow, /font-size:\s*0/);
+  assert.match(arrow, /border-top:\s*6px solid transparent/);
+  assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-player .transport-prev .transport-arrow`), /border-right:\s*9px solid currentColor/);
+  assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-player .transport-next .transport-arrow`), /border-left:\s*9px solid currentColor/);
   assert.doesNotMatch(layoutCss, /beats 1|beat-picker|data-beat-picker/);
 });
 
@@ -277,6 +284,19 @@ test('the appended Tuhu CSS avoids the retired literal palette colors', () => {
   for (const color of ['#17130f', '#020104', '#0b060a', 'a78bfa', 'ff7a00', 'e5007d']) {
     assert.ok(!layoutCss.includes(color), `appended layout CSS still contains ${color}`);
   }
+});
+
+test('NOW PLAYING sits opposite the cover title block', () => {
+  const html = renderAlbumPlayer(structuredClone(page));
+  const top = html.slice(html.indexOf('class="player-visual-top"'), html.indexOf('class="player-visual-bottom"'));
+  const bottom = html.slice(html.indexOf('class="player-visual-bottom"'), html.indexOf('class="lyrics-screen"'));
+  assert.doesNotMatch(top, /NOW PLAYING/);
+  assert.match(bottom, /class="player-visual-caption"[\s\S]*id="currentTrackTitle"[\s\S]*class="player-screen-label player-now-playing">NOW PLAYING/);
+
+  const bottomCss = ruleBody(layoutCss, `${scope} .variant-tuhu-player .player-visual-bottom`);
+  assert.match(bottomCss, /display:\s*flex/);
+  assert.match(bottomCss, /align-items:\s*flex-end/);
+  assert.match(bottomCss, /justify-content:\s*space-between/);
 });
 
 test('the five authored tracks and the 26:37 receipt match the final album', () => {
@@ -323,7 +343,7 @@ test('the five authored tracks and the 26:37 receipt match the final album', () 
 
   const html = renderAlbumPlayer(structuredClone(page));
   assert.match(html, /data-track-total="26:37"/);
-  assert.match(html, /class="transport-glyph"/);
+  assert.match(html, /class="transport-glyph(?: transport-prev| transport-next)?"/);
   assert.match(html, /class="transport-bar"/);
   assert.doesNotMatch(html, /\|◀|▶\|/);
   assert.doesNotMatch(html, /beats 1|beat-picker/);

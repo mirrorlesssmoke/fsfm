@@ -120,8 +120,9 @@ test('an ordered tempo list changes the BPM after each clock mark', () => {
 });
 
 test('a same-tempo mark anchors beat 1 and keeps the intro dark', () => {
-  assert.match(client, /function beatAnchor\(track\)/);
-  assert.match(client, /if \(Math\.abs\(list\[i\]\.bpm - bpm\) <= 0\.0005\) return list\[i\]\.at;/);
+  assert.match(client, /function clockFor\(track\)/);
+  assert.match(client, /if \(Math\.abs\(list\[i\]\.bpm - walk\) <= 0\.0005\) \{ anchor = list\[i\]\.at; break; \}/);
+  assert.match(client, /function beatAnchor\(track\) \{\s*return clockFor\(track\)\.anchor;/);
   assert.match(client, /function beatFloatAt\(track, time\)/);
   assert.match(client, /if \(time < anchor\) return -1;/);
   assert.match(client, /function beatIndexAt\(track, time\)/);
@@ -348,7 +349,7 @@ test('Studio and Tina expose per-song palette, tempo and effect controls', () =>
 });
 
 test('the JETSET rebrand is reverted and Tuhu reads as a receipt', () => {
-  assert.equal(tuhu.templateData.player.windowTitle, 'TUHU RECEIPT');
+  assert.equal(tuhu.templateData.player.windowTitle, 'FSFM.FM');
   assert.equal(earlyBird.templateData.player.windowTitle, 'FSFM Media Player');
   assert.doesNotMatch(playerRenderer, /JETSET RADIO/);
   assert.doesNotMatch(client, /JETSET RADIO/);

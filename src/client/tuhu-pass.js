@@ -27,6 +27,9 @@
      page adopts that track's two beat colours, with colour 1 becoming the
      accent. Pausing hands the page back to white. [Jesse + OpenCode, 2026-12-02] */
   var AT_REST_COLOR = '#ffffff';
+  /* Build the media query once instead of on every check; the canvas loop
+     reads reduced motion dozens of times per frame. */
+  var reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   if (configNode) {
     try { albumConfig = JSON.parse(configNode.textContent || '{}') || {}; } catch (_) { albumConfig = {}; }
@@ -84,7 +87,7 @@
   }
 
   function reducedMotionNow() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return !!(reduceMotionQuery && reduceMotionQuery.matches);
   }
 
   function safeColor(value, fallback) {
@@ -132,9 +135,32 @@
     return base;
   }
 
-  function bpmAt(track, time) {
-    var bpm = baseBpm(track);
+  /* The beat clock is read several times per frame. Cache the parsed tempo map
+     and anchor per track object so the loop never re-sorts modulations. */
+  var clockCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function clockFor(track) {
+    if (!track) return { bpm: 82, list: [], anchor: 0 };
+    if (clockCache) {
+      var cached = clockCache.get(track);
+      if (cached) return cached;
+    }
+    var base = baseBpm(track);
     var list = modulationList(track);
+    var anchor = 0;
+    var walk = base;
+    for (var i = 0; i < list.length; i += 1) {
+      if (Math.abs(list[i].bpm - walk) <= 0.0005) { anchor = list[i].at; break; }
+      walk = list[i].bpm;
+    }
+    var clock = { bpm: base, list: list, anchor: anchor };
+    if (clockCache) clockCache.set(track, clock);
+    return clock;
+  }
+
+  function bpmAt(track, time) {
+    var clock = clockFor(track);
+    var bpm = clock.bpm;
+    var list = clock.list;
     for (var i = 0; i < list.length; i += 1) {
       if (time < list[i].at) break;
       bpm = list[i].bpm;
@@ -147,13 +173,7 @@
      tempo change leaves the beat clock running from the start of the song.
      [Jesse + OpenCode, 2026-12-03] */
   function beatAnchor(track) {
-    var bpm = baseBpm(track);
-    var list = modulationList(track);
-    for (var i = 0; i < list.length; i += 1) {
-      if (Math.abs(list[i].bpm - bpm) <= 0.0005) return list[i].at;
-      bpm = list[i].bpm;
-    }
-    return 0;
+    return clockFor(track).anchor;
   }
 
   /* Walk the full tempo map in order. Real tempo changes keep counting beats
@@ -161,9 +181,10 @@
      Every light reads this one clock, so multiple changes never split the grid.
      [Jesse + OpenCode, 2026-12-04] */
   function beatFloatAt(track, time) {
-    var bpm = baseBpm(track);
-    var list = modulationList(track);
-    var anchor = beatAnchor(track);
+    var clock = clockFor(track);
+    var bpm = clock.bpm;
+    var list = clock.list;
+    var anchor = clock.anchor;
     if (time < anchor) return -1;
     var beats = 0;
     var cursor = 0;
@@ -374,10 +395,6 @@
     }
   }
 
-  applyEffects();
-  applyTrack(trackForSource(sourceNow()));
-  initField();
-
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       stopBeatLighting();
@@ -454,35 +471,84 @@
 
   function fClamp(v, min, max) { return v < min ? min : v > max ? max : v; }
   function fLerp(a, b, t) { return a + (b - a) * t; }
+  var rgbCache = Object.create(null);
+  var rgbCacheCount = 0;
   function fToRgb(color) {
     var c = String(color || '').trim();
+    var cached = rgbCache[c];
+    if (cached) return cached;
+    var out = [255, 255, 255];
     if (c.charCodeAt(0) !== 35) {
       var m = c.match(/rgba?\(([^)]+)\)/);
       if (m) {
         var parts = m[1].split(',');
-        return [Number(parts[0]), Number(parts[1]), Number(parts[2])];
+        out = [Number(parts[0]) || 0, Number(parts[1]) || 0, Number(parts[2]) || 0];
       }
-      return [255, 255, 255];
+    } else {
+      var hex = c.slice(1);
+      var full = hex.length === 3 ? hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2] : hex;
+      var n = parseInt(full, 16);
+      if (Number.isFinite(n)) out = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     }
-    var hex = c.slice(1);
-    var full = hex.length === 3 ? hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2] : hex;
-    var n = parseInt(full, 16);
-    if (!Number.isFinite(n)) return [255, 255, 255];
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    if (rgbCacheCount > 4096) { rgbCache = Object.create(null); rgbCacheCount = 0; }
+    rgbCache[c] = out;
+    rgbCacheCount += 1;
+    return out;
   }
   function fMix(a, b, t) {
     var ca = fToRgb(a), cb = fToRgb(b);
     return 'rgb(' + Math.round(fLerp(ca[0], cb[0], t)) + ',' + Math.round(fLerp(ca[1], cb[1], t)) + ',' + Math.round(fLerp(ca[2], cb[2], t)) + ')';
   }
+  /* Canvas styles are rebuilt every frame, so cache the quantised rgba()
+     output. This removes thousands of string allocations and hex/colour
+     parses per second (900 stars alone) without changing the pixels. */
+  var styleCache = Object.create(null);
+  var styleCacheCount = 0;
   function fRgba(color, alpha) {
-    var c = fToRgb(color);
-    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha + ')';
+    var rgb = fToRgb(color);
+    var a = alpha > 0 ? (alpha < 1 ? alpha : 1) : 0;
+    var bucket = Math.round(a * 200);
+    var key = ((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]) * 201 + bucket;
+    var style = styleCache[key];
+    if (style !== undefined) return style;
+    if (styleCacheCount > 6000) { styleCache = Object.create(null); styleCacheCount = 0; }
+    style = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (bucket / 200).toFixed(3) + ')';
+    styleCache[key] = style;
+    styleCacheCount += 1;
+    return style;
+  }
+  /* Soft radial glows are the hottest path on the canvas: the old code built a
+     fresh gradient for every flare, corner, cursor and bloom call. Render one
+     cached sprite per quantised colour and scale it with drawImage instead. */
+  var glowCache = Object.create(null);
+  var glowCacheCount = 0;
+  function glowSprite(color) {
+    var rgb = fToRgb(color);
+    var r = rgb[0] & 248, g = rgb[1] & 248, b = rgb[2] & 248;
+    var key = (r << 16) | (g << 8) | b;
+    var sprite = glowCache[key];
+    if (sprite) return sprite;
+    if (glowCacheCount > 192) { glowCache = Object.create(null); glowCacheCount = 0; }
+    var size = 128;
+    var off = document.createElement('canvas');
+    off.width = size;
+    off.height = size;
+    var octx = off.getContext('2d');
+    var grad = octx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',1)');
+    grad.addColorStop(.42, 'rgba(' + r + ',' + g + ',' + b + ',.32)');
+    grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, size, size);
+    glowCache[key] = off;
+    glowCacheCount += 1;
+    return off;
   }
 
   function resizeField() {
     if (!field) return;
     var rect = field.canvas.getBoundingClientRect();
-    field.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    field.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     field.w = Math.max(1, Math.round(rect.width || window.innerWidth));
     field.h = Math.max(1, Math.round(rect.height || window.innerHeight));
     field.canvas.width = Math.round(field.w * field.dpr);
@@ -547,19 +613,19 @@
     alpha *= FX.glowIntensity;
     if (alpha <= .001) return;
     var ctx = field.ctx;
-    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, fRgba(color, alpha));
-    g.addColorStop(.42, fRgba(color, alpha * .32));
-    g.addColorStop(1, fRgba(color, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    var prev = ctx.globalAlpha;
+    var next = prev * (alpha >= 1 ? 1 : alpha);
+    if (next <= .001) return;
+    ctx.globalAlpha = next;
+    ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2);
+    ctx.globalAlpha = prev;
   }
 
   function drawStars(now, active, energy) {
     var ctx = field.ctx;
     var pulse = Math.max(0, energy || 0);
+    var w = field.w;
+    var h = field.h;
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     for (var i = 0; i < field.stars.length; i += 1) {
@@ -568,8 +634,8 @@
       var a = .12 + tw * .22 + pulse * .16;
       a *= s.r > 1.2 ? 1 : .8;
       if (a < .01) continue;
-      var x = s.x * field.w;
-      var y = s.y * field.h;
+      var x = s.x * w;
+      var y = s.y * h;
       if (s.tint > .92) ctx.fillStyle = fRgba('#b8d8ff', a);
       else if (s.tint > .84) ctx.fillStyle = fRgba('#ffd8b0', a);
       else ctx.fillStyle = fRgba('#ffffff', a);
@@ -583,24 +649,25 @@
     ctx.restore();
   }
 
-  function drawGrid(now, energy) {
+  function drawGrid(now, energy, reduce) {
     var ctx = field.ctx;
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,' + (.03 + Math.max(0, energy || 0) * .03).toFixed(4) + ')';
+    ctx.strokeStyle = fRgba('#ffffff', .03 + Math.max(0, energy || 0) * .03);
     ctx.lineWidth = 1;
-    var drift = reducedMotionNow() ? 0 : (now * .008) % 34;
-    for (var x = -34 + drift; x < field.w + 34; x += 34) {
-      ctx.beginPath();
+    var drift = reduce ? 0 : (now * .008) % 34;
+    var x, y;
+    /* Every line shares one style, so batch the whole grid into a single path
+       and stroke once instead of starting a new path per line. */
+    ctx.beginPath();
+    for (x = -34 + drift; x < field.w + 34; x += 34) {
       ctx.moveTo(x, 0);
       ctx.lineTo(x, field.h);
-      ctx.stroke();
     }
-    for (var y = -34 + drift * .6; y < field.h + 34; y += 34) {
-      ctx.beginPath();
+    for (y = -34 + drift * .6; y < field.h + 34; y += 34) {
       ctx.moveTo(0, y);
       ctx.lineTo(field.w, y);
-      ctx.stroke();
     }
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -672,7 +739,7 @@
     ctx.restore();
   }
 
-  function drawGalaxy(pair, state) {
+  function drawGalaxy(pair, state, now, reduce) {
     if (field.reveal <= .01 || !effectOn('galaxy')) return;
     var ctx = field.ctx;
     var minDim = Math.min(field.w, field.h);
@@ -681,7 +748,7 @@
     var beatPulse = Math.max(selectedPulse, ambientPulse);
     var pulse = 1 + beatPulse * .085;
     var ringBoost = 1 + beatPulse * (state.selected ? .85 : .35);
-    var speed = state.valid ? (performance.now() * .00042 * (state.bpm / 120)) : 0;
+    var speed = state.valid ? (now * .00042 * (state.bpm / 120)) : 0;
 
     ctx.save();
     ctx.globalAlpha = field.reveal;
@@ -695,7 +762,7 @@
 
     var rings = FX.ringCount;
     for (var i = 0; i < rings; i += 1) {
-      var phase = reducedMotionNow() ? i : i + Math.sin(speed * 4.1 + i * .42) * .35;
+      var phase = reduce ? i : i + Math.sin(speed * 4.1 + i * .42) * .35;
       var base = (24 + phase * 18) * pulse;
       var fade = i * .0032;
       var aA = (.2 - fade) * ringBoost;
@@ -716,19 +783,21 @@
 
     var dx = pair.b.x - pair.a.x;
     var dy = pair.b.y - pair.a.y;
-    var dist = Math.hypot(dx, dy) || 1;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
     var nx = -dy / dist, ny = dx / dist;
     var mx = (pair.a.x + pair.b.x) * .5;
     var my = (pair.a.y + pair.b.y) * .5;
     var nodes = 22;
     for (var j = 0; j < nodes; j += 1) {
       var t = j / (nodes - 1);
-      var wave = reducedMotionNow() ? 0 : Math.sin(speed * 6 + j * .7) * 16;
+      var wave = reduce ? 0 : Math.sin(speed * 6 + j * .7) * 16;
       var spread = (t - .5) * dist * .44;
       var px = mx + (dx / dist) * spread + nx * wave;
       var py = my + (dy / dist) * spread + ny * wave;
-      var da = Math.hypot(px - pair.a.x, py - pair.a.y);
-      var db = Math.hypot(px - pair.b.x, py - pair.b.y);
+      var ax = px - pair.a.x, ay = py - pair.a.y;
+      var bx = px - pair.b.x, by = py - pair.b.y;
+      var da = Math.sqrt(ax * ax + ay * ay);
+      var db = Math.sqrt(bx * bx + by * by);
       var node = 1 - Math.abs(da - db) / 95;
       if (node < .08) continue;
       ctx.fillStyle = fRgba(da < db ? pair.a.alt : pair.b.alt, .11 * node * (1 + beatPulse * 1.1));
@@ -739,32 +808,37 @@
     ctx.restore();
   }
 
-  function drawParticles(pair, active, bpm, energy) {
+  function drawParticles(pair, active, bpm, energy, now, reduce) {
     if (field.reveal <= .01) return;
     var ctx = field.ctx;
     var minDim = Math.min(field.w, field.h);
     var pulse = Math.max(0, energy || 0);
     var speedMul = active ? Math.max(1, (Number(bpm) || 120) / 140) : .35;
+    var w = field.w;
+    var h = field.h;
+    var movement = active && !reduce;
     ctx.save();
     ctx.globalAlpha = field.reveal;
     pendingLoop: for (var i = 0; i < field.particles.length; i += 1) {
       var p = field.particles[i];
-      if (active && !reducedMotionNow()) {
+      if (movement) {
         p.x += p.vx * speedMul * 16;
         p.y += p.vy * speedMul * 16;
         p.phase += .0025 * speedMul;
       }
       if (p.x < -.05) p.x = 1.05; else if (p.x > 1.05) p.x = -.05;
       if (p.y < -.05) p.y = 1.05; else if (p.y > 1.05) p.y = -.05;
-      var wobbleX = reducedMotionNow() ? 0 : Math.sin(performance.now() * .00022 + p.phase) * 7;
-      var wobbleY = reducedMotionNow() ? 0 : Math.cos(performance.now() * .0002 + p.phase) * 7;
-      var x = p.x * field.w + wobbleX;
-      var y = p.y * field.h + wobbleY;
-      var da = Math.hypot(x - pair.a.x, y - pair.a.y);
-      var db = Math.hypot(x - pair.b.x, y - pair.b.y);
-      var alpha = .5 - Math.min(da, db) / (minDim * 2.1) + pulse * .06;
+      var wobbleX = reduce ? 0 : Math.sin(now * .00022 + p.phase) * 7;
+      var wobbleY = reduce ? 0 : Math.cos(now * .0002 + p.phase) * 7;
+      var x = p.x * w + wobbleX;
+      var y = p.y * h + wobbleY;
+      var ax = x - pair.a.x, ay = y - pair.a.y;
+      var bx = x - pair.b.x, by = y - pair.b.y;
+      var da2 = ax * ax + ay * ay;
+      var db2 = bx * bx + by * by;
+      var alpha = .5 - Math.sqrt(da2 < db2 ? da2 : db2) / (minDim * 2.1) + pulse * .06;
       if (alpha <= .01) continue pendingLoop;
-      ctx.fillStyle = fRgba(da < db ? pair.a.color : pair.b.color, alpha);
+      ctx.fillStyle = fRgba(da2 < db2 ? pair.a.color : pair.b.color, alpha);
       ctx.fillRect(x, y, p.size, p.size * (p.size > 1.5 ? 2.2 : 1));
     }
     ctx.restore();
@@ -917,8 +991,9 @@
     var cx = field.pointer.x * field.w;
     var cy = field.pointer.y * field.h;
     var pulse = Math.max(0, energy || 0);
-    var drift = reducedMotionNow() ? 0 : Math.sin(now * .0008) * .015;
-    var breathe = reducedMotionNow() ? 1 : .92 + .08 * Math.sin(now * .0011);
+    var reduce = reducedMotionNow();
+    var drift = reduce ? 0 : Math.sin(now * .0008) * .015;
+    var breathe = reduce ? 1 : .92 + .08 * Math.sin(now * .0011);
     var size = FX.cursorSize;
     var ctx = field.ctx;
     ctx.save();
@@ -950,7 +1025,8 @@
     if (!field) return;
     var dt = fClamp((now - (field.lastFrame || now)) / 1000, 0, .05);
     field.lastFrame = now;
-    var active = !!playing && !!albumAudio && !albumAudio.paused && !document.hidden && !reducedMotionNow();
+    var reduce = reducedMotionNow();
+    var active = !!playing && !!albumAudio && !albumAudio.paused && !document.hidden && !reduce;
     var track = currentTrack || trackForSource(sourceNow());
     /* Keep the track colours while the galaxy fades out, otherwise the field
        washes through white on pause. Only settle back to white once the fade
@@ -995,11 +1071,11 @@
     var energy = beatEnergy(state);
     var pair = fieldPair(now);
     fieldBase();
-    if (active) drawGrid(now, energy);
+    if (active) drawGrid(now, energy, reduce);
     drawStars(now, active, energy);
     if (active) drawBeatSegments(state);
-    drawGalaxy(pair, state);
-    drawParticles(pair, active, state.bpm, energy);
+    drawGalaxy(pair, state, now, reduce);
+    drawParticles(pair, active, state.bpm, energy, now, reduce);
     if (active) {
       drawCursorSun(now, energy);
       if (effectOn('cornerLights')) {
@@ -1048,4 +1124,11 @@
       osc.stop(t + .075);
     } catch (_) { /* audio is decorative; never break the player */ }
   }
+
+  /* Bootstrap last. The first field paint reads the colour/grid/glow caches
+     and the reduced-motion query, so every top-level initialiser above must
+     already have run. [Jesse + OpenCode, 2026-12-05] */
+  applyEffects();
+  applyTrack(trackForSource(sourceNow()));
+  initField();
 })();

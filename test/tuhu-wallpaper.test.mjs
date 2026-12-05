@@ -104,11 +104,26 @@ test('Electric Superposition is a canvas field, not CSS gradient stand-ins', () 
   assert.match(client, /osc\.type = 'triangle'/);
 });
 
+test('the canvas bootstrap runs after its optimisation caches are initialised', () => {
+  const afterMetronome = client.indexOf('function metronomeClick');
+  const bootstrap = client.indexOf('applyEffects();', afterMetronome);
+  assert.ok(bootstrap > afterMetronome, 'the field must bootstrap at the end of the module');
+  for (const decl of [
+    'var rgbCache = Object.create(null);',
+    'var styleCache = Object.create(null);',
+    'var glowCache = Object.create(null);',
+    'var reduceMotionQuery'
+  ]) {
+    const at = client.indexOf(decl);
+    assert.ok(at > -1 && at < bootstrap, `${decl} must initialise before the first field paint`);
+  }
+});
+
 test('party effects stay inert until playback starts', () => {
   assert.match(client, /function drawFieldRest\(\)/);
   assert.match(client, /applyTrack\(trackForSource\(sourceNow\(\)\)\);\s*initField\(\);/);
   assert.match(client, /var active = !!playing && !!albumAudio && !albumAudio\.paused/);
-  assert.match(client, /if \(active\) drawGrid\(now, energy\)/);
+  assert.match(client, /if \(active\) drawGrid\(now, energy, reduce\)/);
   assert.match(client, /if \(active\) drawBeatSegments\(state\)/);
   assert.match(client, /if \(active\) \{[\s\S]*?drawCursorSun\(now, energy\);[\s\S]*?if \(effectOn\('cornerLights'\)\) \{[\s\S]*?drawFlares\(\);[\s\S]*?drawCornerFlashes\(now\);[\s\S]*?drawPageFlashes\(\);[\s\S]*?\}[\s\S]*?drawImpulse\(state\);/);
   assert.match(client, /ensureFieldLoop\(\);\s*if \(beatRaf === null\)/);

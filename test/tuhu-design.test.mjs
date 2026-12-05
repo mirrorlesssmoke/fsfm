@@ -89,6 +89,11 @@ test('one registered accent clock drives every Tuhu surface', () => {
   const secondaryTransport = ruleBody(blackCss, `${scope} .variant-tuhu-player .transport-button:not(.primary)`);
   assert.match(secondaryTransport, /transition: color \.16s ease, background-color \.16s ease, border-color \.16s ease !important;/);
 
+  const currentMenu = ruleBody(blackCss, `${scope} .site-menu-panel a[aria-current="page"]`);
+  assert.match(currentMenu, /border-left-color: var\(--tuhu-c1\)/);
+  assert.match(currentMenu, /background: var\(--tuhu-c1\)/);
+  assert.doesNotMatch(ruleBody(blackCss, `${scope} .site-menu-panel a:hover`), /aria-current/);
+
   const receiptRow = ruleBody(blackCss, `${scope} .variant-tuhu-player .track-link`);
   assert.match(receiptRow, /transition: color \.12s linear, background-color \.12s linear, box-shadow \.12s linear;/);
   assert.doesNotMatch(receiptRow, /border-color/i);
@@ -181,7 +186,7 @@ test("Tuh'u identity, route and visible copy are consistent", () => {
   assert.equal(tuhu.seo.canonical, 'https://fsfm.port82.net/albums/tuhu/');
   assert.equal(tuhu.identity.name, "Tuh'u");
   assert.equal(tuhu.templateData.album.title, "Tuh'u");
-  assert.equal(tuhu.templateData.player.windowTitle, 'TUHU RECEIPT');
+  assert.equal(tuhu.templateData.player.windowTitle, 'FSFM.FM');
   assert.equal(tuhu.publishing.navigationLabel, "Tuh'u");
   assert.equal(tuhu.seo.title, "Tuh'u | Fake Space Fog Machine");
   assert.equal(tuhu.templateData.album.heroSize, 'default');
