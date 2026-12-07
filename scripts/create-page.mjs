@@ -28,14 +28,14 @@ export function buildPageRecord({ root = projectRoot, template, name, slug, orde
   const cleanSlug = slugify(slug || cleanName);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) throw new Error('Slug must contain lowercase letters, numbers and single hyphens.');
 
-  const starterPath = path.join(root, 'content', 'v13', 'page-starters', `${template}.json`);
+  const starterPath = path.join(root, 'content', 'site', 'page-starters', `${template}.json`);
   const page = readJson(starterPath);
-  const site = readJson(path.join(root, 'content', 'v13', 'site.json'));
+  const site = readJson(path.join(root, 'content', 'site', 'site.json'));
   const canonicalBase = new URL(site.baseUrl || 'https://fsfm.port82.net/');
 
   const currentOrders = [];
   for (const dir of ['albums', 'vista-pages', 'editorial-pages']) {
-    const folder = path.join(root, 'content', 'v13', dir);
+    const folder = path.join(root, 'content', 'site', dir);
     if (!fs.existsSync(folder)) continue;
     for (const filename of fs.readdirSync(folder).filter((item) => item.endsWith('.json'))) {
       try {
@@ -81,13 +81,13 @@ export function createNewPage(options = {}) {
   const root = options.root || projectRoot;
   const page = buildPageRecord({ ...options, root });
   const targetFolderName = page.template === 'album' ? 'albums' : page.template === 'vista-window' ? 'vista-pages' : 'editorial-pages';
-  const targetFolder = path.join(root, 'content', 'v13', targetFolderName);
+  const targetFolder = path.join(root, 'content', 'site', targetFolderName);
   fs.mkdirSync(targetFolder, { recursive: true });
   const targetPath = path.join(targetFolder, `${page.identity.slug}.json`);
   if (fs.existsSync(targetPath)) throw new Error(`A page with slug "${page.identity.slug}" already exists.`);
   const duplicateRoute = [];
   for (const dir of ['albums', 'vista-pages', 'editorial-pages']) {
-    const folder = path.join(root, 'content', 'v13', dir);
+    const folder = path.join(root, 'content', 'site', dir);
     if (!fs.existsSync(folder)) continue;
     for (const filename of fs.readdirSync(folder).filter((item) => item.endsWith('.json'))) {
       const existing = readJson(path.join(folder, filename));

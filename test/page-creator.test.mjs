@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPageRecord } from '../scripts/create-page-v13.mjs';
+import { buildPageRecord } from '../scripts/create-page.mjs';
 
 test('The Early Bird and future releases use the same ordinary Album page creator', () => {
   const page = buildPageRecord({ template: 'album', name: 'A Future Release', slug: 'a-future-release' });

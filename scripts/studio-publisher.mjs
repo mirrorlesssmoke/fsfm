@@ -8,7 +8,7 @@ const REPOSITORY = 'jesseiskewl01/fsfm';
 const TARGET_BRANCH = 'main';
 const MANIFEST_VERSION = 1;
 const PROTOCOL_VERSION = 1;
-const PUBLISH_ROOTS = ['content/v13', 'media', 'audio', 'lyrics'];
+const PUBLISH_ROOTS = ['content/site', 'media', 'audio', 'lyrics'];
 const MAX_OUTPUT = 1024 * 1024;
 
 function studioError(message, statusCode = 409) {

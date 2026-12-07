@@ -219,7 +219,7 @@ try {
   requireStatus(createSmokePage, 201, 'Create unpublished activation smoke-test page');
   const createdSmokePage = await createSmokePage.json();
   smokeCreatedPagePath = path.join(
-    process.cwd(), 'content', 'v13', 'editorial-pages', 'fsfm-studio-activation-smoke-test.json',
+    process.cwd(), 'content', 'site', 'editorial-pages', 'fsfm-studio-activation-smoke-test.json',
   );
   if (!fs.existsSync(smokeCreatedPagePath)) throw new Error('Activation smoke-test page was not written locally.');
 

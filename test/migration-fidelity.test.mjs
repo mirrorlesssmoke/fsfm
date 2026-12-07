@@ -8,10 +8,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const site = readJson('data/site-content.json');
 const gadgets = readJson('data/homepage-gadgets.json');
-const home = readJson('content/v13/homepage.json');
-const album = readJson('content/v13/albums/the-early-bird.json');
-const siteV13 = readJson('content/v13/site.json');
-const wallpapers = readJson('content/v13/wallpapers.json');
+const home = readJson('content/site/homepage.json');
+const album = readJson('content/site/albums/the-early-bird.json');
+const canonicalSite = readJson('content/site/site.json');
+const wallpapers = readJson('content/site/wallpapers.json');
 
 function legacyTracks() {
   const html = fs.readFileSync(path.join(root, 'the-early-bird.html'), 'utf8');
@@ -60,10 +60,10 @@ test('Homepage gadget defaults and featured release are preserved', () => {
 });
 
 test('Site identity, favicon and footer are retained', () => {
-  assert.equal(siteV13.siteName, site.siteName);
-  assert.equal(siteV13.favicon, site.favicon);
+  assert.equal(canonicalSite.siteName, site.siteName);
+  assert.equal(canonicalSite.favicon, site.favicon);
   assert.equal(home.templateData, undefined);
-  assert.equal(siteV13.footerText, site.footerText);
+  assert.equal(canonicalSite.footerText, site.footerText);
   assert.equal(album.templateData.footerText, site.footerText);
 });
 

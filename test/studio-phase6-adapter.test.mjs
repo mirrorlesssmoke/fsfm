@@ -22,7 +22,7 @@ test('Studio server uses a local content adapter seam', () => {
 test('local content adapter preserves revision, write and rollback contract', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fsfm-adapter-'));
   try {
-    const contentRoot = path.join(dir, 'content', 'v13');
+    const contentRoot = path.join(dir, 'content', 'site');
     const albumsRoot = path.join(contentRoot, 'albums');
     fs.mkdirSync(albumsRoot, { recursive: true });
     const filePath = path.join(contentRoot, 'homepage.json');
@@ -50,7 +50,7 @@ test('local content adapter preserves revision, write and rollback contract', as
     assert.equal(write.ok, true);
     assert.match(write.revision, /^[a-f0-9]{64}$/);
     assert.equal(saved.length, 1);
-    assert.equal(saved[0].relativePath.replace(/\\/g, '/'), 'content/v13/homepage.json');
+    assert.equal(saved[0].relativePath.replace(/\\/g, '/'), 'content/site/homepage.json');
     assert.equal(rebuilt.length, 1);
     assert.equal((await adapter.read(resource)).record.identity.name, 'Home Updated');
 
@@ -63,7 +63,7 @@ test('local content adapter preserves revision, write and rollback contract', as
 test('local content adapter rolls back file when publisher recording fails', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fsfm-adapter-'));
   try {
-    const contentRoot = path.join(dir, 'content', 'v13');
+    const contentRoot = path.join(dir, 'content', 'site');
     fs.mkdirSync(contentRoot, { recursive: true });
     const filePath = path.join(contentRoot, 'homepage.json');
     const original = JSON.stringify({ schemaVersion: 1, name: 'Original' }, null, 2) + '\n';

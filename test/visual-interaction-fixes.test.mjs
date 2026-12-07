@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const css = read('src/styles/homepage-vista.css');
-const albumCss = read('src/styles/v13.css');
+const albumCss = read('src/styles/site.css');
 const gadgets = read('src/client/homepage-gadgets.js');
 const desktop = read('src/client/homepage-desktop.js');
 const interactions = read('src/client/homepage-interactions.js');

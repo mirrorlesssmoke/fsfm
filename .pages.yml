@@ -1762,7 +1762,7 @@ content:
   - name: homepage
     label: Homepage
     type: file
-    path: content/v13/homepage.json
+    path: content/site/homepage.json
     format: json
     operations:
       delete: false
@@ -1795,7 +1795,7 @@ content:
   - name: albums
     label: Albums
     type: collection
-    path: content/v13/albums
+    path: content/site/albums
     filename:
       template: '{fields.identity.slug}.json'
       field: false
@@ -1989,7 +1989,7 @@ content:
   - name: vista-pages
     label: Vista Pages
     type: collection
-    path: content/v13/vista-pages
+    path: content/site/vista-pages
     filename:
       template: '{fields.identity.slug}.json'
       field: false
@@ -2034,7 +2034,7 @@ content:
   - name: editorial-pages
     label: Editorial Pages
     type: collection
-    path: content/v13/editorial-pages
+    path: content/site/editorial-pages
     filename:
       template: '{fields.identity.slug}.json'
       field: false
@@ -2083,7 +2083,7 @@ content:
   - name: site
     label: Global identity and defaults
     type: file
-    path: content/v13/site.json
+    path: content/site/site.json
     format: json
     operations:
       delete: false
@@ -2162,7 +2162,7 @@ content:
   - name: wallpapers
     label: Wallpaper catalogue
     type: file
-    path: content/v13/wallpapers.json
+    path: content/site/wallpapers.json
     format: json
     operations:
       delete: false
@@ -2288,4 +2288,4 @@ settings:
       delete: 'content: delete {path}'
       rename: 'content: rename {oldPath} -> {newPath}'
 
-# V15 cache refresh marker: forces Pages CMS to re-read this branch's configuration after merge.
+# Cache refresh marker: forces Pages CMS to re-read this branch's configuration after merge.

@@ -10,10 +10,10 @@ import { validatePage } from '../src/core/page-validator.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
-const site = readJson('content/v13/site.json');
-const wallpapers = readJson('content/v13/wallpapers.json');
-const album = readJson('content/v13/albums/the-early-bird.json');
-const homepage = readJson('content/v13/homepage.json');
+const site = readJson('content/site/site.json');
+const wallpapers = readJson('content/site/wallpapers.json');
+const album = readJson('content/site/albums/the-early-bird.json');
+const homepage = readJson('content/site/homepage.json');
 
 const withMode = (page, mode, template = page.template) => ({
   ...page,
@@ -116,7 +116,7 @@ test('the lite client path is a real reduction, not a cosmetic flag', () => {
 });
 
 test('the album bloom is album-scoped, golden, and static', () => {
-  const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   assert.match(css, /\.template-album \.bloom-vignette::before/);
   assert.match(css, /\.template-album \.bloom-vignette::after/);
   assert.doesNotMatch(css, /@keyframes golden-(sky-drift|sky-twinkle|bloom-breathe|sparkle)/);
@@ -137,7 +137,7 @@ test('the album bloom is album-scoped, golden, and static', () => {
 
 test('the album sky is painted once and needs no scroll listener', () => {
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
-  const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   assert.match(js, /function paint\(\)/);
   assert.match(js, /paint\(\);/);
   assert.match(js, /window\.addEventListener\('resize', paint, \{ passive: true \}\)/);
@@ -151,7 +151,7 @@ test('the album sky is painted once and needs no scroll listener', () => {
 });
 
 test('Early Bird star dust breathes with opacity while the canvas stays static', () => {
-  const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
   assert.match(css, /@keyframes star-dust-breathe \{[\s\S]*?opacity: \.42;[\s\S]*?opacity: \.85;/);
   assert.match(css, /@keyframes star-canvas-breathe \{[\s\S]*?opacity: \.86;[\s\S]*?opacity: \.96;/);
@@ -165,7 +165,7 @@ test('Early Bird star dust breathes with opacity while the canvas stays static',
 });
 
 test('the Early Bird dawn flash is a one-shot, reduced-motion-safe easter egg', () => {
-  const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
   assert.match(css, /@keyframes dawn-flash \{[\s\S]*?opacity: 0;[\s\S]*?opacity: \.82;[\s\S]*?opacity: 0;/);
   assert.match(css, /body\[data-page-slug="the-early-bird"\] \.dawn-flash \{[^}]*z-index: 5; pointer-events: none;[^}]*animation: dawn-flash 2\.025s ease-out forwards/);
@@ -221,7 +221,7 @@ test('page effects validate as booleans and reach the rendered body', () => {
 });
 
 test('reduced-motion CSS and the desktop canvas honour the declared effect', () => {
-  const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   const homepageCss = fs.readFileSync(path.join(root, 'src/styles/homepage-vista.css'), 'utf8');
   const desktopJs = fs.readFileSync(path.join(root, 'src/client/homepage-desktop.js'), 'utf8');
   assert.match(css, /body\[data-respect-reduced-motion="true"\]\[data-page-transition="true"\] \.site-shell \{ animation: none/);

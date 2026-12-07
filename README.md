@@ -18,6 +18,6 @@ npm run predeploy-check
 - `npm run check:all` — tests, content validation, syntax checks
 - `npm run check:tina` — Tina schema/content audit
 - `npm run test:tina:local` — local Studio/Tina smoke test; set `TINA_TEST_PORT` to avoid port conflicts
-- `npm run preview:v13:drafts` — private local preview including drafts
+- `npm run preview:drafts` — private local preview including drafts
 
 The publishing source is the generated `dist/` directory deployed by GitHub Actions.

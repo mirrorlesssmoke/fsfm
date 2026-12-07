@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-const homepage = readJson('content/v13/homepage.json');
+const homepage = readJson('content/site/homepage.json');
 const liveGadgets = readJson('data/homepage-gadgets.json');
 
-test('Current live Homepage gadget data is merged into the V13 canonical record', () => {
+test('Current live Homepage gadget data is merged into the canonical record', () => {
   const migrated = homepage.appearance.parts.desktopGadgets.content;
   for (const key of ['photos', 'dates', 'stickyNote']) {
     assert.deepEqual(migrated[key], liveGadgets[key], `${key} should match the live repository record`);
@@ -26,18 +26,17 @@ test('Current live Homepage gadget data is merged into the V13 canonical record'
   assert.equal(liveGadgets.stickyNote.text, 'typa shit that make you wanna grab a penguin');
 });
 
-test('The V14 default build emits a clean dist directory', () => {
+test('The default build emits a clean dist directory', () => {
   const pkg = readJson('package.json');
-  assert.equal(pkg.scripts.build, 'node scripts/build-v13.mjs');
-  assert.equal(pkg.scripts['check:all'], 'npm test && npm run validate:v14 && npm run check:v14');
-  assert.equal(pkg.scripts['preview:v13:templates'], undefined);
-  assert.equal(pkg.scripts['preview:v14:templates'], undefined);
+  assert.equal(pkg.scripts.build, 'node scripts/build.mjs');
+  assert.equal(pkg.scripts['check:all'], 'npm test && npm run validate && npm run check');
+  assert.equal(pkg.scripts['preview:templates'], undefined);
   for (const [name, value] of Object.entries(pkg.scripts)) {
     assert.doesNotMatch(name, /stage[3-6]|legacy/i, `${name} should not be exposed as an npm script`);
-    assert.doesNotMatch(value, /build-v13-template-previews\.mjs/i, `${name} should not expose the stage-era template preview builder`);
+    assert.doesNotMatch(value, /template-previews\.mjs/i, `${name} should not expose the stage-era template preview builder`);
   }
-  const builder = fs.readFileSync(path.join(root, 'scripts/build-v13.mjs'), 'utf8');
-  assert.match(builder, /isPreview \? 'preview-v13' : 'dist'/);
+  const builder = fs.readFileSync(path.join(root, 'scripts/build.mjs'), 'utf8');
+  assert.match(builder, /isPreview \? 'preview-site' : 'dist'/);
   assert.match(pkg.scripts['predeploy-check'], /--require-media/);
   assert.equal(pkg.version, '15.0.0');
   assert.match(builder, /\/albums\/the-early-bird\//);
@@ -46,7 +45,7 @@ test('The V14 default build emits a clean dist directory', () => {
 });
 
 test('Release audit distinguishes missing restored media from structural release failures', () => {
-  const audit = fs.readFileSync(path.join(root, 'scripts/audit-v13-release.mjs'), 'utf8');
+  const audit = fs.readFileSync(path.join(root, 'scripts/audit-release.mjs'), 'utf8');
   for (const file of ['media/images/cover.png', 'media/images/asadadasdges-removebg-preview.png', 'media/images/earlybirdcd.jpg']) {
     assert.ok(audit.includes(file), `The release audit should check ${file}`);
   }

@@ -7,10 +7,10 @@ import { renderPage } from '../src/render/page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-const site = read('content/v13/site.json');
-const wallpapers = read('content/v13/wallpapers.json');
-const homepage = read('content/v13/homepage.json');
-const album = read('content/v13/albums/the-early-bird.json');
+const site = read('content/site/site.json');
+const wallpapers = read('content/site/wallpapers.json');
+const homepage = read('content/site/homepage.json');
+const album = read('content/site/albums/the-early-bird.json');
 const html = renderPage(album, { site, pages: [homepage, album], wallpapers, preview: true, previewEmbeds: false });
 
 test('Album template renders the actual FSFM Media Player, not the Stage 3 placeholder', () => {

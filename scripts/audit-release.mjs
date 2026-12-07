@@ -29,7 +29,7 @@ if (!fs.existsSync(path.join(dist, 'albums', 'the-early-bird', 'index.html'))) f
 if (!fs.existsSync(path.join(dist, 'the-early-bird.html'))) fail('Legacy album URL redirect is missing.');
 if (!fs.existsSync(path.join(dist, 'CNAME'))) fail('CNAME is missing from the production output.');
 walk(dist);
-if (fs.existsSync(path.join(dist, 'preview-v13')) || fs.existsSync(path.join(dist, 'templates'))) fail('Private preview files must not be present in the production dist.');
+if (fs.existsSync(path.join(dist, 'preview-site')) || fs.existsSync(path.join(dist, 'templates'))) fail('Private preview files must not be present in the production dist.');
 
 const missingMedia = expectedMedia.filter((relative) => !fs.existsSync(path.join(dist, relative)));
 for (const item of missingMedia) {
@@ -103,7 +103,7 @@ else {
   if (/Disallow:\s*\//.test(robots)) fail('Production robots.txt blocks the entire site.');
 }
 
-console.log(`V14 production audit: ${pageFiles.length} HTML page(s) checked.`);
+console.log(`Production audit: ${pageFiles.length} HTML page(s) checked.`);
 if (missingMedia.length) console.log(`Live media pending: ${missingMedia.length} required file(s).`);
 if (warnings.length) for (const warning of warnings) console.warn(`WARN: ${warning}`);
 if (errors.length) {

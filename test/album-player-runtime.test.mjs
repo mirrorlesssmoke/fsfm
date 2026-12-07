@@ -251,7 +251,7 @@ test('play, next and automatic progression update player state', async () => {
 });
 
 test('lyric lines glow once per line change without a karaoke frame loop', () => {
-  const css = fs.readFileSync(path.join(rootDir, 'src/styles/v13.css'), 'utf8');
+  const css = fs.readFileSync(path.join(rootDir, 'src/styles/site.css'), 'utf8');
   assert.match(playerSource, /function startDurationLoop/);
   assert.doesNotMatch(playerSource, /karaokeFrame|lyricFrame|--fill/);
   assert.doesNotMatch(css, /var\(--fill|background-clip:\s*text|@keyframes lyric-arrive/);

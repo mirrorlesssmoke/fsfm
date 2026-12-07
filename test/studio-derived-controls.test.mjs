@@ -8,7 +8,7 @@ import { partCatalogue } from '../src/core/studio-controls.mjs';
 import { toTinaField, unionContentFields } from '../tina/fields.mjs';
 import tinaConfig from '../tina/config.js';
 import { createLocalContentAdapter } from '../scripts/tina-local-adapter.mjs';
-import { buildPageRecord } from '../scripts/create-page-v13.mjs';
+import { buildPageRecord } from '../scripts/create-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -18,7 +18,7 @@ const field = (fields, name) => fields.find((item) => item.name === name);
 const appearance = field(albumsCollection.fields, 'appearance');
 const adapterStoreNames = createLocalContentAdapter({
   projectRoot: root,
-  contentRoot: path.join(root, 'content/v13'),
+  contentRoot: path.join(root, 'content/site'),
   publisher: { recordSavedFile() {} },
   scheduleRebuild() {},
 }).collections.map((item) => item.name);
@@ -47,7 +47,7 @@ test('Tina covers every local adapter store', () => {
   assert.deepEqual(adapterStoreNames, ['homepage', 'site', 'wallpapers', 'albums', 'vistaPages', 'editorialPages']);
   for (const item of tinaConfig.schema.collections) {
     assert.equal(item.format, 'json', `${item.name} should be JSON`);
-    assert.ok(item.path.startsWith('content/v13'), `${item.name} should edit canonical content`);
+    assert.ok(item.path.startsWith('content/site'), `${item.name} should edit canonical content`);
     assert.ok(item.fields.length, `${item.name} should expose editable fields`);
   }
 });

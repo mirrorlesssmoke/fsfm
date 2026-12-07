@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {renderComponent} from '../src/render/components.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const renderer=fs.readFileSync(path.join(root,'src/render/page.mjs'),'utf8');
-const css=fs.readFileSync(path.join(root,'src/styles/v13.css'),'utf8');
+const css=fs.readFileSync(path.join(root,'src/styles/site.css'),'utf8');
 const client=fs.readFileSync(path.join(root,'src/client/vista-windows.js'),'utf8');
 test('Vista window variants render Aero titlebars and controls',()=>{
  const result=renderComponent({id:'welcome',type:'hero',enabled:true,content:{title:'Vista test'},presentation:{variant:'vista-window',windowTitle:'Welcome'}},{page:{template:'vista-window'},site:{siteName:'FSFM'}});

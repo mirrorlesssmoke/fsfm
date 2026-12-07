@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Normalize checkout line endings; CI sees LF while Windows checkouts may be CRLF. [OpenCode, 2026-11-24]
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/deploy-pages.yml'), 'utf8').replace(/\r\n/g, '\n');
-const validation = fs.readFileSync(path.join(root, '.github/workflows/v15-validation.yml'), 'utf8').replace(/\r\n/g, '\n');
+const validation = fs.readFileSync(path.join(root, '.github/workflows/validation.yml'), 'utf8').replace(/\r\n/g, '\n');
 
 test('Production deployment builds and audits dist before publishing it to GitHub Pages', () => {
   assert.match(workflow, /push:\n\s+branches:\n\s+- main/);

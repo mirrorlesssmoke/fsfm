@@ -9,9 +9,9 @@ import { validatePage } from '../src/core/page-validator.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
-const site = readJson('content/v13/site.json');
-const wallpapers = readJson('content/v13/wallpapers.json');
-const homepage = readJson('content/v13/homepage.json');
+const site = readJson('content/site/site.json');
+const wallpapers = readJson('content/site/wallpapers.json');
+const homepage = readJson('content/site/homepage.json');
 const context = { site, wallpapers, pages: [homepage], assets: '/assets' };
 
 const render = (page) => renderHomepage(page, context);

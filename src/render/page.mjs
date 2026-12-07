@@ -169,7 +169,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(desc)}">
   ${socialImage ? `<meta name="twitter:image" content="${escapeHtml(new URL(socialImage, baseUrl).href)}">` : ''}
-  <link rel="stylesheet" href="${escapeHtml(assets)}/v13.css">
+  <link rel="stylesheet" href="${escapeHtml(assets)}/site.css">
   ${homepageMode ? `<link rel="stylesheet" href="${escapeHtml(assets)}/homepage-vista.css">` : ''}${fontLinks}
   ${homepageHead}
   <script type="application/ld+json">${safeJsonForHtml(ld)}</script>

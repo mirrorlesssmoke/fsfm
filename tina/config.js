@@ -363,7 +363,7 @@ export default {
       {
         name: 'homepage',
         label: 'Homepage',
-        path: 'content/v13',
+        path: 'content/site',
         format: 'json',
         match: { include: 'homepage' },
         ui: { allowedActions: fileActions },
@@ -372,7 +372,7 @@ export default {
       {
         name: 'site',
         label: 'Site settings',
-        path: 'content/v13',
+        path: 'content/site',
         format: 'json',
         match: { include: 'site' },
         ui: { allowedActions: fileActions },
@@ -381,7 +381,7 @@ export default {
       {
         name: 'wallpapers',
         label: 'Wallpapers',
-        path: 'content/v13',
+        path: 'content/site',
         format: 'json',
         match: { include: 'wallpapers' },
         ui: { allowedActions: fileActions },
@@ -390,7 +390,7 @@ export default {
       {
         name: 'albums',
         label: 'Albums',
-        path: 'content/v13/albums',
+        path: 'content/site/albums',
         format: 'json',
         ui: folderUi('new-album'),
         fields: pageFields({ template: 'album', identityLabel: 'Album identity', templateData: albumTemplateDataFields() }),
@@ -398,7 +398,7 @@ export default {
       {
         name: 'vistaPages',
         label: 'Vista pages',
-        path: 'content/v13/vista-pages',
+        path: 'content/site/vista-pages',
         format: 'json',
         ui: folderUi('new-vista-page'),
         fields: pageFields({ template: 'vista-window', identityLabel: 'Page identity', templateData: pageTemplateDataFields() }),
@@ -406,7 +406,7 @@ export default {
       {
         name: 'editorialPages',
         label: 'Editorial pages',
-        path: 'content/v13/editorial-pages',
+        path: 'content/site/editorial-pages',
         format: 'json',
         ui: folderUi('new-editorial-page'),
         fields: pageFields({ template: 'editorial', identityLabel: 'Page identity', templateData: pageTemplateDataFields() }),

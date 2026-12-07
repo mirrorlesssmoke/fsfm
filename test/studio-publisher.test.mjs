@@ -10,7 +10,7 @@ const marker = {
   version: 1,
   repository: 'jesseiskewl01/fsfm',
   targetBranch: 'main',
-  publishRoots: ['content/v13', 'media', 'audio', 'lyrics'],
+  publishRoots: ['content/site', 'media', 'audio', 'lyrics'],
   verification: [
     'npm run check:all',
     'npm run check:tina',
@@ -65,7 +65,7 @@ function setupRepositories({ includeMarker = true, workflowText = workflow } = {
   command(seed, ['config', 'user.email', 'fsfm-test@example.invalid']);
   if (includeMarker) writeFile(seed, '.fsfm-studio-deploy.json', JSON.stringify(marker, null, 2));
   writeFile(seed, '.github/workflows/deploy-pages.yml', workflowText);
-  writeFile(seed, 'content/v13/albums/test-album.json', '{"title":"Original"}\n');
+  writeFile(seed, 'content/site/albums/test-album.json', '{"title":"Original"}\n');
   command(seed, ['add', '.']);
   command(seed, ['commit', '-m', 'Initial production site']);
   command(folder, ['clone', '--bare', seed, bare]);
@@ -114,12 +114,12 @@ test('publication pushes only queued Studio files and preserves the development 
     dataDir: fixture.dataDir,
     allowLocalRemotes: true,
     runChecks: async (worktree) => {
-      const productionCopy = fs.readFileSync(path.join(worktree, 'content/v13/albums/test-album.json'), 'utf8');
+      const productionCopy = fs.readFileSync(path.join(worktree, 'content/site/albums/test-album.json'), 'utf8');
       assert.match(productionCopy, /Updated from Studio/);
     },
   });
 
-  const relativePath = 'content/v13/albums/test-album.json';
+  const relativePath = 'content/site/albums/test-album.json';
   const saved = '{"title":"Updated from Studio"}\n';
   writeFile(fixture.project, relativePath, saved);
   writeFile(fixture.project, 'tina/tina-lock.json', '{"local":"keep"}\n');
@@ -156,7 +156,7 @@ test('publication rejects files changed after their local save', async (t) => {
     allowLocalRemotes: true,
     runChecks: async () => {},
   });
-  const relativePath = 'content/v13/albums/test-album.json';
+  const relativePath = 'content/site/albums/test-album.json';
   const saved = '{"title":"Saved version"}\n';
   writeFile(fixture.project, relativePath, saved);
   publisher.recordSavedFile(relativePath, saved);
@@ -180,7 +180,7 @@ test('production checks must pass before any live commit is pushed', async (t) =
     allowLocalRemotes: true,
     runChecks: async () => { throw new Error('intentional production-check failure'); },
   });
-  const relativePath = 'content/v13/albums/test-album.json';
+  const relativePath = 'content/site/albums/test-album.json';
   const saved = '{"title":"Keep this local"}\n';
   writeFile(fixture.project, relativePath, saved);
   publisher.recordSavedFile(relativePath, saved);

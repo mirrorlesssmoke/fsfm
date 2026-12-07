@@ -9,8 +9,8 @@ const config = fs.readFileSync(path.join(root, '.pages.yml'), 'utf8');
 
 test('Vista and Editorial collections create files from the URL slug', () => {
   assert.equal((config.match(/template: '\{fields\.identity\.slug\}\.json'/g) || []).length, 3);
-  assert.match(config, /path: content\/v13\/vista-pages/);
-  assert.match(config, /path: content\/v13\/editorial-pages/);
+  assert.match(config, /path: content\/site\/vista-pages/);
+  assert.match(config, /path: content\/site\/editorial-pages/);
 });
 
 test('Presentation styles are chosen from the supported renderer variants', () => {

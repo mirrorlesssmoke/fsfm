@@ -9,13 +9,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const readJson = (name) => JSON.parse(read(name));
 
-const css = read('src/styles/v13.css').replace(/\r\n/g, '\n');
+const css = read('src/styles/site.css').replace(/\r\n/g, '\n');
 const layoutCss = css.slice(css.indexOf('/* ---------- TUHU POSTER LAYOUT'));
 const blackCss = css.slice(css.indexOf('/* ---------- TUHU BLACK SKIN'));
 const client = read('src/client/tuhu-pass.js');
 const playerClient = read('src/client/album-player.js');
 const studio = read('studio/index.html');
-const page = readJson('content/v13/albums/tuhu.json');
+const page = readJson('content/site/albums/tuhu.json');
 const scope = 'body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"]';
 
 function ruleBody(source, selector) {
@@ -231,7 +231,7 @@ test('the total closes the receipt and the transport sits beside the lyric windo
   assert.ok(bottomRow.indexOf('class="lyrics-screen"') < bottomRow.indexOf('class="player-transport"'));
   assert.doesNotMatch(html, /class="player-main-grid"/);
 
-  const earlyBird = renderAlbumPlayer(structuredClone(readJson('content/v13/albums/the-early-bird.json')));
+  const earlyBird = renderAlbumPlayer(structuredClone(readJson('content/site/albums/the-early-bird.json')));
   assert.match(earlyBird, /class="player-transport"[\s\S]*class="track-list"/);
   assert.doesNotMatch(earlyBird, /class="track-total"/);
   assert.doesNotMatch(earlyBird, /class="player-top-row"|class="player-bottom-row"/);

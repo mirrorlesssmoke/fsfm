@@ -7,10 +7,10 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('V15 scrollbar styling reserves only the document gutter and avoids hard right rails', () => {
+test('scrollbar styling reserves only the document gutter and avoids hard right rails', () => {
   const homepage = read('src/styles/homepage-vista.css');
   assert.match(homepage, /html\s*\{[^}]*scrollbar-gutter:\s*stable/s);
-  for (const file of ['src/styles/homepage-vista.css', 'src/styles/v13.css']) {
+  for (const file of ['src/styles/homepage-vista.css', 'src/styles/site.css']) {
     const css = read(file);
     assert.doesNotMatch(css, /\*\s*\{[^}]*scrollbar-gutter:\s*stable/s);
     assert.doesNotMatch(css, /body\s*\{[^}]*scrollbar-gutter:\s*stable/s);
@@ -18,14 +18,14 @@ test('V15 scrollbar styling reserves only the document gutter and avoids hard ri
   }
 });
 
-test('V15 album page entrance leaves fixed navigation viewport-relative', () => {
-  const css = read('src/styles/v13.css');
+test('album page entrance leaves fixed navigation viewport-relative', () => {
+  const css = read('src/styles/site.css');
   const entrance = css.match(/@keyframes fsfm-page-enter\s*\{\s*from\s*\{[^}]*\}\s*to\s*\{[^}]*\}\s*\}/s);
   assert.ok(entrance);
   assert.doesNotMatch(entrance[0], /transform:/);
 });
 
-test('V15 homepage ambient bubbles use cached sprites and a 30 FPS cap', () => {
+test('homepage ambient bubbles use cached sprites and a 30 FPS cap', () => {
   const js = read('src/client/homepage-desktop.js');
   assert.match(js, /function createBubbleSprite\(/);
   assert.match(js, /ctx\.drawImage\(bub\.sprite/);
@@ -34,9 +34,9 @@ test('V15 homepage ambient bubbles use cached sprites and a 30 FPS cap', () => {
   assert.doesNotMatch(draw, /createRadialGradient/);
 });
 
-test('V15 album atmosphere paints once and stays static', () => {
+test('album atmosphere paints once and stays static', () => {
   const js = read('src/client/album-atmosphere.js');
-  const css = read('src/styles/v13.css');
+  const css = read('src/styles/site.css');
   assert.match(js, /function paint\(\)/);
   assert.match(js, /function starAlpha\(big\)/);
   assert.match(js, /paint\(\);/);
@@ -50,7 +50,7 @@ test('V15 album atmosphere paints once and stays static', () => {
   assert.doesNotMatch(js, /cathedral/);
 });
 
-test('V15 homepage widgets form the intended six-window frame with loose bonus positions', () => {
+test('homepage widgets form the intended six-window frame with loose bonus positions', () => {
   const js = read('src/client/homepage-gadgets.js');
   for (const id of ['gadget-clock', 'gadget-now-playing', 'gadget-dates', 'gadget-calendar', 'gadget-photos', 'gadget-note']) {
     assert.match(js, new RegExp("'" + id + "':"));

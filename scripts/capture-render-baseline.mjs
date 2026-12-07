@@ -17,7 +17,7 @@ import { renderPage } from '../src/render/page.mjs';
 import { normalizePages } from '../src/core/page-routes.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const contentRoot = path.join(root, 'content', 'v13');
+const contentRoot = path.join(root, 'content', 'site');
 const outDir = process.env.FSFM_BASELINE_DIR || path.join(os.tmpdir(), 'opencode', 'fsfm-render-baseline');
 const compare = process.argv.includes('--compare');
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));

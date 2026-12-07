@@ -8,8 +8,8 @@ import { normalizePageRecord, routeForPage } from '../src/core/page-routes.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-const home = read('content/v13/homepage.json');
-const album = read('content/v13/albums/the-early-bird.json');
+const home = read('content/site/homepage.json');
+const album = read('content/site/albums/the-early-bird.json');
 
 test('canonical Homepage record validates', () => assert.deepEqual(validatePage(home, { root }), []));
 test('canonical Album record validates and keeps all seven tracks', () => {
@@ -111,8 +111,8 @@ test('Layout group names become stable internal IDs without exposing implementat
 
 
 test('Incomplete Pages CMS Vista records normalize to safe, buildable page records', () => {
-  const cmsRecord = read('content/v13/vista-pages/vistatest.json');
-  const site = read('content/v13/site.json');
+  const cmsRecord = read('content/site/vista-pages/vistatest.json');
+  const site = read('content/site/site.json');
   const normalized = normalizePageRecord(cmsRecord, site);
   assert.equal(normalized.identity.route, '/pages/vistatest/');
   assert.equal(normalized.seo.socialImage, site.seoDefaults.socialImage);
@@ -146,7 +146,7 @@ test('Simple wallpaper choices preserve legacy styles and resolve to renderer se
 
 
 test('The temporary CMS-created Vista test page stays unpublished and out of navigation', () => {
-  const cmsRecord = read('content/v13/vista-pages/vistatest.json');
+  const cmsRecord = read('content/site/vista-pages/vistatest.json');
   assert.equal(cmsRecord.publishing.published, false);
   assert.equal(cmsRecord.publishing.showInNavigation, false);
 });

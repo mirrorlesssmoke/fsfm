@@ -12,9 +12,9 @@ import { renderHomepage } from '../src/render/homepage.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const readJson = (name) => JSON.parse(read(name));
-const site = readJson('content/v13/site.json');
-const wallpapers = readJson('content/v13/wallpapers.json');
-const album = readJson('content/v13/albums/the-early-bird.json');
+const site = readJson('content/site/site.json');
+const wallpapers = readJson('content/site/wallpapers.json');
+const album = readJson('content/site/albums/the-early-bird.json');
 
 test('the three font sets keep their distinct families', () => {
   assert.deepEqual(Object.keys(FONT_SETS), ['vista', 'early-bird', 'tuhu']);
@@ -44,14 +44,14 @@ test('the renderer marks inner pages but leaves the homepage body unchanged', ()
   assert.match(html, /data-font-set="early-bird"/);
   assert.match(html, /fonts\.googleapis\.com\/css2\?family=Roboto\+Mono/);
   assert.doesNotMatch(html, /Roboto\+Serif/);
-  const homepage = renderHomepage(readJson('content/v13/homepage.json'), { site, pages: [], wallpapers });
+  const homepage = renderHomepage(readJson('content/site/homepage.json'), { site, pages: [], wallpapers });
   assert.match(homepage, /<body class="template-homepage" data-template="homepage"/);
   assert.doesNotMatch(homepage, /data-font-set=/);
   assert.doesNotMatch(homepage, /Roboto\+Serif/);
 });
 
 test('the stylesheet maps each font set to heading, subheading, body, quote and utility roles', () => {
-  const css = read('src/styles/v13.css');
+  const css = read('src/styles/site.css');
   assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?"Roboto Mono", Consolas, monospace/);
   assert.match(css, /body\[data-font-set="early-bird"\] \{[\s\S]*?--fsfm-font-quote: "Roboto Mono", Consolas, monospace/);
   assert.match(css, /\.template-album \.editorial-quote \{[^}]*font-family: var\(--fsfm-font-quote\)/);

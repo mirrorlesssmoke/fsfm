@@ -7,9 +7,9 @@ import { renderSiteShell } from '../src/render/page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-const site = read('content/v13/site.json');
-const home = read('content/v13/homepage.json');
-const album = read('content/v13/albums/the-early-bird.json');
+const site = read('content/site/site.json');
+const home = read('content/site/homepage.json');
+const album = read('content/site/albums/the-early-bird.json');
 
 function readStructuredData(page) {
   const html = renderSiteShell({

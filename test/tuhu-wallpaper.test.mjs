@@ -9,11 +9,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const readJson = (name) => JSON.parse(read(name));
 
-const css = read('src/styles/v13.css').replace(/\r\n/g, '\n');
+const css = read('src/styles/site.css').replace(/\r\n/g, '\n');
 const blackCss = css.slice(css.indexOf('/* ---------- TUHU BLACK SKIN'));
 const client = read('src/client/tuhu-pass.js');
-const catalogue = readJson('content/v13/wallpapers.json');
-const tuhu = readJson('content/v13/albums/tuhu.json');
+const catalogue = readJson('content/site/wallpapers.json');
+const tuhu = readJson('content/site/albums/tuhu.json');
 
 function ruleBody(source, selector) {
   const marker = `${selector} {`;
@@ -202,7 +202,7 @@ test('the client mounts effects from the player config and never touches other p
 });
 
 test('Early Bird keeps amber art and receives no Tuhu fx layers', () => {
-  const album = readJson('content/v13/albums/the-early-bird.json');
+  const album = readJson('content/site/albums/the-early-bird.json');
   assert.equal(album.appearance.wallpaper.preset, 'album-amber');
   assert.match(css, /\.site-wallpaper\[data-active-preset="early-bird-satellite"\] \{/);
   assert.match(css, /body\[data-chrome-paint="early-bird-glow"\] \.global-header \{/);

@@ -9,16 +9,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const readJson = (name) => JSON.parse(read(name));
 
-const css = read('src/styles/v13.css').replace(/\r\n/g, '\n');
+const css = read('src/styles/site.css').replace(/\r\n/g, '\n');
 const blackCss = css.slice(css.indexOf('/* ---------- TUHU BLACK SKIN'));
 const fontSets = read('src/core/font-sets.mjs');
 const pageRenderer = read('src/render/page.mjs');
 const shellRenderer = read('src/render/shell.mjs');
 const eggClient = read('src/client/tuhu-pass.js');
 const studio = read('studio/index.html');
-const tuhu = readJson('content/v13/albums/tuhu.json');
-const earlyBird = readJson('content/v13/albums/the-early-bird.json');
-const site = readJson('content/v13/site.json');
+const tuhu = readJson('content/site/albums/tuhu.json');
+const earlyBird = readJson('content/site/albums/the-early-bird.json');
+const site = readJson('content/site/site.json');
 
 const scope = 'body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"]';
 
@@ -193,5 +193,5 @@ test("Tuh'u identity, route and visible copy are consistent", () => {
   assert.equal(tuhu.templateData.footerText, site.footerText);
   assert.equal(tuhu.sections.find((section) => section.type === 'link-button').content.label, "tuh'u");
   assert.equal(tuhu.sections.find((section) => section.type === 'quote').content.text, 'jesse made the beat so you know that its heat');
-  assert.doesNotMatch(read('content/v13/albums/tuhu.json'), /dotful|deals on the/i);
+  assert.doesNotMatch(read('content/site/albums/tuhu.json'), /dotful|deals on the/i);
 });

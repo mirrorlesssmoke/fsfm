@@ -7,11 +7,11 @@ import { renderPage } from '../src/render/page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
-const site = readJson('content/v13/site.json');
-const wallpapers = readJson('content/v13/wallpapers.json');
-const album = readJson('content/v13/albums/the-early-bird.json');
+const site = readJson('content/site/site.json');
+const wallpapers = readJson('content/site/wallpapers.json');
+const album = readJson('content/site/albums/the-early-bird.json');
 const client = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
 
 function otherAlbum() {
   const copy = JSON.parse(JSON.stringify(album));
@@ -38,7 +38,7 @@ test('the dawn wash stays behind the album shell and never lives in Studio', () 
 });
 
 test('new album pages start with the site copyright footer', () => {
-  const starter = readJson('content/v13/page-starters/album.json');
+  const starter = readJson('content/site/page-starters/album.json');
   assert.equal(starter.templateData.footerText, site.footerText);
 });
 

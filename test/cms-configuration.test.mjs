@@ -17,11 +17,11 @@ test('Pages CMS exposes the four approved page areas', () => {
   ]) assert.ok(config.includes(entry), `missing CMS collection: ${entry}`);
 });
 
-test('Pages CMS edits canonical V13 records rather than legacy parallel files', () => {
+test('Pages CMS edits canonical records rather than legacy parallel files', () => {
   for (const file of [
-    'content/v13/homepage.json', 'content/v13/albums',
-    'content/v13/vista-pages', 'content/v13/editorial-pages',
-    'content/v13/site.json', 'content/v13/wallpapers.json'
+    'content/site/homepage.json', 'content/site/albums',
+    'content/site/vista-pages', 'content/site/editorial-pages',
+    'content/site/site.json', 'content/site/wallpapers.json'
   ]) assert.ok(config.includes(file), `missing canonical path: ${file}`);
   assert.ok(!config.includes('data/site-content.json'));
   assert.ok(!config.includes('data/homepage-gadgets.json'));

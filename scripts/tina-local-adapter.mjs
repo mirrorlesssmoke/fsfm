@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildPageRecord, createNewPage } from './create-page-v13.mjs';
+import { buildPageRecord, createNewPage } from './create-page.mjs';
 import { routeForPage } from '../src/core/page-routes.mjs';
 import { findReusableCarcass, pageFolderForTemplate, pageKeyForRecord, validatePageIdentityChange } from '../src/core/page-tools.mjs';
 
@@ -10,12 +10,12 @@ function hashContent(content) {
 }
 
 const STORE_COLLECTIONS = [
-  { name: 'homepage', label: 'Homepage', path: 'content/v13', format: 'json', match: { include: 'homepage' }, fields: [{ type: 'string', name: 'template', label: 'Template' }] },
-  { name: 'site', label: 'Site settings', path: 'content/v13', format: 'json', match: { include: 'site' }, fields: [{ type: 'string', name: 'siteName', label: 'Site name' }] },
-  { name: 'wallpapers', label: 'Wallpapers', path: 'content/v13', format: 'json', match: { include: 'wallpapers' }, fields: [{ type: 'object', name: 'customImage', label: 'Custom image', fields: [] }] },
-  { name: 'albums', label: 'Albums', path: 'content/v13/albums', format: 'json', fields: [{ type: 'string', name: 'template', label: 'Template' }] },
-  { name: 'vistaPages', label: 'Vista pages', path: 'content/v13/vista-pages', format: 'json', fields: [{ type: 'string', name: 'template', label: 'Template' }] },
-  { name: 'editorialPages', label: 'Editorial pages', path: 'content/v13/editorial-pages', format: 'json', fields: [{ type: 'string', name: 'template', label: 'Template' }] },
+  { name: 'homepage', label: 'Homepage', path: 'content/site', format: 'json', match: { include: 'homepage' }, fields: [{ type: 'string', name: 'template', label: 'Template' }] },
+  { name: 'site', label: 'Site settings', path: 'content/site', format: 'json', match: { include: 'site' }, fields: [{ type: 'string', name: 'siteName', label: 'Site name' }] },
+  { name: 'wallpapers', label: 'Wallpapers', path: 'content/site', format: 'json', match: { include: 'wallpapers' }, fields: [{ type: 'object', name: 'customImage', label: 'Custom image', fields: [] }] },
+  { name: 'albums', label: 'Albums', path: 'content/site/albums', format: 'json', fields: [{ type: 'string', name: 'template', label: 'Template' }] },
+  { name: 'vistaPages', label: 'Vista pages', path: 'content/site/vista-pages', format: 'json', fields: [{ type: 'string', name: 'template', label: 'Template' }] },
+  { name: 'editorialPages', label: 'Editorial pages', path: 'content/site/editorial-pages', format: 'json', fields: [{ type: 'string', name: 'template', label: 'Template' }] },
 ];
 
 async function loadTinaSchemaTools() { try { return await import('@tinacms/schema-tools'); } catch { return null; } }

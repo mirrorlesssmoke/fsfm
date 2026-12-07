@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createStudioPublisher } from './studio-publisher.mjs';
-import { createNewPage } from './create-page-v13.mjs';
+import { createNewPage } from './create-page.mjs';
 import { validateSite } from '../src/core/page-validator.mjs';
 import { normalizePageRecord, normalizePages, routeForPage } from '../src/core/page-routes.mjs';
 import { COMPONENTS } from '../src/components/registry.mjs';
@@ -16,10 +16,10 @@ import { buildDuplicatePage, buildRenamedPage, buildRetiredPage, findReusableCar
 import { createLocalContentAdapter } from './tina-local-adapter.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const previewRoot = path.join(projectRoot, 'preview-v13');
+const previewRoot = path.join(projectRoot, 'preview-site');
 const adminRoot = path.join(projectRoot, 'admin');
 const studioRoot = path.join(projectRoot, 'studio');
-const contentRoot = path.join(projectRoot, 'content', 'v13');
+const contentRoot = path.join(projectRoot, 'content', 'site');
 const albumsRoot = path.join(contentRoot, 'albums');
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
@@ -69,7 +69,7 @@ function buildPreview() {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      ['scripts/build-v13.mjs', '--preview', '--include-drafts'],
+      ['scripts/build.mjs', '--preview', '--include-drafts'],
       { cwd: projectRoot, stdio: 'inherit' },
     );
 
@@ -1212,7 +1212,7 @@ async function start() {
     console.log('FSFM local preview: http://' + host + ':' + port + '/');
     console.log('FSFM Studio:        http://' + host + ':' + port + '/studio/');
     console.log('TinaCMS editor:     http://' + host + ':' + port + '/admin/index.html');
-    console.log('Preview rebuilds automatically when content/v13 files change.');
+    console.log('Preview rebuilds automatically when content/site files change.');
     console.log('');
   });
 }

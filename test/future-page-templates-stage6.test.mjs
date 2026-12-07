@@ -6,15 +6,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderPage } from '../src/render/page.mjs';
 import { validatePage } from '../src/core/page-validator.mjs';
-import { buildPageRecord, createNewPage, slugify } from '../scripts/create-page-v13.mjs';
+import { buildPageRecord, createNewPage, slugify } from '../scripts/create-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
-const site = read('content/v13/site.json');
-const wallpapers = read('content/v13/wallpapers.json');
-const vistaStarter = read('content/v13/page-starters/vista-window.json');
-const editorialStarter = read('content/v13/page-starters/editorial.json');
-const albumStarter = read('content/v13/page-starters/album.json');
+const site = read('content/site/site.json');
+const wallpapers = read('content/site/wallpapers.json');
+const vistaStarter = read('content/site/page-starters/vista-window.json');
+const editorialStarter = read('content/site/page-starters/editorial.json');
+const albumStarter = read('content/site/page-starters/album.json');
 
 function pageFrom(starter, template, name, slug) {
   const page = structuredClone(starter);
@@ -94,14 +94,14 @@ test('Invalid layout group IDs, layouts, columns and presentation variants are r
 test('Page scaffolder creates safe unpublished Vista and Editorial records using slugs', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'fsfm-stage6-'));
   try {
-    fs.mkdirSync(path.join(temp, 'content/v13/page-starters'), { recursive: true });
-    fs.mkdirSync(path.join(temp, 'content/v13/vista-pages'), { recursive: true });
-    fs.mkdirSync(path.join(temp, 'content/v13/editorial-pages'), { recursive: true });
-    fs.mkdirSync(path.join(temp, 'content/v13/albums'), { recursive: true });
-    fs.writeFileSync(path.join(temp, 'content/v13/page-starters/vista-window.json'), JSON.stringify(vistaStarter));
-    fs.writeFileSync(path.join(temp, 'content/v13/page-starters/editorial.json'), JSON.stringify(editorialStarter));
-    fs.writeFileSync(path.join(temp, 'content/v13/page-starters/album.json'), JSON.stringify(albumStarter));
-    fs.writeFileSync(path.join(temp, 'content/v13/site.json'), JSON.stringify(site));
+    fs.mkdirSync(path.join(temp, 'content/site/page-starters'), { recursive: true });
+    fs.mkdirSync(path.join(temp, 'content/site/vista-pages'), { recursive: true });
+    fs.mkdirSync(path.join(temp, 'content/site/editorial-pages'), { recursive: true });
+    fs.mkdirSync(path.join(temp, 'content/site/albums'), { recursive: true });
+    fs.writeFileSync(path.join(temp, 'content/site/page-starters/vista-window.json'), JSON.stringify(vistaStarter));
+    fs.writeFileSync(path.join(temp, 'content/site/page-starters/editorial.json'), JSON.stringify(editorialStarter));
+    fs.writeFileSync(path.join(temp, 'content/site/page-starters/album.json'), JSON.stringify(albumStarter));
+    fs.writeFileSync(path.join(temp, 'content/site/site.json'), JSON.stringify(site));
     const result = createNewPage({ root: temp, template: 'vista-window', name: 'The Listening Room', showInNavigation: true });
     assert.equal(result.page.identity.slug, 'the-listening-room');
     assert.equal(result.page.identity.route, '/pages/the-listening-room/');
@@ -131,7 +131,7 @@ test('Slugification creates URL-safe lowercase slugs', () => {
 
 test('Page navigation is presented as one menu containing all published pages', () => {
   const current = pageFrom(vistaStarter, 'vista-window', 'Listening Room', 'listening-room');
-  const album = structuredClone(read('content/v13/albums/the-early-bird.json'));
+  const album = structuredClone(read('content/site/albums/the-early-bird.json'));
   const draft = pageFrom(editorialStarter, 'editorial', 'Private Draft', 'private-draft');
   draft.publishing.published = false;
   const html = renderPage(current, { site, pages: [current, album, draft], wallpapers });

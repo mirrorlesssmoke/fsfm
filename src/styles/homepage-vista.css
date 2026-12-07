@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
 
 WINDOWS VISTA CORE THEME DYNAMICS & CSS
 
@@ -668,7 +668,7 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
   body[data-respect-reduced-motion="true"] .fsfm-gadget, body[data-respect-reduced-motion="true"] .fsfm-gadget * { scroll-behavior:auto !important; transition:none !important; }
 }
 
-/* V13 reusable blocks hosted in the original FSFM Vista desktop frame. */
+/* Reusable blocks hosted in the original FSFM Vista desktop frame. */
 .home-component-body { padding:20px; background:linear-gradient(145deg,#fff,#f4f9fc); color:#142a3b; }
 .home-component-body .rich-text { max-width:78ch; }
 .home-component-body .image-gallery { grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }
@@ -678,7 +678,7 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 @media(max-width:680px) { .home-component-body { padding:16px; } }
 
 
-/* ---------- V14: HOMEPAGE MENU AND FAVICON ---------- */
+/* ---------- HOMEPAGE MENU AND FAVICON ---------- */
 /* Always-on frosted Vista glass. The gutter stays reserved, the thumb is a
    translucent strip with stacked highlights, and the palette follows the wallpaper. */
 html, body, * {

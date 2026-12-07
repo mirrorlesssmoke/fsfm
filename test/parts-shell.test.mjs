@@ -9,12 +9,12 @@ import { validatePage } from '../src/core/page-validator.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
-const site = readJson('content/v13/site.json');
-const wallpapers = readJson('content/v13/wallpapers.json');
-const album = readJson('content/v13/albums/the-early-bird.json');
-const vista = readJson('content/v13/vista-pages/vistatest.json');
-const editorialStarter = readJson('content/v13/page-starters/editorial.json');
-// In-memory editorial shell fixture. The retired content/v13/editorial-pages
+const site = readJson('content/site/site.json');
+const wallpapers = readJson('content/site/wallpapers.json');
+const album = readJson('content/site/albums/the-early-bird.json');
+const vista = readJson('content/site/vista-pages/vistatest.json');
+const editorialStarter = readJson('content/site/page-starters/editorial.json');
+// In-memory editorial shell fixture. The retired content/site/editorial-pages
 // draft is intentionally absent and is no longer part of the test suite.
 const editorial = (() => {
   const page = structuredClone(editorialStarter);
@@ -27,7 +27,7 @@ const editorial = (() => {
   ];
   return page;
 })();
-const css = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
 const pages = [album, vista, editorial];
 
 const render = (page) => renderPage(page, { site, wallpapers, pages, assets: '/assets' });

@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,8 +16,8 @@ const sharedPlayer = read('src/client/album-player.js');
 const validator = read('src/core/page-validator.mjs');
 const studio = read('studio/index.html');
 const tina = read('tina/config.js');
-const tuhu = readJson('content/v13/albums/tuhu.json');
-const earlyBird = readJson('content/v13/albums/the-early-bird.json');
+const tuhu = readJson('content/site/albums/tuhu.json');
+const earlyBird = readJson('content/site/albums/the-early-bird.json');
 
 test('the client reads the same palette, beat and tempo fields the renderer emits', () => {
   assert.match(client, /var base = Number\(track && track\.bpm\)/);
@@ -380,7 +380,7 @@ test('Studio and Tina expose per-song palette, tempo and effect controls', () =>
   assert.ok(studio.includes("['metronomeVolume','Metronome volume'"), 'Studio metronome volume control');
 
   assert.doesNotMatch(playerRenderer, /beat-picker|data-beat-picker/);
-  assert.doesNotMatch(read('src/styles/v13.css'), /beat-picker|beat-toggle/);
+  assert.doesNotMatch(read('src/styles/site.css'), /beat-picker|beat-toggle/);
 });
 
 test('the JETSET rebrand is reverted and Tuhu reads as a receipt', () => {

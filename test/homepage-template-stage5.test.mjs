@@ -8,10 +8,10 @@ import { renderPage } from '../src/render/page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
-const homepage = readJson('content/v13/homepage.json');
-const site = readJson('content/v13/site.json');
-const wallpapers = readJson('content/v13/wallpapers.json');
-const pages = [homepage, readJson('content/v13/albums/the-early-bird.json')];
+const homepage = readJson('content/site/homepage.json');
+const site = readJson('content/site/site.json');
+const wallpapers = readJson('content/site/wallpapers.json');
+const pages = [homepage, readJson('content/site/albums/the-early-bird.json')];
 const html = renderHomepage(homepage, { site, pages, wallpapers });
 const previewHtml = renderHomepage(homepage, { site, pages, wallpapers, preview: true });
 
@@ -21,7 +21,7 @@ const gadgets = [
   'gadget-radio', 'gadget-purble'
 ];
 
-test('Homepage renders through the dedicated V13 Vista desktop shell', () => {
+test('Homepage renders through the dedicated Vista desktop shell', () => {
   assert.match(html, /<body class="template-homepage" data-template="homepage"/);
   assert.match(html, /class="taskbar"/);
   assert.match(html, /class="[^"]*\baero-window hero-window\b[^"]*"/);
@@ -50,7 +50,7 @@ test('Homepage visible copy and section ordering are preserved', () => {
 
 test('All original Homepage desktop gadgets are included in the Homepage template only', () => {
   for (const id of gadgets) assert.ok(html.includes(`id="${id}"`), `Missing gadget ${id}`);
-  const albumRecord = readJson('content/v13/albums/the-early-bird.json');
+  const albumRecord = readJson('content/site/albums/the-early-bird.json');
   const albumHtml = renderPage(albumRecord, { site, pages, wallpapers });
   assert.doesNotMatch(albumHtml, /id="fsfmGadgets"|id="gadget-clock"|id="gadget-radio"/);
   assert.match(fs.readFileSync(path.join(root, 'src/styles/homepage-vista.css'), 'utf8'), /@media \(min-width: 1180px\) and \(min-height: 600px\)/);
@@ -204,13 +204,14 @@ test('Homepage interface labels are CMS-editable and render from the canonical r
 
 test('Package scripts expose only the canonical build and preview commands', () => {
   const pkg = readJson('package.json');
-  assert.equal(pkg.scripts.build, 'node scripts/build-v13.mjs');
-  assert.equal(pkg.scripts.preview, undefined);
+  assert.equal(pkg.scripts.build, 'node scripts/build.mjs');
+  assert.equal(pkg.scripts.preview, 'node scripts/build.mjs --preview');
+  assert.equal(pkg.scripts['preview:drafts'], 'node scripts/build.mjs --preview --include-drafts');
   assert.equal(pkg.scripts['build:legacy'], undefined);
-  assert.equal(pkg.scripts['preview:v13:templates'], undefined);
+  assert.equal(pkg.scripts['preview:templates'], undefined);
   for (const [name, value] of Object.entries(pkg.scripts)) {
     assert.doesNotMatch(name, /stage[3-6]|legacy/i, `${name} should not be exposed as an npm script`);
-    assert.doesNotMatch(value, /build-v13-template-previews\.mjs/i, `${name} should not expose the stage-era template preview builder`);
+    assert.doesNotMatch(value, /template-previews\.mjs/i, `${name} should not expose the stage-era template preview builder`);
   }
 });
 
@@ -226,7 +227,7 @@ test('Homepage hero titlebar uses the site favicon and the taskbar uses one page
 
 test('Homepage and reusable page templates share an always-on frosted scrollbar', () => {
   const homepageCss = fs.readFileSync(path.join(root, 'src/styles/homepage-vista.css'), 'utf8');
-  const pageCss = fs.readFileSync(path.join(root, 'src/styles/v13.css'), 'utf8');
+  const pageCss = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   const interactions = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
   const runtime = fs.readFileSync(path.join(root, 'src/client/runtime.js'), 'utf8');
   for (const css of [homepageCss, pageCss]) {
@@ -295,7 +296,7 @@ test('Sound effect mode exposes shuffle and repeat behavior with sanitized URLs'
 });
 
 test('Album pages own their header icon and sound player instead of inheriting the homepage orb', () => {
-  const album = readJson('content/v13/albums/the-early-bird.json');
+  const album = readJson('content/site/albums/the-early-bird.json');
   const albumSound = album.appearance.parts.siteHeader.content.soundPlayer;
   const albumHtml = renderPage(album, { site, pages, wallpapers });
   assert.match(albumHtml, /class="global-header"/);

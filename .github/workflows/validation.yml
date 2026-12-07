@@ -1,4 +1,4 @@
-name: V15 validation
+name: Site validation
 
 on:
   pull_request:
@@ -30,4 +30,4 @@ jobs:
       - name: Build production site
         run: npm run build
       - name: Audit production output
-        run: npm run audit:v14
+        run: npm run audit

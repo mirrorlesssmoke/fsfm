@@ -1,8 +1,6 @@
 node_modules/
 dist/
-preview-v13/
-dist-stage6/
-preview-v13-stage6/
+preview-site/
 .DS_Store
 *.log
 .env

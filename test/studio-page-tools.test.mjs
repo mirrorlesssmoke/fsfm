@@ -16,15 +16,15 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const studio = fs.readFileSync(path.join(root, 'studio/index.html'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'scripts/dev-tina-preview.mjs'), 'utf8');
-const sourceVistaPath = path.join(root, 'content/v13/vista-pages/vistatest.json');
+const sourceVistaPath = path.join(root, 'content/site/vista-pages/vistatest.json');
 const sourceVista = JSON.parse(fs.readFileSync(sourceVistaPath, 'utf8'));
 if (sourceVista.publishing) delete sourceVista.publishing.retired;
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fsfm-page-tools-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const contentRoot = path.join(dir, 'content', 'v13');
-  fs.cpSync(path.join(root, 'content', 'v13'), contentRoot, { recursive: true });
+  const contentRoot = path.join(dir, 'content', 'site');
+  fs.cpSync(path.join(root, 'content', 'site'), contentRoot, { recursive: true });
   const vistaPath = path.join(contentRoot, 'vista-pages', 'vistatest.json');
   const vistaFixture = JSON.parse(fs.readFileSync(vistaPath, 'utf8'));
   if (vistaFixture.publishing) delete vistaFixture.publishing.retired;
@@ -153,8 +153,8 @@ test('renaming moves the JSON file to the new slug and drops the old publish que
   const stored = JSON.parse(fs.readFileSync(nextPath, 'utf8'));
   assert.equal(stored.identity.name, 'Renamed Test');
   assert.equal(stored.identity.route, '/pages/renamed-test/');
-  assert.ok(forgotten.includes('content/v13/vista-pages/vistatest.json'));
-  assert.ok(saved.some((entry) => entry.relativePath === 'content/v13/vista-pages/renamed-test.json'));
+  assert.ok(forgotten.includes('content/site/vista-pages/vistatest.json'));
+  assert.ok(saved.some((entry) => entry.relativePath === 'content/site/vista-pages/renamed-test.json'));
 });
 
 test('creating another page of the same type renames and reuses the retired carcass', async (t) => {
@@ -183,8 +183,8 @@ test('creating another page of the same type renames and reuses the retired carc
   const stored = JSON.parse(fs.readFileSync(nextPath, 'utf8'));
   assert.equal(stored.identity.name, 'Fresh Page');
   assert.equal(stored.publishing.retired, undefined);
-  assert.ok(forgotten.includes('content/v13/vista-pages/vistatest.json'));
-  assert.ok(saved.some((entry) => entry.relativePath === 'content/v13/vista-pages/fresh-page.json'));
+  assert.ok(forgotten.includes('content/site/vista-pages/vistatest.json'));
+  assert.ok(saved.some((entry) => entry.relativePath === 'content/site/vista-pages/fresh-page.json'));
 });
 
 test('creating with the same slug reuses the retired carcass without replacing an active file', async (t) => {
@@ -211,7 +211,7 @@ test('creating with the same slug reuses the retired carcass without replacing a
   const stored = JSON.parse(fs.readFileSync(resource.filePath, 'utf8'));
   assert.equal(stored.identity.name, 'Fresh Page');
   assert.equal(stored.publishing.retired, undefined);
-  assert.ok(saved.some((entry) => entry.relativePath === 'content/v13/vista-pages/vistatest.json'));
+  assert.ok(saved.some((entry) => entry.relativePath === 'content/site/vista-pages/vistatest.json'));
 });
 
 test('duplicating reuses a carcass and keeps the source page untouched', async (t) => {
@@ -262,7 +262,7 @@ test('the publisher can forget a queued path without deleting its local file', (
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fsfm-forget-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const dataDir = path.join(dir, 'studio-data');
-  const relativePath = 'content/v13/demo.json';
+  const relativePath = 'content/site/demo.json';
   const filePath = path.join(dir, ...relativePath.split('/'));
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, '{"ok":true}\n');

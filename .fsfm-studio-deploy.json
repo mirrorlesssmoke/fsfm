@@ -3,7 +3,7 @@
   "repository": "jesseiskewl01/fsfm",
   "targetBranch": "main",
   "publishRoots": [
-    "content/v13",
+    "content/site",
     "media",
     "audio",
     "lyrics"
