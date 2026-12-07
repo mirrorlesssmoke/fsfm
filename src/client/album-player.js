@@ -250,6 +250,10 @@
     currentLyricIndex = -1;
     audio.src = track.src;
     audio.load();
+    root.setAttribute('data-track-index', String(currentIndex));
+    document.dispatchEvent(new CustomEvent('album:trackchange', {
+      detail: { index: currentIndex, title: track.title }
+    }));
     updateTrackDisplay();
     loadTrackLyrics(track);
     setStatus(`READY · ${track.title}`);

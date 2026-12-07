@@ -121,7 +121,7 @@ test('the canvas bootstrap runs after its optimisation caches are initialised', 
 
 test('party effects stay inert until playback starts', () => {
   assert.match(client, /function drawFieldRest\(\)/);
-  assert.match(client, /applyTrack\(trackForSource\(sourceNow\(\)\)\);\s*initField\(\);/);
+  assert.match(client, /applyTrack\(activeTrack\(\)\);\s*initField\(\);/);
   assert.match(client, /var active = !!playing && !!albumAudio && !albumAudio\.paused/);
   assert.match(client, /if \(active\) drawGrid\(now, energy, reduce\)/);
   assert.match(client, /if \(active\) drawBeatSegments\(state\)/);
@@ -150,7 +150,8 @@ test('beat stabs keep longer trails and quiet playback dims the foreground', () 
   assert.match(client, /function scheduleIdleDim\(\)[\s\S]*?window\.setTimeout[\s\S]*?IDLE_DIM_DELAY/);
   assert.match(client, /if \(playing\) scheduleIdleDim\(\);\s*else clearIdleDim\(\)/);
   assert.match(client, /document\.addEventListener\('pointermove'[\s\S]*?if \(playing\) scheduleIdleDim\(\)/);
-  assert.match(blackCss, /\.tuhu-idle-dim[^{]*\.global-header[^{]*\{[\s\S]*?opacity: \.25/);
+  /* The header stays readable: idle playback dims content, not navigation. */
+  assert.doesNotMatch(blackCss, /\.tuhu-idle-dim[^{]*\.global-header[^{]*\{[^}]*opacity:/);
   assert.match(blackCss, /\.tuhu-idle-dim[^{]*\.content-section:not\(\[data-component="album-player"\]\)[^{]*\{[\s\S]*?opacity: \.25/);
   assert.match(blackCss, /\.tuhu-idle-dim[^{]*\.player-titlebar[^{]*\{[\s\S]*?opacity: \.25/);
   assert.match(blackCss, /\.tuhu-idle-dim[^{]*\.track-link(?!:)[^{]*\{[\s\S]*?opacity: \.25/);
@@ -176,8 +177,8 @@ test('the site accent is white at rest and only the playing track recolours it',
 
 test('the canvas seeds the playing palette and fades the galaxy out slowly', () => {
   assert.match(client, /function snapFieldPalette\(track\)/);
-  assert.match(client, /if \(playing\) snapFieldPalette\(currentTrack \|\| trackForSource\(sourceNow\(\)\)\)/);
-  assert.match(client, /var seedTrack = currentTrack \|\| trackForSource\(sourceNow\(\)\)/);
+  assert.match(client, /if \(playing\) snapFieldPalette\(activeTrack\(\)\)/);
+  assert.match(client, /var seedTrack = activeTrack\(\)/);
   assert.match(client, /var fading = !active && field\.reveal > \.01/);
   assert.match(client, /\(active \|\| fading\) && track \? safeColor/);
   assert.match(client, /Math\.pow\(active \? \.07 : \.4, dt\)/);

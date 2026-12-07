@@ -149,8 +149,10 @@ export function renderAlbumPlayer(page) {
   </div>
   <p class="player-status" id="playerStatus" role="status">Select a track to begin playback.</p>
 </div>`;
-  const tuhuReceiptMarkup = `${transportMarkup}
-<div class="track-total">
+  /* Tuh'u keeps only the total inside the receipt. The transport renders as
+     its own grid cell beside the lyric window below, so the buttons stack in
+     the lower-right quadrant instead of being pushed under the lyrics. */
+  const tuhuReceiptMarkup = `<div class="track-total">
   <span class="track-total-label">Total</span>
   <span class="track-total-value">${albumTotal}</span>
 </div>`;
@@ -164,23 +166,41 @@ export function renderAlbumPlayer(page) {
     : `<div class="player-visual-top"><div class="player-screen-label">NOW PLAYING</div><div class="player-track-count" id="playerTrackCount">${trackCount}</div></div>
           <div class="player-visual-bottom">${trackTitleMarkup}</div>`;
 
-  return `<div class="player-window" data-album-player>
-    <div class="player-titlebar"><span>${escapeHtml(editableText(player.windowTitle, 'FSFM Media Player'))}</span><small>FAKE SPACE FOG MACHINE</small></div>
-    <div class="player-inner">
-      <div class="player-main-grid">
-        <div class="player-visual">
+  const visualMarkup = `<div class="player-visual">
           ${artLayer}<div class="player-visual-shade" aria-hidden="true"></div>
           ${playerVisualMarkup}
-        </div>
-        <div class="lyrics-screen" aria-live="polite" aria-atomic="true">
+        </div>`;
+  const lyricsMarkup = `<div class="lyrics-screen" aria-live="polite" aria-atomic="true">
           <p class="lyrics-screen-heading">SYNCHRONISED LYRICS</p>
           <p class="lyrics-line previous" id="lyricPrevious"></p>
           <p class="lyrics-line current" id="lyricCurrent">${firstTrack?.instrumental ? '♪' : 'SELECT A TRACK'}</p>
           <p class="lyrics-line next" id="lyricNext"></p>
           <p class="lyrics-note" id="lyricStatus">${firstTrack?.instrumental ? 'INSTRUMENTAL TRACK' : ' '}</p>
-        </div>
+        </div>`;
+  const trackListMarkup = `<div class="track-list" id="trackList" data-track-total="${albumTotal}" aria-label="Choose a track">${tuhuReceipt ? `\n${indentBlock(tuhuReceiptMarkup, 10)}\n        ` : ''}</div>`;
+  /* Tuh'u gets two explicit rows: the top pair keeps the square cover and its
+     receipt, while the bottom pair gives the lyric window most of the width and
+     leaves a narrow control strip for the transport. */
+  const innerMarkup = tuhuReceipt
+    ? `      <div class="player-top-row">
+${indentBlock(visualMarkup, 8)}
+${indentBlock(trackListMarkup, 8)}
       </div>
-${tuhuReceipt ? '' : `${indentBlock(transportMarkup, 6)}\n`}      <div class="track-list" id="trackList" data-track-total="${albumTotal}" aria-label="Choose a track">${tuhuReceipt ? `\n${indentBlock(tuhuReceiptMarkup, 8)}\n      ` : ''}</div>
+      <div class="player-bottom-row">
+${indentBlock(lyricsMarkup, 8)}
+${indentBlock(transportMarkup, 8)}
+      </div>`
+    : `      <div class="player-main-grid">
+${indentBlock(visualMarkup, 8)}
+${indentBlock(lyricsMarkup, 8)}
+      </div>
+${indentBlock(transportMarkup, 6)}
+${indentBlock(trackListMarkup, 6)}`;
+
+  return `<div class="player-window" data-album-player>
+    <div class="player-titlebar"><span>${escapeHtml(editableText(player.windowTitle, 'FSFM Media Player'))}</span><small>FAKE SPACE FOG MACHINE</small></div>
+    <div class="player-inner">
+${innerMarkup}
       <audio class="player-audio" id="albumAudio" preload="${preload}"></audio>
       <script type="application/json" id="albumPlayerData">${safeJsonForHtml(config)}</script>
     </div>

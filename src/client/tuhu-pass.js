@@ -16,11 +16,13 @@
   var albumAudio = body.querySelector('#albumAudio');
   var albumConfig = {};
   var configNode = body.querySelector('#albumPlayerData');
+  var playerRoot = body.querySelector('[data-album-player]');
   var beatRaf = null;
   var beatTimer = null;
   var lastBeatIndex = -1;
   var lastBeatSrc = '';
   var currentTrack = null;
+  var selectedTrackIndex = -1;
   var playing = false;
 
   /* The site accent is white at rest. While a song is actually playing the
@@ -220,6 +222,14 @@
     return beats.sort();
   }
 
+  /* The tempo fallback keeps the ambient field moving for older pages, but a
+     song with no authored BPM or beat marks must not flash a beat grid.
+     [Jesse + OpenCode, 2026-12-06] */
+  function hasBeatLighting(track) {
+    var bpm = Number(track && track.bpm);
+    return Number.isFinite(bpm) && bpm >= 40 && bpm <= 240 && flashBeats(track).length > 0;
+  }
+
   function trackForSource(src) {
     var tracks = Array.isArray(albumConfig.tracks) ? albumConfig.tracks : [];
     for (var i = 0; i < tracks.length; i += 1) {
@@ -230,6 +240,36 @@
     }
     return null;
   }
+
+  /* Several songs can share one placeholder audio URL while carrying their own
+     palette and tempo. The shared player publishes the selected row index, so
+     track identity comes from the list rather than the first matching source.
+     [Jesse + OpenCode, 2026-12-06] */
+  function trackForIndex(index) {
+    var tracks = Array.isArray(albumConfig.tracks) ? albumConfig.tracks : [];
+    var value = Number(index);
+    if (!Number.isInteger(value) || value < 0 || value >= tracks.length) return null;
+    return tracks[value] || null;
+  }
+
+  function activeTrack() {
+    return trackForIndex(selectedTrackIndex) || currentTrack || trackForSource(sourceNow());
+  }
+
+  var initialIndex = Number(playerRoot && playerRoot.getAttribute('data-track-index'));
+  if (Number.isInteger(initialIndex) && initialIndex >= 0) selectedTrackIndex = initialIndex;
+
+  document.addEventListener('album:trackchange', function (event) {
+    var detail = event && event.detail ? event.detail : {};
+    var index = Number(detail.index);
+    var track = trackForIndex(index);
+    if (!track) return;
+    selectedTrackIndex = index;
+    currentTrack = track;
+    lastBeatIndex = -1;
+    clearBeat();
+    applyTrack(track);
+  });
 
   function setPalette(color1, color2) {
     body.style.setProperty('--tuhu-c1', color1);
@@ -291,8 +331,8 @@
     else body.removeAttribute('data-tuhu-playing');
     if (playing) scheduleIdleDim();
     else clearIdleDim();
-    applyTrack(currentTrack || trackForSource(sourceNow()));
-    if (playing) snapFieldPalette(currentTrack || trackForSource(sourceNow()));
+    applyTrack(activeTrack());
+    if (playing) snapFieldPalette(activeTrack());
     document.dispatchEvent(new CustomEvent('tuhu:playback', {
       detail: {
         playing: playing,
@@ -353,14 +393,22 @@
       return;
     }
     var src = sourceNow();
+    var track = activeTrack();
     if (src !== lastBeatSrc) {
       lastBeatSrc = src;
       lastBeatIndex = -1;
-      applyTrack(trackForSource(src));
+      applyTrack(track);
     }
-    var track = currentTrack || trackForSource(src);
     if (!track) {
       stopBeatLighting();
+      return;
+    }
+    if (!hasBeatLighting(track)) {
+      if (lastBeatIndex !== -1) {
+        lastBeatIndex = -1;
+        clearBeat();
+      }
+      beatRaf = window.requestAnimationFrame(paintBeat);
       return;
     }
     var time = albumAudio.currentTime || 0;
@@ -422,7 +470,7 @@
       stopBeatLighting();
     });
     albumAudio.addEventListener('loadedmetadata', function () {
-      applyTrack(trackForSource(sourceNow()));
+      applyTrack(activeTrack());
       syncBeatLighting();
     });
   }
@@ -571,7 +619,7 @@
       lastBeat: -1, cornerPairAlt: false,
       stars: [], particles: [], flares: [], cornerFlashes: [], pageFlashes: []
     };
-    var seedTrack = currentTrack || trackForSource(sourceNow());
+    var seedTrack = activeTrack();
     if (seedTrack) {
       field.colorA = safeColor(seedTrack.color1, AT_REST_COLOR);
       field.colorB = safeColor(seedTrack.color2, AT_REST_COLOR);
@@ -672,10 +720,13 @@
   }
 
   function fieldBeatState(time) {
-    var track = currentTrack || trackForSource(sourceNow());
+    var track = activeTrack();
     if (!track) return null;
-    var beatFloat = beatFloatAt(track, time);
     var bpm = bpmAt(track, time);
+    if (!hasBeatLighting(track)) {
+      return { track: track, index: -1, rawIndex: -1, phase: 0, bpm: bpm, selected: false, valid: false };
+    }
+    var beatFloat = beatFloatAt(track, time);
     if (beatFloat < 0) {
       return { track: track, index: -1, rawIndex: -1, phase: 0, bpm: bpm, selected: false, valid: false };
     }
@@ -1027,7 +1078,7 @@
     field.lastFrame = now;
     var reduce = reducedMotionNow();
     var active = !!playing && !!albumAudio && !albumAudio.paused && !document.hidden && !reduce;
-    var track = currentTrack || trackForSource(sourceNow());
+    var track = activeTrack();
     /* Keep the track colours while the galaxy fades out, otherwise the field
        washes through white on pause. Only settle back to white once the fade
        has finished. */
@@ -1129,6 +1180,6 @@
      and the reduced-motion query, so every top-level initialiser above must
      already have run. [Jesse + OpenCode, 2026-12-05] */
   applyEffects();
-  applyTrack(trackForSource(sourceNow()));
+  applyTrack(activeTrack());
   initField();
 })();

@@ -52,6 +52,13 @@ class FakeElement {
   play() { this.paused = false; this.dispatch('play'); return Promise.resolve(); }
 }
 
+class FakeCustomEvent {
+  constructor(type, init = {}) {
+    this.type = type;
+    this.detail = init.detail;
+  }
+}
+
 function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE', pageSlug = 'tuhu' }) {
   const root = new FakeElement('root');
   const ids = ['albumAudio','trackList','playPause','seekBar','currentTrackTitle','playerTrackCount','currentTime','trackDuration','playerStatus','lyricPrevious','lyricCurrent','lyricNext','lyricStatus','previousTrack','nextTrack','albumPlayerData'];
@@ -62,7 +69,8 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
   const document = {
     body: { getAttribute: (name) => name === 'data-page-slug' ? pageSlug : null },
     querySelector: (selector) => selector === '[data-album-player]' ? root : null,
-    createElement: (tag) => new FakeElement(tag)
+    createElement: (tag) => new FakeElement(tag),
+    dispatchEvent: () => true
   };
   let rafId = 0;
   const frames = new Map();
@@ -77,7 +85,7 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
     fetchCalls.push(url);
     return { ok: true, text: async () => lrcText };
   };
-  vm.runInNewContext(playerSource, { document, window, fetch, Promise, Number, String, Math, JSON });
+  vm.runInNewContext(playerSource, { document, window, fetch, Promise, Number, String, Math, JSON, CustomEvent: FakeCustomEvent });
   return { root, elements, fetchCalls, frames, cancelled };
 }
 

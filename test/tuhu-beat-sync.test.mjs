@@ -36,7 +36,13 @@ test('the client reads the same palette, beat and tempo fields the renderer emit
   for (const track of tuhu.templateData.player.tracks) {
     assert.match(track.color1, /^#[0-9a-f]{6}$/i);
     assert.match(track.color2, /^#[0-9a-f]{6}$/i);
-    assert.deepEqual(track.flashBeats, ['1', '3']);
+    if (track.title === 'ODE TO BAKED') {
+      assert.equal(track.bpm, undefined);
+      assert.equal(track.flashBeats, undefined);
+      assert.equal(track.modulations, undefined);
+    } else {
+      assert.deepEqual(track.flashBeats, ['1', '3']);
+    }
   }
   const loved = tuhu.templateData.player.tracks.find((track) => track.title === 'loved*');
   assert.equal(loved.bpm, 122.486);
@@ -44,9 +50,38 @@ test('the client reads the same palette, beat and tempo fields the renderer emit
   assert.equal(loved.audioUrl, 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/loved-test.mp3');
   const blood = tuhu.templateData.player.tracks.find((track) => track.title === 'BLOOD ON MY JEANS');
   assert.equal(blood.bpm, 165);
-  const others = tuhu.templateData.player.tracks.filter((track) => track.title !== 'loved*');
+  const others = tuhu.templateData.player.tracks.filter((track) => track.title !== 'loved*' && track.title !== 'ODE TO BAKED');
   assert.ok(others.filter((track) => track.title !== 'BLOOD ON MY JEANS').every((track) => track.bpm === 82));
   assert.ok(others.every((track) => Array.isArray(track.modulations) && track.modulations.length === 0));
+});
+
+test('a beatless song keeps its palette but skips every beat flash', () => {
+  const ode = tuhu.templateData.player.tracks.find((track) => track.title === 'ODE TO BAKED');
+  assert.equal(ode.instrumental, true);
+  assert.equal(ode.bpm, undefined);
+  assert.equal(ode.flashBeats, undefined);
+  assert.equal(ode.modulations, undefined);
+
+  const script = /<script type="application\/json" id="albumPlayerData">([\s\S]*?)<\/script>/.exec(renderAlbumPlayer(structuredClone(tuhu)));
+  const config = JSON.parse(script[1]);
+  const odeConfig = config.tracks.find((track) => track.title === 'ODE TO BAKED');
+  assert.equal(odeConfig.color1, '#ff9d8a');
+  assert.equal(odeConfig.bpm, undefined);
+  assert.equal(odeConfig.flashBeats, undefined);
+
+  assert.match(client, /function hasBeatLighting\(track\)/);
+  assert.match(client, /Number\.isFinite\(bpm\) && bpm >= 40 && bpm <= 240 && flashBeats\(track\)\.length > 0/);
+  assert.match(client, /if \(!hasBeatLighting\(track\)\) \{[\s\S]*?clearBeat\(\);[\s\S]*?return;/);
+  assert.match(client, /var bpm = bpmAt\(track, time\);\s*if \(!hasBeatLighting\(track\)\) \{\s*return \{ track: track, index: -1, rawIndex: -1, phase: 0, bpm: bpm, selected: false, valid: false \};/);
+});
+
+test('track identity follows the selected row even when audio URLs repeat', () => {
+  assert.match(sharedPlayer, /root\.setAttribute\('data-track-index', String\(currentIndex\)\)/);
+  assert.match(sharedPlayer, /new CustomEvent\('album:trackchange'/);
+  assert.match(client, /function trackForIndex\(index\)/);
+  assert.match(client, /getAttribute\('data-track-index'\)/);
+  assert.match(client, /document\.addEventListener\('album:trackchange'/);
+  assert.match(client, /function activeTrack\(\) \{\s*return trackForIndex\(selectedTrackIndex\) \|\| currentTrack \|\| trackForSource\(sourceNow\(\)\);/);
 });
 
 test('the page is white at rest and adopts the playing track colours on playback', () => {
@@ -57,8 +92,8 @@ test('the page is white at rest and adopts the playing track colours on playback
   assert.match(client, /function applyTrack\(track\)/);
   assert.match(client, /if \(!playing \|\| !currentTrack\) \{\s*setPalette\(AT_REST_COLOR, AT_REST_COLOR\)/);
   assert.match(client, /function trackForSource\(src\)/);
-  assert.match(client, /albumAudio\.addEventListener\('loadedmetadata', function \(\) \{[\s\S]*?applyTrack\(trackForSource\(sourceNow\(\)\)\)/);
-  assert.match(client, /applyEffects\(\);\s*applyTrack\(trackForSource\(sourceNow\(\)\)\);/);
+  assert.match(client, /albumAudio\.addEventListener\('loadedmetadata', function \(\) \{[\s\S]*?applyTrack\(activeTrack\(\)\)/);
+  assert.match(client, /applyEffects\(\);\s*applyTrack\(activeTrack\(\)\);/);
 });
 
 test('playback start and stop are published on the body and as an event', () => {

@@ -71,6 +71,7 @@ test('the poster layout stays a Tuhu-only two-column rail and stage', () => {
   assert.match(deal, /height:\s*46px/);
   assert.match(deal, /padding-top:\s*2px/);
   assert.match(player, /margin-top:\s*11px/);
+  assert.match(player, /margin-bottom:\s*56px/);
   assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-ad .component-button.button-text`), /height:\s*44px/);
   assert.ok(layoutCss.includes('@media (max-width: 820px)'));
 });
@@ -92,29 +93,39 @@ test('the Pages menu interior speaks in the mono body voice', () => {
 
 test('a full square cover and an equal-height receipt share the top row', () => {
   const inner = ruleBody(layoutCss, `${scope} .variant-tuhu-player .player-inner`);
-  assert.match(inner, /grid-template-columns:\s*320px minmax\(0,\s*1fr\)/);
+  assert.match(inner, /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   assert.match(inner, /grid-template-rows:\s*320px 312px/);
-  assert.match(inner, /column-gap:\s*28px/);
+  assert.doesNotMatch(inner, /grid-template-areas/);
   assert.match(inner, /row-gap:\s*24px/);
   assert.match(inner, /padding:\s*24px 24px 20px/);
-  assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-player .player-main-grid`), /display:\s*contents/);
+
+  const topRow = ruleBody(layoutCss, `${scope} .variant-tuhu-player .player-top-row`);
+  assert.match(topRow, /display:\s*grid/);
+  assert.match(topRow, /grid-template-columns:\s*320px minmax\(0,\s*1fr\)/);
+  assert.match(topRow, /column-gap:\s*28px/);
+
+  const bottomRow = ruleBody(layoutCss, `${scope} .variant-tuhu-player .player-bottom-row`);
+  assert.match(bottomRow, /display:\s*grid/);
+  assert.match(bottomRow, /grid-template-columns:\s*minmax\(0,\s*9fr\) minmax\(0,\s*1fr\)/);
+  assert.match(bottomRow, /column-gap:\s*24px/);
 
   const visual = ruleBody(layoutCss, `${scope} .variant-tuhu-player .player-visual`);
-  assert.match(visual, /grid-column:\s*1/);
-  assert.match(visual, /grid-row:\s*1/);
+  assert.doesNotMatch(visual, /grid-area|grid-column|grid-row/);
   assert.match(visual, /aspect-ratio:\s*1/);
   assert.match(visual, /width:\s*100%/);
   assert.match(visual, /height:\s*100%/);
 
   const receipt = ruleBody(layoutCss, `${scope} .variant-tuhu-player .track-list`);
-  assert.match(receipt, /grid-column:\s*2/);
-  assert.match(receipt, /grid-row:\s*1/);
+  assert.doesNotMatch(receipt, /grid-area|grid-column|grid-row/);
   assert.match(receipt, /display:\s*flex/);
+  assert.match(receipt, /gap:\s*0/);
   assert.match(receipt, /height:\s*100%/);
   assert.match(receipt, /align-self:\s*stretch/);
+  assert.match(receipt, /padding-bottom:\s*8px/);
 
   const row = ruleBody(layoutCss, `${scope} .variant-tuhu-player .track-link`);
-  assert.match(row, /flex:\s*0 0 30px/);
+  assert.match(row, /flex:\s*1 1 30px/);
+  assert.match(row, /height:\s*auto/);
   assert.match(row, /grid-template-columns:\s*22px minmax\(0,\s*1fr\) 48px/);
   assert.match(row, /border-bottom:\s*2px dashed var\(--tuhu-blue\)/);
   assert.match(row, /transition:\s*color \.12s linear, background-color \.12s linear, border-color \.12s linear, box-shadow \.12s linear/);
@@ -142,11 +153,25 @@ test('a full square cover and an equal-height receipt share the top row', () => 
   assert.match(totalValue, /text-align:\s*right/);
 
   const transportRule = ruleBody(layoutCss, `${scope} .variant-tuhu-player .player-transport`);
-  assert.match(transportRule, /align-self:\s*center/);
-  assert.match(transportRule, /min-height:\s*64px/);
+  assert.doesNotMatch(transportRule, /grid-area|grid-row/);
+  assert.match(transportRule, /flex-direction:\s*column/);
+  assert.match(transportRule, /align-self:\s*stretch/);
+  assert.match(transportRule, /height:\s*100%/);
+  assert.match(transportRule, /min-height:\s*0/);
   assert.match(transportRule, /border:\s*0/);
   assert.doesNotMatch(transportRule, /border-top:\s*2px dashed/);
   assert.doesNotMatch(transportRule, /border-bottom:\s*2px dashed/);
+
+  const buttons = ruleBody(layoutCss, `${scope} .variant-tuhu-player .transport-buttons`);
+  assert.match(buttons, /flex-direction:\s*column/);
+  assert.match(buttons, /justify-content:\s*space-between/);
+  assert.match(buttons, /height:\s*100%/);
+  const stackedStart = layoutCss.indexOf(`${scope} .variant-tuhu-player .transport-button,`);
+  const stackedEnd = layoutCss.indexOf(`${scope} .variant-tuhu-player .transport-glyph`);
+  const stacked = layoutCss.slice(stackedStart, stackedEnd);
+  assert.match(stacked, /flex:\s*1 1 0/);
+  assert.match(stacked, /width:\s*100%/);
+  assert.match(stacked, /min-height:\s*44px/);
 });
 
 test('the black skin keeps the geometry but finishes the receipt in bone on black', () => {
@@ -168,7 +193,9 @@ test('the black skin keeps the geometry but finishes the receipt in bone on blac
   assert.match(transport, /border: 0/);
   assert.match(transport, /background: transparent/);
   assert.match(transport, /box-shadow: none/);
-  assert.match(transport, /padding: 10px/);
+  assert.match(transport, /align-self:\s*stretch/);
+  assert.match(transport, /height:\s*100%/);
+  assert.match(transport, /padding: 0/);
 });
 
 test('the receipt total sums the authored durations instead of counting tracks', () => {
@@ -185,16 +212,29 @@ test('the receipt total sums the authored durations instead of counting tracks',
   assert.doesNotMatch(html, /data-track-total="3"/);
 });
 
-test('the transport sits in the receipt just above a dotless right-aligned total', () => {
+test('the total closes the receipt and the transport sits beside the lyric window', () => {
   const html = renderAlbumPlayer(structuredClone(page));
-  assert.match(html, /class="track-list"[\s\S]*class="player-transport"[\s\S]*class="track-total"/);
-  assert.match(html, /<span class="track-total-label">Total<\/span>\s*<span class="track-total-value">26:37<\/span>/);
+  const trackListAt = html.indexOf('class="track-list"');
+  const totalAt = html.indexOf('class="track-total"');
+  const transportAt = html.indexOf('class="player-transport"');
+  assert.ok(trackListAt !== -1 && totalAt !== -1 && transportAt !== -1);
+  assert.ok(trackListAt < totalAt, 'total stays inside the receipt');
+  assert.ok(totalAt < transportAt, 'transport is rendered after the receipt');
+  assert.match(html, /class="track-total"[\s\S]*class="player-transport"/);
+  assert.match(html, /<span class="track-total-label">Total<\/span>\s*<span class="track-total-value">35:49<\/span>/);
   assert.doesNotMatch(html, /Total ·/);
-  assert.equal(html.indexOf('class="player-transport"') < html.indexOf('class="track-total"'), true);
+
+  /* Tuh'u lays out two explicit rows: cover + receipt on top, lyric window and
+     transport as equal halves below. */
+  assert.match(html, /class="player-top-row"[\s\S]*class="track-list"[\s\S]*class="player-bottom-row"/);
+  const bottomRow = html.slice(html.indexOf('class="player-bottom-row"'));
+  assert.ok(bottomRow.indexOf('class="lyrics-screen"') < bottomRow.indexOf('class="player-transport"'));
+  assert.doesNotMatch(html, /class="player-main-grid"/);
 
   const earlyBird = renderAlbumPlayer(structuredClone(readJson('content/v13/albums/the-early-bird.json')));
   assert.match(earlyBird, /class="player-transport"[\s\S]*class="track-list"/);
   assert.doesNotMatch(earlyBird, /class="track-total"/);
+  assert.doesNotMatch(earlyBird, /class="player-top-row"|class="player-bottom-row"/);
 
   assert.match(playerClient, /receiptExtras[\s\S]*?child\.className !== 'track-link'/);
   assert.match(playerClient, /replaceChildren\(\.\.\.buttons, \.\.\.receiptExtras\)/);
@@ -225,21 +265,29 @@ test('the Spotify and link rail sections have a real divider in their gap', () =
   assert.match(spotifyFrame, /max-height:\s*104px/);
 });
 
-test('the lower lyrics screen is full width in the black print voice', () => {
+test('the lyric window fills the lower row beside a narrow transport strip', () => {
   const lyrics = ruleBody(layoutCss, `${scope} .variant-tuhu-player .lyrics-screen`);
-  assert.match(lyrics, /grid-column:\s*1 \/ -1/);
-  assert.match(lyrics, /grid-row:\s*2/);
-  assert.match(lyrics, /grid-template-columns:\s*minmax\(0,\s*1fr\) minmax\(0,\s*2fr\) minmax\(0,\s*1fr\)/);
-  assert.match(lyrics, /row-gap:\s*14px/);
-  assert.match(lyrics, /min-height:\s*224px/);
-  assert.match(lyrics, /padding:\s*24px 34px/);
+  assert.doesNotMatch(lyrics, /grid-area/);
+  assert.match(lyrics, /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(lyrics, /grid-template-rows:\s*auto auto minmax\(0,\s*1fr\) auto auto/);
+  assert.match(lyrics, /row-gap:\s*10px/);
+  assert.match(lyrics, /min-height:\s*0/);
+  assert.match(lyrics, /height:\s*100%/);
+  assert.match(lyrics, /padding:\s*20px/);
+  assert.match(lyrics, /overflow:\s*hidden/);
 
   const blackLyrics = ruleBody(blackCss, `${scope} .variant-tuhu-player .lyrics-screen`);
   assert.match(blackLyrics, /border: 1px solid var\(--tuhu-hair\)/);
   assert.match(blackLyrics, /background: #000/);
   assert.match(ruleBody(blackCss, `${scope} .variant-tuhu-player .lyrics-screen::before,\n${scope} .variant-tuhu-player .lyrics-screen::after`), /content:\s*none/);
   assert.doesNotMatch(blackCss, /content:\s*"[^"]*(BLACK FIELD|SCRAPBOOK|STAFF PICK)/);
-  assert.match(ruleBody(blackCss, `${scope} .variant-tuhu-player .lyrics-line.current`), /font: italic 400 clamp\(24px, 3\.2vw, 40px\)\/1\.1 var\(--fsfm-font-quote\)/);
+  assert.match(ruleBody(blackCss, `${scope} .variant-tuhu-player .lyrics-line.current`), /font: italic 400 clamp\(18px, 2\.2vw, 28px\)\/1\.12 var\(--fsfm-font-quote\)/);
+
+  assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-player .lyrics-line.previous`), /grid-column:\s*1/);
+  assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-player .lyrics-line.previous`), /grid-row:\s*2/);
+  assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-player .lyrics-line.current`), /grid-row:\s*3/);
+  assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-player .lyrics-line.next`), /grid-row:\s*4/);
+  assert.match(ruleBody(layoutCss, `${scope} .variant-tuhu-player .lyrics-note`), /grid-row:\s*5/);
 
   const deadControls = ruleBody(layoutCss, `${scope} .variant-tuhu-player .timeline,\n${scope} .variant-tuhu-player .player-status`);
   assert.match(deadControls, /display:\s*none\s*!important/);
@@ -299,20 +347,24 @@ test('NOW PLAYING sits opposite the cover title block', () => {
   assert.match(bottomCss, /justify-content:\s*space-between/);
 });
 
-test('the five authored tracks and the 26:37 receipt match the final album', () => {
+test('the seven authored tracks and the 35:49 receipt match the final album', () => {
   const tracks = page.templateData.player.tracks;
   const expectedTitles = [
     'loved*',
+    'ODE TO BAKED',
     'PENDULUM SUMMON!',
     'BLOOD ON MY JEANS',
+    'OIGB2K',
     'looking like friends',
     'Intertwined carrots.jpg'
   ];
-  const expectedDurations = ['6:19', '9:21', '4:50', '3:10', '2:57'];
+  const expectedDurations = ['6:19', '5:24', '9:21', '4:50', '3:48', '3:10', '2:57'];
   const expectedColors = [
     ['#ff3b24', '#ff9d8a'],
+    ['#ff9d8a', '#fff4cf'],
     ['#2fd15c', '#ff5cc8'],
     ['#ffd400', '#2fd15c'],
+    ['#ff5cc8', '#2f7bff'],
     ['#2f7bff', '#4b2fbf'],
     ['#4b2fbf', '#fff4cf']
   ];
@@ -320,9 +372,11 @@ test('the five authored tracks and the 26:37 receipt match the final album', () 
   const lovedAudio = 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/loved-test.mp3';
   const loved = tracks.find((track) => track.title === 'loved*');
   const blood = tracks.find((track) => track.title === 'BLOOD ON MY JEANS');
+  const ode = tracks.find((track) => track.title === 'ODE TO BAKED');
+  const beatTracks = tracks.filter((track) => track.title !== 'ODE TO BAKED');
   const others = tracks.filter((track) => track.title !== 'loved*');
 
-  assert.equal(tracks.length, 5);
+  assert.equal(tracks.length, 7);
   assert.deepEqual(tracks.map((track) => track.title), expectedTitles);
   assert.deepEqual(tracks.map((track) => track.duration), expectedDurations);
   assert.ok(tracks.every((track) => !/\[(writing|mastering|recording|✓)/.test(track.title)));
@@ -330,19 +384,22 @@ test('the five authored tracks and the 26:37 receipt match the final album', () 
   assert.equal(loved.audioUrl, lovedAudio);
   assert.equal(loved.bpm, 122.486);
   assert.equal(blood.bpm, 165);
-  assert.ok(others.filter((track) => track.title !== 'BLOOD ON MY JEANS').every((track) => track.bpm === 82));
-  assert.ok(tracks.every((track) => JSON.stringify(track.flashBeats) === '["1","3"]'));
+  assert.ok(beatTracks.filter((track) => !['loved*', 'BLOOD ON MY JEANS'].includes(track.title)).every((track) => track.bpm === 82));
+  assert.equal(ode.bpm, undefined);
+  assert.equal(ode.flashBeats, undefined);
+  assert.equal(ode.modulations, undefined);
+  assert.ok(beatTracks.every((track) => JSON.stringify(track.flashBeats) === '["1","3"]'));
   assert.ok(tracks.every((track) => track.instrumental === true));
-  assert.ok(tracks.every((track) => Array.isArray(track.modulations)));
+  assert.ok(beatTracks.every((track) => Array.isArray(track.modulations)));
   assert.deepEqual(loved.modulations, [{ at: '00:20', bpm: 122.486 }]);
-  assert.ok(others.every((track) => track.modulations.length === 0));
+  assert.ok(beatTracks.filter((track) => track.title !== 'loved*').every((track) => track.modulations.length === 0));
   assert.deepEqual(tracks.map((track) => [track.color1, track.color2]), expectedColors);
   assert.equal(page.templateData.spotify.embedUrl, '');
   assert.equal(page.publishing.navigationLabel, "Tuh'u");
   assert.equal(page.sections.find((section) => section.type === 'link-button').content.label, "tuh'u");
 
   const html = renderAlbumPlayer(structuredClone(page));
-  assert.match(html, /data-track-total="26:37"/);
+  assert.match(html, /data-track-total="35:49"/);
   assert.match(html, /class="transport-glyph(?: transport-prev| transport-next)?"/);
   assert.match(html, /class="transport-bar"/);
   assert.doesNotMatch(html, /\|◀|▶\|/);
