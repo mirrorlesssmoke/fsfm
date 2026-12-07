@@ -16,7 +16,7 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const studio = fs.readFileSync(path.join(root, 'studio/index.html'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'scripts/dev-tina-preview.mjs'), 'utf8');
-const sourceVistaPath = path.join(root, 'content/site/vista-pages/vistatest.json');
+const sourceVistaPath = path.join(root, 'test/fixtures/vista-draft.json');
 const sourceVista = JSON.parse(fs.readFileSync(sourceVistaPath, 'utf8'));
 if (sourceVista.publishing) delete sourceVista.publishing.retired;
 
@@ -26,9 +26,8 @@ function fixture(t) {
   const contentRoot = path.join(dir, 'content', 'site');
   fs.cpSync(path.join(root, 'content', 'site'), contentRoot, { recursive: true });
   const vistaPath = path.join(contentRoot, 'vista-pages', 'vistatest.json');
-  const vistaFixture = JSON.parse(fs.readFileSync(vistaPath, 'utf8'));
-  if (vistaFixture.publishing) delete vistaFixture.publishing.retired;
-  fs.writeFileSync(vistaPath, JSON.stringify(vistaFixture, null, 2) + '\n');
+  fs.mkdirSync(path.dirname(vistaPath), { recursive: true });
+  fs.writeFileSync(vistaPath, JSON.stringify(sourceVista, null, 2) + '\n');
   const saved = [];
   const forgotten = [];
   const rebuilt = [];

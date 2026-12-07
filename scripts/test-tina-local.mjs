@@ -257,7 +257,7 @@ try {
   const contentIndexResponse = await fetch(api + '/content', { headers: authHeaders });
   if (!contentIndexResponse.ok) throw new Error('Authenticated content index failed.');
   const contentIndex = await contentIndexResponse.json();
-  for (const key of ['homepage', 'albums/the-early-bird', 'vista-pages/vistatest']) {
+  for (const key of ['homepage', 'albums/the-early-bird', 'editorial-pages/fsfm-studio-activation-smoke-test']) {
     if (!contentIndex.items.some((item) => item.key === key)) throw new Error('Content index is missing ' + key + '.');
   }
   const catalogueResponse = await fetch(api + '/catalog', { headers: authHeaders });
@@ -280,8 +280,8 @@ try {
   if (!wallpaperContent.ok) throw new Error('Wallpaper catalogue did not load.');
   const wallpaperData = await wallpaperContent.json();
   if (!wallpaperData.record.presets?.length) throw new Error('Wallpaper presets did not load.');
-  const vistaContent = await fetch(api + '/content/vista-pages/vistatest', { headers: authHeaders });
-  if (!vistaContent.ok || (await vistaContent.json()).record.template !== 'vista-window') throw new Error('Vista page editor did not load.');
+  const smokeEditorContent = await fetch(api + '/content/editorial-pages/fsfm-studio-activation-smoke-test', { headers: authHeaders });
+  if (!smokeEditorContent.ok || (await smokeEditorContent.json()).record.template !== 'editorial') throw new Error('Editorial page editor did not load.');
   const deactivateHomepage = JSON.parse(JSON.stringify(homepageData.record));
   deactivateHomepage.publishing.published = false;
   const homepageDeactivation = await fetch(api + '/content/homepage', {

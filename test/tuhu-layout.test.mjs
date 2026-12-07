@@ -369,19 +369,16 @@ test('the seven authored tracks and the 35:49 receipt match the final album', ()
     ['#4b2fbf', '#fff4cf']
   ];
   const groovy = 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
-  const lovedAudio = 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/loved-test.mp3';
   const loved = tracks.find((track) => track.title === 'loved*');
   const blood = tracks.find((track) => track.title === 'BLOOD ON MY JEANS');
   const ode = tracks.find((track) => track.title === 'ODE TO BAKED');
   const beatTracks = tracks.filter((track) => track.title !== 'ODE TO BAKED');
-  const others = tracks.filter((track) => track.title !== 'loved*');
 
   assert.equal(tracks.length, 7);
   assert.deepEqual(tracks.map((track) => track.title), expectedTitles);
   assert.deepEqual(tracks.map((track) => track.duration), expectedDurations);
   assert.ok(tracks.every((track) => !/\[(writing|mastering|recording|✓)/.test(track.title)));
-  assert.ok(others.every((track) => track.audioUrl === groovy));
-  assert.equal(loved.audioUrl, lovedAudio);
+  assert.ok(tracks.every((track) => track.audioUrl === groovy));
   assert.equal(loved.bpm, 122.486);
   assert.equal(blood.bpm, 165);
   assert.ok(beatTracks.filter((track) => !['loved*', 'BLOOD ON MY JEANS'].includes(track.title)).every((track) => track.bpm === 82));

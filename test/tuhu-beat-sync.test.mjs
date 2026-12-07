@@ -47,7 +47,7 @@ test('the client reads the same palette, beat and tempo fields the renderer emit
   const loved = tuhu.templateData.player.tracks.find((track) => track.title === 'loved*');
   assert.equal(loved.bpm, 122.486);
   assert.deepEqual(loved.modulations, [{ at: '00:20', bpm: 122.486 }]);
-  assert.equal(loved.audioUrl, 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/loved-test.mp3');
+  assert.equal(loved.audioUrl, 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3');
   const blood = tuhu.templateData.player.tracks.find((track) => track.title === 'BLOOD ON MY JEANS');
   assert.equal(blood.bpm, 165);
   const others = tuhu.templateData.player.tracks.filter((track) => track.title !== 'loved*' && track.title !== 'ODE TO BAKED');

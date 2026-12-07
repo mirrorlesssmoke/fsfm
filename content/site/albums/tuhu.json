@@ -41,7 +41,7 @@
         {
           "id": "track-03",
           "title": "loved*",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/loved-test.mp3",
+          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
@@ -244,7 +244,7 @@
     }
   ],
   "publishing": {
-    "published": true,
+    "published": false,
     "showInNavigation": true,
     "navigationLabel": "Tuh'u"
   },

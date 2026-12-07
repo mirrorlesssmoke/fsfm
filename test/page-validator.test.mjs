@@ -111,7 +111,7 @@ test('Layout group names become stable internal IDs without exposing implementat
 
 
 test('Incomplete Pages CMS Vista records normalize to safe, buildable page records', () => {
-  const cmsRecord = read('content/site/vista-pages/vistatest.json');
+  const cmsRecord = read('test/fixtures/vista-draft.json');
   const site = read('content/site/site.json');
   const normalized = normalizePageRecord(cmsRecord, site);
   assert.equal(normalized.identity.route, '/pages/vistatest/');
@@ -146,7 +146,7 @@ test('Simple wallpaper choices preserve legacy styles and resolve to renderer se
 
 
 test('The temporary CMS-created Vista test page stays unpublished and out of navigation', () => {
-  const cmsRecord = read('content/site/vista-pages/vistatest.json');
+  const cmsRecord = read('test/fixtures/vista-draft.json');
   assert.equal(cmsRecord.publishing.published, false);
   assert.equal(cmsRecord.publishing.showInNavigation, false);
 });

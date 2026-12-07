@@ -12,7 +12,7 @@ const readJson = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'ut
 const site = readJson('content/site/site.json');
 const wallpapers = readJson('content/site/wallpapers.json');
 const album = readJson('content/site/albums/the-early-bird.json');
-const vista = readJson('content/site/vista-pages/vistatest.json');
+const vista = readJson('test/fixtures/vista-draft.json');
 const editorialStarter = readJson('content/site/page-starters/editorial.json');
 // In-memory editorial shell fixture. The retired content/site/editorial-pages
 // draft is intentionally absent and is no longer part of the test suite.
