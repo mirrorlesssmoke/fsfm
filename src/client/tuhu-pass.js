@@ -506,7 +506,7 @@
   }, { passive: true });
 
   /* ---------- Electric Superposition canvas field -------------------------
-     Ported from preview-mocks/tuhu-electric-superposition-v2.html. The demo's
+     Ported from the archived Tuh'u electric-superposition design mock. The demo's
      stars, particles, grid, galaxy rings, interference nodes, flares, corner
      sweeps, page washes and impulse are kept; they are wired to the real
      album audio, the real track palette and the real Studio switches. The site

@@ -3021,8 +3021,8 @@ body[data-chrome-paint="tuhu-block"][data-page-slug="tuhu"] .site-wallpaper::aft
   animation: none !important;
 }
 
-/* Electric Superposition is a real canvas field, ported from
-   preview-mocks/tuhu-electric-superposition-v2.html. The canvas sits inside
+/* Electric Superposition is a real canvas field, ported from the archived
+   Tuh'u electric-superposition design mock. The canvas sits inside
    the fixed wallpaper and paints stars, grid, galaxy rings, interference
    nodes, particles, flares, corner sweeps, impulse and cursor light. It is
    painted by tuhu-pass.js and is inert until playback starts. */
