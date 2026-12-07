@@ -1,7 +1,7 @@
 {
   "name": "fsfm-site",
   "private": true,
-  "version": "15.0.0",
+  "version": "16.0.0",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

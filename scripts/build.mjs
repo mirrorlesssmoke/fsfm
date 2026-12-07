@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderHomepage } from '../src/render/homepage.mjs';
 import { renderPage } from '../src/render/page.mjs';
+import { renderNotFound } from '../src/render/not-found.mjs';
 import { validateSite } from '../src/core/page-validator.mjs';
 import { normalizePages } from '../src/core/page-routes.mjs';
 
@@ -55,6 +56,16 @@ for (const page of buildRecords) {
     console.log(`Built ${page.identity.route} (${page.template}${page.publishing?.published === false ? ', draft preview' : ''}).`);
   }
 }
+
+/* GitHub Pages falls back to this file for any address that does not match a
+   generated page, so retired routes land on a plain 404 instead of GitHub's
+   own "not found" text. The page is deliberately raw: no site CSS, no shell. */
+const notFoundHtml = renderNotFound({ site });
+fs.writeFileSync(path.join(outputRoot, '404.html'), notFoundHtml);
+const splashSource = path.join(root, 'content', '404-splash.txt');
+if (!fs.existsSync(splashSource)) throw new Error('content/404-splash.txt is missing.');
+fs.copyFileSync(splashSource, path.join(outputRoot, '404-splash.txt'));
+console.log('Built /404.html (error page) and /404-splash.txt.');
 
 /* Keep the original album address working as a redirect, while the album itself
    has one canonical JSON record and one public /albums/<slug>/ route. */

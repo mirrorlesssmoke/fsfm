@@ -337,9 +337,9 @@ const wallpaperFields = () => [
 ];
 
 export default {
-  // Cloud edits are kept on the isolated prototype branch.
+  // Cloud edits target the branch that deploys the site.
   // Local mode uses the checked-out files and ignores Cloud credentials.
-  branch: process.env.TINA_BRANCH || process.env.HEAD || 'v16-tinacms-prototype',
+  branch: process.env.TINA_BRANCH || process.env.HEAD || 'main',
   clientId: process.env.NEXT_PUBLIC_TINA_CLIENT_ID || null,
   token: process.env.TINA_TOKEN || null,
 

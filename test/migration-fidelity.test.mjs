@@ -6,18 +6,15 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-const site = readJson('data/site-content.json');
-const gadgets = readJson('data/homepage-gadgets.json');
+const site = readJson('test/fixtures/legacy/site-content.json');
+const gadgets = readJson('test/fixtures/legacy/homepage-gadgets.json');
 const home = readJson('content/site/homepage.json');
 const album = readJson('content/site/albums/the-early-bird.json');
 const canonicalSite = readJson('content/site/site.json');
 const wallpapers = readJson('content/site/wallpapers.json');
 
 function legacyTracks() {
-  const html = fs.readFileSync(path.join(root, 'the-early-bird.html'), 'utf8');
-  const match = html.match(/var TRACKS = (\[[\s\S]*?\n\]);/);
-  assert.ok(match, 'legacy Album TRACKS array must be present');
-  return JSON.parse(match[1]);
+  return readJson('test/fixtures/legacy/album-tracks.json');
 }
 
 const homepageHero = home.appearance.parts.desktopHero.content;
@@ -96,9 +93,10 @@ test('All seven Album audio URLs and LRC file links match the original player', 
 });
 
 test('Original Homepage wallpaper assets and names are retained', () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  for (const preset of wallpapers.presets.filter(item => item.family === 'vista')) {
-    assert.ok(html.includes(`name: "${preset.name}"`), `legacy theme ${preset.name} should exist`);
-    assert.ok(html.includes(preset.imageUrl), `legacy wallpaper asset for ${preset.name} should match`);
+  const legacy = readJson('test/fixtures/legacy/wallpapers.json');
+  for (const item of legacy) {
+    const preset = wallpapers.presets.find(entry => entry.name === item.name);
+    assert.ok(preset, `legacy theme ${item.name} should exist`);
+    assert.equal(preset.imageUrl, item.imageUrl, `legacy wallpaper asset for ${item.name} should match`);
   }
 });

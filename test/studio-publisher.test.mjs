@@ -72,7 +72,7 @@ function setupRepositories({ includeMarker = true, workflowText = workflow } = {
   command(folder, ['clone', bare, project]);
   command(project, ['config', 'user.name', 'FSFM Test']);
   command(project, ['config', 'user.email', 'fsfm-test@example.invalid']);
-  command(project, ['checkout', '-b', 'v16-tinacms-prototype']);
+  command(project, ['checkout', '-b', 'studio-work']);
   return { folder, bare, project, dataDir };
 }
 
@@ -139,7 +139,7 @@ test('publication pushes only queued Studio files and preserves the development 
   const deployed = command(fixture.bare, ['show', 'main:' + relativePath]);
   assert.equal(deployed, saved.trim());
   assert.equal(fs.readFileSync(path.join(fixture.project, 'tina/tina-lock.json'), 'utf8'), '{"local":"keep"}\n');
-  assert.equal(command(fixture.project, ['branch', '--show-current']), 'v16-tinacms-prototype');
+  assert.equal(command(fixture.project, ['branch', '--show-current']), 'studio-work');
   assert.equal(fs.existsSync(path.join(fixture.project, 'tina/tina-lock.json')), true);
 
   const after = await publisher.getStatus();

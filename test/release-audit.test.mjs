@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const homepage = readJson('content/site/homepage.json');
-const liveGadgets = readJson('data/homepage-gadgets.json');
+const liveGadgets = readJson('test/fixtures/legacy/homepage-gadgets.json');
 
 test('Current live Homepage gadget data is merged into the canonical record', () => {
   const migrated = homepage.appearance.parts.desktopGadgets.content;
@@ -38,7 +38,7 @@ test('The default build emits a clean dist directory', () => {
   const builder = fs.readFileSync(path.join(root, 'scripts/build.mjs'), 'utf8');
   assert.match(builder, /isPreview \? 'preview-site' : 'dist'/);
   assert.match(pkg.scripts['predeploy-check'], /--require-media/);
-  assert.equal(pkg.version, '15.0.0');
+  assert.equal(pkg.version, '16.0.0');
   assert.match(builder, /\/albums\/the-early-bird\//);
   assert.match(builder, /legacyRedirect/);
   assert.match(builder, /'CNAME'/);
