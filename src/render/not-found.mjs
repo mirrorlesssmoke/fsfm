@@ -3,7 +3,9 @@
  *  Deliberately plain: no site stylesheet, no shell, no scripts from /assets.
  *  GitHub Pages serves this file for any address that does not match a built
  *  page. A tiny inline script fetches `404-splash.txt` and drops one random
- *  line under the heading, Minecraft-style. [OpenCode, 2026-12-07]
+ *  line under the heading, Minecraft-style. The two links carry one inline
+ *  colour each so a visited link stays blue instead of turning purple; there
+ *  is still no stylesheet and no page theme. [OpenCode, 2026-12-07]
  */
 import { escapeHtml, safeCanonical } from './html.mjs';
 
@@ -12,10 +14,12 @@ export const SPLASH_ROUTE = '/404-splash.txt';
 
 export function renderNotFound({ site = {} } = {}) {
   const baseUrl = safeCanonical(site.baseUrl, 'https://fsfm.port82.net/');
-  const siteName = escapeHtml(site.siteName || 'Fake Space Fog Machine');
+  // Name the address itself, not the band. On a 404 the useful fact is which
+  // host was asked for the missing page. [OpenCode, 2026-12-07]
+  const host = escapeHtml(new URL(baseUrl).host);
   const canonical = escapeHtml(new URL('404.html', baseUrl).href);
-  const title = `404 | ${siteName}`;
-  const description = `That address does not point to a page on ${siteName}.`;
+  const title = `404 | ${host}`;
+  const description = `That address does not point to a page on ${host}.`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -26,7 +30,7 @@ export function renderNotFound({ site = {} } = {}) {
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="${siteName}">
+<meta property="og:site_name" content="${host}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}">
@@ -34,8 +38,8 @@ export function renderNotFound({ site = {} } = {}) {
 <body>
 <h1>404 Not Found</h1>
 <p id="splash"></p>
-<p>That address does not point to a page on ${siteName}.</p>
-<p><a href="/">Go home</a> or <a href="/albums/the-early-bird/">listen to The Early Bird....</a></p>
+<p>That address does not point to a page on ${host}.</p>
+<p><a href="/" style="color:#0000ee">Go home</a> or <a href="/albums/the-early-bird/" style="color:#0000ee">listen to The Early Bird....</a></p>
 <script>
 fetch('${SPLASH_ROUTE}')
   .then(function (response) { return response.ok ? response.text() : ''; })
