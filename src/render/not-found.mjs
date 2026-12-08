@@ -29,6 +29,7 @@ export function renderNotFound({ site = {} } = {}) {
 <meta name="description" content="${description}">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="${canonical}">
+<link rel="author" href="/humans.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${host}">
 <meta property="og:title" content="${title}">

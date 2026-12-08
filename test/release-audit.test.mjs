@@ -43,6 +43,18 @@ test('The default build emits a clean dist directory', () => {
   assert.match(builder, /\/albums\/the-early-bird\//);
   assert.match(builder, /legacyRedirect/);
   assert.match(builder, /'CNAME'/);
+  assert.match(builder, /'humans\.txt'/);
+  assert.match(builder, /'security\.txt'/);
+  assert.match(builder, /\.well-known/);
+});
+
+test('humans.txt and security.txt expose the human and reporting contact', () => {
+  const humans = fs.readFileSync(path.join(root, 'humans.txt'), 'utf8');
+  assert.match(humans, /mirrorlesssmoke@gmail\.com/);
+  const security = fs.readFileSync(path.join(root, 'security.txt'), 'utf8');
+  assert.match(security, /^Contact: mailto:mirrorlesssmoke@gmail\.com$/m);
+  assert.match(security, /^Expires: \d{4}-\d{2}-\d{2}T/m);
+  assert.match(security, /^Canonical: https:\/\/fsfm\.port82\.net\/\.well-known\/security\.txt$/m);
 });
 
 test('Release audit distinguishes missing restored media from structural release failures', () => {

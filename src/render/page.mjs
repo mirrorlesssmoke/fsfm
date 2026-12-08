@@ -158,6 +158,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   <meta name="description" content="${escapeHtml(desc)}">
   <meta name="robots" content="${robots}">
   <link rel="canonical" href="${escapeHtml(canonical)}">
+  <link rel="author" href="/humans.txt">
   ${site.favicon ? `<link rel="icon" href="${escapeHtml(safeImageUrl(site.favicon) || '/favicon.ico')}">` : ''}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="${escapeHtml(site.siteName)}">

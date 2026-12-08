@@ -44,6 +44,7 @@ test('The 404 page loads a random line from the splash text file', () => {
   assert.equal(SPLASH_ROUTE, '/404-splash.txt');
   assert.match(html, /fetch\('\/404-splash\.txt'\)/);
   assert.match(html, /Math\.random\(\)/);
+  assert.match(html, /<link rel="author" href="\/humans\.txt">/);
   const splash = fs.readFileSync(path.join(root, 'content/404-splash.txt'), 'utf8');
   const lines = splash.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   // The pool is deliberately small while the lines are being rewritten; one

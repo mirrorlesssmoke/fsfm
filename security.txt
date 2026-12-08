@@ -1,0 +1,7 @@
+Contact: mailto:mirrorlesssmoke@gmail.com
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: en
+Canonical: https://fsfm.port82.net/.well-known/security.txt
+
+# Found a security problem? Email me with the details and I'll take a look.
+# Please don't do anything that could affect other visitors while testing.

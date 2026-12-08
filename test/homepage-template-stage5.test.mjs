@@ -47,6 +47,7 @@ test('Homepage visible copy and section ordering are preserved', () => {
   const positions = order.map((token) => html.indexOf(token));
   assert.ok(positions.every((position) => position >= 0));
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  assert.match(html, /<link rel="author" href="\/humans\.txt">/);
 });
 
 test('All original Homepage desktop gadgets are included in the Homepage template only', () => {

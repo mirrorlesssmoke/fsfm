@@ -100,10 +100,14 @@ for (const dir of ['lyrics', 'media']) {
   if (fs.existsSync(source)) fs.cpSync(source, path.join(outputRoot, dir), { recursive: true });
 }
 
-for (const file of ['CNAME', 'google47366a80744746e8.html']) {
+for (const file of ['CNAME', 'google47366a80744746e8.html', 'humans.txt', 'security.txt']) {
   const source = path.join(root, file);
   if (fs.existsSync(source)) fs.copyFileSync(source, path.join(outputRoot, file));
 }
+
+const wellKnownRoot = path.join(outputRoot, '.well-known');
+fs.mkdirSync(wellKnownRoot, { recursive: true });
+fs.copyFileSync(path.join(root, 'security.txt'), path.join(wellKnownRoot, 'security.txt'));
 
 const base = new URL(site.baseUrl || 'https://fsfm.port82.net/');
 const sitemapUrls = published
