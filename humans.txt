@@ -1,6 +1,6 @@
 /* TEAM */
 Jesse
-Role: music, code, and writing about himself in the third person badly
+Role: music, code, sloppy bio writing
 Contact: mirrorlesssmoke@gmail.com
 Location: United Kingdom
 Site: https://fsfm.port82.net/
@@ -9,7 +9,7 @@ Site: https://fsfm.port82.net/
 Name: Fake Space Fog Machine
 Built with: Node.js, HTML, CSS, JavaScript, TinaCMS
 Hosted on: GitHub Pages
-Powered by: fog, usually
+Powered by: fog
 
 /* THANKS */
-Everyone who listens, shares a song, or says hello in the Discord.
+To all my pals and all of my listeners :]
