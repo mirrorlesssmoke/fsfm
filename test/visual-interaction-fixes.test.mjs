@@ -43,8 +43,8 @@ test('the homepage windows keep their order while the lower pair spans both colu
   assert.match(css, /@media \(min-width: 761px\) \{[\s\S]*?body\.template-homepage \.home-window-grid > \.bio-window \{[\s\S]*?grid-column:1; grid-row:3; align-self:start;/);
   assert.doesNotMatch(css, /body\.template-homepage \.home-window-grid > \.bio-window \{[^}]*position:sticky/);
   assert.match(css, /body\.template-homepage \.home-window-grid \{ display:contents; \}/);
-  assert.match(css, /body\.template-homepage \.wrap > \.events-window \{ grid-column:1 \/ -1; grid-row:4; \}/);
-  assert.match(css, /body\.template-homepage \.wrap > \.discord-window \{ grid-column:1 \/ -1; grid-row:5; \}/);
+  assert.match(css, /body\.template-homepage \.wrap > \.discord-window \{ grid-column:1 \/ -1; grid-row:4; \}/);
+  assert.match(css, /body\.template-homepage \.wrap > \.events-window \{ grid-column:1 \/ -1; grid-row:5; \}/);
   assert.match(css, /body\.template-homepage \.wrap > \.social-window \{ grid-column:1 \/ -1; grid-row:6; \}/);
   assert.match(css, /body\.template-homepage \.wrap > \.site-footer \{ grid-row:7; \}/);
   assert.match(css, /body\.template-homepage:has\(\.home-window-grid > \.bio-window\[hidden\]\) \.wrap \{ grid-template-columns:minmax\(0,1fr\); \}/);

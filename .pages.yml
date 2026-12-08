@@ -1365,10 +1365,6 @@ components:
               label: Barrel Roll button text
               type: string
               default: DO A BARREL ROLL
-            - name: bubbleFrequencyLabel
-              label: Bubble slider label
-              type: string
-              default: AMBIENT BUBBLES
             - name: radioPlay
               label: Radio play button text
               type: string

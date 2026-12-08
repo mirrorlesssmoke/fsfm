@@ -500,7 +500,8 @@
     var digital = document.getElementById('clockDigital');
     if (digital) digital.textContent = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
   }
-  updateClock(); window.setInterval(updateClock, 1000);
+  updateClock(); window.setInterval(function(){ if(!document.hidden) updateClock(); }, 1000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) updateClock(); });
 
   // CMS data: this file is edited by Pages CMS, not by visitors' browsers.
   var cmsData = Object.assign({ photos:[], dates:[], stickyNote:{text:''}, funWidgets:{showBarrelRoll:false,showBubbleSlider:true,showMusicPlayer:true,showPurblePlace:false}, visibility:{} }, gadgetConfig);

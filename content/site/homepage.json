@@ -65,6 +65,25 @@
       }
     },
     {
+      "type": "embed-window",
+      "id": "home-discord",
+      "enabled": true,
+      "presentation": {
+        "variant": "vista-window",
+        "windowTitle": "FSFM DISCORD"
+      },
+      "content": {
+        "provider": "discord",
+        "url": "https://discord.com/widget?id=1576323862700761208&theme=dark",
+        "title": "jesseville on Discord",
+        "height": 500,
+        "serverId": "1576323862700761208",
+        "serverName": "jesseville",
+        "inviteUrl": "https://discord.com/invite/hWYGGJjp",
+        "blurb": "Come on down to Lazytown."
+      }
+    },
+    {
       "type": "bandsintown-events",
       "id": "home-events",
       "enabled": true,
@@ -93,25 +112,6 @@
         "playMyCityPosition": "bottom",
         "playMyCityAlignment": "center",
         "playMyCityCtaIcon": true
-      }
-    },
-    {
-      "type": "embed-window",
-      "id": "home-discord",
-      "enabled": true,
-      "presentation": {
-        "variant": "vista-window",
-        "windowTitle": "FSFM DISCORD"
-      },
-      "content": {
-        "provider": "discord",
-        "url": "https://discord.com/widget?id=1576323862700761208&theme=dark",
-        "title": "jesseville on Discord",
-        "height": 500,
-        "serverId": "1576323862700761208",
-        "serverName": "jesseville",
-        "inviteUrl": "https://discord.com/invite/hWYGGJjp",
-        "blurb": "Come hang out in the fog. New songs, weird links, and the occasional penguin."
       }
     },
     {
@@ -247,7 +247,6 @@
             "radio": "FSFM Radio",
             "purblePlace": "Purble Place",
             "barrelRollButton": "DO A BARREL ROLL",
-            "bubbleFrequencyLabel": "AMBIENT BUBBLES",
             "radioPlay": "PLAY MUSIC",
             "radioPause": "PAUSE MUSIC",
             "purblePlaceButton": "OPEN PURBLE PLACE"

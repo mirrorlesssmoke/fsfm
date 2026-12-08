@@ -143,7 +143,6 @@ const gadgetLabelFields = [
   desktopLabelField('radio', 'Radio label'),
   desktopLabelField('purblePlace', 'Purble Place label'),
   desktopLabelField('barrelRollButton', 'Barrel roll button'),
-  desktopLabelField('bubbleFrequencyLabel', 'Bubble frequency caption'),
   desktopLabelField('radioPlay', 'Radio play button'),
   desktopLabelField('radioPause', 'Radio pause button'),
   desktopLabelField('purblePlaceButton', 'Purble Place button')

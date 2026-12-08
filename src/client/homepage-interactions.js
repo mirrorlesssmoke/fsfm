@@ -82,11 +82,7 @@
   function applyBubbleLevel(value){
     var level=Math.max(0,Math.min(100,Number(value)||0));
     if(typeof window.__fsfmSetBubbleFrequency==='function') window.__fsfmSetBubbleFrequency(level);
-    if(output){
-      if(level===0) output.textContent='OFF · 0';
-      else if(level===50) output.textContent='DEFAULT · 1×';
-      else output.textContent=(level/50).toFixed(1)+'×';
-    }
+    if(output) output.textContent=String(level);
   }
   if(slider){
     var savedLevel=null;

@@ -39,10 +39,11 @@ test('Homepage visible copy and section ordering are preserved', () => {
     'HOW GOES IT?', 'THANK YOU FOR LISTENING', 'HI GUY',
     'THE KINDA DEALS THAT MAKE Ü WANNA BOOGIE', 'ABOUT FSFM',
     'FSFM ON SPOTIFY', 'ON THE HORIZON', 'FSFM DISCORD', 'FIND FSFM',
+    'Come on down to Lazytown.',
     'Fake Space Fog Machine is a fully independent artist based in the United Kingdom who doesn&#39;t know how to write about himself in the third person.'
   ];
   for (const value of expected) assert.ok(html.includes(value), `Homepage output should include ${value}`);
-  const order = ['id="home-marquee"', 'id="home-about"', 'id="home-spotify"', 'id="home-events"', 'id="home-discord"', 'id="home-social"'];
+  const order = ['id="home-marquee"', 'id="home-about"', 'id="home-spotify"', 'id="home-discord"', 'id="home-events"', 'id="home-social"'];
   const positions = order.map((token) => html.indexOf(token));
   assert.ok(positions.every((position) => position >= 0));
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
@@ -65,6 +66,8 @@ test('Radio remains user-initiated and Purble Place remains a deferred, dismissi
   assert.match(html, /Open Purble Place in a new tab/);
   assert.match(html, /id="barrelRollButton"/);
   assert.match(html, /id="bubbleRateSlider"[^>]*value="0"/);
+  assert.match(html, /id="bubbleRateValue"[^>]*>0<\/output>/);
+  assert.doesNotMatch(html, /OFF · 0|DEFAULT · 1×/);
   assert.match(html, /https:\/\/github\.com\/jesseiskewl01\/fsfm\/raw\/refs\/heads\/main\/audio\/groovy%20loopable\.mp3/);
 });
 
@@ -179,7 +182,6 @@ test('Homepage interface labels are CMS-editable and render from the canonical r
     clock: 'Local Time',
     pictureFrame: 'Photo Window',
     barrelRollButton: 'SPIN THE DESKTOP',
-    bubbleFrequencyLabel: 'BUBBLE DENSITY',
     radioPlay: 'START RADIO',
     purblePlaceButton: 'LAUNCH GAME'
   });
@@ -187,7 +189,7 @@ test('Homepage interface labels are CMS-editable and render from the canonical r
   for (const value of [
     'DESKTOP STARTING', 'WELCOME TO THE STRANGE INTERNET', 'See you later.',
     'The desktop is powering down.', 'Start', 'Local Time', 'Photo Window',
-    'SPIN THE DESKTOP', 'BUBBLE DENSITY', 'START RADIO', 'LAUNCH GAME'
+    'SPIN THE DESKTOP', 'START RADIO', 'LAUNCH GAME'
   ]) assert.ok(customized.includes(value), `Customized Homepage should render ${value}`);
   const config = fs.readFileSync(path.join(root, '.pages.yml'), 'utf8');
   for (const field of [
@@ -197,7 +199,7 @@ test('Homepage interface labels are CMS-editable and render from the canonical r
     'name: shutdownMessage', 'name: desktopTaskbar', 'label: Taskbar content',
     'name: homeNavigationLabel', 'name: labels', 'name: clock', 'name: calendar',
     'name: pictureFrame', 'name: importantDates', 'name: stickyNote',
-    'name: barrelRollButton', 'name: bubbleFrequencyLabel', 'name: radioPlay',
+    'name: barrelRollButton', 'name: radioPlay',
     'name: radioPause', 'name: purblePlaceButton'
   ]) assert.ok(config.includes(field), `CMS config is missing ${field}`);
 });
