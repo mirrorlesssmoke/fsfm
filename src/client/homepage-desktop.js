@@ -141,7 +141,8 @@ function resizeBg() {
 }
 resizeBg();
 window.addEventListener('resize', resizeBg);
-var bubbleFrequencyLevel = 50;
+var bubbleFrequencyLevel = 0;
+var ambientFrame = 0, lastAmbientFrame = 0;
 function createBubbleSprite(bubble) {
   var sprite = document.createElement('canvas');
   var size = Math.ceil((bubble.r * 2 + 4) * bgDpr);
@@ -166,12 +167,13 @@ function setBubbleFrequency(level) {
   if (bubbles.length > target) bubbles.length = target;
   var multiplier = bubbleFrequencyLevel / 50;
   bubbles.forEach(function(bubble) { bubble.speed = bubble.baseSpeed * multiplier; });
+  if (bubbleFrequencyLevel <= 0) stopAmbientAnimation();
+  else startAmbientAnimation();
 }
 window.__fsfmSetBubbleFrequency = setBubbleFrequency;
 var configuredBubbleLevel = Number(runtimeConfig.bubbleDefault);
-setBubbleFrequency(Number.isFinite(configuredBubbleLevel) ? Math.max(0, Math.min(100, configuredBubbleLevel)) : 50);
+setBubbleFrequency(Number.isFinite(configuredBubbleLevel) ? Math.max(0, Math.min(100, configuredBubbleLevel)) : 0);
 
-var ambientFrame = 0, lastAmbientFrame = 0;
 function drawAeroScene(timestamp) {
   if (document.hidden) { ambientFrame = 0; lastAmbientFrame = 0; return; }
   if (timestamp-lastAmbientFrame < 1000/30) { ambientFrame=requestAnimationFrame(drawAeroScene); return; }
@@ -186,7 +188,7 @@ function drawAeroScene(timestamp) {
 }
 
 function startAmbientAnimation() {
-  if (!document.hidden && !ambientFrame) ambientFrame = requestAnimationFrame(drawAeroScene);
+  if (bubbleFrequencyLevel > 0 && !document.hidden && !ambientFrame) ambientFrame = requestAnimationFrame(drawAeroScene);
 }
 function stopAmbientAnimation() {
   if (ambientFrame) { cancelAnimationFrame(ambientFrame); ambientFrame = 0; }

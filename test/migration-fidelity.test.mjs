@@ -45,7 +45,7 @@ test('Homepage gadget defaults and featured release are preserved', () => {
     showBarrelRoll: false,
     showBubbleSlider: true,
     showMusicPlayer: true,
-    showPurblePlace: true
+    showPurblePlace: false
   });
   const featured = homepageGadgets.featuredRelease;
   assert.equal(featured.title, site.home.featuredAlbumTitle);

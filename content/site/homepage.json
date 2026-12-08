@@ -96,6 +96,25 @@
       }
     },
     {
+      "type": "embed-window",
+      "id": "home-discord",
+      "enabled": true,
+      "presentation": {
+        "variant": "vista-window",
+        "windowTitle": "FSFM DISCORD"
+      },
+      "content": {
+        "provider": "discord",
+        "url": "https://discord.com/widget?id=1576323862700761208&theme=dark",
+        "title": "jesseville on Discord",
+        "height": 500,
+        "serverId": "1576323862700761208",
+        "serverName": "jesseville",
+        "inviteUrl": "https://discord.com/invite/hWYGGJjp",
+        "blurb": "Come hang out in the fog. New songs, weird links, and the occasional penguin."
+      }
+    },
+    {
       "type": "social-links",
       "id": "home-social-links",
       "enabled": true,
@@ -195,7 +214,7 @@
             "showBarrelRoll": false,
             "showBubbleSlider": true,
             "showMusicPlayer": true,
-            "showPurblePlace": true
+            "showPurblePlace": false
           },
           "visibility": {
             "showClock": true,
@@ -205,7 +224,7 @@
             "showDates": true,
             "showStickyNote": true
           },
-          "bubbleDefault": 50,
+          "bubbleDefault": 0,
           "purblePlaceUrl": "https://www.play-games.com/iframe/37376.html",
           "featuredRelease": {
             "windowTitle": "FEATURED RELEASE",

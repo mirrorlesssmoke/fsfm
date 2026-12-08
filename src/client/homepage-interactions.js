@@ -33,11 +33,8 @@
     var win=button.closest('.aero-window, .content-window, .vista-window');
     if(!win || win.hasAttribute('data-vista-window')) return;
     if(win.classList.contains('hero-window')) { shutdownDesktop(); return; }
-    if(win.id==='funWidgetMusic') {
-      var player=document.querySelector('.header-sound-audio');
-      if(player){player.pause();player.currentTime=0;}
-    }
     win.hidden=true;
+    win.setAttribute('data-fsfm-user-hidden','true');
   }
   document.querySelectorAll('[data-window-action="close"]').forEach(function(button){
     button.addEventListener('click',function(){closeWindow(button);});
@@ -52,6 +49,22 @@
       button.title=minimized?'Restore':'Minimize';
     });
   });
+  // The gadget reset is the desktop-wide undo: reopen windows the visitor closed
+  // and restore every window that was minimized. [Jesse + OpenCode, 2026-12-08]
+  window.addEventListener('fsfm:reset-gadgets',function(){
+    document.querySelectorAll('.window-minimized').forEach(function(win){win.classList.remove('window-minimized');});
+    document.querySelectorAll('[data-window-action="minimize"]').forEach(function(button){
+      var win=button.closest('.aero-window, .content-window, .vista-window');
+      if(!win || win.hasAttribute('data-vista-window')) return;
+      button.textContent='−';
+      button.setAttribute('aria-label','Minimize '+(win.getAttribute('aria-label')||'window'));
+      button.title='Minimize';
+    });
+    document.querySelectorAll('[data-fsfm-user-hidden]').forEach(function(win){
+      win.hidden=false;
+      win.removeAttribute('data-fsfm-user-hidden');
+    });
+  });
   // The roll is intentionally a one-click flourish, not an endless animation.
   var rollButton=document.getElementById('barrelRollButton');
   if(rollButton) rollButton.addEventListener('click',function(){
@@ -62,7 +75,8 @@
     root.addEventListener('animationend',function handler(){root.classList.remove('fsfm-barrel-roll');root.removeEventListener('animationend',handler);},{once:true});
   });
 
-  // Slider midpoint (50) is the site's original bubble count; 0 turns bubbles off.
+  // Bubbles default to off. The saved key moved to v2 so the old 50 default
+  // does not resurrect bubbles for returning visitors. [Jesse + OpenCode, 2026-12-08]
   var slider=document.getElementById('bubbleRateSlider');
   var output=document.getElementById('bubbleRateValue');
   function applyBubbleLevel(value){
@@ -76,12 +90,12 @@
   }
   if(slider){
     var savedLevel=null;
-    try { savedLevel=localStorage.getItem('fsfm_bubble_frequency_v1'); } catch(e) {}
+    try { savedLevel=localStorage.getItem('fsfm_bubble_frequency_v2'); } catch(e) {}
     if(savedLevel!==null && savedLevel!=='' && Number.isFinite(Number(savedLevel))) slider.value=String(Math.max(0,Math.min(100,Number(savedLevel))));
     applyBubbleLevel(slider.value);
     slider.addEventListener('input',function(){
       applyBubbleLevel(slider.value);
-      try { localStorage.setItem('fsfm_bubble_frequency_v1',String(slider.value)); } catch(e) {}
+      try { localStorage.setItem('fsfm_bubble_frequency_v2',String(slider.value)); } catch(e) {}
     });
   }
 

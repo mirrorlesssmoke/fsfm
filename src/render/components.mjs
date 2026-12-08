@@ -173,10 +173,30 @@ function homeTitleIcon(type) {
   const icons = {
     'artist-statement': '<span class="window-mini-icon" aria-hidden="true">i</span>',
     'embed-window': '<span class="window-mini-icon music" aria-hidden="true">♫</span>',
+    'discord': '<span class="window-mini-icon discord" aria-hidden="true">D</span>',
     'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">▦</span>',
     'social-links': '<span class="window-mini-icon social" aria-hidden="true">✧</span>'
   };
   return icons[type] || '<span class="window-mini-icon" aria-hidden="true">✧</span>';
+}
+
+/** The Discord widget reuses the homepage embed window, but has its own title,
+ *  body and join panel so it does not inherit the Spotify player treatment. */
+function homeWindowKind(section) {
+  return section.type === 'embed-window' && String(section.content?.provider || '').toLowerCase() === 'discord' ? 'discord' : section.type;
+}
+
+function renderDiscordWidget(content = {}, preview = false) {
+  if (preview) return '<div class="component-fallback">Discord widget preview. The live server widget will load on the deployed page.</div>';
+  const serverId = String(content.serverId || '').trim();
+  const theme = content.theme === 'light' ? 'light' : 'dark';
+  const widgetUrl = safeEmbedUrl(content.url) || (serverId ? `https://discord.com/widget?id=${encodeURIComponent(serverId)}&theme=${theme}` : '');
+  if (!widgetUrl) return '<p class="component-fallback">This Discord widget needs a valid HTTPS URL.</p>';
+  const height = Math.max(300, Math.min(600, Number(content.height) || 500));
+  const invite = safeUrl(content.inviteUrl, { allowRelative: false, requireHttps: true });
+  const serverName = editableText(content.serverName, 'FSFM Discord');
+  const blurb = editableText(content.blurb, 'Come hang out in the fog.');
+  return `<div class="discord-window-inner"><div class="discord-widget-frame"><iframe src="${escapeHtml(widgetUrl)}" title="${escapeHtml(serverName)} Discord widget" width="350" height="${height}" loading="lazy" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe></div><aside class="discord-join-panel"><span class="discord-mark" aria-hidden="true">D</span><h2>${escapeHtml(serverName)}</h2><p>${escapeHtml(blurb)}</p>${invite ? `<a class="discord-join-link" href="${escapeHtml(invite)}" target="_blank" rel="noopener noreferrer">JOIN THE SERVER <span aria-hidden="true">↗</span></a>` : ''}</aside></div>`;
 }
 
 function vistaWindowIcon(type) {
@@ -201,28 +221,30 @@ function renderHomeWindow(section, inner, preview = false) {
     const run = (hidden = false) => `<span${hidden ? ' aria-hidden="true"' : ''}>${messages.map((message) => `<span class="marquee-message">${escapeHtml(message)}</span><button type="button" class="star-icon" aria-label="Change wallpaper theme" title="Change wallpaper theme">✦</button>`).join('')}</span>`;
     return `<div class="marquee" id="home-marquee"${messages.length ? '' : ' hidden'}><div class="marquee-track" id="marqueeTrack" role="group" aria-label="${escapeHtml(messages.join(' • '))}">${messages.length ? `${run()}${run(true)}` : ''}</div></div>`;
   }
-  const title = editableText(section.presentation?.windowTitle, ({'artist-statement':'ABOUT FSFM','embed-window':'FSFM ON SPOTIFY','bandsintown-events':'ON THE HORIZON','social-links':'FIND FSFM'}[type] || 'FSFM'));
-  const ids = {'artist-statement':'about','embed-window':'spotify','bandsintown-events':'events','social-links':'social'};
-  const extras = {'artist-statement':'bio-window','embed-window':'spotify-window','bandsintown-events':'events-window','social-links':'social-window'};
-  const id = `home-${ids[type] || (section.id || type)}`;
-  const bodyClass = type === 'artist-statement' ? 'bio-window-body' : type === 'embed-window' ? 'spotify-window-body' : type === 'bandsintown-events' ? 'bit-container' : type === 'social-links' ? 'social-window-body' : 'home-component-body';
-  const aria = type === 'artist-statement' ? 'About Fake Space Fog Machine' : type === 'embed-window' ? 'Fake Space Fog Machine on Spotify' : type === 'bandsintown-events' ? 'Upcoming events' : type === 'social-links' ? 'Social links' : title;
+  const kind = homeWindowKind(section);
+  const title = editableText(section.presentation?.windowTitle, ({'artist-statement':'ABOUT FSFM','embed-window':'FSFM ON SPOTIFY','discord':'FSFM DISCORD','bandsintown-events':'ON THE HORIZON','social-links':'FIND FSFM'}[kind] || 'FSFM'));
+  const ids = {'artist-statement':'about','embed-window':'spotify','discord':'discord','bandsintown-events':'events','social-links':'social'};
+  const extras = {'artist-statement':'bio-window','embed-window':'spotify-window','discord':'discord-window','bandsintown-events':'events-window','social-links':'social-window'};
+  const id = `home-${ids[kind] || (section.id || type)}`;
+  const bodyClass = kind === 'artist-statement' ? 'bio-window-body' : kind === 'embed-window' ? 'spotify-window-body' : kind === 'discord' ? 'discord-window-body' : kind === 'bandsintown-events' ? 'bit-container' : kind === 'social-links' ? 'social-window-body' : 'home-component-body';
+  const aria = kind === 'artist-statement' ? 'About Fake Space Fog Machine' : kind === 'embed-window' ? 'Fake Space Fog Machine on Spotify' : kind === 'discord' ? 'FSFM Discord server' : kind === 'bandsintown-events' ? 'Upcoming events' : kind === 'social-links' ? 'Social links' : title;
   const presentation = section.presentation || {};
   const presPad = ['compact', 'roomy'].includes(presentation.padding) ? 'pad-' + presentation.padding : '';
   const presBg = ['soft', 'glass', 'dark'].includes(presentation.background) ? 'bg-' + presentation.background : '';
-  const body = type === 'artist-statement'
+  const body = kind === 'artist-statement'
     ? `<div class="bio-text">${renderRichText(section.content?.body || '')}</div>`
-    : type === 'embed-window'
+    : kind === 'embed-window'
       ? `<iframe data-testid="embed-iframe" title="${escapeHtml(section.content?.title || 'Fake Space Fog Machine on Spotify')}" src="${escapeHtml(safeEmbedUrl(section.content?.url) || '')}" width="100%" height="${Math.max(180, Math.min(900, Number(section.content?.height) || 352))}" frameborder="0" allowfullscreen loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
-      : type === 'social-links' ? renderHomeSocialLinks(section.content || {})
-      : type === 'bandsintown-events' ? renderBandsintown(section.content || {}, preview)
+      : kind === 'discord' ? renderDiscordWidget(section.content || {}, preview)
+      : kind === 'social-links' ? renderHomeSocialLinks(section.content || {})
+      : kind === 'bandsintown-events' ? renderBandsintown(section.content || {}, preview)
       : inner;
   return renderWindow({
     id,
-    className: ['reveal', 'content-window', extras[type] || 'home-component-window', presPad, presBg].filter(Boolean).join(' '),
+    className: ['reveal', 'content-window', extras[kind] || 'home-component-window', presPad, presBg].filter(Boolean).join(' '),
     ariaLabel: aria,
     title,
-    iconHtml: homeTitleIcon(type),
+    iconHtml: homeTitleIcon(kind),
     controls: 'minimize-close',
     draggable: false,
     dataAttrs: `data-component="${escapeHtml(type)}"`,

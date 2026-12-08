@@ -483,6 +483,18 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 .events-window { margin-top:20px; }
 .events-window .bit-container { min-height:100px; padding:15px; border:0; border-radius:0; box-shadow:none; background:linear-gradient(145deg,#fff,#f4f9fc) !important; display:flex; align-items:center; justify-content:center; text-align:center; }
 .events-window .bandsintown-widget, .events-window .component-fallback { max-width:100%; margin-inline:auto; }
+.discord-window { margin-top:20px; }
+.discord-window-body { padding:0; background:#1e1f22; }
+.discord-window-inner { display:flex; align-items:center; gap:24px; padding:18px; }
+.discord-widget-frame { flex:0 0 350px; width:350px; max-width:100%; }
+.discord-widget-frame iframe { display:block; width:100%; border:0; border-radius:8px; background:#2b2d31; }
+.discord-join-panel { flex:1 1 auto; min-width:0; color:#f2f3f5; }
+.discord-mark { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:12px; background:#5865f2; color:#fff; font:800 22px/1 Arial,sans-serif; box-shadow:inset 0 1px rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.28); }
+.discord-join-panel h2 { margin:12px 0 6px; color:#fff; font:700 20px/1.2 "Roboto Mono",monospace; letter-spacing:.02em; }
+.discord-join-panel p { max-width:42ch; margin:0; color:#c7c9d1; font-size:13px; line-height:1.7; }
+.discord-join-link { display:inline-flex; align-items:center; gap:8px; margin-top:16px; padding:9px 14px; border:1px solid rgba(255,255,255,.24); border-radius:6px; background:#5865f2; color:#fff; font:700 9px "Roboto Mono",monospace; letter-spacing:.05em; text-decoration:none; }
+.discord-join-link:hover,.discord-join-link:focus-visible { background:#4752c4; }
+.window-mini-icon.discord { color:#fff; font:800 9px Arial,sans-serif; background:linear-gradient(145deg,#7983f5,#4752c4); border-color:#3c45a6; }
 .social-window { margin-top:20px; }
 .social-window-body { padding:18px; background:linear-gradient(145deg,#fff,#f4f9fc); }
 .site-footer { margin-top:16px; }
@@ -515,12 +527,14 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
   body.template-homepage .home-window-grid > .bio-window,
   body.template-homepage .home-window-grid > .spotify-window { margin-top:20px; }
   body.template-homepage .wrap > .events-window { grid-column:1 / -1; grid-row:4; }
-  body.template-homepage .wrap > .social-window { grid-column:1 / -1; grid-row:5; }
-  body.template-homepage .wrap > .site-footer { grid-row:6; }
-  body.template-homepage .wrap > .fsfm-gadgets-extras { grid-row:7; }
+  body.template-homepage .wrap > .discord-window { grid-column:1 / -1; grid-row:5; }
+  body.template-homepage .wrap > .social-window { grid-column:1 / -1; grid-row:6; }
+  body.template-homepage .wrap > .site-footer { grid-row:7; }
+  body.template-homepage .wrap > .fsfm-gadgets-extras { grid-row:8; }
   body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .wrap { grid-template-columns:minmax(0,1fr); }
   body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .home-window-grid > .spotify-window,
   body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .wrap > .events-window,
+  body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .wrap > .discord-window,
   body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .wrap > .social-window { grid-column:1; }
 }
 
@@ -545,7 +559,7 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 
 /* ---------- RESPONSIVE / ACCESSIBILITY ---------- */
 :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
-@media (max-width: 760px) { .home-window-grid { grid-template-columns:minmax(0,1fr); } .bio-window-body { min-height:190px; } }
+@media (max-width: 760px) { .home-window-grid { grid-template-columns:minmax(0,1fr); } .bio-window-body { min-height:190px; } .discord-window-inner { flex-direction:column; align-items:stretch; gap:14px; padding:14px; } .discord-widget-frame { flex-basis:auto; width:100%; } .discord-join-panel p { max-width:none; } }
 @media (max-width: 640px) {
   .taskbar { padding: 0 9px; }
   .taskbar-inner { gap: 8px; }

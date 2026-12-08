@@ -14,12 +14,13 @@ test('Current live Homepage gadget data is merged into the canonical record', ()
   for (const key of ['photos', 'dates', 'stickyNote']) {
     assert.deepEqual(migrated[key], liveGadgets[key], `${key} should match the live repository record`);
   }
-  // Canonical content intentionally enables radio and Purble after migration. [OpenCode, 2026-11-24]
+  // The retired radio gadget stays enabled in content for compatibility; the
+  // Barrel Roll and Purble Place widgets are intentionally deactivated.
   assert.deepEqual(migrated.funWidgets, {
     showBarrelRoll: false,
     showBubbleSlider: true,
     showMusicPlayer: true,
-    showPurblePlace: true
+    showPurblePlace: false
   });
   assert.deepEqual(liveGadgets.photos, ['/media/images/earlybirdcd.jpg']);
   assert.equal(liveGadgets.dates[0].date, '2026-11-16');

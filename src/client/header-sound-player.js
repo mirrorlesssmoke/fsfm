@@ -37,11 +37,9 @@
   var shuffle=!!sound.shuffle;
   var repeat=['cut','overlap','do-nothing'].indexOf(sound.repeatBehavior)>=0?sound.repeatBehavior:'cut';
   var prefetchedEffects=[];
-  var lastPointerEffectAt=0;
 
   // Sound effects are remote WAVs. Warm the browser cache as soon as the page
-  // loads so the first press is not waiting on a network round trip, and start
-  // on pointerdown instead of waiting for the click that follows it.
+  // loads so the first press is not waiting on a network round trip.
   // [Jesse + OpenCode, 2026-11-27]
   function preloadEffects(){
     effectUrls.forEach(function(url){
@@ -125,13 +123,7 @@
     if(promise&&typeof promise.then==='function') promise.catch(function(){forgetEffect(item);orb.title='The sound effect could not be played.';});
     setOrbState(true,'Play sound effect');
   }
-  function toggleOrbSound(event){
-    // A pointer press fires before its compatibility click. Skip that click so
-    // one physical press never stacks two effects; keyboard presses still work.
-    if(event&&event.type==='click'&&lastPointerEffectAt&&Date.now()-lastPointerEffectAt<500){
-      lastPointerEffectAt=0;
-      return;
-    }
+  function toggleOrbSound(){
     if(soundMode==='music') playMusic();
     else playEffect();
   }
@@ -151,11 +143,9 @@
   var idleLabel=soundMode==='music'?'Play FSFM song':'Play sound effect';
   setOrbState(false,idleLabel);
   if(soundMode==='sound-effect'&&!effectUrls.length) orb.title='No sound effect URLs configured.';
-  orb.addEventListener('pointerdown',function(event){
-    if(soundMode!=='sound-effect'||(event.button!==undefined&&event.button!==0))return;
-    lastPointerEffectAt=Date.now();
-    toggleOrbSound();
-  });
+  // A real click is the one gesture every browser counts as permission to play
+  // audio, including iOS Safari. Pointerdown can reject and then swallow the
+  // following click, which made the orb look silent. [Jesse + OpenCode, 2026-12-08]
   orb.addEventListener('click',toggleOrbSound);
   orb.addEventListener('keydown',function(event){
     if(event.key==='Enter'||event.key===' '||event.key==='Spacebar'){

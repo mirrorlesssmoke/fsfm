@@ -503,7 +503,7 @@
   updateClock(); window.setInterval(updateClock, 1000);
 
   // CMS data: this file is edited by Pages CMS, not by visitors' browsers.
-  var cmsData = Object.assign({ photos:[], dates:[], stickyNote:{text:''}, funWidgets:{showBarrelRoll:true,showBubbleSlider:true,showMusicPlayer:true,showPurblePlace:true}, visibility:{} }, gadgetConfig);
+  var cmsData = Object.assign({ photos:[], dates:[], stickyNote:{text:''}, funWidgets:{showBarrelRoll:false,showBubbleSlider:true,showMusicPlayer:true,showPurblePlace:false}, visibility:{} }, gadgetConfig);
   function safeLocalImage(path) {
     if (typeof path !== 'string' || !path.trim()) return null;
     var raw = path.trim();
@@ -608,7 +608,7 @@
   function applyCMSData(data) {
     if (!data || typeof data !== 'object') return;
     cmsData = Object.assign(cmsData, data);
-    cmsData.funWidgets = Object.assign({showBarrelRoll:true,showBubbleSlider:true,showMusicPlayer:true,showPurblePlace:true}, data.funWidgets || {});
+    cmsData.funWidgets = Object.assign({showBarrelRoll:false,showBubbleSlider:true,showMusicPlayer:true,showPurblePlace:false}, data.funWidgets || {});
     renderPhotos(); renderDates();
     var note = document.getElementById('gadgetStickyText');
     var noteText = cmsData.stickyNote && typeof cmsData.stickyNote.text === 'string' ? cmsData.stickyNote.text : '';
@@ -625,9 +625,7 @@
     Object.keys(allFlags).forEach(function(key){var node=document.getElementById(allFlags[key]);if(node && visibilityFlags[key]===false)node.hidden=true;});
     Object.keys(widgetFlags).forEach(function(key) {
       var widget = document.getElementById(widgetFlags[key]);
-      // The saved flag used to hide this only on desktop while small screens
-      // skipped this script entirely. Keep the button available everywhere.
-      if (widget) widget.hidden = key === 'showBarrelRoll' ? false : cmsData.funWidgets[key] === false;
+      if (widget) widget.hidden = cmsData.funWidgets[key] === false;
     });
   }
   renderCalendar();

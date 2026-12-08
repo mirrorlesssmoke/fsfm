@@ -216,6 +216,7 @@ components:
           - youtube
           - bandcamp
           - soundcloud
+          - discord
           - custom
       - name: url
         label: Embed URL
@@ -228,6 +229,25 @@ components:
         label: Embed height (px)
         type: number
         default: 352
+      - name: serverId
+        label: Discord server ID
+        type: string
+      - name: serverName
+        label: Discord server name
+        type: string
+      - name: inviteUrl
+        label: Discord invite URL
+        type: string
+      - name: blurb
+        label: Discord join blurb
+        type: string
+      - name: theme
+        label: Discord widget theme
+        type: select
+        options:
+          values:
+          - dark
+          - light
   blockBandsintownEvents:
     type: object
     label: Bandsintown events

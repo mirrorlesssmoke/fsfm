@@ -61,7 +61,9 @@ export function renderDesktopGadgets(page) {
   const noteText = text(g.stickyNote?.text, '');
   const note = gadgetShell('gadget-note', label('stickyNote', 'Sticky Note'), `<div class="gadget-body note-body"><p id="gadgetStickyText">${escapeHtml(noteText)}</p><span class="note-pin" aria-hidden="true"></span></div>`);
   const barrel = gadgetShell('gadget-barrel-roll', label('barrelRoll', 'Barrel Roll'), `<div class="gadget-body control-body"><button type="button" id="barrelRollButton" class="gadget-control-button">${escapeHtml(label('barrelRollButton', 'DO A BARREL ROLL'))}</button></div>`, true);
-  const bubbles = gadgetShell('gadget-bubbles', label('bubbleFrequency', 'Bubble Frequency'), `<div class="gadget-body gadget-range-body"><label class="gadget-range-label" for="bubbleRateSlider">${escapeHtml(label('bubbleFrequencyLabel', 'AMBIENT BUBBLES'))}</label><input id="bubbleRateSlider" type="range" min="0" max="100" step="1" value="${Math.max(0, Math.min(100, Number.isFinite(Number(g.bubbleDefault)) ? Number(g.bubbleDefault) : 50))}" aria-label="Bubble frequency"><output class="gadget-range-output" id="bubbleRateValue" for="bubbleRateSlider">DEFAULT · 1×</output></div>`, true);
+  const bubbleDefault = Math.max(0, Math.min(100, Number.isFinite(Number(g.bubbleDefault)) ? Number(g.bubbleDefault) : 0));
+  const bubbleOutput = bubbleDefault === 0 ? 'OFF · 0' : bubbleDefault === 50 ? 'DEFAULT · 1×' : (bubbleDefault / 50).toFixed(1) + '×';
+  const bubbles = gadgetShell('gadget-bubbles', label('bubbleFrequency', 'Bubble Frequency'), `<div class="gadget-body gadget-range-body"><label class="gadget-range-label" for="bubbleRateSlider">${escapeHtml(label('bubbleFrequencyLabel', 'AMBIENT BUBBLES'))}</label><input id="bubbleRateSlider" type="range" min="0" max="100" step="1" value="${bubbleDefault}" aria-label="Bubble frequency"><output class="gadget-range-output" id="bubbleRateValue" for="bubbleRateSlider">${bubbleOutput}</output></div>`, true);
   const radioUrl = headerSoundConfig(page, 'desktopTaskbar').musicUrl || 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
   const radio = gadgetShell('gadget-radio', label('radio', 'FSFM Radio'), `<div class="gadget-body control-body"><button type="button" id="homeMusicToggle" class="gadget-control-button" aria-pressed="false"><span aria-hidden="true">▶</span> <span id="homeMusicLabel">${escapeHtml(label('radioPlay', 'PLAY MUSIC'))}</span></button></div><audio id="homeMusicAudio" preload="none" loop aria-hidden="true" src="${escapeHtml(radioUrl)}"></audio>`, true);
   const gameUrl = safeUrl(g.purblePlaceUrl || 'https://www.play-games.com/iframe/37376.html', { allowRelative: false, requireHttps: true }) || 'https://www.play-games.com/iframe/37376.html';
@@ -178,7 +180,8 @@ export function renderRuntimeConfig(page) {
     shuffle: headerSound.shuffle,
     repeatBehavior: headerSound.repeatBehavior
   };
-  const homeRuntime = { labels, gadgetLabels: g.labels || {}, shutdownRedirectUrl: safeUrl(g.shutdownRedirectUrl, { allowRelative: false, requireHttps: true }) || 'https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg', marqueeMessages: (page.sections || []).find((s) => s.type === 'marquee' && s.enabled !== false)?.content?.messages || [], bubbleDefault: Math.max(0, Math.min(100, Number.isFinite(Number(g.bubbleDefault)) ? Number(g.bubbleDefault) : 50)), soundPlayer, wallpaper: runtimeWallpaper, effects: page.appearance?.effects || {} };
+  const bubbleDefault = Math.max(0, Math.min(100, Number.isFinite(Number(g.bubbleDefault)) ? Number(g.bubbleDefault) : 0));
+  const homeRuntime = { labels, gadgetLabels: g.labels || {}, shutdownRedirectUrl: safeUrl(g.shutdownRedirectUrl, { allowRelative: false, requireHttps: true }) || 'https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg', marqueeMessages: (page.sections || []).find((s) => s.type === 'marquee' && s.enabled !== false)?.content?.messages || [], bubbleDefault, soundPlayer, wallpaper: runtimeWallpaper, effects: page.appearance?.effects || {} };
   return `<script type="application/json" id="fsfmHomeRuntimeConfig">${safeJsonForHtml(homeRuntime)}</script>`;
 }
 
