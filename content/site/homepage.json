@@ -137,6 +137,10 @@
             "url": "https://fakespacefogmachine.bandcamp.com"
           },
           {
+            "label": "Genius",
+            "url": "https://genius.com/artists/Fake-space-fog-machine"
+          },
+          {
             "label": "Instagram",
             "url": "https://instagram.com/mirrorlesssmoke"
           },
@@ -230,7 +234,7 @@
             "windowTitle": "FEATURED RELEASE",
             "title": "The Early Bird....",
             "description": "Debut album",
-            "artwork": "/media/images/cover.png",
+            "artwork": "/media/images/cover.webp",
             "linkText": "OUT NOW....",
             "url": "https://open.spotify.com/album/0clOFZSG1MHTVtK9DAjUOe",
             "componentType": "featured-release"

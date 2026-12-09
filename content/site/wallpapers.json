@@ -23,7 +23,7 @@
       "family": "vista",
       "colour": "teal",
       "kind": "image",
-      "imageUrl": "/media/images/wallpaper-aqua-glass.png",
+      "imageUrl": "/media/images/wallpaper-aqua-glass.webp",
       "palette": {
         "sky": "#004b4c",
         "deep": "0, 75, 76",
@@ -40,7 +40,7 @@
       "family": "vista",
       "colour": "orange",
       "kind": "image",
-      "imageUrl": "/media/images/wallpaper-solar-flare.png",
+      "imageUrl": "/media/images/wallpaper-solar-flare.webp",
       "palette": {
         "sky": "#4a2200",
         "deep": "74, 34, 0",
@@ -57,7 +57,7 @@
       "family": "vista",
       "colour": "pink",
       "kind": "image",
-      "imageUrl": "/media/images/wallpaper-rose-bloom.jpg",
+      "imageUrl": "/media/images/wallpaper-rose-bloom.webp",
       "palette": {
         "sky": "#5c1236",
         "deep": "92, 18, 54",

@@ -50,7 +50,8 @@ test('Homepage gadget defaults and featured release are preserved', () => {
   const featured = homepageGadgets.featuredRelease;
   assert.equal(featured.title, site.home.featuredAlbumTitle);
   assert.equal(featured.description, site.home.featuredAlbumMeta);
-  assert.equal(featured.artwork, site.home.featuredCoverImage);
+  assert.equal(featured.artwork, '/media/images/cover.webp');
+  assert.ok(fs.existsSync(path.join(root, featured.artwork.replace(/^\//, ''))));
   assert.equal(featured.linkText, site.home.featuredLinkText);
   assert.equal(featured.url, site.home.featuredLinkUrl);
   assert.equal(homepageGadgets.shutdownRedirectUrl, site.home.shutdownRedirectUrl);

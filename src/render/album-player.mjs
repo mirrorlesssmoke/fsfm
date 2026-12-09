@@ -171,7 +171,7 @@ export function renderAlbumPlayer(page) {
           ${playerVisualMarkup}
         </div>`;
   const lyricsMarkup = `<div class="lyrics-screen" aria-live="polite" aria-atomic="true">
-          <p class="lyrics-screen-heading">SYNCHRONISED LYRICS</p>
+          ${tuhuReceipt ? '<p class="lyrics-screen-heading">SYNCHRONISED LYRICS</p>' : ''}
           <p class="lyrics-line previous" id="lyricPrevious"></p>
           <p class="lyrics-line current" id="lyricCurrent">${firstTrack?.instrumental ? '♪' : 'SELECT A TRACK'}</p>
           <p class="lyrics-line next" id="lyricNext"></p>

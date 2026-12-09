@@ -60,13 +60,17 @@ test('Player script includes synchronised LRC parsing, line glow and auto progre
   assert.match(script, /autoAdvance/);
 });
 
+test('The Early Bird player omits the synchronised-lyrics caption', () => {
+  assert.doesNotMatch(html, /lyrics-screen-heading|SYNCHRONISED LYRICS/);
+});
+
 test('Album page preserves the amber hero, quote, Spotify embed and canonical URL', () => {
   assert.match(html, /album-hero-window/);
   assert.match(html, /editorial-quote/);
   assert.match(html, /Goodnight/);
   assert.match(html, /open\.spotify\.com\/embed\/album/);
   assert.match(html, /https:\/\/fsfm\.port82\.net\/albums\/the-early-bird\//);
-  assert.match(html, /\"image\":\"https:\/\/fsfm\.port82\.net\/media\/images\/cover\.png\"/);
+  assert.match(html, /\"image\":\"https:\/\/fsfm\.port82\.net\/media\/images\/cover\.webp\"/);
   assert.match(html, /name="robots" content="noindex, nofollow"/);
 });
 

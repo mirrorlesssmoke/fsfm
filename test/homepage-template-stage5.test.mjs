@@ -50,6 +50,12 @@ test('Homepage visible copy and section ordering are preserved', () => {
   assert.match(html, /<link rel="author" href="\/humans\.txt">/);
 });
 
+test('Homepage social icons include Genius with its brand mark', () => {
+  assert.match(html, /aria-label="Genius"/);
+  assert.match(html, /https:\/\/genius\.com\/artists\/Fake-space-fog-machine/);
+  assert.match(html, /M0 6\.827c0 2\.164/);
+});
+
 test('All original Homepage desktop gadgets are included in the Homepage template only', () => {
   for (const id of gadgets) assert.ok(html.includes(`id="${id}"`), `Missing gadget ${id}`);
   const albumRecord = readJson('content/site/albums/the-early-bird.json');
@@ -77,7 +83,7 @@ test('Featured release and shutdown behaviour use the CMS-configured values', ()
   assert.match(html, /OUT NOW\.\.\.\./);
   assert.match(html, /https:\/\/open\.spotify\.com\/album\/0clOFZSG1MHTVtK9DAjUOe/);
   assert.match(html, /https:\/\/open\.spotify\.com\/track\/2CnrJj6Jz4vSe5E1hsWtpg/);
-  assert.match(html, /id="featuredAlbumCover" src="\/media\/images\/cover\.png"/);
+  assert.match(html, /id="featuredAlbumCover" src="\/media\/images\/cover\.webp"/);
 });
 
 test('Wallpaper runtime includes the four original Vista identities and both cycle modes', () => {
