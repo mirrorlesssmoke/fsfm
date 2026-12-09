@@ -143,11 +143,10 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   const requestedPaint = page?.appearance?.parts?.siteHeader?.content?.paint;
   const chromePaint = !homepageMode && HEADER_PAINTS.includes(requestedPaint) && requestedPaint !== 'default' ? requestedPaint : '';
   const chromePaintAttr = chromePaint ? ` data-chrome-paint="${escapeHtml(chromePaint)}"` : '';
-  const fontLinks = homepageMode
-    ? '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">'
-    : fontSet === 'early-bird'
-      ? '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">'
-      : '';
+  /* Roboto Mono is self-hosted in media/fonts and declared in site.css. */
+  const fontLinks = homepageMode || fontSet === 'early-bird'
+    ? '<link rel="preload" href="/media/fonts/roboto-mono-latin.woff2" as="font" type="font/woff2" crossorigin>'
+    : '';
   const siteChrome = homepageMode ? bodyHtml : `<div class="site-shell">${shell.header}<main id="main-content" class="page-main template-main-${escapeHtml(template)}">${shell.intro}${bodyHtml}</main>${shell.footer}</div>`;
   return `<!doctype html>
 <html lang="en">

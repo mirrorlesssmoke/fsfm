@@ -42,12 +42,23 @@ test('font sets are exposed to Studio and Tina as plain choices', () => {
 test('the renderer marks inner pages but leaves the homepage body unchanged', () => {
   const html = renderPage(album, { site, wallpapers });
   assert.match(html, /data-font-set="early-bird"/);
-  assert.match(html, /fonts\.googleapis\.com\/css2\?family=Roboto\+Mono/);
+  assert.match(html, /rel="preload" href="\/media\/fonts\/roboto-mono-latin\.woff2" as="font" type="font\/woff2" crossorigin/);
+  assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
   assert.doesNotMatch(html, /Roboto\+Serif/);
   const homepage = renderHomepage(readJson('content/site/homepage.json'), { site, pages: [], wallpapers });
   assert.match(homepage, /<body class="template-homepage" data-template="homepage"/);
   assert.doesNotMatch(homepage, /data-font-set=/);
   assert.doesNotMatch(homepage, /Roboto\+Serif/);
+});
+
+test('Roboto Mono is self-hosted with local variable font files', () => {
+  const css = read('src/styles/site.css');
+  assert.match(css, /@font-face[\s\S]*?font-family: 'Roboto Mono'[\s\S]*?font-weight: 100 700/);
+  assert.match(css, /url\('\/media\/fonts\/roboto-mono-latin\.woff2'\)/);
+  assert.match(css, /url\('\/media\/fonts\/roboto-mono-latin-ext\.woff2'\)/);
+  for (const file of ['media/fonts/roboto-mono-latin.woff2', 'media/fonts/roboto-mono-latin-ext.woff2']) {
+    assert.ok(fs.existsSync(path.join(root, file)), `${file} should exist`);
+  }
 });
 
 test('the stylesheet maps each font set to heading, subheading, body, quote and utility roles', () => {
