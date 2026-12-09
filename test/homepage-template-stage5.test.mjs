@@ -56,6 +56,14 @@ test('Homepage social icons include Genius with its brand mark', () => {
   assert.match(html, /M0 6\.827c0 2\.164/);
 });
 
+test('Homepage social links render in the curated order', () => {
+  const start = html.indexOf('id="home-social"');
+  const end = html.indexOf('</section>', start);
+  const socialHtml = html.slice(start, end);
+  const labels = [...socialHtml.matchAll(/<a class="icon-orb"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ['Genius', 'Instagram', 'Bandcamp', 'YouTube', 'TikTok', 'Twitter']);
+});
+
 test('All original Homepage desktop gadgets are included in the Homepage template only', () => {
   for (const id of gadgets) assert.ok(html.includes(`id="${id}"`), `Missing gadget ${id}`);
   const albumRecord = readJson('content/site/albums/the-early-bird.json');

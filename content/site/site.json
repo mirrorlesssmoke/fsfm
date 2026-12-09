@@ -17,14 +17,6 @@
       "url": "https://open.spotify.com/artist/2PcGMMcKTObTrK7XVw9GSX"
     },
     {
-      "label": "TikTok",
-      "url": "https://tiktok.com/@mirrorlesssmoke"
-    },
-    {
-      "label": "Bandcamp",
-      "url": "https://fakespacefogmachine.bandcamp.com"
-    },
-    {
       "label": "Genius",
       "url": "https://genius.com/artists/Fake-space-fog-machine"
     },
@@ -33,12 +25,20 @@
       "url": "https://instagram.com/mirrorlesssmoke"
     },
     {
-      "label": "Twitter",
-      "url": "https://twitter.com/mirrorlesssmoke"
+      "label": "Bandcamp",
+      "url": "https://fakespacefogmachine.bandcamp.com"
     },
     {
       "label": "YouTube",
       "url": "https://youtube.com/@mirrorlesssmoke"
+    },
+    {
+      "label": "TikTok",
+      "url": "https://tiktok.com/@mirrorlesssmoke"
+    },
+    {
+      "label": "Twitter",
+      "url": "https://twitter.com/mirrorlesssmoke"
     }
   ]
 }
