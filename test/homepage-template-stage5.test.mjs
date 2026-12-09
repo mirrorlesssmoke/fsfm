@@ -69,7 +69,7 @@ test('Radio remains user-initiated and Purble Place remains a deferred, dismissi
   assert.match(html, /id="bubbleRateSlider"[^>]*value="0"/);
   assert.match(html, /id="bubbleRateValue"[^>]*>0<\/output>/);
   assert.doesNotMatch(html, /OFF · 0|DEFAULT · 1×/);
-  assert.match(html, /https:\/\/github\.com\/jesseiskewl01\/fsfm\/raw\/refs\/heads\/main\/audio\/groovy%20loopable\.mp3/);
+  assert.match(html, /https:\/\/github\.com\/mirrorlesssmoke\/fsfm\/raw\/refs\/heads\/main\/audio\/groovy%20loopable\.mp3/);
 });
 
 test('Featured release and shutdown behaviour use the CMS-configured values', () => {
