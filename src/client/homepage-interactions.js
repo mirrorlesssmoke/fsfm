@@ -78,11 +78,9 @@
   // Bubbles default to off. The saved key moved to v2 so the old 50 default
   // does not resurrect bubbles for returning visitors. [Jesse + OpenCode, 2026-12-08]
   var slider=document.getElementById('bubbleRateSlider');
-  var output=document.getElementById('bubbleRateValue');
   function applyBubbleLevel(value){
     var level=Math.max(0,Math.min(100,Number(value)||0));
     if(typeof window.__fsfmSetBubbleFrequency==='function') window.__fsfmSetBubbleFrequency(level);
-    if(output) output.textContent=String(level);
   }
   if(slider){
     var savedLevel=null;

@@ -30,7 +30,14 @@ test('bottom widgets are not shown as draggable and their slider is readable', (
   assert.match(css, /\.fsfm-gadgets-extras \.gadget-grip\{display:none;\}/);
   assert.match(css, /\.fsfm-gadgets-extras \.gadget-range-body input\[type="range"\]::-webkit-slider-thumb/);
   assert.match(css, /\.fsfm-gadgets-extras \.gadget-range-body input\[type="range"\]::-moz-range-thumb/);
-  assert.match(css, /\.fsfm-gadgets-extras \.gadget-range-output\{color:#173f57/);
+  assert.doesNotMatch(css, /\.gadget-range-output/);
+});
+
+test('bottom widgets sit flush in their frames and narrow pages avoid phantom scroll', () => {
+  assert.match(css, /\.fsfm-gadgets-extras \.fsfm-gadget\{[^}]*padding:0;/);
+  assert.match(css, /body\.template-homepage \.wrap \{ padding-top: 52px; \}/);
+  assert.match(css, /body\.template-homepage \.aero-window \{ margin-top: 0; \}/);
+  assert.match(css, /body\.template-homepage \.wrap \{ padding-top: 50px; \}/);
 });
 
 test('the Spotify window returns to the original vanilla window rules', () => {

@@ -67,8 +67,7 @@ test('Radio remains user-initiated and Purble Place remains a deferred, dismissi
   assert.match(html, /Open Purble Place in a new tab/);
   assert.match(html, /id="barrelRollButton"/);
   assert.match(html, /id="bubbleRateSlider"[^>]*value="0"/);
-  assert.match(html, /id="bubbleRateValue"[^>]*>0<\/output>/);
-  assert.doesNotMatch(html, /OFF · 0|DEFAULT · 1×/);
+  assert.doesNotMatch(html, /id="bubbleRateValue"|gadget-range-output|OFF · 0|DEFAULT · 1×/);
   assert.match(html, /https:\/\/github\.com\/mirrorlesssmoke\/fsfm\/raw\/refs\/heads\/main\/audio\/groovy%20loopable\.mp3/);
 });
 

@@ -92,11 +92,13 @@ test('All seven Album audio URLs and LRC file links match the original player', 
   }
 });
 
-test('Original Homepage wallpaper assets and names are retained', () => {
+test('Original Homepage wallpaper names are retained and images are self-hosted', () => {
   const legacy = readJson('test/fixtures/legacy/wallpapers.json');
   for (const item of legacy) {
     const preset = wallpapers.presets.find(entry => entry.name === item.name);
     assert.ok(preset, `legacy theme ${item.name} should exist`);
-    assert.equal(preset.imageUrl, item.imageUrl, `legacy wallpaper asset for ${item.name} should match`);
+    assert.match(preset.imageUrl, /^\/media\/images\/wallpaper-[a-z0-9-]+\.(?:webp|png|jpg)$/, `wallpaper ${item.name} should use a local image`);
+    assert.ok(fs.existsSync(path.join(root, preset.imageUrl.replace(/^\//, ''))), `local wallpaper for ${item.name} should exist`);
   }
+  assert.doesNotMatch(JSON.stringify(wallpapers), /ibb\.co|imgbb/i);
 });
