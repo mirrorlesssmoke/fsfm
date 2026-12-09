@@ -43,7 +43,7 @@ test('new album pages start with the site copyright footer', () => {
 });
 
 test('an album hero can use its own artwork without changing the window icon or cover', () => {
-  const heroUrl = 'https://raw.githubusercontent.com/jesseiskewl01/fsfm/refs/heads/main/media/images/Untitled20_20261125135346.jpg';
+  const heroUrl = 'https://raw.githubusercontent.com/mirrorlesssmoke/fsfm/refs/heads/main/media/images/Untitled20_20261125135346.jpg';
   const custom = JSON.parse(JSON.stringify(album));
   custom.templateData.album.heroArtwork = heroUrl;
   const html = renderPage(custom, { site, pages: [custom], wallpapers });

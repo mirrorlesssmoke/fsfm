@@ -1092,7 +1092,7 @@ components:
             - name: musicUrl
               label: Music URL
               type: string
-              default: https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
+              default: https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
             - name: musicLoop
               label: Loop the music
               type: boolean
@@ -1420,7 +1420,7 @@ components:
             - name: musicUrl
               label: Music URL
               type: string
-              default: https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
+              default: https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3
             - name: musicLoop
               label: Loop the music
               type: boolean

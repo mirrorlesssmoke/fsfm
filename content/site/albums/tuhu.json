@@ -14,7 +14,7 @@
       "artistLine": "by Fake Space Fog Machine",
       "eyebrow": "SOON...",
       "artwork": "/media/images/untitled20_20261125135346.png",
-      "heroArtwork": "https://raw.githubusercontent.com/jesseiskewl01/fsfm/refs/heads/main/media/images/Untitled20_20261125135346.jpg",
+      "heroArtwork": "https://raw.githubusercontent.com/mirrorlesssmoke/fsfm/refs/heads/main/media/images/Untitled20_20261125135346.jpg",
       "heroSize": "default"
     },
     "player": {
@@ -41,7 +41,7 @@
         {
           "id": "track-03",
           "title": "loved*",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
@@ -63,7 +63,7 @@
         {
           "id": "track-06",
           "title": "ODE TO BAKED",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
@@ -74,7 +74,7 @@
         {
           "id": "track-02",
           "title": "PENDULUM SUMMON!",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
@@ -91,7 +91,7 @@
         {
           "id": "track-01",
           "title": "BLOOD ON MY JEANS",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
@@ -108,7 +108,7 @@
         {
           "id": "track-07",
           "title": "OIGB2K",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
@@ -125,7 +125,7 @@
         {
           "id": "track-04",
           "title": "looking like friends",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
@@ -142,7 +142,7 @@
         {
           "id": "track-05",
           "title": "Intertwined carrots.jpg",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
           "audioFile": "",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true,
@@ -288,14 +288,14 @@
           "soundPlayer": {
             "enabled": true,
             "mode": "sound-effect",
-            "musicUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+            "musicUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
             "musicLoop": true,
             "bpm": 82,
             "effectUrls": [
-              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/jesse%20tag%201.wav",
-              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/jesse%20tag%202.wav",
-              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/jesse%20tag%203.wav",
-              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/jesse%20tag%204.wav"
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/jesse%20tag%201.wav",
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/jesse%20tag%202.wav",
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/jesse%20tag%203.wav",
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/jesse%20tag%204.wav"
             ],
             "shuffle": true,
             "repeatBehavior": "overlap"

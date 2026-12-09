@@ -8,7 +8,7 @@ import { createStudioPublisher } from '../scripts/studio-publisher.mjs';
 
 const marker = {
   version: 1,
-  repository: 'jesseiskewl01/fsfm',
+  repository: 'mirrorlesssmoke/fsfm',
   targetBranch: 'main',
   publishRoots: ['content/site', 'media', 'audio', 'lyrics'],
   verification: [

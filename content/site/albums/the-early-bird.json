@@ -23,49 +23,49 @@
         {
           "id": "track-01",
           "title": "I MADE YOU CRY",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/1.%20IMYC.ogg",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/1.%20IMYC.ogg",
           "lyricsFile": "lyrics/01-i-made-you-cry.lrc",
           "instrumental": false
         },
         {
           "id": "track-02",
           "title": "CARPE DIEM",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/2%20CARPE%20DIEM.ogg",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/2%20CARPE%20DIEM.ogg",
           "lyricsFile": "lyrics/02-carpe-diem.lrc",
           "instrumental": false
         },
         {
           "id": "track-03",
           "title": "DO WHAT YOU WISH",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/3.%20DO%20WHAT%20YOU%20WISH.ogg",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/3.%20DO%20WHAT%20YOU%20WISH.ogg",
           "lyricsFile": "lyrics/03-do-what-you-wish.lrc",
           "instrumental": false
         },
         {
           "id": "track-04",
           "title": "BISCUIT",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/4.%20BISCUIT.ogg",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/4.%20BISCUIT.ogg",
           "lyricsFile": "lyrics/04-biscuit.lrc",
           "instrumental": false
         },
         {
           "id": "track-05",
           "title": "GOODNIGHT",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/5.%20GOODNIGHT!.ogg",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/5.%20GOODNIGHT!.ogg",
           "lyricsFile": "lyrics/05-goodnight.lrc",
           "instrumental": false
         },
         {
           "id": "track-06",
           "title": "SANDISK CRUZER BLADE",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/6.%20SANDISK%20CRUZER%20BLADE.ogg",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/6.%20SANDISK%20CRUZER%20BLADE.ogg",
           "lyricsFile": "lyrics/06-sandisk.lrc",
           "instrumental": false
         },
         {
           "id": "track-07",
           "title": "CLEVELAND Z",
-          "audioUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/7.%20CLEVELAND%20Z.ogg",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/7.%20CLEVELAND%20Z.ogg",
           "lyricsFile": "lyrics/07-cleveland-z.lrc",
           "instrumental": true
         }
@@ -162,11 +162,11 @@
           "soundPlayer": {
             "enabled": true,
             "mode": "sound-effect",
-            "musicUrl": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+            "musicUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
             "musicLoop": true,
             "bpm": 82,
             "effectUrls": [
-              "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/is%20this%20really%20what%20you%20wanted.wav"
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/is%20this%20really%20what%20you%20wanted.wav"
             ],
             "shuffle": false,
             "repeatBehavior": "overlap"

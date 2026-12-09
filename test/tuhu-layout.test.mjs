@@ -368,7 +368,7 @@ test('the seven authored tracks and the 35:49 receipt match the final album', ()
     ['#2f7bff', '#4b2fbf'],
     ['#4b2fbf', '#fff4cf']
   ];
-  const groovy = 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
+  const groovy = 'https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
   const loved = tracks.find((track) => track.title === 'loved*');
   const blood = tracks.find((track) => track.title === 'BLOOD ON MY JEANS');
   const ode = tracks.find((track) => track.title === 'ODE TO BAKED');

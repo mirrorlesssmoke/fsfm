@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 
-const REPOSITORY = 'jesseiskewl01/fsfm';
+const REPOSITORY = 'mirrorlesssmoke/fsfm';
 const TARGET_BRANCH = 'main';
 const MANIFEST_VERSION = 1;
 const PROTOCOL_VERSION = 1;
@@ -133,7 +133,7 @@ function writeManifest(filePath, manifest) {
 
 function expectedRepositoryRemote(remote, allowLocalRemotes) {
   if (allowLocalRemotes && (remote.startsWith('file://') || path.isAbsolute(remote))) return true;
-  return /^(?:https?:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)jesseiskewl01\/fsfm(?:\.git)?$/.test(remote);
+  return /^(?:https?:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)mirrorlesssmoke\/fsfm(?:\.git)?$/.test(remote);
 }
 
 function npmCommand(script) {

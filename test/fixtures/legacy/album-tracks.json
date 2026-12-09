@@ -1,43 +1,43 @@
 [
   {
     "title": "I MADE YOU CRY",
-    "src": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/1.%20IMYC.ogg",
+    "src": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/1.%20IMYC.ogg",
     "lrc": "lyrics/01-i-made-you-cry.lrc",
     "instrumental": false
   },
   {
     "title": "CARPE DIEM",
-    "src": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/2%20CARPE%20DIEM.ogg",
+    "src": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/2%20CARPE%20DIEM.ogg",
     "lrc": "lyrics/02-carpe-diem.lrc",
     "instrumental": false
   },
   {
     "title": "DO WHAT YOU WISH",
-    "src": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/3.%20DO%20WHAT%20YOU%20WISH.ogg",
+    "src": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/3.%20DO%20WHAT%20YOU%20WISH.ogg",
     "lrc": "lyrics/03-do-what-you-wish.lrc",
     "instrumental": false
   },
   {
     "title": "BISCUIT",
-    "src": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/4.%20BISCUIT.ogg",
+    "src": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/4.%20BISCUIT.ogg",
     "lrc": "lyrics/04-biscuit.lrc",
     "instrumental": false
   },
   {
     "title": "GOODNIGHT",
-    "src": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/5.%20GOODNIGHT!.ogg",
+    "src": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/5.%20GOODNIGHT!.ogg",
     "lrc": "lyrics/05-goodnight.lrc",
     "instrumental": false
   },
   {
     "title": "SANDISK CRUZER BLADE",
-    "src": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/6.%20SANDISK%20CRUZER%20BLADE.ogg",
+    "src": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/6.%20SANDISK%20CRUZER%20BLADE.ogg",
     "lrc": "lyrics/06-sandisk.lrc",
     "instrumental": false
   },
   {
     "title": "CLEVELAND Z",
-    "src": "https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/7.%20CLEVELAND%20Z.ogg",
+    "src": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/7.%20CLEVELAND%20Z.ogg",
     "lrc": "lyrics/07-cleveland-z.lrc",
     "instrumental": true
   }

@@ -118,7 +118,7 @@ test('every new page starts with its own centred header icon and sound settings'
     assert.deepEqual(header.content.soundPlayer, {
       enabled: true,
       mode: 'music',
-      musicUrl: 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3',
+      musicUrl: 'https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3',
       musicLoop: true,
       bpm: 82,
       effectUrls: [],

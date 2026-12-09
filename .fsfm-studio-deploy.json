@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "repository": "jesseiskewl01/fsfm",
+  "repository": "mirrorlesssmoke/fsfm",
   "targetBranch": "main",
   "publishRoots": [
     "content/site",

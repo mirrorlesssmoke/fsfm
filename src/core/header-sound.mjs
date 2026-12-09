@@ -12,7 +12,7 @@ export const DEFAULT_HEADER_ICON = '🎵';
 export const DEFAULT_SOUND_PLAYER = Object.freeze({
   enabled: true,
   mode: 'music',
-  musicUrl: 'https://github.com/jesseiskewl01/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3',
+  musicUrl: 'https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3',
   musicLoop: true,
   bpm: 82,
   effectUrls: [],
