@@ -150,18 +150,25 @@ test('the album sky is painted once and needs no scroll listener', () => {
   assert.match(css, /\.template-album \.bloom-vignette::before,\s*\.template-album \.bloom-vignette::after \{[^}]*inset: -6%/);
 });
 
-test('Early Bird star dust breathes with opacity while the canvas stays static', () => {
+test('Early Bird sky stays static so idle compositing costs no frames', () => {
   const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
-  assert.match(css, /@keyframes star-dust-breathe \{[\s\S]*?opacity: \.42;[\s\S]*?opacity: \.85;/);
-  assert.match(css, /@keyframes star-canvas-breathe \{[\s\S]*?opacity: \.86;[\s\S]*?opacity: \.96;/);
-  assert.match(css, /body\.template-album:not\(\[data-atmosphere-mode="lite"\]\):not\(\[data-atmosphere-mode="off"\]\) \.bloom-vignette::before \{ animation: star-dust-breathe 9s ease-in-out infinite; \}/);
-  assert.match(css, /body\.template-album\[data-atmosphere-mode="full"\] \.album-atmosphere \{ animation: star-canvas-breathe 11s ease-in-out infinite; \}/);
-  assert.match(css, /prefers-reduced-motion[\s\S]*?body\.template-album \.bloom-vignette::before \{ animation: none; opacity: \.7; \}/);
-  assert.match(css, /prefers-reduced-motion[\s\S]*?body\.template-album \.album-atmosphere \{ animation: none; opacity: \.92; \}/);
-  const keyframes = css.slice(css.indexOf('@keyframes star-dust-breathe'), css.indexOf('.template-album .bloom-vignette::before,'));
-  assert.doesNotMatch(keyframes, /transform:|filter:|will-change/);
+  // The full-viewport opacity "breaths" were re-blended every frame and pinned
+  // the CPU/GPU at idle in Firefox. Both layers are now pinned to their old
+  // resting opacity so the look is unchanged without continuous compositing.
+  assert.doesNotMatch(css, /star-dust-breathe|star-canvas-breathe/);
+  assert.match(css, /body\.template-album \.album-atmosphere \{ opacity: \.92; \}/);
+  assert.match(css, /\.template-album \.bloom-vignette::before \{ opacity: \.7; \}/);
+  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('.template-album .album-grain'));
+  assert.doesNotMatch(atmosphere, /animation:\s*[^;]*infinite/);
   assert.doesNotMatch(js, /requestAnimationFrame|setInterval|addEventListener\('scroll'/);
+});
+
+test('the instrumental badge pulses opacity only, never letter-spacing layout', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
+  const keyframes = css.slice(css.indexOf('@keyframes instrumental-breathe'), css.indexOf('.player-transport'));
+  assert.match(keyframes, /@keyframes instrumental-breathe \{ from \{ opacity: \.68; \} to \{ opacity: 1; \} \}/);
+  assert.doesNotMatch(keyframes, /letter-spacing/);
 });
 
 test('the Early Bird dawn flash is a one-shot, reduced-motion-safe easter egg', () => {

@@ -173,7 +173,9 @@ body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s 
 .rich-text a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .marquee { overflow: hidden; padding: 10px 0; }
 .marquee-track { display: flex; overflow: hidden; white-space: nowrap; gap: 0; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-.marquee-run { display: flex; align-items: center; flex-shrink: 0; gap: 22px; min-width: max-content; padding: 6px 22px 6px 0; animation: fsfm-marquee 34s linear infinite; }
+.marquee-run { display: flex; align-items: center; flex-shrink: 0; gap: 22px; min-width: max-content; padding: 6px 22px 6px 0; animation: fsfm-marquee 34s linear infinite; animation-play-state: paused; }
+/* Scroll on demand to avoid continuous idle compositing (fan spin in Firefox). */
+.marquee:hover .marquee-run, .marquee:focus-within .marquee-run { animation-play-state: running; }
 .marquee-item { font: 800 .78rem/1.3 "Roboto Mono", Consolas, monospace; font-family: var(--fsfm-font-utility); letter-spacing: .12em; }
 .marquee-separator { color: #b8f7ff; opacity: .9; }
 @keyframes fsfm-marquee { to { transform: translateX(-100%); } }
@@ -258,14 +260,12 @@ body.template-album {
 .site-wallpaper[data-active-preset="early-bird-satellite"] { opacity: 1; }
 .site-wallpaper[data-active-preset="tuhu-produce"] { opacity: 1; }
 .template-album .album-atmosphere { position: fixed; top: -4%; left: -4%; z-index: 0; display: block; width: 108%; height: 108%; pointer-events: none; opacity: .92; mix-blend-mode: normal; }
-/* Full mode gets a slow opacity breath only. The canvas is never repainted,
-   no transform or scroll listener is involved, and lite/off stay static.
-   [Jesse + OpenCode, 2026-11-26] */
-@keyframes star-canvas-breathe {
-  0%, 100% { opacity: .86; }
-  50% { opacity: .96; }
-}
-body.template-album[data-atmosphere-mode="full"] .album-atmosphere { animation: star-canvas-breathe 11s ease-in-out infinite; }
+/* The sky is static in every mode. A full-viewport opacity "breath" forced
+   Firefox to re-blend a 108%-viewport layer over gradients on every frame,
+   which pinned the CPU/GPU and ran the fans at idle. The static opacity matches
+   the old animation's resting value, so the look is unchanged.
+   [Jesse + OpenCode, 2026-12-10] */
+body.template-album .album-atmosphere { opacity: .92; }
 /* Warm bloom wash. The sky is painted once and stays still: no ambient
    animation, no compositor promotion, and no scroll listener.
    [Jesse + OpenCode, 2026-11-25] */
@@ -279,16 +279,13 @@ body.template-album[data-atmosphere-mode="full"] .album-atmosphere { animation: 
     radial-gradient(ellipse at 50% 50%, transparent 26%, rgba(2,1,4,.68) 100%);
   opacity: .86;
 }
-/* The canvas still paints once. Only this tiny CSS star-dust layer breathes,
-   using opacity so the compositor handles it with no repaint or timer.
-   [Jesse + OpenCode, 2026-11-26] */
-@keyframes star-dust-breathe {
-  0%, 100% { opacity: .42; }
-  50% { opacity: .85; }
-}
+/* Static star dust. The old opacity "breath" re-blended a full-viewport layer
+   of a dozen radial gradients every frame. Pinned to the resting .7 so the
+   composition reads the same without the idle compositor churn.
+   [Jesse + OpenCode, 2026-12-10] */
 .template-album .bloom-vignette::before,
 .template-album .bloom-vignette::after { content: ""; position: absolute; inset: -6%; pointer-events: none; }
-body.template-album:not([data-atmosphere-mode="lite"]):not([data-atmosphere-mode="off"]) .bloom-vignette::before { animation: star-dust-breathe 9s ease-in-out infinite; }
+.template-album .bloom-vignette::before { opacity: .7; }
 .template-album .bloom-vignette::before {
   background:
     radial-gradient(circle at 14% 18%, rgba(254,245,222,.42) 0 1px, transparent 1.8px),
@@ -419,7 +416,11 @@ body[data-page-slug="the-early-bird"] .dawn-flash { position: fixed; inset: 0; z
 @keyframes lyric-glow { 0% { opacity: .72; text-shadow: 0 0 0 rgba(254,245,222,0),0 0 0 rgba(189,139,78,0); } 38% { opacity: 1; text-shadow: 0 0 15px rgba(254,245,222,.55),0 0 38px rgba(189,139,78,.32); } 100% { opacity: 1; text-shadow: 0 0 10px rgba(254,245,222,.26),0 0 28px rgba(189,139,78,.18); } }
 .lyrics-note { position: relative; z-index: 1; min-height: 1.6em; margin: 18px 0 0; padding: 4px 10px; border-radius: 999px; color: rgba(254,245,222,.62); font: 9px 'Roboto Mono',Consolas,monospace; font-family: var(--fsfm-font-utility); letter-spacing: .14em; transition: color .25s ease,background .25s ease,box-shadow .25s ease; }
 .lyrics-note.instrumental { color: #fef5de; background: rgba(99,65,35,.36); box-shadow: 0 0 24px rgba(189,139,78,.22),inset 0 0 0 1px rgba(254,245,222,.20); animation: instrumental-breathe 2.8s ease-in-out infinite alternate; }
-@keyframes instrumental-breathe { from { opacity: .68; letter-spacing: .12em; } to { opacity: 1; letter-spacing: .18em; } }
+/* Pulse only opacity. The old keyframes animated letter-spacing, which forced a
+   text relayout + repaint every frame while the track sat idle. Opacity is
+   compositor-only, so the glow reads the same without the main-thread churn.
+   [Jesse + OpenCode, 2026-12-10] */
+@keyframes instrumental-breathe { from { opacity: .68; } to { opacity: 1; } }
 .player-transport { margin-top: 15px; padding: 14px; border: 1px solid rgba(189,139,78,.25); border-radius: 4px; background: rgba(10,8,6,.34); }
 .transport-row { display: flex; align-items: center; gap: 14px; }
 .transport-buttons { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }

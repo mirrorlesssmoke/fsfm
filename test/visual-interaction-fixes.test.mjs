@@ -54,6 +54,14 @@ test('the first content windows keep a gap below the marquee', () => {
   assert.match(css, /@media \(min-width: 761px\) \{[\s\S]*?body\.template-homepage \.home-window-grid > \.bio-window,\s*body\.template-homepage \.home-window-grid > \.spotify-window \{ margin-top:20px; \}/);
 });
 
+test('the marquee scrolls only on hover/focus so idle costs no frames', () => {
+  assert.match(css, /\.marquee-track \{[^}]*animation-play-state: paused;/);
+  assert.match(css, /\.marquee:hover \.marquee-track, \.marquee:focus-within \.marquee-track \{ animation-play-state: running; \}/);
+  assert.match(albumCss, /\.marquee-run \{[^}]*animation-play-state: paused;/);
+  assert.match(albumCss, /\.marquee:hover \.marquee-run, \.marquee:focus-within \.marquee-run \{ animation-play-state: running; \}/);
+  assert.doesNotMatch(css, /\.marquee-track \{[^}]*will-change: transform/);
+});
+
 test('the Studio topbar and left page menu stay pinned while content scrolls', () => {
   assert.match(studio, /@media\(max-width:1020px\)\{[\s\S]*?\.topbar\{position:sticky;top:0;z-index:30\}/);
   assert.match(studio, /@media\(max-width:1020px\)\{[\s\S]*?\.sidebar\{grid-column:1;grid-row:1\/3;position:sticky;top:70px;height:calc\(100vh - 70px\);min-height:520px;z-index:20\}/);
