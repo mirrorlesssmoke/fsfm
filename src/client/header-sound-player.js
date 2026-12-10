@@ -37,16 +37,26 @@
   var shuffle=!!sound.shuffle;
   var repeat=['cut','overlap','do-nothing'].indexOf(sound.repeatBehavior)>=0?sound.repeatBehavior:'cut';
   var prefetchedEffects=[];
+  var effectSources={};
 
-  // Sound effects are remote WAVs. Warm the browser cache as soon as the page
-  // loads so the first press is not waiting on a network round trip.
-  // [Jesse + OpenCode, 2026-11-27]
+  // Sound effects are short WAVs. Warm the browser cache as soon as the page
+  // loads and keep a blob URL for each one so the first press is instant,
+  // even on a slow connection. Media elements alone can defer the request
+  // until play, which is what made the orb feel silent. [OpenCode, 2026-12-10]
   function preloadEffects(){
     effectUrls.forEach(function(url){
       var clip=new Audio(url);
       clip.preload='auto';
       try{clip.load();}catch(error){}
       prefetchedEffects.push(clip);
+      // Only pull a blob for same-origin files. Remote effects keep the lighter
+      // media-element warm-up instead of eagerly downloading every clip.
+      var sameOrigin=false;
+      try{sameOrigin=new URL(url,document.baseURI).origin===location.origin;}catch(error){}
+      if(sameOrigin) fetch(url,{cache:'force-cache'})
+        .then(function(response){return response.ok?response.blob():null;})
+        .then(function(blob){if(blob&&blob.size)effectSources[url]=URL.createObjectURL(blob);})
+        .catch(function(){});
     });
   }
   if(soundMode==='sound-effect') preloadEffects();
@@ -113,7 +123,8 @@
     if(repeat==='do-nothing'&&activeEffects.length) return;
     if(repeat==='cut') stopEffects();
     var url=shuffle?effectUrls[Math.floor(Math.random()*effectUrls.length)]:effectUrls[0];
-    var item=new Audio(url);
+    // Use the prefetched blob once it is ready; fall back to the network URL.
+    var item=effectSources[url]?new Audio(effectSources[url]):new Audio(url);
     item.preload='auto';
     item.loop=false;
     item.addEventListener('ended',function(){forgetEffect(item);});

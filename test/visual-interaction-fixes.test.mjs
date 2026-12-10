@@ -165,7 +165,10 @@ test('gadget layout wakes up when desktop space appears after load', () => {
 test('the small header details are centered and compact', () => {
   assert.match(css, /\.header-sound-orb \{[\s\S]*?width: 26px; height: 26px/);
   assert.match(css, /\.header-sound-icon \{[\s\S]*?display: grid; place-items: center;[\s\S]*?line-height: 1; text-align: center/);
-  assert.match(css, /\.events-window \.bit-container \{[\s\S]*?display:flex; align-items:center; justify-content:center/);
+  assert.match(css, /\.events-window > \.window-body\.bit-container \{[\s\S]*?display:flex; align-items:center; justify-content:center/);
+  // Bandsintown's injected inner layers must stay transparent so the message
+  // does not sit on a mismatched white square.
+  assert.match(css, /\.events-window \.window-body \.bit-container,[\s\S]*?background:transparent !important/);
   assert.match(albumCss, /\.template-album \.header-sound-orb \{ width: 26px; height: 26px/);
   assert.doesNotMatch(albumCss, /\.template-album \.brand-mark::after/);
 });

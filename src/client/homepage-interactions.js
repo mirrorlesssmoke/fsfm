@@ -92,6 +92,14 @@
       try { localStorage.setItem('fsfm_bubble_frequency_v2',String(slider.value)); } catch(e) {}
     });
   }
+  // The desktop reset returns the bubbles to their shipped default of zero and
+  // clears the saved level so a reload cannot bring them back. [OpenCode, 2026-12-10]
+  window.addEventListener('fsfm:reset-gadgets',function(){
+    if(!slider) return;
+    slider.value='0';
+    applyBubbleLevel(0);
+    try { localStorage.removeItem('fsfm_bubble_frequency_v2'); } catch(e) {}
+  });
 
   // Header sound is owned by header-sound-player.js so the same control works
   // on the homepage taskbar and every inner-page header.

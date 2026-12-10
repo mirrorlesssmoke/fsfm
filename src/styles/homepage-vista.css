@@ -228,13 +228,14 @@ border-radius: 7px 7px 4px 4px;
 
 padding: 0 7px 7px;
 
+/* Same trade as the content windows: the hero is large and moves with the
+   page, so its panel blur re-sampled the wallpaper every scroll frame. The
+   glass base is denser so the title strip still reads frosted. */
 background:
 
 linear-gradient(130deg, #effbff70 0%, #bfe9ff18 15%, #102c3e50 29%, #e7f8ff2f 30%, #6aa6b515 36%, #1a485451 60%, #e1f7ff45 82%, #8acde826 92%),
 
-rgba(var(--glass-rgb), 0.55);
-
-backdrop-filter: blur(14px) saturate(1.25);
+rgba(var(--glass-rgb), 0.66);
 
 box-shadow: 0 7px 23px rgba(0,0,0,0.5), inset 0 0 0 1px #effbffc4;
 
@@ -472,8 +473,10 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 .vista-window.content-window, .content-window {
   min-width:0; overflow:hidden; padding:0 6px 6px; border:1px solid rgba(var(--deep-rgb),.72);
   border-radius:7px 7px 4px 4px;
-  background:linear-gradient(130deg,#effbff70 0%,#bfe9ff18 15%,#102c3e50 29%,#e7f8ff2f 30%,#6aa6b515 36%,#1a485451 60%,#e1f7ff45 82%,#8acde826 92%),rgba(var(--glass-rgb),.52);
-  backdrop-filter:blur(14px) saturate(1.25);
+  /* Panel blur on these long scrolling windows re-blurred the animated
+     wallpaper on every frame. The glass base is a touch denser so the
+     titlebar strips still read frosted without the per-frame cost. */
+  background:linear-gradient(130deg,#effbff70 0%,#bfe9ff18 15%,#102c3e50 29%,#e7f8ff2f 30%,#6aa6b515 36%,#1a485451 60%,#e1f7ff45 82%,#8acde826 92%),rgba(var(--glass-rgb),.64);
   box-shadow:0 7px 23px rgba(0,0,0,.42),inset 0 0 0 1px #effbffc0;
 }
 .vista-window.content-window .window-body, .content-window .window-body { height:calc(100% - 30px); }
@@ -488,7 +491,14 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 .spotify-window-body { padding:0; background:#121212; }
 .spotify-window-body iframe { width:100%; max-width:none; height:352px; min-height:352px; display:block; border:0; border-radius:0; box-shadow:none; background:#121212; }
 .events-window { margin-top:20px; }
-.events-window .bit-container { min-height:100px; padding:15px; border:0; border-radius:0; box-shadow:none; background:linear-gradient(145deg,#fff,#f4f9fc) !important; display:flex; align-items:center; justify-content:center; text-align:center; }
+.events-window > .window-body.bit-container { min-height:100px; padding:15px; border:0; border-radius:0; box-shadow:none; background:linear-gradient(145deg,#fff,#f4f9fc) !important; display:flex; align-items:center; justify-content:center; text-align:center; }
+/* Bandsintown injects its own .bit-container and .bit-widget inside the window
+   body. Repeating the light gradient on those inner layers gave the "no
+   upcoming shows" message a visibly different white square. Keep the gradient
+   on the outer window body only and let it show through the inner layers. */
+.events-window .window-body .bit-container,
+.events-window .bit-widget-container,
+.events-window .bit-widget { min-height:0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent !important; }
 .events-window .bandsintown-widget, .events-window .component-fallback { max-width:100%; margin-inline:auto; }
 .discord-window { margin-top:20px; }
 .discord-window-body { padding:0; background:#1e1f22; }

@@ -166,7 +166,7 @@
             "musicLoop": true,
             "bpm": 82,
             "effectUrls": [
-              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/is%20this%20really%20what%20you%20wanted.wav"
+              "/media/audio/is-this-really-what-you-wanted.wav"
             ],
             "shuffle": false,
             "repeatBehavior": "overlap"

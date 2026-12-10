@@ -28,7 +28,7 @@ export function headerSoundConfig(page, partName = 'siteHeader') {
     musicUrl: safeUrl(sound.musicUrl, { allowRelative: false, requireHttps: true }) || safeUrl(defaultMusicUrl, { allowRelative: false, requireHttps: true }) || '',
     musicLoop: sound.musicLoop,
     bpm: sound.bpm,
-    effectUrls: sound.effectUrls.map((url) => safeUrl(url, { allowRelative: false, requireHttps: true })).filter(Boolean),
+    effectUrls: sound.effectUrls.map((url) => safeUrl(url, { allowRelative: true, requireHttps: true })).filter(Boolean),
     shuffle: sound.shuffle,
     repeatBehavior: sound.repeatBehavior,
     icon: normalizeHeaderIcon(content.icon)
