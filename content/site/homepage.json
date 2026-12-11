@@ -41,7 +41,7 @@
         "windowTitle": "ABOUT FSFM"
       },
       "content": {
-        "body": "Fake Space Fog Machine is a fully independent artist based in the United Kingdom who doesn't know how to write about himself in the third person."
+        "body": "Fake Space Fog Machine is the solo music project of Jesse Scarsbrook, a fully independent artist based in the United Kingdom who still doesn't know how to write about himself in the third person. The Early Bird.... is the debut album: homemade pop, foggy synths and songs built for early mornings. Listen below, then come say hello."
       }
     },
     {
@@ -61,6 +61,11 @@
         "provider": "spotify",
         "url": "https://open.spotify.com/embed/artist/2PcGMMcKTObTrK7XVw9GSX?utm_source=generator&theme=0&si=d7fa4c4e3030473c",
         "title": "Fake Space Fog Machine on Spotify",
+        "subtitle": "The Early Bird.... · Debut album",
+        "artwork": "/media/images/cover.webp",
+        "artworkAlt": "The Early Bird.... album artwork",
+        "linkUrl": "https://open.spotify.com/artist/2PcGMMcKTObTrK7XVw9GSX",
+        "linkLabel": "Open Spotify",
         "height": 352
       }
     },
@@ -288,7 +293,7 @@
         "enabled": true
       },
       "shutdownOverlay": {
-        "enabled": true,
+        "enabled": false,
         "content": {
           "shutdownTitle": "Goodnight.",
           "shutdownMessage": "Closing the FSFM desktop..."
@@ -312,10 +317,11 @@
     }
   },
   "seo": {
-    "title": "Fake Space Fog Machine",
-    "description": "Land of the free",
+    "title": "Fake Space Fog Machine | Music by Jesse Scarsbrook",
+    "description": "Official home of Fake Space Fog Machine, the solo music project of UK artist Jesse Scarsbrook. Listen to the debut album The Early Bird...., find shows and follow along.",
     "canonical": "https://fsfm.port82.net/",
-    "socialImage": "/media/images/cover.png",
+    "socialImage": "/media/images/social-card.jpg",
+    "socialImageAlt": "Fake Space Fog Machine — The Early Bird.... album artwork on a dark teal fog background",
     "allowIndexing": true
   }
 }

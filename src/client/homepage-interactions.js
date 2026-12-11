@@ -5,21 +5,13 @@
   // by replacing this tab's current history entry with the CMS-configured destination.
   // Browsers block scripts from closing tabs that were not opened by script.
   var shutdown = document.getElementById('fsfmShutdown');
-  var homeRuntime = window.__FSFM_HOME_RUNTIME__ || {};
-  var labels = homeRuntime.labels || {};
-  var gadgetLabels = homeRuntime.gadgetLabels || {};
   var shutdownStarted = false;
   window.__fsfmShutdownRedirectUrl = (window.__FSFM_HOME_RUNTIME__ && window.__FSFM_HOME_RUNTIME__.shutdownRedirectUrl) || 'https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg';
   function shutdownDesktop(){
     if(shutdownStarted) return;
     shutdownStarted = true;
     if(shutdown) shutdown.hidden=false;
-    var shutdownTitle = document.getElementById('shutdownTitle');
-    var shutdownMessage = document.getElementById('shutdownMessage');
-    if(shutdownTitle && labels.shutdownTitle) shutdownTitle.textContent = labels.shutdownTitle;
-    if(shutdownMessage && labels.shutdownMessage) shutdownMessage.textContent = labels.shutdownMessage;
     document.body.classList.add('fsfm-shutdown-active');
-    document.title='Goodnight | Fake Space Fog Machine';
     window.setTimeout(function(){
       var destination = window.__fsfmShutdownRedirectUrl || 'https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg';
       try {
@@ -27,7 +19,7 @@
         if(url.protocol === 'https:' || url.protocol === 'http:') window.location.replace(url.href);
         else window.location.replace('https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg');
       } catch(e) { window.location.replace('https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg'); }
-    }, 650);
+    }, 200);
   }
   function closeWindow(button){
     var win=button.closest('.aero-window, .content-window, .vista-window');

@@ -36,6 +36,36 @@ try {
       return random(0.90, 1);
     }
 
+    // A faint deterministic speckle folded in from the old fixed grain layer.
+    // Painting it into the static sky keeps the texture without re-blending a
+    // full-viewport layer on every scroll. [Jesse + OpenCode, 2026-12-11]
+    function paintGrain(g, width, height) {
+      var tile = 96;
+      var noise = g.createImageData(tile, tile);
+      var data = noise.data;
+      for (var n = 0; n < data.length; n += 4) {
+        var tone = 96 + Math.floor(random(0, 64));
+        data[n] = tone;
+        data[n + 1] = tone;
+        data[n + 2] = tone;
+        data[n + 3] = 255;
+      }
+      var off = document.createElement('canvas');
+      off.width = tile;
+      off.height = tile;
+      var offCtx = off.getContext('2d');
+      if (!offCtx) return;
+      offCtx.putImageData(noise, 0, 0);
+      var pattern = g.createPattern(off, 'repeat');
+      if (!pattern) return;
+      g.save();
+      g.globalCompositeOperation = 'soft-light';
+      g.globalAlpha = 0.055;
+      g.fillStyle = pattern;
+      g.fillRect(0, 0, width, height);
+      g.restore();
+    }
+
     function paintSky(g, width, height) {
       var reach = Math.max(width, height);
       var sky = g.createLinearGradient(0, 0, 0, height);
@@ -136,6 +166,7 @@ try {
         }
       }
       g.globalAlpha = 1;
+      paintGrain(g, width, height);
     }
 
     function paint() {

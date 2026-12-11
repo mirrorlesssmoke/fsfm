@@ -73,6 +73,24 @@ test('Every page gets a breadcrumb list with canonical absolute URLs', () => {
   assert.equal(breadcrumbs.itemListElement[1].item, album.seo.canonical);
 });
 
+test('Structured data carries crawlable artist, image and release detail', () => {
+  const homeData = readStructuredData(home);
+  const artist = homeData['@graph'].find(node => node['@type'] === 'MusicGroup');
+  const webpage = homeData['@graph'].find(node => node['@type'] === 'WebPage');
+  assert.deepEqual(artist.genre, site.artistGenres);
+  assert.equal(artist.foundingLocation.name, site.artistLocation);
+  assert.equal(webpage.primaryImageOfPage.url, new URL(site.seoDefaults.socialImage, site.baseUrl).href);
+  assert.equal(webpage.primaryImageOfPage.width, site.seoDefaults.socialImageWidth);
+  assert.equal(webpage.primaryImageOfPage.height, site.seoDefaults.socialImageHeight);
+
+  const albumData = readStructuredData(album);
+  const release = albumData['@graph'].find(node => node['@type'] === 'MusicAlbum');
+  assert.equal(release.datePublished, album.templateData.album.releaseDate);
+  assert.equal(release.albumReleaseType, 'AlbumRelease');
+  assert.equal(release.albumProductionType, 'StudioAlbum');
+  assert.equal(release.numTracks, album.templateData.player.tracks.length);
+});
+
 test('Untrusted or non-HTTPS social profile URLs are omitted from MusicGroup sameAs', () => {
   const original = site.socialProfiles;
   site.socialProfiles = [

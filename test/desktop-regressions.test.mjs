@@ -45,7 +45,7 @@ test('album atmosphere paints once and stays static', () => {
   assert.doesNotMatch(js, /album-scroll-calm|setScrollCalm|addEventListener\('scroll'|setTimeout/);
   // Scope to the album atmosphere so unrelated page animations (e.g. the
   // hover-to-scroll marquee) don't trip this static-sky assertion.
-  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('.template-album .album-grain'));
+  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('/* Early Bird easter egg'));
   assert.doesNotMatch(atmosphere, /golden-sky-drift|golden-bloom-breathe|golden-sparkle|animation-play-state|@keyframes golden-/);
   assert.doesNotMatch(css, /@keyframes nebula-|glitter-shoot/);
   assert.doesNotMatch(js, /Math\.min\(190,/);

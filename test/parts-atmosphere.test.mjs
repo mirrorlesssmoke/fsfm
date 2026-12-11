@@ -54,12 +54,12 @@ test('lite and off stay truthful about their scripts', () => {
   assert.equal(resolveAtmosphere(withMode(album, 'full')).label, 'Full');
 });
 
-test('turning the canvas off leaves the amber vignette and grain intact', () => {
+test('turning the canvas off leaves the amber vignette intact', () => {
   const html = renderPage(withMode(album, 'off'), { site, wallpapers });
   assert.doesNotMatch(html, /id="nebulaCanvas"/);
   assert.doesNotMatch(html, /album-atmosphere\.js/);
   assert.match(html, /class="bloom-vignette"/);
-  assert.match(html, /class="album-grain"/);
+  assert.doesNotMatch(html, /class="album-grain"/);
   assert.match(html, /template-album/);
 });
 
@@ -91,6 +91,8 @@ test('the lite client path is a real reduction, not a cosmetic flag', () => {
   assert.match(js, /var count = lite \? 420 : 900/);
   assert.match(js, /dpr = Math\.min\(window\.devicePixelRatio \|\| 1, lite \? 0\.75 : 1\)/);
   assert.match(js, /function paintSky\(g, width, height\)/);
+  assert.match(js, /function paintGrain\(g, width, height\)/);
+  assert.match(js, /paintGrain\(g, width, height\)/);
   assert.match(js, /function paint\(\)/);
   assert.match(js, /var CLUSTERS = \[/);
   assert.match(js, /var clustered = random\(0, 1\) < 0\.46/);
@@ -126,8 +128,16 @@ test('the album bloom is album-scoped, golden, and static', () => {
   assert.match(css, /rgba\(2,1,4,\.68\) 100%/);
   assert.match(css, /radial-gradient\(ellipse 20% 18% at 8% 74%, rgba\(2,1,4,\.80\)/);
   assert.doesNotMatch(css, /glitter-streak|glitter-shoot/);
+  assert.doesNotMatch(css, /\.template-album \.album-grain/);
+  // The fixed header blur and per-section paint promotion keep scrolling off
+  // the main thread's layout pass. [Jesse + OpenCode, 2026-12-11]
+  assert.doesNotMatch(css, /\.template-album \.global-header \{[^}]*backdrop-filter/);
+  assert.match(css, /\.template-album \.content-section \{[^}]*will-change: transform/);
+  // The 50px hero backdrop blur is cached on its own layer so scrolling does
+  // not re-run the filter. [Jesse + OpenCode, 2026-12-11]
+  assert.match(css, /\.album-hero-art \{ will-change: transform; transform: translateZ\(0\); \}/);
   assert.match(css, /\.template-album \.album-atmosphere \{[^}]*mix-blend-mode: normal/);
-  const vignette = css.slice(css.indexOf('.template-album .bloom-vignette {'), css.indexOf('.template-album .album-grain'));
+  const vignette = css.slice(css.indexOf('.template-album .bloom-vignette {'), css.indexOf('/* Early Bird easter egg'));
   assert.doesNotMatch(vignette, /filter:\s*blur/);
   assert.doesNotMatch(vignette, /mix-blend-mode:\s*screen/);
   assert.doesNotMatch(vignette, /124,77,230|218,183,255|106,43,217|cathedral|nebula/);
@@ -143,7 +153,7 @@ test('the album sky is painted once and needs no scroll listener', () => {
   assert.match(js, /window\.addEventListener\('resize', paint, \{ passive: true \}\)/);
   assert.doesNotMatch(js, /requestAnimationFrame|FRAME_MS|drawScene|makeLayer|drawLayer|glitter-streak/);
   assert.doesNotMatch(js, /album-scroll-calm|setScrollCalm|addEventListener\('scroll'|setTimeout/);
-  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('.template-album .album-grain'));
+  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('/* Early Bird easter egg'));
   assert.doesNotMatch(atmosphere, /album-scroll-calm|animation-play-state|golden-sky-drift|golden-bloom-breathe|golden-sparkle|will-change:\s*transform/);
   assert.match(css, /\.template-album \.album-atmosphere \{[^}]*width: 108%; height: 108%/);
   assert.match(css, /\.template-album \.bloom-vignette \{[^}]*inset: -4%/);
@@ -159,7 +169,7 @@ test('Early Bird sky stays static so idle compositing costs no frames', () => {
   assert.doesNotMatch(css, /star-dust-breathe|star-canvas-breathe/);
   assert.match(css, /body\.template-album \.album-atmosphere \{ opacity: \.92; \}/);
   assert.match(css, /\.template-album \.bloom-vignette::before \{ opacity: \.7; \}/);
-  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('.template-album .album-grain'));
+  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('/* Early Bird easter egg'));
   assert.doesNotMatch(atmosphere, /animation:\s*[^;]*infinite/);
   assert.doesNotMatch(js, /requestAnimationFrame|setInterval|addEventListener\('scroll'/);
 });

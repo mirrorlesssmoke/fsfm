@@ -56,9 +56,9 @@ test('the first content windows keep a gap below the marquee', () => {
 
 test('the marquee scrolls only on hover/focus so idle costs no frames', () => {
   assert.match(css, /\.marquee-track \{[^}]*animation-play-state: paused;/);
-  assert.match(css, /\.marquee:hover \.marquee-track, \.marquee:focus-within \.marquee-track \{ animation-play-state: running; \}/);
+  assert.match(css, /\.marquee:hover \.marquee-track, \.marquee:has\(:focus-visible\) \.marquee-track \{ animation-play-state: running; \}/);
   assert.match(albumCss, /\.marquee-run \{[^}]*animation-play-state: paused;/);
-  assert.match(albumCss, /\.marquee:hover \.marquee-run, \.marquee:focus-within \.marquee-run \{ animation-play-state: running; \}/);
+  assert.match(albumCss, /\.marquee:hover \.marquee-run, \.marquee:has\(:focus-visible\) \.marquee-run \{ animation-play-state: running; \}/);
   assert.doesNotMatch(css, /\.marquee-track \{[^}]*will-change: transform/);
 });
 
@@ -81,7 +81,7 @@ test('Purble Place uses a fixed Vista-style window and locks page scroll', () =>
 
 test('the Spotify window keeps its original vanilla chrome and body', () => {
   assert.match(css, /\.vista-window\.content-window, \.content-window \{[\s\S]*?padding:0 6px 6px/);
-  assert.match(css, /\.spotify-window-body \{ padding:0; background:#121212; \}/);
+  assert.match(css, /\.spotify-window-body \{ padding:0; background:linear-gradient\(#1F1F1F 0 50%,#121212 50% 100%\); \}/);
   assert.match(css, /\.spotify-window-body iframe \{[^}]*border-radius:0; box-shadow:none; background:#121212; \}/);
   assert.doesNotMatch(css, /\.spotify-window\.content-window/);
   assert.doesNotMatch(css, /\.spotify-window-body::after/);
@@ -94,16 +94,17 @@ test('the Spotify window keeps its original vanilla chrome and body', () => {
   assert.doesNotMatch(css, /\.spotify-window \{ background:#101012 !important/);
 });
 
-test('the Spotify embed uses the black color and runtime two-tone corner squares', () => {
-  assert.match(gadgets, /var EMBED_URL = 'https:\/\/open\.spotify\.com\/embed\/artist\/2PcGMMcKTObTrK7XVw9GSX\?utm_source=generator&theme=0&si=5263054ac6d0459f'/);
-  assert.match(gadgets, /theme=0/);
-  assert.match(gadgets, /iframe\.setAttribute\('style', 'border-radius:12px'\)/);
-  assert.match(gadgets, /body\.style\.background = 'linear-gradient\(#1F1F1F 0 50%, #121212 50% 100%\)'/);
-  assert.match(gadgets, /width:15px;height:15px/);
-  assert.match(gadgets, /pointer-events:none;z-index:2/);
-  assert.match(gadgets, /fsfm-spotify-corner/);
-  assert.match(gadgets, /#1F1F1F/);
-  assert.match(gadgets, /#121212/);
+test('the homepage Spotify window click-loads with static two-tone corner squares', () => {
+  assert.match(components, /data-embed-src="\$\{escapeHtml\(url\)\}"/);
+  assert.match(components, /data-corner="tl"[\s\S]*data-corner="tr"[\s\S]*data-corner="bl"[\s\S]*data-corner="br"/);
+  assert.match(components, /provider: String\(content\.provider \|\| \(options\.corners \? 'spotify' : 'media'\)\)\.toLowerCase\(\)/);
+  assert.match(css, /\.spotify-window-body \.fsfm-spotify-corner \{[^}]*width:15px; height:15px;[^}]*pointer-events:none; z-index:2/);
+  assert.match(css, /\[data-corner="tl"\] \{ left:0; top:0; background:#1F1F1F; \}/);
+  assert.match(css, /\[data-corner="tr"\] \{ right:0; top:0; background:#1F1F1F; \}/);
+  assert.match(css, /\[data-corner="bl"\] \{ left:0; bottom:0; background:#121212; \}/);
+  assert.match(css, /\[data-corner="br"\] \{ right:0; bottom:0; background:#121212; \}/);
+  // The facade keeps the provider out of the page until the visitor clicks.
+  assert.doesNotMatch(gadgets, /EMBED_URL|installSpotifyCorners/);
   assert.doesNotMatch(gadgets, /#372828|#493A3A/);
 });
 
@@ -111,8 +112,8 @@ test('the album Spotify embed uses the homepage two-tone corner mask without tou
   assert.match(components, /function renderEmbed\(content = \{\}, preview = false, options = \{\}\)/);
   assert.match(components, /const corners = options\.corners/);
   assert.match(components, /data-corner="tl"[\s\S]*data-corner="tr"[\s\S]*data-corner="bl"[\s\S]*data-corner="br"/);
-  assert.match(components, /const iframeStyle = options\.corners \? ' style="border-radius:12px"' : ''/);
-  assert.match(components, /renderEmbed\(\{ url: spotify\.embedUrl[\s\S]*?\}, context\.preview, \{ corners: true \}\)/);
+  assert.match(components, /radius: options\.corners \? '12px' : ''/);
+  assert.match(components, /renderEmbed\(\{ provider: 'spotify', url: spotify\.embedUrl[\s\S]*?\}, context\.preview, \{ corners: true \}\)/);
   assert.equal((components.match(/\{ corners: true \}/g) || []).length, 1);
   assert.match(albumCss, /\.player-listen \.fsfm-spotify-frame \{[^}]*border-radius: 0;[^}]*linear-gradient\(#1F1F1F 0 50%, #121212 50% 100%\)/);
   assert.match(albumCss, /\.player-listen \.fsfm-spotify-corner \{[^}]*width: 15px; height: 15px;[^}]*pointer-events: none; z-index: 2/);

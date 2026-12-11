@@ -5,7 +5,7 @@ import { renderComponentList } from './components.mjs';
 import { renderAtmosphere } from './effects.mjs';
 import { renderInnerPageChrome } from './shell.mjs';
 
-function structuredData(page, site, canonical, description) {
+function structuredData(page, site, canonical, description, pages = []) {
   const siteUrl = safeCanonical(site.baseUrl, 'https://fsfm.port82.net/');
   const siteId = new URL('#website', siteUrl).href;
   const artistId = new URL('#artist', siteUrl).href;
@@ -19,6 +19,22 @@ function structuredData(page, site, canonical, description) {
     : (page.identity?.name || site.siteName);
   const isHome = page.template === 'homepage';
   const isAlbum = page.template === 'album';
+  const genres = Array.isArray(site.artistGenres) ? site.artistGenres.filter(Boolean) : [];
+  const foundingLocation = site.artistLocation
+    ? { '@type': 'Place', name: site.artistLocation }
+    : null;
+  const socialImagePath = page.seo?.socialImage || site.seoDefaults?.socialImage || '';
+  let socialImageUrl = '';
+  try { socialImageUrl = safeImageUrl(socialImagePath) ? new URL(safeImageUrl(socialImagePath), siteUrl).href : ''; } catch { socialImageUrl = ''; }
+  const socialImageWidth = Number(page.seo?.socialImageWidth || site.seoDefaults?.socialImageWidth) || null;
+  const socialImageHeight = Number(page.seo?.socialImageHeight || site.seoDefaults?.socialImageHeight) || null;
+  const primaryImage = socialImageUrl ? {
+    '@type': 'ImageObject',
+    url: socialImageUrl,
+    ...(socialImageWidth ? { width: socialImageWidth } : {}),
+    ...(socialImageHeight ? { height: socialImageHeight } : {}),
+    ...(site.seoDefaults?.socialImageAlt ? { caption: site.seoDefaults.socialImageAlt } : {})
+  } : null;
   const breadcrumbs = [{
     '@type': 'ListItem',
     position: 1,
@@ -32,6 +48,12 @@ function structuredData(page, site, canonical, description) {
       name: pageName,
       item: canonical
     });
+  }
+  const albumPage = (pages || []).find((entry) => entry?.template === 'album' && entry?.publishing?.published !== false);
+  let albumId = '';
+  if (albumPage) {
+    const albumCanonical = safeCanonical(albumPage.seo?.canonical, new URL(safeRoute(albumPage.identity?.route, '/'), siteUrl).href);
+    albumId = `${albumCanonical.replace(/#.*$/, '')}#album`;
   }
 
   const graph = [
@@ -49,17 +71,22 @@ function structuredData(page, site, canonical, description) {
       '@id': artistId,
       name: site.siteName,
       url: siteUrl,
-      description: site.description || description || '',
+      description: description || site.description || '',
+      ...(socialImageUrl ? { image: socialImageUrl } : {}),
+      ...(genres.length ? { genre: genres } : {}),
+      ...(foundingLocation ? { foundingLocation } : {}),
       sameAs: (site.socialProfiles || [])
         .map((item) => safeUrl(item.url, { allowRelative: false, requireHttps: true }))
         .filter(Boolean),
-      member: { '@id': personId }
+      member: { '@id': personId },
+      ...(albumId ? { album: [{ '@id': albumId }] } : {})
     },
     {
       '@type': 'Person',
       '@id': personId,
       name: creatorName,
-      url: siteUrl
+      url: siteUrl,
+      jobTitle: 'Musician'
     },
     {
       '@type': 'BreadcrumbList',
@@ -75,6 +102,7 @@ function structuredData(page, site, canonical, description) {
       isPartOf: { '@id': siteId },
       breadcrumb: { '@id': `${canonical.replace(/#.*$/, '')}#breadcrumb` },
       inLanguage: 'en',
+      ...(primaryImage ? { primaryImageOfPage: primaryImage } : {}),
       ...(isHome ? { mainEntity: { '@id': artistId } } : {})
     }
   ];
@@ -91,6 +119,11 @@ function structuredData(page, site, canonical, description) {
       byArtist: { '@id': artistId },
       mainEntityOfPage: { '@id': pageId },
       isPartOf: { '@id': siteId },
+      albumProductionType: 'StudioAlbum',
+      albumReleaseType: 'AlbumRelease',
+      ...(genres.length ? { genre: genres } : {}),
+      ...(album.releaseDate ? { datePublished: album.releaseDate } : {}),
+      ...(Array.isArray(player.tracks) && player.tracks.length ? { numTracks: player.tracks.length } : {}),
       track: (player.tracks || []).map((track) => ({
         '@type': 'MusicRecording',
         name: track.title
@@ -117,7 +150,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   const robots = preview || page.seo?.allowIndexing === false ? 'noindex, nofollow' : 'index, follow';
   const shell = homepageMode ? null : renderInnerPageChrome(page, { site, pages, wallpapers });
   const scriptsToLoad = homepageMode ? new Set() : new Set(['wallpaper-engine.js', 'runtime.js', 'header-sound-player.js']);
-  if (scripts.includes('bandsintown')) scriptsToLoad.add('bandsintown.js');
+  if (scripts.includes('embed-facade')) scriptsToLoad.add('embed-facade.js');
   if (scripts.includes('album-player')) scriptsToLoad.add('album-player.js');
   const atmosphere = renderAtmosphere(page);
   if (atmosphere.scripts.includes('album-atmosphere.js')) scriptsToLoad.add('album-atmosphere.js');
@@ -127,7 +160,19 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
     for (const name of scripts) scriptsToLoad.add(name.endsWith('.js') ? name : `${name}.js`);
   }
   const wallpaper = shell?.wallpaper || '';
-  const ld = structuredData(page, site, canonical, desc);
+  const ld = structuredData(page, site, canonical, desc, pages);
+  const socialImageUrl = socialImage ? new URL(socialImage, baseUrl).href : '';
+  const socialImageAlt = page.seo?.socialImageAlt || site.seoDefaults?.socialImageAlt || '';
+  const socialImageWidth = Number(page.seo?.socialImageWidth || site.seoDefaults?.socialImageWidth) || 0;
+  const socialImageHeight = Number(page.seo?.socialImageHeight || site.seoDefaults?.socialImageHeight) || 0;
+  const socialImageType = /\.png$/i.test(socialImage || '') ? 'image/png'
+    : /\.webp$/i.test(socialImage || '') ? 'image/webp'
+      : /\.jpe?g$/i.test(socialImage || '') ? 'image/jpeg' : '';
+  const ogType = page.template === 'album' ? 'music.album' : 'website';
+  const locale = page.seo?.locale || site.seoDefaults?.locale || 'en_GB';
+  const twitterHandle = page.seo?.twitterHandle || site.seoDefaults?.twitterHandle || '';
+  const authorName = site.creatorName || '';
+  const themeColor = page.seo?.themeColor || site.seoDefaults?.themeColor || '';
   const template = page.template || 'editorial';
   const effects = page.appearance?.effects || {};
   const backgroundEffects = effects.backgroundEffects === false ? 'false' : 'true';
@@ -156,19 +201,30 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
   <meta name="robots" content="${robots}">
+  ${authorName ? `<meta name="author" content="${escapeHtml(authorName)}">` : ''}
+  ${themeColor ? `<meta name="theme-color" content="${escapeHtml(themeColor)}">` : ''}
   <link rel="canonical" href="${escapeHtml(canonical)}">
   <link rel="author" href="/humans.txt">
   ${site.favicon ? `<link rel="icon" href="${escapeHtml(safeImageUrl(site.favicon) || '/favicon.ico')}">` : ''}
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${ogType}">
   <meta property="og:site_name" content="${escapeHtml(site.siteName)}">
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(desc)}">
   <meta property="og:url" content="${escapeHtml(canonical)}">
-  ${socialImage ? `<meta property="og:image" content="${escapeHtml(new URL(socialImage, baseUrl).href)}">` : ''}
+  <meta property="og:locale" content="${escapeHtml(locale)}">
+  ${socialImageUrl ? `<meta property="og:image" content="${escapeHtml(socialImageUrl)}">
+  <meta property="og:image:secure_url" content="${escapeHtml(socialImageUrl)}">${socialImageType ? `
+  <meta property="og:image:type" content="${socialImageType}">` : ''}${socialImageWidth ? `
+  <meta property="og:image:width" content="${socialImageWidth}">` : ''}${socialImageHeight ? `
+  <meta property="og:image:height" content="${socialImageHeight}">` : ''}${socialImageAlt ? `
+  <meta property="og:image:alt" content="${escapeHtml(socialImageAlt)}">` : ''}` : ''}
   <meta name="twitter:card" content="summary_large_image">
+  ${twitterHandle ? `<meta name="twitter:site" content="${escapeHtml(twitterHandle)}">
+  <meta name="twitter:creator" content="${escapeHtml(twitterHandle)}">` : ''}
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(desc)}">
-  ${socialImage ? `<meta name="twitter:image" content="${escapeHtml(new URL(socialImage, baseUrl).href)}">` : ''}
+  ${socialImageUrl ? `<meta name="twitter:image" content="${escapeHtml(socialImageUrl)}">` : ''}
+  ${socialImageUrl && socialImageAlt ? `<meta name="twitter:image:alt" content="${escapeHtml(socialImageAlt)}">` : ''}
   <link rel="stylesheet" href="${escapeHtml(assets)}/site.css">
   ${homepageMode ? `<link rel="stylesheet" href="${escapeHtml(assets)}/homepage-vista.css">` : ''}${fontLinks}
   ${homepageHead}

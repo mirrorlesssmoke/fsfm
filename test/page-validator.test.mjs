@@ -115,7 +115,7 @@ test('Incomplete Pages CMS Vista records normalize to safe, buildable page recor
   const site = read('content/site/site.json');
   const normalized = normalizePageRecord(cmsRecord, site);
   assert.equal(normalized.identity.route, '/pages/vistatest/');
-  assert.equal(normalized.seo.socialImage, site.seoDefaults.socialImage);
+  assert.equal(normalized.seo.socialImage, cmsRecord.seo.socialImage);
   assert.deepEqual(normalized.sections.find(section => section.type === 'marquee').content.messages, []);
   assert.deepEqual(validatePage(normalized, { root }), []);
 });

@@ -40,7 +40,8 @@ test('Homepage visible copy and section ordering are preserved', () => {
     'THE KINDA DEALS THAT MAKE Ü WANNA BOOGIE', 'ABOUT FSFM',
     'FSFM ON SPOTIFY', 'ON THE HORIZON', 'FSFM DISCORD', 'FIND FSFM',
     'Come on down to Lazytown.',
-    'Fake Space Fog Machine is a fully independent artist based in the United Kingdom who doesn&#39;t know how to write about himself in the third person.'
+    'Fake Space Fog Machine is the solo music project of Jesse Scarsbrook',
+    'The Early Bird.... is the debut album: homemade pop, foggy synths and songs built for early mornings.'
   ];
   for (const value of expected) assert.ok(html.includes(value), `Homepage output should include ${value}`);
   const order = ['id="home-marquee"', 'id="home-about"', 'id="home-spotify"', 'id="home-discord"', 'id="home-events"', 'id="home-social"'];
@@ -116,21 +117,29 @@ test('Wallpaper and ambient effects respect reduced motion and visibility', () =
 });
 
 test('Homepage metadata is crawlable, canonical and correctly identified as a MusicGroup', () => {
-  assert.match(html, /<title>Fake Space Fog Machine<\/title>/);
-  assert.match(html, /name="description" content="Land of the free"/);
+  assert.match(html, /<title>Fake Space Fog Machine \| Music by Jesse Scarsbrook<\/title>/);
+  assert.match(html, /name="description" content="Official home of Fake Space Fog Machine/);
   assert.match(html, /name="robots" content="index, follow"/);
   assert.match(html, /rel="canonical" href="https:\/\/fsfm\.port82\.net\/"/);
-  assert.match(html, /property="og:title" content="Fake Space Fog Machine"/);
+  assert.match(html, /property="og:title" content="Fake Space Fog Machine \| Music by Jesse Scarsbrook"/);
+  assert.match(html, /property="og:image" content="https:\/\/fsfm\.port82\.net\/media\/images\/social-card\.jpg"/);
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /property="og:image:height" content="630"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /"@type":"MusicGroup"/);
   assert.match(html, /<main class="wrap" id="main-content">/);
   assert.match(previewHtml, /name="robots" content="noindex, nofollow"/);
 });
 
-test('Preview keeps the Spotify embed but avoids loading the live Bandsintown script', () => {
-  assert.match(previewHtml, /src="https:\/\/open\.spotify\.com\/embed\/artist\//);
+test('Preview shows local media placeholders and avoids loading third-party scripts', () => {
   assert.match(previewHtml, /Bandsintown event widget preview/);
+  assert.match(previewHtml, /data-embed-facade/);
+  assert.doesNotMatch(previewHtml, /<iframe[^>]+open\.spotify\.com/);
+  assert.doesNotMatch(previewHtml, /<iframe[^>]+discord\.com\/widget/);
   assert.doesNotMatch(previewHtml, /<script src="\/assets\/bandsintown\.js"/);
-  assert.match(html, /<script src="\/assets\/bandsintown\.js" defer><\/script>/);
+  assert.doesNotMatch(previewHtml, /<script src="\/assets\/embed-facade\.js"/);
+  assert.match(html, /<script src="\/assets\/embed-facade\.js" defer><\/script>/);
+  assert.doesNotMatch(html, /<script src="\/assets\/bandsintown\.js"/);
 });
 
 test('Homepage CMS configuration exposes content, visibility and gadget controls', () => {
@@ -201,10 +210,12 @@ test('Homepage interface labels are CMS-editable and render from the canonical r
   });
   const customized = renderHomepage(configured, { site, pages: [configured, ...pages.slice(1)], wallpapers });
   for (const value of [
-    'DESKTOP STARTING', 'WELCOME TO THE STRANGE INTERNET', 'See you later.',
-    'The desktop is powering down.', 'Start', 'Local Time', 'Photo Window',
-    'SPIN THE DESKTOP', 'START RADIO', 'LAUNCH GAME'
+    'DESKTOP STARTING', 'WELCOME TO THE STRANGE INTERNET', 'Start', 'Local Time',
+    'Photo Window', 'SPIN THE DESKTOP', 'START RADIO', 'LAUNCH GAME'
   ]) assert.ok(customized.includes(value), `Customized Homepage should render ${value}`);
+  // The shutdown overlay is retired by default, so none of its stale copy may
+  // leak into crawler-visible HTML even when the part content is edited.
+  assert.doesNotMatch(customized, /Goodnight\.|See you later\.|Closing the FSFM desktop/);
   const config = fs.readFileSync(path.join(root, '.pages.yml'), 'utf8');
   for (const field of [
     'name: bootOverlay', 'label: Boot overlay content', 'name: bootLoading',

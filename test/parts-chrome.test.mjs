@@ -53,8 +53,9 @@ test('the eleven desktop parts are declared in one place and default to on', () 
 });
 
 test('the explicit toggles in homepage.json are a visual no-op', () => {
-  // The boot part is retired in content; re-enable it here to check toggle parity.
-  const configured = withParts({ bootOverlay: true });
+  // The boot and shutdown overlays are retired in content; re-enable them here
+  // to check toggle parity. [OpenCode, 2026-12-10]
+  const configured = withParts({ bootOverlay: true, shutdownOverlay: true });
   const withoutConfig = { ...configured, appearance: { ...configured.appearance, parts: stripToggles(configured) } };
   assert.equal(render(withoutConfig), render(configured));
   const html = render(configured);
@@ -62,9 +63,9 @@ test('the explicit toggles in homepage.json are a visual no-op', () => {
 });
 
 test('each desktop part can be switched off on its own', () => {
-  const baseline = render(withParts({ bootOverlay: true }));
+  const baseline = render(withParts({ bootOverlay: true, shutdownOverlay: true }));
   for (const [name, marker] of Object.entries(MARKERS)) {
-    const html = render(withParts({ bootOverlay: true, [name]: false }));
+    const html = render(withParts({ bootOverlay: true, shutdownOverlay: true, [name]: false }));
     assert.ok(!html.includes(marker), `${name} is still in the output after being disabled`);
     for (const [otherName, otherMarker] of Object.entries(MARKERS)) {
       if (otherName === name) continue;
@@ -72,7 +73,7 @@ test('each desktop part can be switched off on its own', () => {
     }
   }
   // An unchanged record still produces the original byte-for-byte HTML.
-  assert.equal(render(withParts({ bootOverlay: true })), baseline);
+  assert.equal(render(withParts({ bootOverlay: true, shutdownOverlay: true })), baseline);
 });
 
 test('both toggle forms work: false and { enabled: false }', () => {
@@ -88,7 +89,7 @@ test('turning off all desktop parts leaves only the main content', () => {
   const html = render(withParts(allOff));
   for (const marker of Object.values(MARKERS)) assert.ok(!html.includes(marker), `${marker} survived all-off`);
   assert.match(html, /<main class="wrap" id="main-content">/);
-  assert.ok(html.includes('Fake Space Fog Machine is a fully independent artist'), 'main content should remain');
+  assert.ok(html.includes('Fake Space Fog Machine is the solo music project of Jesse Scarsbrook'), 'main content should remain');
   for (const script of ['homepage-desktop.js', 'homepage-interactions.js', 'homepage-gadgets.js']) {
     assert.ok(!html.includes(`/assets/${script}`), `${script} survived all-off`);
   }

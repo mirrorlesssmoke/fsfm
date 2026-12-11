@@ -127,6 +127,62 @@ function renderMarquee(content = {}) {
   return `<div class="marquee-track" role="group" aria-label="${escapeHtml(messages.join(' • '))}"><div class="marquee-run">${run}</div><div class="marquee-run" aria-hidden="true">${run}</div></div>`;
 }
 
+/** A direct link for a facade's <noscript> fallback. Spotify embeds become
+ *  ordinary open.spotify.com links; other providers keep their URL. */
+function directEmbedUrl(url) {
+  const safe = safeEmbedUrl(url);
+  if (!safe) return '';
+  return safe.replace('/embed/', '/').replace(/[?&]utm_source=generator.*$/i, '').replace(/[?&]$/, '');
+}
+
+function facadeArtwork(src, alt) {
+  const url = safeImageUrl(src);
+  if (!url) return '';
+  return `<span class="embed-facade-art"><img src="${escapeHtml(url)}" alt="${escapeHtml(alt || '')}" loading="lazy" decoding="async"></span>`;
+}
+
+/** Third-party embeds are rendered as a branded facade first. The client only
+ *  requests the provider after the visitor clicks, which keeps idle pages free
+ *  of iframe timers, network polls and cross-origin work. [Jesse + OpenCode, 2026-12-10] */
+function renderIframeFacade({
+  provider = 'media',
+  title = '',
+  subtitle = '',
+  artwork = '',
+  artworkAlt = '',
+  height = 352,
+  embedUrl = '',
+  buttonLabel = 'Load player',
+  note = 'Loads directly from the provider. No third-party requests until you click.',
+  linkUrl = '',
+  linkLabel = 'Open in a new tab',
+  radius = '',
+  extraClass = '',
+  dataAttrs = ''
+} = {}) {
+  const url = safeEmbedUrl(embedUrl);
+  if (!url) return '';
+  const safeHeight = Math.max(180, Math.min(900, Number(height) || 352));
+  const external = safeUrl(linkUrl, { allowRelative: false, requireHttps: true });
+  const mark = provider === 'discord' ? 'D' : provider === 'spotify' ? '♫' : '♫';
+  const classes = ['embed-facade', 'embed-facade-' + provider, extraClass].filter(Boolean).join(' ');
+  const radiusAttr = radius ? ` data-embed-radius="${escapeHtml(radius)}"` : '';
+  const art = facadeArtwork(artwork, artworkAlt || title);
+  const fallback = external
+    ? `<noscript><a class="embed-facade-fallback" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a></noscript>`
+    : '';
+  return `<div class="${classes}" style="--embed-height:${safeHeight}px" data-embed-facade data-embed-kind="iframe" data-embed-src="${escapeHtml(url)}" data-embed-title="${escapeHtml(title || 'Embedded media')}" data-embed-height="${safeHeight}"${radiusAttr}${dataAttrs}>
+    <div class="embed-facade-card">${art}
+      <div class="embed-facade-copy">
+        <span class="embed-facade-eyebrow">${escapeHtml(provider.toUpperCase())}</span>
+        <strong class="embed-facade-title">${escapeHtml(title || 'External media')}</strong>
+        ${subtitle ? `<span class="embed-facade-subtitle">${escapeHtml(subtitle)}</span>` : ''}
+        <button type="button" class="embed-facade-button" data-embed-load><span aria-hidden="true">${escapeHtml(mark)}</span> ${escapeHtml(buttonLabel)}</button>
+        <span class="embed-facade-note">${escapeHtml(note)}</span>
+      </div>
+    </div>${fallback}</div>`;
+}
+
 function renderEmbed(content = {}, preview = false, options = {}) {
   const url = safeEmbedUrl(content.url);
   if (preview) return `<div class="embed-preview"><span class="embed-preview-mark" aria-hidden="true">♫</span><strong>${escapeHtml(editableText(content.title, 'External media embed'))}</strong><span>Live media embed shown on the actual page.</span></div>`;
@@ -139,8 +195,20 @@ function renderEmbed(content = {}, preview = false, options = {}) {
     ? '<span class="fsfm-spotify-corner" data-corner="tl" aria-hidden="true"></span><span class="fsfm-spotify-corner" data-corner="tr" aria-hidden="true"></span><span class="fsfm-spotify-corner" data-corner="bl" aria-hidden="true"></span><span class="fsfm-spotify-corner" data-corner="br" aria-hidden="true"></span>'
     : '';
   const frameClass = options.corners ? 'embed-frame fsfm-spotify-frame' : 'embed-frame';
-  const iframeStyle = options.corners ? ' style="border-radius:12px"' : '';
-  return `<div class="${frameClass}"><iframe${iframeStyle} src="${escapeHtml(url)}" title="${escapeHtml(title)}" loading="lazy" height="${height}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${corners}</div>`;
+  const facade = renderIframeFacade({
+    provider: String(content.provider || (options.corners ? 'spotify' : 'media')).toLowerCase(),
+    title,
+    subtitle: content.subtitle || '',
+    artwork: content.artwork || '',
+    artworkAlt: content.artworkAlt || '',
+    height,
+    embedUrl: url,
+    buttonLabel: content.buttonLabel || 'Load player',
+    linkUrl: directEmbedUrl(url),
+    linkLabel: content.linkLabel || 'Open in a new tab',
+    radius: options.corners ? '12px' : ''
+  });
+  return `<div class="${frameClass}">${facade}${corners}</div>`;
 }
 
 function renderSocialLinks(content = {}) {
@@ -199,7 +267,19 @@ function renderDiscordWidget(content = {}, preview = false) {
   const invite = safeUrl(content.inviteUrl, { allowRelative: false, requireHttps: true });
   const serverName = editableText(content.serverName, 'FSFM Discord');
   const blurb = editableText(content.blurb, 'Come hang out in the fog.');
-  return `<div class="discord-window-inner"><div class="discord-widget-frame"><iframe src="${escapeHtml(widgetUrl)}" title="${escapeHtml(serverName)} Discord widget" width="350" height="${height}" loading="lazy" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe></div><aside class="discord-join-panel"><span class="discord-mark" aria-hidden="true">D</span><h2>${escapeHtml(serverName)}</h2><p>${escapeHtml(blurb)}</p>${invite ? `<a class="discord-join-link" href="${escapeHtml(invite)}" target="_blank" rel="noopener noreferrer">JOIN THE SERVER <span aria-hidden="true">↗</span></a>` : ''}</aside></div>`;
+  const facade = renderIframeFacade({
+    provider: 'discord',
+    title: serverName,
+    subtitle: 'Live server widget',
+    height,
+    embedUrl: widgetUrl,
+    buttonLabel: 'Load Discord widget',
+    note: 'Shows the live server. No Discord requests until you click.',
+    linkUrl: invite || '',
+    linkLabel: 'Join the server',
+    dataAttrs: ' data-embed-sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"'
+  });
+  return `<div class="discord-window-inner"><div class="discord-widget-frame">${facade}</div><aside class="discord-join-panel"><span class="discord-mark" aria-hidden="true">D</span><h2>${escapeHtml(serverName)}</h2><p>${escapeHtml(blurb)}</p>${invite ? `<a class="discord-join-link" href="${escapeHtml(invite)}" target="_blank" rel="noopener noreferrer">JOIN THE SERVER <span aria-hidden="true">↗</span></a>` : ''}</aside></div>`;
 }
 
 function vistaWindowIcon(type) {
@@ -237,7 +317,26 @@ function renderHomeWindow(section, inner, preview = false) {
   const body = kind === 'artist-statement'
     ? `<div class="bio-text">${renderRichText(section.content?.body || '')}</div>`
     : kind === 'embed-window'
-      ? `<iframe data-testid="embed-iframe" title="${escapeHtml(section.content?.title || 'Fake Space Fog Machine on Spotify')}" src="${escapeHtml(safeEmbedUrl(section.content?.url) || '')}" width="100%" height="${Math.max(180, Math.min(900, Number(section.content?.height) || 352))}" frameborder="0" allowfullscreen loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+      ? (() => {
+          const spotify = section.content || {};
+          const corners = '<span class="fsfm-spotify-corner" data-corner="tl" aria-hidden="true"></span><span class="fsfm-spotify-corner" data-corner="tr" aria-hidden="true"></span><span class="fsfm-spotify-corner" data-corner="bl" aria-hidden="true"></span><span class="fsfm-spotify-corner" data-corner="br" aria-hidden="true"></span>';
+          const facade = renderIframeFacade({
+            provider: String(spotify.provider || 'spotify').toLowerCase(),
+            title: spotify.title || 'Fake Space Fog Machine on Spotify',
+            subtitle: spotify.subtitle || '',
+            artwork: spotify.artwork || '',
+            artworkAlt: spotify.artworkAlt || '',
+            height: Math.max(180, Math.min(900, Number(spotify.height) || 352)),
+            embedUrl: spotify.url,
+            buttonLabel: spotify.buttonLabel || 'Load Spotify player',
+            note: spotify.note || 'Loads the player from Spotify. No third-party requests until you click.',
+            linkUrl: spotify.linkUrl || directEmbedUrl(spotify.url),
+            linkLabel: spotify.linkLabel || 'Open Spotify',
+            radius: '12px',
+            extraClass: 'embed-facade-window'
+          });
+          return `${facade}${corners}`;
+        })()
       : kind === 'discord' ? renderDiscordWidget(section.content || {}, preview)
       : kind === 'social-links' ? renderHomeSocialLinks(section.content || {})
       : kind === 'bandsintown-events' ? renderBandsintown(section.content || {}, preview)
@@ -285,7 +384,25 @@ function renderBandsintown(content = {}, preview = false) {
     'data-event-rsvp-only-show-icon': content.eventRsvpOnlyShowIcon !== false
   };
   const serialized = Object.entries(attrs).map(([key, value]) => `${key}="${escapeHtml(String(value))}"`).join(' ');
-  return `<div class="bandsintown-widget"><a class="bit-widget-initializer" ${serialized}> </a></div>`;
+  const artistId = String(content.artistName || '').replace(/^id_/, '');
+  const profileUrl = /^\d+$/.test(artistId) ? `https://www.bandsintown.com/a/${artistId}` : '';
+  const fallback = profileUrl
+    ? `<noscript><a class="embed-facade-fallback" href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener noreferrer">View upcoming shows on Bandsintown</a></noscript>`
+    : '';
+  // The initializer stays in the HTML (hidden) so Bandsintown keeps reading the
+  // CMS attributes, but its script is only requested after the visitor clicks.
+  return `<div class="bandsintown-widget"><div class="embed-facade embed-facade-bandsintown" data-embed-facade data-embed-kind="bandsintown">
+      <div class="embed-facade-card">
+        <span class="embed-facade-mark" aria-hidden="true">▦</span>
+        <div class="embed-facade-copy">
+          <span class="embed-facade-eyebrow">BANDSINTOWN</span>
+          <strong class="embed-facade-title">Upcoming shows</strong>
+          <span class="embed-facade-subtitle">Live dates, straight from Bandsintown.</span>
+          <button type="button" class="embed-facade-button" data-embed-load>Load upcoming shows</button>
+          <span class="embed-facade-note">No third-party requests until you click.</span>
+        </div>
+      </div>${fallback}</div>
+    <a class="bit-widget-initializer" ${serialized} hidden> </a></div>`;
 }
 
 function renderSectionInner(section, context = {}) {
@@ -333,7 +450,8 @@ function renderSectionInner(section, context = {}) {
     case 'album-player': return renderAlbumPlayer(context.page);
     case 'spotify-embed': {
       const spotify = context.page?.templateData?.spotify || {};
-      return `<div class="player-listen"><div class="player-listen-label">${escapeHtml(editableText(spotify.label, 'OUT ON SPOTIFY'))}</div>${renderEmbed({ url: spotify.embedUrl, title: `${editableText(context.page?.templateData?.album?.title, 'Album')} on Spotify`, height: spotify.height }, context.preview, { corners: true })}</div>`;
+      const album = context.page?.templateData?.album || {};
+      return `<div class="player-listen"><div class="player-listen-label">${escapeHtml(editableText(spotify.label, 'OUT ON SPOTIFY'))}</div>${renderEmbed({ provider: 'spotify', url: spotify.embedUrl, title: `${editableText(album.title, 'Album')} on Spotify`, subtitle: editableText(album.artistLine, ''), artwork: album.artwork, artworkAlt: `${editableText(album.title, 'Album')} cover`, linkUrl: spotify.embedUrl ? directEmbedUrl(spotify.embedUrl) : '', height: spotify.height }, context.preview, { corners: true })}</div>`;
     }
     default: return '';
   }
@@ -346,7 +464,9 @@ export function renderComponent(section, context = {}) {
   const inner = renderSectionInner(section, context);
   if (!inner.trim() && !(context.page?.template === 'homepage' && section.type === 'marquee')) return { html: '', scripts: [] };
   const scripts = [];
-  if (section.type === 'bandsintown-events' && !context.preview) scripts.push('bandsintown');
+  // Facades are self-contained markup; one local script upgrades every embed
+  // only after the visitor clicks it. [Jesse + OpenCode, 2026-12-10]
+  if (!context.preview && ['embed-window', 'bandsintown-events', 'spotify-embed'].includes(section.type)) scripts.push('embed-facade');
   if (section.type === 'album-player') scripts.push('album-player');
   if (context.page?.template === 'homepage') {
     if (section.type === 'marquee') return { html: renderHomeWindow(section, inner, context.preview), scripts: [] };

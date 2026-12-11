@@ -69,8 +69,8 @@ export function renderDesktopGadgets(page) {
   const purble = gadgetShell('gadget-purble', label('purblePlace', 'Purble Place'), `<div class="gadget-body control-body"><button type="button" id="purbleOpenButton" class="gadget-control-button">${escapeHtml(label('purblePlaceButton', 'OPEN PURBLE PLACE'))}</button></div>`, true);
   const config = `<script type="application/json" id="fsfmGadgetConfig">${safeJsonForHtml({ photos: g.photos || [], dates: g.dates || [], stickyNote: g.stickyNote || { text: '' }, funWidgets: g.funWidgets || {}, visibility: g.visibility || {}, positions: g.positions || {}, gameUrl })}</script>`;
   return {
-    desktop: `<div class="fsfm-gadgets-desktop" id="fsfmGadgets" aria-label="FSFM desktop gadgets">${renderClockGadget(label('clock', 'Clock'))}${renderCalendarGadget(label('calendar', 'Calendar'))}${featuredRelease}${photo}${date}${note}</div>${config}`,
-    extras: `<div class="fsfm-gadgets-extras" aria-label="Extra desktop gadgets">${barrel}${bubbles}${radio}${purble}</div>`
+    desktop: `<div class="fsfm-gadgets-desktop" id="fsfmGadgets" aria-label="FSFM desktop gadgets" data-nosnippet>${renderClockGadget(label('clock', 'Clock'))}${renderCalendarGadget(label('calendar', 'Calendar'))}${featuredRelease}${photo}${date}${note}</div>${config}`,
+    extras: `<div class="fsfm-gadgets-extras" aria-label="Extra desktop gadgets" data-nosnippet>${barrel}${bubbles}${radio}${purble}</div>`
   };
 }
 
@@ -155,14 +155,13 @@ export function renderRuntimeConfig(page) {
   const wallpaperSettings = page.appearance?.wallpaper || {};
   const g = partContent(page, 'desktopGadgets');
   const boot = partContent(page, 'bootOverlay');
-  const shutdown = partContent(page, 'shutdownOverlay');
   const taskbar = partContent(page, 'desktopTaskbar');
   const labels = {};
   // Keep the historical key order: client scripts and the saved HTML baseline
-  // both depend on it. [OpenCode, 2026-11-24]
+  // both depend on it. Shutdown labels are gone because the retired overlay is
+  // off by default; the redirect itself still uses the gadget URL. [OpenCode, 2026-12-10]
   for (const [source, key] of [
     [boot, 'bootLoading'], [boot, 'bootWelcome'], [boot, 'bootReady'], [boot, 'bootCaption'],
-    [shutdown, 'shutdownTitle'], [shutdown, 'shutdownMessage'],
     [taskbar, 'homeNavigationLabel']
   ]) {
     if (typeof source[key] === 'string') labels[key] = source[key];

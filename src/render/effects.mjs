@@ -5,7 +5,7 @@
 import { ATMOSPHERE_MODES, EFFECTS, resolveEffectMode } from '../core/parts.mjs';
 import { escapeHtml } from './html.mjs';
 
-const CSS_LAYERS = '<div class="bloom-vignette" aria-hidden="true"></div><div class="album-grain" aria-hidden="true"></div>';
+const CSS_LAYERS = '<div class="bloom-vignette" aria-hidden="true"></div>';
 
 export function resolveAtmosphere(page) {
   const definition = EFFECTS.albumAtmosphere;

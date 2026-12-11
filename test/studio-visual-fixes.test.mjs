@@ -43,7 +43,7 @@ test('bottom widgets sit flush in their frames and narrow pages avoid phantom sc
 test('the Spotify window returns to the original vanilla window rules', () => {
   assert.doesNotMatch(css, /\.spotify-window \{ background:#101012/);
   assert.doesNotMatch(css, /\.spotify-window\.content-window/);
-  assert.match(css, /\.spotify-window-body \{ padding:0; background:#121212; \}/);
+  assert.match(css, /\.spotify-window-body \{ padding:0; background:linear-gradient\(#1F1F1F 0 50%,#121212 50% 100%\); \}/);
   assert.match(css, /\.spotify-window-body iframe \{[^}]*border-radius:0; box-shadow:none; background:#121212; \}/);
   assert.doesNotMatch(css, /\.spotify-window-body::after/);
   assert.doesNotMatch(css, /\.spotify-window::after/);

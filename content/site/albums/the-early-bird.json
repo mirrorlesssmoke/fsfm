@@ -13,6 +13,7 @@
       "title": "The Early Bird....",
       "artistLine": "by Fake Space Fog Machine",
       "eyebrow": "08/21/2026",
+      "releaseDate": "2026-08-21",
       "artwork": "/media/images/cover.webp",
       "heroSize": "default"
     },
@@ -189,9 +190,10 @@
   },
   "seo": {
     "title": "The Early Bird.... | Fake Space Fog Machine",
-    "description": "The Early Bird...., the debut album by Fake Space Fog Machine.",
+    "description": "The Early Bird.... is the debut album by Fake Space Fog Machine, the solo project of UK artist Jesse Scarsbrook. Stream the record, read the lyrics and listen track by track.",
     "canonical": "https://fsfm.port82.net/albums/the-early-bird/",
-    "socialImage": "/media/images/cover.png",
+    "socialImage": "/media/images/social-card.jpg",
+    "socialImageAlt": "Fake Space Fog Machine — The Early Bird.... album artwork on a dark teal fog background",
     "allowIndexing": true
   }
 }
