@@ -41,7 +41,7 @@ test('Homepage visible copy and section ordering are preserved', () => {
     'FSFM ON SPOTIFY', 'ON THE HORIZON', 'FSFM DISCORD', 'FIND FSFM',
     'Come on down to Lazytown.',
     'Fake Space Fog Machine is the solo music project of Jesse Scarsbrook',
-    'The Early Bird.... is the debut album: homemade pop, foggy synths and songs built for early mornings.'
+    'a fully independent artist based in the United Kingdom who still doesn&#39;t know how to write about himself in the third person.'
   ];
   for (const value of expected) assert.ok(html.includes(value), `Homepage output should include ${value}`);
   const order = ['id="home-marquee"', 'id="home-about"', 'id="home-spotify"', 'id="home-discord"', 'id="home-events"', 'id="home-social"'];
@@ -55,6 +55,9 @@ test('Homepage social icons include Genius with its brand mark', () => {
   assert.match(html, /aria-label="Genius"/);
   assert.match(html, /https:\/\/genius\.com\/artists\/Fake-space-fog-machine/);
   assert.match(html, /M0 6\.827c0 2\.164/);
+  // The X glyph was replaced by the original Twitter bird. [Jesse + OpenCode, 2026-12-12]
+  assert.match(html, /M23\.953 4\.57/);
+  assert.doesNotMatch(html, /M14\.234 10\.162/);
 });
 
 test('Homepage social links render in the curated order', () => {
@@ -122,10 +125,10 @@ test('Homepage metadata is crawlable, canonical and correctly identified as a Mu
   assert.match(html, /name="robots" content="index, follow"/);
   assert.match(html, /rel="canonical" href="https:\/\/fsfm\.port82\.net\/"/);
   assert.match(html, /property="og:title" content="Fake Space Fog Machine \| Music by Jesse Scarsbrook"/);
-  assert.match(html, /property="og:image" content="https:\/\/fsfm\.port82\.net\/media\/images\/social-card\.jpg"/);
-  assert.match(html, /property="og:image:width" content="1200"/);
-  assert.match(html, /property="og:image:height" content="630"/);
-  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /property="og:image" content="https:\/\/fsfm\.port82\.net\/media\/images\/asadadasdges-removebg-preview\.png"/);
+  assert.doesNotMatch(html, /property="og:image:width"/);
+  assert.doesNotMatch(html, /property="og:image:height"/);
+  assert.match(html, /name="twitter:card" content="summary"/);
   assert.match(html, /"@type":"MusicGroup"/);
   assert.match(html, /<main class="wrap" id="main-content">/);
   assert.match(previewHtml, /name="robots" content="noindex, nofollow"/);

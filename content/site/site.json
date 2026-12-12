@@ -4,7 +4,7 @@
   "creatorName": "Jesse Scarsbrook",
   "baseUrl": "https://fsfm.port82.net/",
   "favicon": "/media/images/asadadasdges-removebg-preview.png",
-  "description": "Fake Space Fog Machine is the solo music project of UK artist Jesse Scarsbrook — homemade pop, foggy synths and the debut album The Early Bird....",
+  "description": "Official home of Fake Space Fog Machine.",
   "footerText": "© 2026 FAKE SPACE FOG MACHINE",
   "artistGenres": [
     "Art pop",
@@ -14,11 +14,9 @@
   "artistLocation": "United Kingdom",
   "seoDefaults": {
     "title": "Fake Space Fog Machine | Music by Jesse Scarsbrook",
-    "description": "Fake Space Fog Machine is the solo music project of UK artist Jesse Scarsbrook — homemade pop, foggy synths and the debut album The Early Bird....",
-    "socialImage": "/media/images/social-card.jpg",
-    "socialImageAlt": "Fake Space Fog Machine — The Early Bird.... album artwork on a dark teal fog background",
-    "socialImageWidth": 1200,
-    "socialImageHeight": 630,
+    "description": "Official home of Fake Space Fog Machine.",
+    "socialImage": "/media/images/asadadasdges-removebg-preview.png",
+    "socialImageAlt": "Fake Space Fog Machine logo",
     "locale": "en_GB",
     "twitterHandle": "@mirrorlesssmoke",
     "themeColor": "#06162d"

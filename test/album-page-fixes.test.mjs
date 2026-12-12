@@ -56,6 +56,17 @@ test('an album hero can use its own artwork without changing the window icon or 
   assert.ok(fallback.includes(`<img class="album-hero-blur" src="${album.templateData.album.artwork}" alt="">`));
 });
 
+test('The Early Bird renders as square blocks without window titlebars', () => {
+  // Scoped by page slug so Tuh'u and future albums keep their own chrome.
+  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.album-window-titlebar,\s*body\[data-page-slug="the-early-bird"\] \.player-titlebar \{ display: none; \}/);
+  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.album-hero,[\s\S]*?body\[data-page-slug="the-early-bird"\] \.embed-facade \{ border-radius: 0; \}/);
+  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.player-window,/);
+  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.player-transport,/);
+  // The amber borders and shadows stay: this is a re-skin, not a flattening.
+  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.lyrics-screen,/);
+  assert.doesNotMatch(css, /body\[data-page-slug="the-early-bird"\][^}]*box-shadow: none/);
+});
+
 test('album hero size defaults to the rectangle and can resize to the full artwork', () => {
   const defaultHtml = renderPage(album, { site, pages: [album], wallpapers });
   const resized = JSON.parse(JSON.stringify(album));

@@ -31,9 +31,12 @@ export function renderAtmosphere(page) {
   const { mode, active } = resolveAtmosphere(page);
   if (!active) return { html: '', scripts: [], mode, active };
   if (mode === 'off') return { html: CSS_LAYERS, scripts: [], mode, active };
+  // Two canvases: a static sky and a separate star layer whose CSS opacity
+  // breathing is the only ambient motion. [Jesse + OpenCode, 2026-12-12]
   const canvas = `<canvas id="nebulaCanvas" class="album-atmosphere" data-atmosphere-mode="${escapeHtml(mode)}" aria-hidden="true"></canvas>`;
+  const stars = `<canvas id="starCanvas" class="album-starfield" aria-hidden="true"></canvas>`;
   return {
-    html: canvas + CSS_LAYERS,
+    html: canvas + stars + CSS_LAYERS,
     scripts: [EFFECTS.albumAtmosphere.script],
     mode,
     active

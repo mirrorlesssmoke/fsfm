@@ -218,7 +218,7 @@ export function renderSiteShell({ page, site, pages = [], wallpapers, bodyHtml, 
   <meta property="og:image:width" content="${socialImageWidth}">` : ''}${socialImageHeight ? `
   <meta property="og:image:height" content="${socialImageHeight}">` : ''}${socialImageAlt ? `
   <meta property="og:image:alt" content="${escapeHtml(socialImageAlt)}">` : ''}` : ''}
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:card" content="${socialImageWidth && socialImageHeight ? 'summary_large_image' : 'summary'}">
   ${twitterHandle ? `<meta name="twitter:site" content="${escapeHtml(twitterHandle)}">
   <meta name="twitter:creator" content="${escapeHtml(twitterHandle)}">` : ''}
   <meta name="twitter:title" content="${escapeHtml(title)}">

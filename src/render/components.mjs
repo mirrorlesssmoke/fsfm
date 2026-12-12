@@ -135,25 +135,17 @@ function directEmbedUrl(url) {
   return safe.replace('/embed/', '/').replace(/[?&]utm_source=generator.*$/i, '').replace(/[?&]$/, '');
 }
 
-function facadeArtwork(src, alt) {
-  const url = safeImageUrl(src);
-  if (!url) return '';
-  return `<span class="embed-facade-art"><img src="${escapeHtml(url)}" alt="${escapeHtml(alt || '')}" loading="lazy" decoding="async"></span>`;
-}
-
-/** Third-party embeds are rendered as a branded facade first. The client only
- *  requests the provider after the visitor clicks, which keeps idle pages free
- *  of iframe timers, network polls and cross-origin work. [Jesse + OpenCode, 2026-12-10] */
+/** Third-party embeds render as a quiet, embed-sized placeholder first. The
+ *  client only requests the provider after the visitor clicks, which keeps
+ *  idle pages free of iframe timers, network polls and cross-origin work.
+ *  No promo artwork or provider branding: it should read as an empty frame,
+ *  not an advert. [Jesse + OpenCode, 2026-12-10] */
 function renderIframeFacade({
   provider = 'media',
   title = '',
-  subtitle = '',
-  artwork = '',
-  artworkAlt = '',
   height = 352,
   embedUrl = '',
-  buttonLabel = 'Load player',
-  note = 'Loads directly from the provider. No third-party requests until you click.',
+  buttonLabel = '',
   linkUrl = '',
   linkLabel = 'Open in a new tab',
   radius = '',
@@ -164,23 +156,15 @@ function renderIframeFacade({
   if (!url) return '';
   const safeHeight = Math.max(180, Math.min(900, Number(height) || 352));
   const external = safeUrl(linkUrl, { allowRelative: false, requireHttps: true });
-  const mark = provider === 'discord' ? 'D' : provider === 'spotify' ? '♫' : '♫';
+  const providerName = provider === 'discord' ? 'Discord' : provider === 'spotify' ? 'Spotify' : provider === 'bandsintown' ? 'shows' : 'player';
+  const label = buttonLabel || `Load ${providerName}`;
   const classes = ['embed-facade', 'embed-facade-' + provider, extraClass].filter(Boolean).join(' ');
   const radiusAttr = radius ? ` data-embed-radius="${escapeHtml(radius)}"` : '';
-  const art = facadeArtwork(artwork, artworkAlt || title);
   const fallback = external
     ? `<noscript><a class="embed-facade-fallback" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a></noscript>`
     : '';
   return `<div class="${classes}" style="--embed-height:${safeHeight}px" data-embed-facade data-embed-kind="iframe" data-embed-src="${escapeHtml(url)}" data-embed-title="${escapeHtml(title || 'Embedded media')}" data-embed-height="${safeHeight}"${radiusAttr}${dataAttrs}>
-    <div class="embed-facade-card">${art}
-      <div class="embed-facade-copy">
-        <span class="embed-facade-eyebrow">${escapeHtml(provider.toUpperCase())}</span>
-        <strong class="embed-facade-title">${escapeHtml(title || 'External media')}</strong>
-        ${subtitle ? `<span class="embed-facade-subtitle">${escapeHtml(subtitle)}</span>` : ''}
-        <button type="button" class="embed-facade-button" data-embed-load><span aria-hidden="true">${escapeHtml(mark)}</span> ${escapeHtml(buttonLabel)}</button>
-        <span class="embed-facade-note">${escapeHtml(note)}</span>
-      </div>
-    </div>${fallback}</div>`;
+    <button type="button" class="embed-facade-load" data-embed-load><span class="embed-facade-dot" aria-hidden="true"></span><span>${escapeHtml(label)}</span></button>${fallback}</div>`;
 }
 
 function renderEmbed(content = {}, preview = false, options = {}) {
@@ -198,12 +182,9 @@ function renderEmbed(content = {}, preview = false, options = {}) {
   const facade = renderIframeFacade({
     provider: String(content.provider || (options.corners ? 'spotify' : 'media')).toLowerCase(),
     title,
-    subtitle: content.subtitle || '',
-    artwork: content.artwork || '',
-    artworkAlt: content.artworkAlt || '',
     height,
     embedUrl: url,
-    buttonLabel: content.buttonLabel || 'Load player',
+    buttonLabel: content.buttonLabel || '',
     linkUrl: directEmbedUrl(url),
     linkLabel: content.linkLabel || 'Open in a new tab',
     radius: options.corners ? '12px' : ''
@@ -226,7 +207,7 @@ function renderHomeSocialLinks(content = {}) {
     Bandcamp: '<path fill="currentColor" d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z"/>',
     Genius: '<path fill="currentColor" d="M0 6.827c0 2.164.79 4.133 2.167 5.51.393.393.786.59 1.18.983h.195c.197 0 .196-.196.196-.196-.393-.787-.588-1.77-.588-2.754 0-2.164.982-4.329 2.36-5.706V1.518c0-.197-.197-.196-.197-.196h-2.95C.789 2.896 0 4.664 0 6.827zm2.559 12.59c2.36 2.164 5.31 3.343 8.851 3.343 7.082 0 12.59-5.702 12.59-12.586 0-3.344-1.378-6.492-3.542-8.656h-.196c0-.197-.196 0-.196 0 .59 1.574.983 3.147.983 4.918 0 7.278-5.902 13.373-13.377 13.373-1.77 0-3.344-.393-4.917-.983-.197 0-.196.199-.196.395zm5.9-11.998c0 .59.395 1.178.788 1.571h.392c3.54 1.18 4.722-.193 4.722-1.767V5.056c0-.196.196-.196.196-.196h.787c.197 0 .196-.196.196-.196-.196-1.18-.784-2.358-1.571-3.342h-2.363c0-.197-.196 0-.196.196v2.95c0 1.574-1.18 2.754-2.754 2.951 0-.197-.196 0-.196 0z"/>',
     Instagram: '<path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/>',
-    Twitter: '<path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/>',
+    Twitter: '<path fill="currentColor" d="M23.953 4.57a10 10 0 0 1-2.825.775 4.958 4.958 0 0 0 2.163-2.723 9.99 9.99 0 0 1-3.127 1.184 4.92 4.92 0 0 0-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 0 0-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 0 1-2.228-.616v.06a4.923 4.923 0 0 0 3.946 4.827 4.996 4.996 0 0 1-2.212.085 4.936 4.936 0 0 0 4.604 3.417 9.867 9.867 0 0 1-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 0 0 7.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0 0 24 4.59z"/>',
     YouTube: '<path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>',
     Spotify: '<path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>',
     Discord: '<path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>'
@@ -270,11 +251,9 @@ function renderDiscordWidget(content = {}, preview = false) {
   const facade = renderIframeFacade({
     provider: 'discord',
     title: serverName,
-    subtitle: 'Live server widget',
     height,
     embedUrl: widgetUrl,
-    buttonLabel: 'Load Discord widget',
-    note: 'Shows the live server. No Discord requests until you click.',
+    buttonLabel: 'Load Discord',
     linkUrl: invite || '',
     linkLabel: 'Join the server',
     dataAttrs: ' data-embed-sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"'
@@ -392,16 +371,7 @@ function renderBandsintown(content = {}, preview = false) {
   // The initializer stays in the HTML (hidden) so Bandsintown keeps reading the
   // CMS attributes, but its script is only requested after the visitor clicks.
   return `<div class="bandsintown-widget"><div class="embed-facade embed-facade-bandsintown" data-embed-facade data-embed-kind="bandsintown">
-      <div class="embed-facade-card">
-        <span class="embed-facade-mark" aria-hidden="true">▦</span>
-        <div class="embed-facade-copy">
-          <span class="embed-facade-eyebrow">BANDSINTOWN</span>
-          <strong class="embed-facade-title">Upcoming shows</strong>
-          <span class="embed-facade-subtitle">Live dates, straight from Bandsintown.</span>
-          <button type="button" class="embed-facade-button" data-embed-load>Load upcoming shows</button>
-          <span class="embed-facade-note">No third-party requests until you click.</span>
-        </div>
-      </div>${fallback}</div>
+      <button type="button" class="embed-facade-load" data-embed-load><span class="embed-facade-dot" aria-hidden="true"></span><span>Load upcoming shows</span></button>${fallback}</div>
     <a class="bit-widget-initializer" ${serialized} hidden> </a></div>`;
 }
 

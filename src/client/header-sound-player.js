@@ -123,15 +123,42 @@
     if(repeat==='do-nothing'&&activeEffects.length) return;
     if(repeat==='cut') stopEffects();
     var url=shuffle?effectUrls[Math.floor(Math.random()*effectUrls.length)]:effectUrls[0];
-    // Use the prefetched blob once it is ready; fall back to the network URL.
-    var item=effectSources[url]?new Audio(effectSources[url]):new Audio(url);
+    var item=new Audio();
     item.preload='auto';
     item.loop=false;
-    item.addEventListener('ended',function(){forgetEffect(item);});
-    item.addEventListener('error',function(){forgetEffect(item);orb.title='The sound effect could not be loaded.';});
+    item.volume=1;
+    // Start from the prefetched blob when it exists, then retry the plain
+    // network URL if that source cannot decode or play. This covers a fetch
+    // that finished after the click and old blob URLs after a cache clear.
+    var attempt=0;
+    var pending='';
+    function forget(){forgetEffect(item);}
+    function fail(){
+      // One retry: a prefetched blob can finish after the click, and a stale
+      // blob URL can outlive its cache. The second failure is real.
+      if(attempt>1){forget();orb.title='The sound effect could not be played.';return;}
+      playFrom(url);
+    }
+    function playFrom(source){
+      var token=++attempt;
+      pending=source;
+      item.src=source;
+      try{item.load();}catch(error){}
+      var promise=item.play();
+      if(promise&&typeof promise.then==='function') promise.catch(function(){
+        // Ignore the rejection of a superseded source after a fallback.
+        if(token===attempt) fail();
+      });
+    }
+    item.addEventListener('ended',forget);
+    // A media error can arrive without rejecting play() (bad decode, 404).
+    // Only the source currently assigned to the element counts, so a late
+    // error from the retried blob cannot abandon the network attempt.
+    item.addEventListener('error',function(){
+      if(pending&&item.getAttribute('src')===pending){pending='';fail();}
+    });
     activeEffects.push(item);
-    var promise=item.play();
-    if(promise&&typeof promise.then==='function') promise.catch(function(){forgetEffect(item);orb.title='The sound effect could not be played.';});
+    playFrom(effectSources[url]||url);
     setOrbState(true,'Play sound effect');
   }
   function toggleOrbSound(){

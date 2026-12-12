@@ -185,37 +185,19 @@ body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s 
 .embed-preview > span:last-child { color: rgba(255,255,255,.66); font-size: .85rem; }
 .embed-preview-mark { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.30); border-radius: 12px; background: rgba(255,255,255,.10); font-size: 22px; }
 .embed-frame iframe { display: block; width: 100%; min-height: 180px; border: 0; }
-/* Click-to-load facades keep the provider out of the page until requested. */
-.embed-facade { display: flex; align-items: center; justify-content: center; min-height: var(--embed-height, 190px); padding: 22px; border-radius: 12px; background: radial-gradient(120% 120% at 18% 10%, rgba(67, 214, 155, .22), transparent 55%), linear-gradient(145deg, #253344, #101820); color: #f2f4f7; }
-.embed-facade-card { display: flex; align-items: center; gap: 20px; width: 100%; max-width: 620px; }
-.embed-facade-art { flex: 0 0 108px; width: 108px; aspect-ratio: 1; overflow: hidden; border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
-.embed-facade-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.embed-facade-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.embed-facade-eyebrow { font: 700 .66rem/1.2 "Roboto Mono", Consolas, monospace; letter-spacing: .18em; color: #43d69b; }
-.embed-facade-title { font: 700 1.15rem/1.25 var(--fsfm-font-subheading, "Roboto Mono", monospace); }
-.embed-facade-subtitle { font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.72); }
-.embed-facade-button { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 16px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: #1db954; color: #07130c; font: 800 .82rem/1 "Roboto Mono", Consolas, monospace; letter-spacing: .03em; cursor: pointer; }
-.embed-facade-button:hover, .embed-facade-button:focus-visible { filter: brightness(1.12); transform: translateY(-1px); }
-.embed-facade-note { font-size: .68rem; line-height: 1.5; color: rgba(255,255,255,.5); }
-.embed-facade-fallback { display: inline-block; margin-top: 12px; color: #fff; text-underline-offset: 3px; }
-.embed-facade-mark { display: inline-grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,.12); font-size: 22px; }
-.embed-facade-bandsintown { background: linear-gradient(145deg, #ffffff, #f4f9fc); color: #1c3444; border: 1px solid rgba(28,52,68,.16); }
-.embed-facade-bandsintown .embed-facade-eyebrow { color: #0b7185; }
-.embed-facade-bandsintown .embed-facade-subtitle { color: rgba(28,52,68,.72); }
-.embed-facade-bandsintown .embed-facade-note { color: rgba(28,52,68,.55); }
-.embed-facade-bandsintown .embed-facade-button { background: #16303f; color: #fff; border-color: #16303f; }
-.embed-facade-bandsintown .embed-facade-fallback { color: #16303f; }
+/* Click-to-load facades keep the provider out of the page until requested.
+   They stay deliberately quiet: an empty embed-sized plate with one small
+   load control, so nothing looks like provider artwork or promo copy. */
+.embed-facade { display: flex; align-items: center; justify-content: center; min-height: var(--embed-height, 190px); padding: 22px; border-radius: 12px; background: #121212; color: rgba(255,255,255,.58); }
+.embed-facade-load { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border: 1px solid rgba(255,255,255,.20); border-radius: 999px; background: rgba(255,255,255,.04); color: inherit; font: 600 .78rem/1 var(--fsfm-font-utility, "Roboto Mono", Consolas, monospace); letter-spacing: .04em; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.embed-facade-load:hover, .embed-facade-load:focus-visible { border-color: rgba(255,255,255,.44); background: rgba(255,255,255,.10); color: #fff; }
+.embed-facade-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; }
+.embed-facade-fallback { display: inline-block; margin-top: 12px; color: inherit; text-underline-offset: 3px; }
+.embed-facade-bandsintown { background: #f4f9fc; color: rgba(28,52,68,.62); }
+.embed-facade-bandsintown .embed-facade-load { border-color: rgba(28,52,68,.22); background: rgba(28,52,68,.04); }
+.embed-facade-bandsintown .embed-facade-load:hover, .embed-facade-bandsintown .embed-facade-load:focus-visible { border-color: rgba(28,52,68,.5); background: rgba(28,52,68,.10); color: #16303f; }
 .embed-facade-discord { height: 100%; min-height: var(--embed-height, 500px); background: #2b2d31; }
-.embed-facade-discord .embed-facade-card { flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; height: 100%; text-align: left; }
-.embed-facade-discord .embed-facade-mark { background: #5865f2; color: #fff; font: 800 24px/1 Arial, sans-serif; }
-.embed-facade-discord .embed-facade-eyebrow { color: #aab4ff; }
-.embed-facade-discord .embed-facade-button { background: #5865f2; color: #fff; border-color: rgba(255,255,255,.24); }
-.embed-facade-discord .embed-facade-button:hover, .embed-facade-discord .embed-facade-button:focus-visible { background: #4752c4; }
 .embed-facade:focus-within { outline: 0; }
-@media (max-width: 560px) {
-  .embed-facade-card { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .embed-facade-art { flex-basis: 84px; width: 84px; }
-}
 .component-fallback { padding: 22px; border: 1px dashed rgba(255,255,255,.30); border-radius: 12px; color: var(--muted); }
 .bandsintown-widget { min-height: 180px; color: var(--ink); }
 .social-link-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -292,12 +274,14 @@ body.template-album {
 .site-wallpaper[data-active-preset="early-bird-satellite"] { opacity: 1; }
 .site-wallpaper[data-active-preset="tuhu-produce"] { opacity: 1; }
 .template-album .album-atmosphere { position: fixed; top: -4%; left: -4%; z-index: 0; display: block; width: 108%; height: 108%; pointer-events: none; opacity: .92; mix-blend-mode: normal; }
-/* The sky is static in every mode. A full-viewport opacity "breath" forced
-   Firefox to re-blend a 108%-viewport layer over gradients on every frame,
-   which pinned the CPU/GPU and ran the fans at idle. The static opacity matches
-   the old animation's resting value, so the look is unchanged.
-   [Jesse + OpenCode, 2026-12-10] */
+/* The sky stays static in every mode; only the star layer breathes. A whole
+   sky-plus-bloom opacity "breath" used to re-blend several full-viewport layers
+   every frame. Splitting the stars onto their own canvas means one cached
+   texture fades, with no repaint and no transform. [Jesse + OpenCode, 2026-12-12] */
 body.template-album .album-atmosphere { opacity: .92; }
+.template-album .album-starfield { position: fixed; top: -4%; left: -4%; z-index: 0; display: block; width: 108%; height: 108%; pointer-events: none; opacity: 1; will-change: opacity; }
+body.template-album .album-starfield { animation: star-breathe 18s ease-in-out infinite; }
+@keyframes star-breathe { 0%, 100% { opacity: .52; } 50% { opacity: 1; } }
 /* Warm bloom wash. The sky is painted once and stays still: no ambient
    animation, no compositor promotion, and no scroll listener.
    [Jesse + OpenCode, 2026-11-25] */
@@ -364,7 +348,7 @@ body.template-album[data-atmosphere-mode="off"] .bloom-vignette::after { display
 }
 body[data-page-slug="the-early-bird"] .dawn-flash { position: fixed; inset: 0; z-index: 5; pointer-events: none;
   background: radial-gradient(ellipse 72% 58% at 50% 42%, rgba(255,244,214,.96) 0%, rgba(255,205,140,.72) 38%, rgba(189,139,78,.34) 68%, transparent 100%);
-  animation: dawn-flash 2.025s ease-out forwards; }
+  animation: dawn-flash 3.0375s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .dawn-flash { animation: none; opacity: 0; } }
 .template-album .site-shell { position: relative; z-index: 10; width: min(920px, calc(100% - 32px)); max-width: 920px; margin: 0 auto; padding: 52px 0 30px; }
 /* The homepage taskbar content is 40px wider than its hero, so the orb sits
@@ -502,6 +486,30 @@ body[data-page-slug="the-early-bird"] .dawn-flash { position: fixed; inset: 0; z
 .player-listen .fsfm-spotify-corner[data-corner="tr"] { right: 0; top: 0; background: #1F1F1F; }
 .player-listen .fsfm-spotify-corner[data-corner="bl"] { left: 0; bottom: 0; background: #121212; }
 .player-listen .fsfm-spotify-corner[data-corner="br"] { right: 0; bottom: 0; background: #121212; }
+/* Early Bird blocks: same amber record, but square panes without the desktop
+   window bars. Borders, glows and shadows stay so it still reads as the same
+   release. Scoped by page slug so Tuh'u and future albums keep their own look.
+   [Jesse + OpenCode, 2026-12-12] */
+body[data-page-slug="the-early-bird"] .album-window-titlebar,
+body[data-page-slug="the-early-bird"] .player-titlebar { display: none; }
+body[data-page-slug="the-early-bird"] .content-section,
+body[data-page-slug="the-early-bird"] .album-hero-window,
+body[data-page-slug="the-early-bird"] .album-hero-window::after,
+body[data-page-slug="the-early-bird"] .album-hero,
+body[data-page-slug="the-early-bird"] .album-window-symbol-art,
+body[data-page-slug="the-early-bird"] .album-eyebrow,
+body[data-page-slug="the-early-bird"] .intro-quote,
+body[data-page-slug="the-early-bird"] .editorial-quote,
+body[data-page-slug="the-early-bird"] .player-window,
+body[data-page-slug="the-early-bird"] .player-visual,
+body[data-page-slug="the-early-bird"] .lyrics-screen,
+body[data-page-slug="the-early-bird"] .player-transport,
+body[data-page-slug="the-early-bird"] .track-link,
+body[data-page-slug="the-early-bird"] .transport-button,
+body[data-page-slug="the-early-bird"] .lyrics-note,
+body[data-page-slug="the-early-bird"] .player-listen,
+body[data-page-slug="the-early-bird"] .embed-frame,
+body[data-page-slug="the-early-bird"] .embed-facade { border-radius: 0; }
 .template-album .global-footer { justify-content: center; padding: 36px 0 50px; color: #fef5de; font-family: var(--fsfm-font-utility); font-size: 11.5px; font-weight: 700; letter-spacing: .2em; opacity: .85; text-align: center; }
 .template-album .footer-socials { justify-content: center; }
 @media (max-width: 760px) {
@@ -549,6 +557,7 @@ body[data-page-slug="the-early-bird"] .dawn-flash { position: fixed; inset: 0; z
   .template-album .content-section.reveal { opacity: 1; transform: none; }
   body.template-album .bloom-vignette::before { animation: none; opacity: .7; }
   body.template-album .album-atmosphere { animation: none; opacity: .92; }
+  body.template-album .album-starfield { animation: none; opacity: .82; }
 }
 
 /* Stage 6: reusable future-page templates. */
@@ -890,6 +899,7 @@ body[data-chrome-paint="early-bird-glow"] *::-webkit-scrollbar-thumb {
    Ink is text only; no hard offset shadows.
    [Jesse + OpenCode, 2026-11-26] */
 body[data-chrome-paint="tuhu-block"] .album-atmosphere,
+body[data-chrome-paint="tuhu-block"] .album-starfield,
 body[data-chrome-paint="tuhu-block"] .bloom-vignette { display: none; }
 body[data-chrome-paint="tuhu-block"] .page-content { gap: clamp(24px, 3.6vw, 44px); }
 

@@ -17,6 +17,14 @@ const chrome = read('src/render/chrome.mjs');
 const shellRender = read('src/render/shell.mjs');
 const studio = read('studio/index.html');
 
+test('third-party embed facades stay quiet: one small load control, no promo card', () => {
+  assert.doesNotMatch(components, /facadeArtwork|embed-facade-card|embed-facade-eyebrow|embed-facade-title|embed-facade-subtitle|embed-facade-button|embed-facade-note/);
+  assert.match(components, /class="embed-facade-load" data-embed-load><span class="embed-facade-dot"/);
+  assert.doesNotMatch(albumCss, /\.embed-facade-card|\.embed-facade-art|\.embed-facade-eyebrow|\.embed-facade-title|\.embed-facade-subtitle|\.embed-facade-button|\.embed-facade-note/);
+  assert.match(albumCss, /\.embed-facade-load \{[^}]*border-radius: 999px/);
+  assert.match(albumCss, /\.embed-facade \{ display: flex;[^}]*background: #121212/);
+});
+
 test('the first wallpaper star click stops automatic cycling', () => {
   assert.match(desktop, /var cycleTimer = null;/);
   assert.match(desktop, /function stopAutomaticCycle\(\)/);

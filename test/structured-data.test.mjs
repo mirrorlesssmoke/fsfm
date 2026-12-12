@@ -80,8 +80,9 @@ test('Structured data carries crawlable artist, image and release detail', () =>
   assert.deepEqual(artist.genre, site.artistGenres);
   assert.equal(artist.foundingLocation.name, site.artistLocation);
   assert.equal(webpage.primaryImageOfPage.url, new URL(site.seoDefaults.socialImage, site.baseUrl).href);
-  assert.equal(webpage.primaryImageOfPage.width, site.seoDefaults.socialImageWidth);
-  assert.equal(webpage.primaryImageOfPage.height, site.seoDefaults.socialImageHeight);
+  // Preview images now come from the square favicon, so no large-image dims.
+  assert.equal(webpage.primaryImageOfPage.width, undefined);
+  assert.equal(webpage.primaryImageOfPage.height, undefined);
 
   const albumData = readStructuredData(album);
   const release = albumData['@graph'].find(node => node['@type'] === 'MusicAlbum');

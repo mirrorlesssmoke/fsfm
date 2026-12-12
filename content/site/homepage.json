@@ -41,7 +41,7 @@
         "windowTitle": "ABOUT FSFM"
       },
       "content": {
-        "body": "Fake Space Fog Machine is the solo music project of Jesse Scarsbrook, a fully independent artist based in the United Kingdom who still doesn't know how to write about himself in the third person. The Early Bird.... is the debut album: homemade pop, foggy synths and songs built for early mornings. Listen below, then come say hello."
+        "body": "Fake Space Fog Machine is the solo music project of Jesse Scarsbrook, a fully independent artist based in the United Kingdom who still doesn't know how to write about himself in the third person."
       }
     },
     {
@@ -318,10 +318,10 @@
   },
   "seo": {
     "title": "Fake Space Fog Machine | Music by Jesse Scarsbrook",
-    "description": "Official home of Fake Space Fog Machine, the solo music project of UK artist Jesse Scarsbrook. Listen to the debut album The Early Bird...., find shows and follow along.",
+    "description": "Official home of Fake Space Fog Machine.",
     "canonical": "https://fsfm.port82.net/",
-    "socialImage": "/media/images/social-card.jpg",
-    "socialImageAlt": "Fake Space Fog Machine — The Early Bird.... album artwork on a dark teal fog background",
+    "socialImage": "/media/images/asadadasdges-removebg-preview.png",
+    "socialImageAlt": "Fake Space Fog Machine logo",
     "allowIndexing": true
   }
 }

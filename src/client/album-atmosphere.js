@@ -1,16 +1,20 @@
 'use strict';
 (function() {
 
-// Golden Glitter Sky: one oversized canvas painted once. Dark voids, clustered
-// stars and warm bloom create contrast; CSS handles the drift and twinkle.
+// Golden Glitter Sky, split across two canvases: the sky, bloom and grain are
+// painted once into a static backdrop, while the stars sit on their own layer
+// so CSS can breathe their opacity without repainting a single pixel.
 // [Jesse + OpenCode, 2026-11-25]
 try {
   var canvas = document.getElementById('nebulaCanvas');
   var ctx = canvas && canvas.getContext('2d');
+  var starCanvas = document.getElementById('starCanvas');
+  var starCtx = starCanvas && starCanvas.getContext('2d');
   if (canvas && ctx) {
     var mode = canvas.getAttribute('data-atmosphere-mode') || 'full';
     var lite = mode === 'lite';
     var seed = 20261125;
+    var STAR_SEED = 71934217;
     var GOLD = ['#ffffff', '#fef5de', '#fff3cf', '#ffe6b8', '#ffd9a0', '#bd8b4e'];
     var CLUSTERS = [
       [0.22, 0.26, 0.18],
@@ -66,6 +70,7 @@ try {
       g.restore();
     }
 
+    // Backdrop only: sky gradient, warm bloom, dark pockets and grain.
     function paintSky(g, width, height) {
       var reach = Math.max(width, height);
       var sky = g.createLinearGradient(0, 0, 0, height);
@@ -115,6 +120,14 @@ try {
         g.fillRect(vx - vr, vy - vr, vr * 2, vr * 2);
       }
 
+      paintGrain(g, width, height);
+    }
+
+    // Stars only. The canvas is transparent, so the CSS opacity animation on
+    // this layer fades every star together without touching the sky beneath.
+    function paintStars(g, width, height) {
+      var reach = Math.max(width, height);
+      seed = STAR_SEED;
       var count = lite ? 420 : 900;
       for (var s = 0; s < count; s += 1) {
         var clustered = random(0, 1) < 0.46;
@@ -166,7 +179,6 @@ try {
         }
       }
       g.globalAlpha = 1;
-      paintGrain(g, width, height);
     }
 
     function paint() {
@@ -178,6 +190,13 @@ try {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       paintSky(ctx, width, height);
+      if (starCanvas && starCtx) {
+        starCanvas.width = Math.round(width * dpr);
+        starCanvas.height = Math.round(height * dpr);
+        starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        starCtx.clearRect(0, 0, width, height);
+        paintStars(starCtx, width, height);
+      }
     }
 
     paint();

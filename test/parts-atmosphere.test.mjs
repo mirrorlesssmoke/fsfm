@@ -32,6 +32,7 @@ test('historical behaviour is the default: albums on, every other template off',
   assert.equal(resolveEffectMode('albumAtmosphere', { template: 'editorial' }), 'off');
   assert.equal(resolveEffectMode('albumAtmosphere', { template: 'vista-window' }), 'off');
   assert.match(renderAtmosphere({ template: 'album' }).html, /id="nebulaCanvas"/);
+  assert.match(renderAtmosphere({ template: 'album' }).html, /id="starCanvas" class="album-starfield"/);
   assert.equal(renderAtmosphere({ template: 'editorial' }).html, '');
 });
 
@@ -160,17 +161,21 @@ test('the album sky is painted once and needs no scroll listener', () => {
   assert.match(css, /\.template-album \.bloom-vignette::before,\s*\.template-album \.bloom-vignette::after \{[^}]*inset: -6%/);
 });
 
-test('Early Bird sky stays static so idle compositing costs no frames', () => {
+test('the Early Bird sky stays static while the star layer breathes opacity', () => {
   const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
-  // The full-viewport opacity "breaths" were re-blended every frame and pinned
-  // the CPU/GPU at idle in Firefox. Both layers are now pinned to their old
-  // resting opacity so the look is unchanged without continuous compositing.
+  // Only one cached texture fades: no repaint, no transform, no filter.
   assert.doesNotMatch(css, /star-dust-breathe|star-canvas-breathe/);
+  assert.match(css, /@keyframes star-breathe \{ 0%, 100% \{ opacity: \.52; \} 50% \{ opacity: 1; \} \}/);
+  assert.match(css, /\.template-album \.album-starfield \{[^}]*will-change: opacity/);
+  assert.match(css, /body\.template-album \.album-starfield \{ animation: star-breathe 18s ease-in-out infinite; \}/);
   assert.match(css, /body\.template-album \.album-atmosphere \{ opacity: \.92; \}/);
   assert.match(css, /\.template-album \.bloom-vignette::before \{ opacity: \.7; \}/);
-  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('/* Early Bird easter egg'));
-  assert.doesNotMatch(atmosphere, /animation:\s*[^;]*infinite/);
+  // The sky canvas itself is never animated.
+  const skyRule = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('body.template-album .album-atmosphere {'));
+  assert.doesNotMatch(skyRule, /animation:/);
+  const keyframes = css.slice(css.indexOf('@keyframes star-breathe'), css.indexOf('/* Warm bloom wash'));
+  assert.doesNotMatch(keyframes, /transform|filter|background/);
   assert.doesNotMatch(js, /requestAnimationFrame|setInterval|addEventListener\('scroll'/);
 });
 
@@ -185,7 +190,7 @@ test('the Early Bird dawn flash is a one-shot, reduced-motion-safe easter egg', 
   const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
   assert.match(css, /@keyframes dawn-flash \{[\s\S]*?opacity: 0;[\s\S]*?opacity: \.82;[\s\S]*?opacity: 0;/);
-  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.dawn-flash \{[^}]*z-index: 5; pointer-events: none;[^}]*animation: dawn-flash 2\.025s ease-out forwards/);
+  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.dawn-flash \{[^}]*z-index: 5; pointer-events: none;[^}]*animation: dawn-flash 3\.0375s ease-out forwards/);
   assert.match(css, /\.template-album \.site-shell \{[^}]*z-index: 10;/);
   assert.match(css, /prefers-reduced-motion[\s\S]*?\.dawn-flash \{ animation: none; opacity: 0; \}/);
   assert.match(js, /document\.body\.getAttribute\('data-page-slug'\) === 'the-early-bird'/);
