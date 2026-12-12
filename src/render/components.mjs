@@ -135,17 +135,19 @@ function directEmbedUrl(url) {
   return safe.replace('/embed/', '/').replace(/[?&]utm_source=generator.*$/i, '').replace(/[?&]$/, '');
 }
 
-/** Third-party embeds render as a quiet, embed-sized placeholder first. The
- *  client only requests the provider after the visitor clicks, which keeps
- *  idle pages free of iframe timers, network polls and cross-origin work.
- *  No promo artwork or provider branding: it should read as an empty frame,
- *  not an advert. [Jesse + OpenCode, 2026-12-10] */
+/** Third-party embeds render as a frozen, embed-sized plate first. When the
+ *  content supplies a preview image, it is a real screenshot of the provider
+ *  at rest: a single first-party image, with no iframe, timers or polling.
+ *  The client only requests the provider after the visitor clicks, which keeps
+ *  idle pages free of cross-origin work. Without a poster the plate stays a
+ *  quiet empty frame instead. [Jesse + OpenCode, 2026-12-10] */
 function renderIframeFacade({
   provider = 'media',
   title = '',
   height = 352,
   embedUrl = '',
   buttonLabel = '',
+  previewImage = '',
   linkUrl = '',
   linkLabel = 'Open in a new tab',
   radius = '',
@@ -155,16 +157,20 @@ function renderIframeFacade({
   const url = safeEmbedUrl(embedUrl);
   if (!url) return '';
   const safeHeight = Math.max(180, Math.min(900, Number(height) || 352));
+  const poster = safeImageUrl(previewImage);
   const external = safeUrl(linkUrl, { allowRelative: false, requireHttps: true });
   const providerName = provider === 'discord' ? 'Discord' : provider === 'spotify' ? 'Spotify' : provider === 'bandsintown' ? 'shows' : 'player';
   const label = buttonLabel || `Load ${providerName}`;
-  const classes = ['embed-facade', 'embed-facade-' + provider, extraClass].filter(Boolean).join(' ');
+  const classes = ['embed-facade', 'embed-facade-' + provider, poster ? 'embed-facade-has-poster' : '', extraClass].filter(Boolean).join(' ');
   const radiusAttr = radius ? ` data-embed-radius="${escapeHtml(radius)}"` : '';
   const fallback = external
     ? `<noscript><a class="embed-facade-fallback" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a></noscript>`
     : '';
-  return `<div class="${classes}" style="--embed-height:${safeHeight}px" data-embed-facade data-embed-kind="iframe" data-embed-src="${escapeHtml(url)}" data-embed-title="${escapeHtml(title || 'Embedded media')}" data-embed-height="${safeHeight}"${radiusAttr}${dataAttrs}>
-    <button type="button" class="embed-facade-load" data-embed-load><span class="embed-facade-dot" aria-hidden="true"></span><span>${escapeHtml(label)}</span></button>${fallback}</div>`;
+  const art = poster
+    ? `<img class="embed-facade-poster" src="${escapeHtml(poster)}" alt="" decoding="async">`
+    : '';
+  return `<div class="${classes}" style="--embed-height:${safeHeight}px" data-embed-facade data-embed-kind="iframe" data-embed-src="${escapeHtml(url)}" data-embed-title="${escapeHtml(title || 'Embedded media')}" data-embed-height="${safeHeight}"${radiusAttr}${dataAttrs}>${art}
+    <button type="button" class="embed-facade-load" data-embed-load><span class="embed-facade-chip"><span class="embed-facade-dot" aria-hidden="true"></span><span>${escapeHtml(label)}</span></span></button>${fallback}</div>`;
 }
 
 function renderEmbed(content = {}, preview = false, options = {}) {
@@ -185,6 +191,7 @@ function renderEmbed(content = {}, preview = false, options = {}) {
     height,
     embedUrl: url,
     buttonLabel: content.buttonLabel || '',
+    previewImage: content.previewImage || '',
     linkUrl: directEmbedUrl(url),
     linkLabel: content.linkLabel || 'Open in a new tab',
     radius: options.corners ? '12px' : ''
@@ -254,6 +261,7 @@ function renderDiscordWidget(content = {}, preview = false) {
     height,
     embedUrl: widgetUrl,
     buttonLabel: 'Load Discord',
+    previewImage: content.previewImage || '',
     linkUrl: invite || '',
     linkLabel: 'Join the server',
     dataAttrs: ' data-embed-sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"'
@@ -302,13 +310,10 @@ function renderHomeWindow(section, inner, preview = false) {
           const facade = renderIframeFacade({
             provider: String(spotify.provider || 'spotify').toLowerCase(),
             title: spotify.title || 'Fake Space Fog Machine on Spotify',
-            subtitle: spotify.subtitle || '',
-            artwork: spotify.artwork || '',
-            artworkAlt: spotify.artworkAlt || '',
             height: Math.max(180, Math.min(900, Number(spotify.height) || 352)),
             embedUrl: spotify.url,
             buttonLabel: spotify.buttonLabel || 'Load Spotify player',
-            note: spotify.note || 'Loads the player from Spotify. No third-party requests until you click.',
+            previewImage: spotify.previewImage || '',
             linkUrl: spotify.linkUrl || directEmbedUrl(spotify.url),
             linkLabel: spotify.linkLabel || 'Open Spotify',
             radius: '12px',
@@ -368,10 +373,15 @@ function renderBandsintown(content = {}, preview = false) {
   const fallback = profileUrl
     ? `<noscript><a class="embed-facade-fallback" href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener noreferrer">View upcoming shows on Bandsintown</a></noscript>`
     : '';
+  const poster = safeImageUrl(content.previewImage);
+  const classes = 'embed-facade embed-facade-bandsintown' + (poster ? ' embed-facade-has-poster' : '');
+  const art = poster
+    ? `<img class="embed-facade-poster" src="${escapeHtml(poster)}" alt="" decoding="async">`
+    : '';
   // The initializer stays in the HTML (hidden) so Bandsintown keeps reading the
   // CMS attributes, but its script is only requested after the visitor clicks.
-  return `<div class="bandsintown-widget"><div class="embed-facade embed-facade-bandsintown" data-embed-facade data-embed-kind="bandsintown">
-      <button type="button" class="embed-facade-load" data-embed-load><span class="embed-facade-dot" aria-hidden="true"></span><span>Load upcoming shows</span></button>${fallback}</div>
+  return `<div class="bandsintown-widget"><div class="${classes}" data-embed-facade data-embed-kind="bandsintown">${art}
+      <button type="button" class="embed-facade-load" data-embed-load><span class="embed-facade-chip"><span class="embed-facade-dot" aria-hidden="true"></span><span>Load upcoming shows</span></span></button>${fallback}</div>
     <a class="bit-widget-initializer" ${serialized} hidden> </a></div>`;
 }
 
@@ -421,7 +431,7 @@ function renderSectionInner(section, context = {}) {
     case 'spotify-embed': {
       const spotify = context.page?.templateData?.spotify || {};
       const album = context.page?.templateData?.album || {};
-      return `<div class="player-listen"><div class="player-listen-label">${escapeHtml(editableText(spotify.label, 'OUT ON SPOTIFY'))}</div>${renderEmbed({ provider: 'spotify', url: spotify.embedUrl, title: `${editableText(album.title, 'Album')} on Spotify`, subtitle: editableText(album.artistLine, ''), artwork: album.artwork, artworkAlt: `${editableText(album.title, 'Album')} cover`, linkUrl: spotify.embedUrl ? directEmbedUrl(spotify.embedUrl) : '', height: spotify.height }, context.preview, { corners: true })}</div>`;
+      return `<div class="player-listen"><div class="player-listen-label">${escapeHtml(editableText(spotify.label, 'OUT ON SPOTIFY'))}</div>${renderEmbed({ provider: 'spotify', url: spotify.embedUrl, title: `${editableText(album.title, 'Album')} on Spotify`, previewImage: spotify.previewImage || '', linkUrl: spotify.embedUrl ? directEmbedUrl(spotify.embedUrl) : '', height: spotify.height }, context.preview, { corners: true })}</div>`;
     }
     default: return '';
   }

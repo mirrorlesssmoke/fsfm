@@ -186,16 +186,28 @@ body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s 
 .embed-preview-mark { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.30); border-radius: 12px; background: rgba(255,255,255,.10); font-size: 22px; }
 .embed-frame iframe { display: block; width: 100%; min-height: 180px; border: 0; }
 /* Click-to-load facades keep the provider out of the page until requested.
-   They stay deliberately quiet: an empty embed-sized plate with one small
-   load control, so nothing looks like provider artwork or promo copy. */
-.embed-facade { display: flex; align-items: center; justify-content: center; min-height: var(--embed-height, 190px); padding: 22px; border-radius: 12px; background: #121212; color: rgba(255,255,255,.58); }
-.embed-facade-load { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border: 1px solid rgba(255,255,255,.20); border-radius: 999px; background: rgba(255,255,255,.04); color: inherit; font: 600 .78rem/1 var(--fsfm-font-utility, "Roboto Mono", Consolas, monospace); letter-spacing: .04em; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease; }
-.embed-facade-load:hover, .embed-facade-load:focus-visible { border-color: rgba(255,255,255,.44); background: rgba(255,255,255,.10); color: #fff; }
+   A poster is a frozen screenshot of the real provider; without one the card
+   stays a quiet empty plate. Either way the only live pixels are first-party
+   until the visitor presses the chip. */
+.embed-facade { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--embed-height, 190px); padding: 22px; overflow: hidden; border-radius: 12px; background: #121212; color: rgba(255,255,255,.58); }
+.embed-facade-poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.embed-facade-load { position: relative; z-index: 1; display: inline-flex; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.embed-facade-chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border: 1px solid rgba(255,255,255,.20); border-radius: 999px; background: rgba(255,255,255,.04); color: inherit; font: 600 .78rem/1 var(--fsfm-font-utility, "Roboto Mono", Consolas, monospace); letter-spacing: .04em; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.embed-facade-load:hover .embed-facade-chip, .embed-facade-load:focus-visible .embed-facade-chip { border-color: rgba(255,255,255,.44); background: rgba(255,255,255,.10); color: #fff; }
+.embed-facade-load:focus-visible { outline: 0; }
 .embed-facade-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; }
 .embed-facade-fallback { display: inline-block; margin-top: 12px; color: inherit; text-underline-offset: 3px; }
-.embed-facade-bandsintown { background: #f4f9fc; color: rgba(28,52,68,.62); }
-.embed-facade-bandsintown .embed-facade-load { border-color: rgba(28,52,68,.22); background: rgba(28,52,68,.04); }
-.embed-facade-bandsintown .embed-facade-load:hover, .embed-facade-bandsintown .embed-facade-load:focus-visible { border-color: rgba(28,52,68,.5); background: rgba(28,52,68,.10); color: #16303f; }
+.embed-facade-has-poster .embed-facade-load { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: 12px; }
+.embed-facade-has-poster .embed-facade-chip { border-color: rgba(255,255,255,.30); background: rgba(8,12,16,.82); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.40); backdrop-filter: blur(6px); }
+.embed-facade-has-poster .embed-facade-load:hover .embed-facade-chip, .embed-facade-has-poster .embed-facade-load:focus-visible .embed-facade-chip { border-color: #fff; background: #fff; color: #111; }
+/* The real Bandsintown widget is a fixed 250px panel. The facade is a flex item
+   in a centred body, so without an explicit width it shrink-fits to its chip
+   and the poster collapses. Match the live widget instead. */
+.embed-facade-bandsintown { width: 250px; max-width: 100%; min-height: 186px; background: #f4f9fc; color: rgba(28,52,68,.62); }
+.embed-facade-bandsintown .embed-facade-chip { border-color: rgba(28,52,68,.22); background: rgba(28,52,68,.04); }
+.embed-facade-bandsintown .embed-facade-load:hover .embed-facade-chip, .embed-facade-bandsintown .embed-facade-load:focus-visible .embed-facade-chip { border-color: rgba(28,52,68,.5); background: rgba(28,52,68,.10); color: #16303f; }
+.embed-facade-bandsintown.embed-facade-has-poster .embed-facade-chip { border-color: rgba(255,255,255,.30); background: rgba(8,12,16,.82); color: #fff; }
+.embed-facade-bandsintown.embed-facade-has-poster .embed-facade-load:hover .embed-facade-chip, .embed-facade-bandsintown.embed-facade-has-poster .embed-facade-load:focus-visible .embed-facade-chip { border-color: #fff; background: #fff; color: #111; }
 .embed-facade-discord { height: 100%; min-height: var(--embed-height, 500px); background: #2b2d31; }
 .embed-facade:focus-within { outline: 0; }
 .component-fallback { padding: 22px; border: 1px dashed rgba(255,255,255,.30); border-radius: 12px; color: var(--muted); }

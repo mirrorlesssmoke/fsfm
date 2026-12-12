@@ -61,6 +61,7 @@
         "provider": "spotify",
         "url": "https://open.spotify.com/embed/artist/2PcGMMcKTObTrK7XVw9GSX?utm_source=generator&theme=0&si=d7fa4c4e3030473c",
         "title": "Fake Space Fog Machine on Spotify",
+        "previewImage": "/media/images/embed-previews/spotify-artist.png",
         "subtitle": "The Early Bird.... · Debut album",
         "artwork": "/media/images/cover.webp",
         "artworkAlt": "The Early Bird.... album artwork",
@@ -81,6 +82,7 @@
         "provider": "discord",
         "url": "https://discord.com/widget?id=1576323862700761208&theme=dark",
         "title": "jesseville on Discord",
+        "previewImage": "/media/images/embed-previews/discord-server.png",
         "height": 500,
         "serverId": "1576323862700761208",
         "serverName": "jesseville",
@@ -103,6 +105,7 @@
       "content": {
         "artistName": "id_15662842",
         "appId": "5cadd40a475f81e41e3c518d0b71644c",
+        "previewImage": "/media/images/embed-previews/bandsintown-events.png",
         "displayDetails": true,
         "displayLineup": true,
         "displayStartTime": true,

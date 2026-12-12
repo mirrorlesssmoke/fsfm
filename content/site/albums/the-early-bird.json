@@ -80,6 +80,7 @@
     "spotify": {
       "label": "OUT ON SPOTIFY",
       "embedUrl": "https://open.spotify.com/embed/album/0clOFZSG1MHTVtK9DAjUOe?utm_source=generator&theme=0&si=1afed0dea1284572",
+      "previewImage": "/media/images/embed-previews/spotify-album.png",
       "height": 352
     },
     "footerText": "© 2026 FAKE SPACE FOG MACHINE"

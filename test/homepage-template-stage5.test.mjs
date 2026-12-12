@@ -145,6 +145,15 @@ test('Preview shows local media placeholders and avoids loading third-party scri
   assert.doesNotMatch(html, /<script src="\/assets\/bandsintown\.js"/);
 });
 
+test('Homepage embeds show frozen provider screenshots instead of live frames', () => {
+  for (const image of ['spotify-artist.png', 'discord-server.png', 'bandsintown-events.png']) {
+    assert.match(html, new RegExp(`<img class="embed-facade-poster" src="/media/images/embed-previews/${image.replace('.', '\\.')}"`));
+  }
+  assert.match(html, /embed-facade-has-poster/);
+  assert.doesNotMatch(html, /<iframe[^>]+open\.spotify\.com/);
+  assert.doesNotMatch(html, /<iframe[^>]+discord\.com\/widget/);
+});
+
 test('Homepage CMS configuration exposes content, visibility and gadget controls', () => {
   const config = fs.readFileSync(path.join(root, '.pages.yml'), 'utf8');
   for (const field of [

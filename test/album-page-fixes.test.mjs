@@ -56,6 +56,14 @@ test('an album hero can use its own artwork without changing the window icon or 
   assert.ok(fallback.includes(`<img class="album-hero-blur" src="${album.templateData.album.artwork}" alt="">`));
 });
 
+test('the album Spotify facade is a frozen screenshot until clicked', () => {
+  const html = renderPage(album, { site, pages: [album], wallpapers });
+  assert.match(html, /class="embed-facade embed-facade-spotify embed-facade-has-poster[^"]*"/);
+  assert.match(html, /<img class="embed-facade-poster" src="\/media\/images\/embed-previews\/spotify-album\.png" alt="" decoding="async"/);
+  assert.match(html, /data-embed-src="https:\/\/open\.spotify\.com\/embed\/album\//);
+  assert.doesNotMatch(html, /<iframe[^>]+open\.spotify\.com/);
+});
+
 test('The Early Bird renders as square blocks without window titlebars', () => {
   // Scoped by page slug so Tuh'u and future albums keep their own chrome.
   assert.match(css, /body\[data-page-slug="the-early-bird"\] \.album-window-titlebar,\s*body\[data-page-slug="the-early-bird"\] \.player-titlebar \{ display: none; \}/);

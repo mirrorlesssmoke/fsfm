@@ -19,10 +19,12 @@ const studio = read('studio/index.html');
 
 test('third-party embed facades stay quiet: one small load control, no promo card', () => {
   assert.doesNotMatch(components, /facadeArtwork|embed-facade-card|embed-facade-eyebrow|embed-facade-title|embed-facade-subtitle|embed-facade-button|embed-facade-note/);
-  assert.match(components, /class="embed-facade-load" data-embed-load><span class="embed-facade-dot"/);
+  assert.match(components, /class="embed-facade-load" data-embed-load><span class="embed-facade-chip"/);
+  assert.match(components, /class="embed-facade-poster"/);
   assert.doesNotMatch(albumCss, /\.embed-facade-card|\.embed-facade-art|\.embed-facade-eyebrow|\.embed-facade-title|\.embed-facade-subtitle|\.embed-facade-button|\.embed-facade-note/);
-  assert.match(albumCss, /\.embed-facade-load \{[^}]*border-radius: 999px/);
-  assert.match(albumCss, /\.embed-facade \{ display: flex;[^}]*background: #121212/);
+  assert.match(albumCss, /\.embed-facade-chip \{[^}]*border-radius: 999px/);
+  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-fit: cover/);
+  assert.match(albumCss, /\.embed-facade \{ position: relative;[^}]*background: #121212/);
 });
 
 test('the first wallpaper star click stops automatic cycling', () => {
