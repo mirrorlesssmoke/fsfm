@@ -1,0 +1,82 @@
+name: Refresh frozen embed posters
+
+# Once a day, re-capture the first-party posters that hide the provider
+# iframes. Only captures that pass dimension/byte/blank checks are committed,
+# so an outage can never publish an empty card. The updated site is built and
+# deployed in the same run because a push made with GITHUB_TOKEN does not
+# trigger the normal deploy workflow.
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the current site
+        run: npm run build
+
+      - name: Capture validated embed posters
+        run: npm run capture:embeds
+
+      # Validate before anything is pushed so a failed check never leaves an
+      # undeployed poster commit on main. predeploy-check rebuilds dist/ with
+      # the fresh posters.
+      - name: Run tests and build the refresh
+        run: npm run check:all && npm run predeploy-check
+
+      - name: Commit changed posters
+        id: commit
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- 'media/images/embed-previews/*.png'
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Posters are unchanged."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git commit -m "Refresh frozen embed posters"
+            git push
+          fi
+
+      - name: Configure GitHub Pages
+        if: steps.commit.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload generated website
+        if: steps.commit.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Deploy website
+        if: steps.commit.outputs.changed == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4

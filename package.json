@@ -11,10 +11,11 @@
     "preview": "node scripts/build.mjs --preview",
     "preview:drafts": "node scripts/build.mjs --preview --include-drafts",
     "audit": "node scripts/audit-release.mjs",
+    "capture:embeds": "node scripts/capture-embed-previews.mjs",
     "verify-release": "npm run build && npm run audit",
     "predeploy-check": "npm run build && node scripts/audit-release.mjs --require-media",
     "check:all": "npm test && npm run validate && npm run check",
-    "check": "node --check src/core/page-routes.mjs && node --check src/core/page-validator.mjs && node --check scripts/build.mjs && node --check scripts/create-page.mjs && node --check src/render/page.mjs && node --check src/render/homepage.mjs && node --check src/client/album-atmosphere.js",
+    "check": "node --check src/core/page-routes.mjs && node --check src/core/page-validator.mjs && node --check scripts/build.mjs && node --check scripts/create-page.mjs && node --check scripts/capture-embed-previews.mjs && node --check src/render/page.mjs && node --check src/render/homepage.mjs && node --check src/client/album-atmosphere.js",
     "dev:tina": "npx --yes @tinacms/cli@4.0.5 dev -c \"node scripts/dev-tina-preview.mjs\"",
     "check:tina": "node --check tina/config.js && node --check scripts/dev-tina-preview.mjs && npx --yes @tinacms/cli@4.0.5 audit",
     "test:tina:local": "node scripts/test-tina-local.mjs"

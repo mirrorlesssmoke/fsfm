@@ -158,6 +158,18 @@ resizeBg();
 window.addEventListener('resize', resizeBg);
 var bubbleFrequencyLevel = 0;
 var ambientFrame = 0, lastAmbientFrame = 0;
+// Ambient bubbles are decoration, not content. Pause them while the page is
+// actually moving so trackpad scroll stays smooth, then resume a beat later.
+// [Jesse + OpenCode, 2026-12-13]
+var lastScrollAt = 0, scrollResumeTimer = 0;
+window.addEventListener('scroll', function() {
+  lastScrollAt = Date.now();
+  if (scrollResumeTimer) window.clearTimeout(scrollResumeTimer);
+  scrollResumeTimer = window.setTimeout(function() {
+    scrollResumeTimer = 0;
+    startAmbientAnimation();
+  }, 140);
+}, { passive: true });
 function createBubbleSprite(bubble) {
   var sprite = document.createElement('canvas');
   var size = Math.ceil((bubble.r * 2 + 4) * bgDpr);
@@ -191,6 +203,7 @@ setBubbleFrequency(Number.isFinite(configuredBubbleLevel) ? Math.max(0, Math.min
 
 function drawAeroScene(timestamp) {
   if (document.hidden) { ambientFrame = 0; lastAmbientFrame = 0; return; }
+  if (Date.now() - lastScrollAt < 140) { ambientFrame = 0; return; }
   if (timestamp-lastAmbientFrame < 1000/30) { ambientFrame=requestAnimationFrame(drawAeroScene); return; }
   var frameScale=lastAmbientFrame?Math.min(50,timestamp-lastAmbientFrame)/(1000/60):1;
   lastAmbientFrame=timestamp; ctx.clearRect(0,0,W,H);

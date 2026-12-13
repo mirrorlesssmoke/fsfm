@@ -150,6 +150,8 @@ const albumTemplateDataFields = () => [
     textField('label', 'Embed label'),
     textField('embedUrl', 'Spotify embed URL'),
     { type: 'image', name: 'previewImage', label: 'Frozen preview image' },
+    { type: 'image', name: 'previewImageTablet', label: 'Frozen preview — tablet' },
+    { type: 'image', name: 'previewImageMobile', label: 'Frozen preview — mobile' },
     { type: 'number', name: 'height', label: 'Embed height (px)' },
   ]),
   textField('footerText', 'Album footer text'),

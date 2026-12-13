@@ -20,12 +20,63 @@ const studio = read('studio/index.html');
 
 test('third-party embed facades stay quiet: one small load control, no promo card', () => {
   assert.doesNotMatch(components, /facadeArtwork|embed-facade-card|embed-facade-eyebrow|embed-facade-title|embed-facade-subtitle|embed-facade-button|embed-facade-note/);
-  assert.match(components, /class="embed-facade-load" data-embed-load><span class="embed-facade-chip"/);
+  assert.match(components, /class="embed-facade-load" data-embed-load aria-label="[^"]+"><span class="embed-facade-chip" aria-hidden="true"/);
   assert.match(components, /class="embed-facade-poster"/);
   assert.doesNotMatch(albumCss, /\.embed-facade-card|\.embed-facade-art|\.embed-facade-eyebrow|\.embed-facade-title|\.embed-facade-subtitle|\.embed-facade-button|\.embed-facade-note/);
   assert.match(albumCss, /\.embed-facade-chip \{[^}]*border-radius: 999px/);
   assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-fit: cover/);
   assert.match(albumCss, /\.embed-facade \{ position: relative;[^}]*background: #121212/);
+  // The chip stays invisible on the artwork and only appears for keyboard focus.
+  assert.match(albumCss, /\.embed-facade-chip \{[^}]*opacity: 0/);
+  assert.match(albumCss, /\.embed-facade-load:focus-visible \.embed-facade-chip \{[^}]*opacity: 1/);
+  assert.doesNotMatch(albumCss, /\.embed-facade-load:hover \.embed-facade-chip/);
+});
+
+test('frozen posters offer tablet and mobile captures through a single picture', () => {
+  assert.match(components, /function renderFacadePoster\(\{ previewImage = '', previewImageTablet = '', previewImageMobile = '' \} = \{\}\)/);
+  assert.match(components, /media="\(max-width: 640px\)"/);
+  assert.match(components, /media="\(max-width: 1024px\)"/);
+  assert.match(components, /class="embed-facade-picture"/);
+  // The desktop shot is the <img> fallback so every capture keeps one request.
+  assert.match(components, /<img class="embed-facade-poster" src="\$\{escapeHtml\(fallback\)\}" alt="" decoding="async">/);
+  // Providers and the album player all forward the variant fields.
+  assert.match(components, /previewImageTablet: content\.previewImageTablet \|\| '',\s*previewImageMobile: content\.previewImageMobile \|\| '',[\s\S]*?linkUrl: directEmbedUrl\(url\)/);
+  assert.match(components, /previewImageTablet: spotify\.previewImageTablet \|\| '',\s*previewImageMobile: spotify\.previewImageMobile \|\| ''/);
+});
+
+test('hover loads iframe facades and leaving restores the frozen poster', () => {
+  assert.match(embedFacade, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/);
+  assert.match(embedFacade, /var HOVER_LOAD_DELAY = 160;/);
+  assert.match(embedFacade, /var HOVER_FREEZE_DELAY = 520;/);
+  // Hover is bound on the frozen card and only for providers that can cancel.
+  assert.match(embedFacade, /facade\.addEventListener\('pointerenter', function \(\) \{[\s\S]*?setTimeout\(function \(\) \{ loadFacade\(facade, 'hover'\); \}, HOVER_LOAD_DELAY\)/);
+  assert.match(embedFacade, /facade\.getAttribute\('data-embed-kind'\) === 'bandsintown'\) return;/);
+  // Leaving the launched frame restores the original facade after a grace period.
+  assert.match(embedFacade, /frame\.addEventListener\('pointerleave', function \(\) \{[\s\S]*?freezeHoverFrame\(frame\)/);
+  assert.match(embedFacade, /function freezeHoverFrame\(frame\) \{[\s\S]*?getAttribute\('data-embed-trigger'\) !== 'hover'\) return;/);
+  // A focused (clicked) frame survives the pointer leaving.
+  assert.match(embedFacade, /if \(document\.activeElement === frame\) return;/);
+  assert.match(embedFacade, /frame\.setAttribute\('data-embed-trigger', trigger \|\| 'click'\)/);
+  assert.match(embedFacade, /document\.querySelectorAll\('\[data-embed-facade\]'\)\.forEach\(bindFacade\)/);
+});
+
+test('native scrolling is left untouched so trackpads stay crisp', () => {
+  assert.doesNotMatch(albumCss, /scroll-behavior:\s*smooth/);
+  assert.doesNotMatch(css, /scroll-behavior:\s*smooth/);
+  // Ambient bubbles yield during scroll and resume briefly after it settles.
+  assert.match(desktop, /window\.addEventListener\('scroll', function\(\) \{[\s\S]*?lastScrollAt = Date\.now\(\)/);
+  assert.match(desktop, /if \(Date\.now\(\) - lastScrollAt < 140\) \{ ambientFrame = 0; return; \}/);
+  // The Tuh'u field repaint is capped at 30 FPS while the page is moving.
+  const tuhu = read('src/client/tuhu-pass.js');
+  assert.match(tuhu, /fieldLastScrollAt = Date\.now\(\)/);
+  assert.match(tuhu, /Date\.now\(\) - fieldLastScrollAt < 140 && now - fieldLastPaint < 1000 \/ 30/);
+});
+
+test('the Discord mark and mini-icon are lighter than the other glyphs', () => {
+  assert.match(components, /item\.label === 'Discord' \? ' icon-orb-discord' : ''/);
+  assert.match(css, /\.icon-orb-discord svg \{ width: 18px; height: 18px; opacity: \.88;/);
+  assert.match(css, /\.discord-mark \{[^}]*font:600 19px\/1/);
+  assert.match(css, /\.window-mini-icon\.discord \{[^}]*font:600 9px/);
 });
 
 test('the first wallpaper star click stops automatic cycling, and reset resumes it', () => {
@@ -186,9 +237,9 @@ test('reset refreezes clicked embeds and restores the Bandsintown postcard', () 
   assert.match(embedFacade, /frame\.setAttribute\('data-embed-facade-html', facadeHtml\)/);
   // Reset swaps the live iframe back for that pristine facade, so no provider
   // iframe survives the reset.
-  assert.match(embedFacade, /iframe\[data-embed-live\]\[data-embed-facade-html\]/);
+  assert.match(embedFacade, /document\.querySelectorAll\('iframe\[data-embed-live\]'\)/);
   assert.match(embedFacade, /template\.innerHTML = frame\.getAttribute\('data-embed-facade-html'\)/);
-  assert.match(embedFacade, /if \(facade\) frame\.replaceWith\(facade\);/);
+  assert.match(embedFacade, /if \(facade\) \{\s*frame\.replaceWith\(facade\);/);
   // Bandsintown loses its injected DOM, saved template, and script so the next
   // click can re-scan the restored initializer.
   assert.match(embedFacade, /container\.removeAttribute\('data-bandsintown-loaded'\)/);

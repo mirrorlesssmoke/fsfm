@@ -516,6 +516,14 @@
   var field = null;
   var fieldRaf = null;
   var fieldAudioCtx = null;
+  /* The field repaints every frame while a song plays. During an active
+     scroll, cap it at 30 FPS so the canvas doesn't compete with the
+     compositor; full speed returns as soon as the page settles. */
+  var fieldLastScrollAt = 0;
+  var fieldLastPaint = 0;
+  window.addEventListener('scroll', function () {
+    fieldLastScrollAt = Date.now();
+  }, { passive: true });
 
   function fClamp(v, min, max) { return v < min ? min : v > max ? max : v; }
   function fLerp(a, b, t) { return a + (b - a) * t; }
@@ -1078,6 +1086,11 @@
     field.lastFrame = now;
     var reduce = reducedMotionNow();
     var active = !!playing && !!albumAudio && !albumAudio.paused && !document.hidden && !reduce;
+    if (active && Date.now() - fieldLastScrollAt < 140 && now - fieldLastPaint < 1000 / 30) {
+      fieldRaf = window.requestAnimationFrame(drawFieldFrame);
+      return;
+    }
+    fieldLastPaint = now;
     var track = activeTrack();
     /* Keep the track colours while the galaxy fades out, otherwise the field
        washes through white on pause. Only settle back to white once the fade
