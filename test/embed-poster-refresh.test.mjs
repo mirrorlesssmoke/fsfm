@@ -28,6 +28,17 @@ test('the capture script measures the real facades and targets every provider', 
   assert.match(capture, /key: 'mobile'/);
   assert.match(capture, /suffix: '-tablet'/);
   assert.match(capture, /suffix: '-mobile'/);
+  // Posters are captured at device-pixel density so they stay sharp.
+  assert.match(capture, /key: 'desktop',[^\n]*dpr: 2/);
+  assert.match(capture, /key: 'tablet',[^\n]*dpr: 2/);
+  assert.match(capture, /key: 'mobile',[^\n]*dpr: 3/);
+  assert.match(capture, /deviceScaleFactor: dpr/);
+  assert.match(capture, /width: size\.width \* dpr, height: size\.height \* dpr/);
+  // Bandsintown is captured on the same flat backdrop the live widget uses, so
+  // loading it cannot reveal a darker two-tone background.
+  assert.match(capture, /const BANDSINTOWN_BACKDROP = '#fafcfe'/);
+  assert.match(capture, /background:\$\{BANDSINTOWN_BACKDROP\}/);
+  assert.match(capture, /\.bit-container,\.bit-widget-container,\.bit-widget\{background:transparent !important\}/);
   // Targets come from content so URLs and filenames cannot drift.
   assert.match(capture, /readJson\('content\/site\/homepage\.json'\)/);
   assert.match(capture, /album\.templateData\?\.spotify/);

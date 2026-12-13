@@ -33,10 +33,18 @@ const previewDir = path.join(root, 'media', 'images', 'embed-previews');
 const BANDSINTOWN_SRC = 'https://widgetv3.bandsintown.com/main.min.js';
 
 const viewports = [
-  { key: 'desktop', width: 1440, height: 900, mobile: false, suffix: '' },
-  { key: 'tablet', width: 834, height: 1112, mobile: false, suffix: '-tablet' },
-  { key: 'mobile', width: 390, height: 844, mobile: true, suffix: '-mobile' }
+  // dpr is the screenshot density: 2x makes desktop and tablet posters crisp on
+  // retina displays, 3x matches modern phones. The CSS layout size is unchanged.
+  { key: 'desktop', width: 1440, height: 900, mobile: false, dpr: 2, suffix: '' },
+  { key: 'tablet', width: 834, height: 1112, mobile: false, dpr: 2, suffix: '-tablet' },
+  { key: 'mobile', width: 390, height: 844, mobile: true, dpr: 3, suffix: '-mobile' }
 ];
+
+// Bandsintown renders on the events window's near-white body. Both the harness
+// and the live facade use this flat colour so the frozen poster and the loaded
+// widget cannot show a two-tone background. Keep the inner widget layers
+// transparent exactly like the site does.
+const BANDSINTOWN_BACKDROP = '#fafcfe';
 
 const args = new Set(process.argv.slice(2));
 const strict = args.has('--strict');
@@ -145,8 +153,9 @@ function renderHarness(payload) {
   const height = Math.max(1, Math.round(payload.height));
   if (payload.type === 'bandsintown') {
     return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html,body{margin:0;padding:0;overflow:hidden;background:#f4f9fc}
-#embed-harness{width:${width}px;height:${height}px;overflow:hidden;background:#f4f9fc}</style></head>
+<style>html,body{margin:0;padding:0;overflow:hidden;background:${BANDSINTOWN_BACKDROP}}
+#embed-harness{width:${width}px;height:${height}px;overflow:hidden;background:${BANDSINTOWN_BACKDROP}}
+.bit-container,.bit-widget-container,.bit-widget{background:transparent !important}</style></head>
 <body><div id="embed-harness"><a class="bit-widget-initializer" ${bandsintownAttributes(payload.content || {})}>&nbsp;</a></div>
 <script src="${BANDSINTOWN_SRC}" async charset="utf-8"></script></body></html>`;
   }
@@ -446,6 +455,7 @@ async function measureSizes(cdp, baseUrl, pages, selectedViewports) {
 }
 
 async function captureTarget(cdp, baseUrl, target, viewport, size) {
+  const dpr = viewport.dpr || 1;
   const payload = {
     type: target.type,
     width: size.width,
@@ -459,7 +469,7 @@ async function captureTarget(cdp, baseUrl, target, viewport, size) {
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: Math.max(viewport.width, size.width + 40),
     height: Math.max(viewport.height, size.height + 40),
-    deviceScaleFactor: 1,
+    deviceScaleFactor: dpr,
     mobile: viewport.mobile
   });
 
@@ -490,7 +500,7 @@ async function captureTarget(cdp, baseUrl, target, viewport, size) {
       clip: { x: 0, y: 0, width: size.width, height: size.height, scale: 1 }
     });
     const buffer = Buffer.from(shot.data, 'base64');
-    return { buffer, stats: analyzePng(buffer, size) };
+    return { buffer, stats: analyzePng(buffer, { width: size.width * dpr, height: size.height * dpr }) };
   }
   throw lastError || new Error('Capture failed');
 }
@@ -542,7 +552,6 @@ async function main() {
     '--disable-dev-shm-usage',
     '--disable-gpu',
     '--hide-scrollbars',
-    '--force-device-scale-factor=1',
     '--mute-audio',
     'about:blank'
   ], { stdio: 'ignore' });

@@ -283,6 +283,9 @@ test('the small header details are centered and compact', () => {
   // Bandsintown's injected inner layers must stay transparent so the message
   // does not sit on a mismatched white square.
   assert.match(css, /\.events-window \.window-body \.bit-container,[\s\S]*?background:transparent !important/);
+  // The frozen poster and the loaded widget share one flat backdrop.
+  assert.match(albumCss, /\.bandsintown-widget \{[^}]*background: #fafcfe/);
+  assert.match(albumCss, /\.embed-facade-bandsintown \{[^}]*min-height: 187px; background: #fafcfe/);
   assert.match(albumCss, /\.template-album \.header-sound-orb \{ width: 26px; height: 26px/);
   assert.doesNotMatch(albumCss, /\.template-album \.brand-mark::after/);
 });

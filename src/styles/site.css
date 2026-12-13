@@ -205,14 +205,16 @@ body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s 
 .embed-facade-fallback { display: inline-block; margin-top: 12px; color: inherit; text-underline-offset: 3px; }
 /* The real Bandsintown widget is a fixed 250px panel. The facade is a flex item
    in a centred body, so without an explicit width it shrink-fits to its chip
-   and the poster collapses. Match the live widget instead. */
-.embed-facade-bandsintown { width: 250px; max-width: 100%; min-height: 186px; background: #f4f9fc; color: rgba(28,52,68,.62); }
+   and the poster collapses. Match the live widget instead. Both the facade and
+   the loaded widget sit on the same flat near-white so clicking cannot reveal a
+   darker gradient behind the widget. [Jesse + OpenCode, 2026-12-13] */
+.embed-facade-bandsintown { width: 250px; max-width: 100%; min-height: 187px; background: #fafcfe; color: rgba(28,52,68,.62); }
 .embed-facade-bandsintown .embed-facade-chip { border-color: rgba(28,52,68,.22); background: rgba(28,52,68,.88); color: #fff; }
 .embed-facade-bandsintown.embed-facade-has-poster .embed-facade-load:focus-visible .embed-facade-chip { border-color: #fff; background: #fff; color: #111; }
 .embed-facade-discord { height: 100%; min-height: var(--embed-height, 500px); background: #2b2d31; }
 .embed-facade:focus-within { outline: 0; }
 .component-fallback { padding: 22px; border: 1px dashed rgba(255,255,255,.30); border-radius: 12px; color: var(--muted); }
-.bandsintown-widget { min-height: 180px; color: var(--ink); }
+.bandsintown-widget { min-height: 180px; color: var(--ink); background: #fafcfe; }
 .social-link-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .social-link-list a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 13px; border: 1px solid rgba(255,255,255,.22); border-radius: 12px; background: rgba(255,255,255,.10); text-decoration: none; transition: transform .18s ease, background .18s ease; }
 .social-link-list a:hover { transform: translateY(-2px); background: rgba(255,255,255,.20); }
