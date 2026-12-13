@@ -15,6 +15,11 @@
   let activeIndex = Math.max(0, selected.findIndex((item) => item.id === layer.dataset.activePreset));
   let timer = null;
   let pageVisible = !document.hidden;
+  const paletteKeys = [
+    'accent', 'blue', 'bright', 'caramel', 'cream', 'dark', 'deep', 'earth',
+    'flash', 'glass', 'green', 'highlight', 'ink', 'mid', 'night', 'paper',
+    'red', 'sky', 'star', 'yellow'
+  ];
 
   function safeImageUrl(value) {
     if (typeof value !== 'string' || !value.trim()) return null;
@@ -34,9 +39,18 @@
     if (config.fit === 'contain') layer.style.backgroundRepeat = 'no-repeat';
     layer.dataset.wallpaperKind = preset.kind || 'image';
     const palette = preset.palette || {};
+    // Expose the active palette on the root as well as the wallpaper layer.
+    // Small chrome (window mini-icons, social tiles) can then inherit the same
+    // colour story as the background instead of staying Vista blue.
+    for (const key of paletteKeys) {
+      layer.style.removeProperty(`--wallpaper-${key}`);
+      document.documentElement.style.removeProperty(`--wallpaper-${key}`);
+    }
     for (const [key, value] of Object.entries(palette)) {
       if (typeof value === 'string' && (/^#[0-9a-f]{3,8}$/i.test(value.trim()) || /^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?$/.test(value.trim()))) {
-        layer.style.setProperty(`--wallpaper-${key}`, value.includes(',') ? `rgb(${value})` : value);
+        const paint = value.includes(',') ? `rgb(${value})` : value;
+        layer.style.setProperty(`--wallpaper-${key}`, paint);
+        document.documentElement.style.setProperty(`--wallpaper-${key}`, paint);
       }
     }
   }

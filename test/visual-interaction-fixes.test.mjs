@@ -9,6 +9,7 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const css = read('src/styles/homepage-vista.css');
 const albumCss = read('src/styles/site.css');
 const gadgets = read('src/client/homepage-gadgets.js');
+const embedFacade = read('src/client/embed-facade.js');
 const desktop = read('src/client/homepage-desktop.js');
 const interactions = read('src/client/homepage-interactions.js');
 const soundPlayer = read('src/client/header-sound-player.js');
@@ -27,11 +28,15 @@ test('third-party embed facades stay quiet: one small load control, no promo car
   assert.match(albumCss, /\.embed-facade \{ position: relative;[^}]*background: #121212/);
 });
 
-test('the first wallpaper star click stops automatic cycling', () => {
+test('the first wallpaper star click stops automatic cycling, and reset resumes it', () => {
   assert.match(desktop, /var cycleTimer = null;/);
   assert.match(desktop, /function stopAutomaticCycle\(\)/);
+  assert.match(desktop, /function startAutomaticCycle\(\)/);
   assert.match(desktop, /cycleTimer = window\.setInterval/);
   assert.match(desktop, /star\.addEventListener\('click', function\(\)\{ stopAutomaticCycle\(\); cycleTheme\(\); \}\)/);
+  assert.match(desktop, /sessionStorage\.removeItem\('fsfm_home_theme'\)/);
+  assert.match(desktop, /delete document\.documentElement\.dataset\.wallpaperChoiceMade/);
+  assert.match(desktop, /applyTheme\(defaultTheme\);[\s\S]*?startAutomaticCycle\(\)/);
 });
 
 test('widgets live in hero gutters and settle without overlap after a drag', () => {
@@ -159,18 +164,57 @@ test('both page menus read [ Pages = ] with the hamburger on the right', () => {
   assert.match(shellRender, /<span class="menu-glyph" aria-hidden="true">☰<\/span><span>Pages<\/span>/);
 });
 
-test('a Vista-style reset icon clears saved gadget positions on every screen size', () => {
-  assert.match(gadgets, /var STORAGE_KEY = 'fsfm_gadget_positions_v2'/);
-  assert.match(gadgets, /var LEGACY_STORAGE_KEY = 'fsfm_gadget_positions_v1'/);
+test('a Vista-style reset icon performs a full desktop refresh without a reload', () => {
+  assert.match(gadgets, /function clearFsFmLocalState\(\)/);
+  assert.match(gadgets, /key\.indexOf\('fsfm_'\) === 0 \|\| key\.indexOf\('fsfm:'\) === 0/);
+  assert.match(gadgets, /keys\.forEach\(function\(key\) \{ localStorage\.removeItem\(key\); \}\)/);
   assert.match(gadgets, /document\.querySelector\('\.fsfm-gadgets-extras'\)/);
-  assert.match(gadgets, /id="fsfmGadgetReset" class="gadget-reset-button"/);
-  assert.match(gadgets, /localStorage\.removeItem\(STORAGE_KEY\)/);
-  assert.match(gadgets, /localStorage\.removeItem\(LEGACY_STORAGE_KEY\)/);
-  assert.match(gadgets, /new CustomEvent\('fsfm:reset-gadgets'\)/);
+  assert.match(gadgets, /id="fsfmGadgetReset" class="gadget-reset-button" aria-label="Reset desktop"/);
+  assert.doesNotMatch(gadgets, /localStorage\.removeItem\(STORAGE_KEY\)/);
+  assert.doesNotMatch(gadgets, /localStorage\.removeItem\(LEGACY_STORAGE_KEY\)/);
+  assert.match(gadgets, /clearFsFmLocalState\(\);[\s\S]*?new CustomEvent\('fsfm:reset-gadgets'\)/);
   assert.match(gadgets, /window\.addEventListener\('fsfm:reset-gadgets'/);
   assert.match(gadgets, /customPositions = \{\};[\s\S]*?reflowDesktopWidgets\(\);/);
   assert.match(css, /\.fsfm-gadget-reset\{display:flex/);
   assert.match(css, /\.gadget-reset-button\{width:27px;height:20px/);
+});
+
+test('reset refreezes clicked embeds and restores the Bandsintown postcard', () => {
+  // The live iframe keeps a copy of the frozen facade it replaced.
+  assert.match(embedFacade, /var facadeHtml = facade\.outerHTML;/);
+  assert.match(embedFacade, /frame\.setAttribute\('data-embed-live', 'true'\)/);
+  assert.match(embedFacade, /frame\.setAttribute\('data-embed-facade-html', facadeHtml\)/);
+  // Reset swaps the live iframe back for that pristine facade, so no provider
+  // iframe survives the reset.
+  assert.match(embedFacade, /iframe\[data-embed-live\]\[data-embed-facade-html\]/);
+  assert.match(embedFacade, /template\.innerHTML = frame\.getAttribute\('data-embed-facade-html'\)/);
+  assert.match(embedFacade, /if \(facade\) frame\.replaceWith\(facade\);/);
+  // Bandsintown loses its injected DOM, saved template, and script so the next
+  // click can re-scan the restored initializer.
+  assert.match(embedFacade, /container\.removeAttribute\('data-bandsintown-loaded'\)/);
+  assert.match(embedFacade, /container\.removeAttribute\('data-bandsintown-original'\)/);
+  assert.match(embedFacade, /script\.remove\(\)/);
+  assert.match(embedFacade, /bandsintownRequested = false/);
+  assert.match(embedFacade, /window\.addEventListener\('fsfm:reset-gadgets', resetAllEmbeds\)/);
+});
+
+test('window mini-icons and social tiles inherit the active wallpaper palette', () => {
+  assert.match(css, /\.window-mini-icon \{[^}]*var\(--wallpaper-accent/);
+  assert.match(css, /\.window-mini-icon \{[^}]*var\(--wallpaper-bright/);
+  assert.match(css, /\.window-mini-icon \{[^}]*transition:background-color \.65s ease,border-color \.65s ease,color \.65s ease/);
+  assert.match(css, /\.window-mini-icon\.discord \{[^}]*var\(--wallpaper-accent/);
+  assert.match(albumCss, /\.social-link-icon \{[^}]*var\(--wallpaper-accent/);
+  assert.match(albumCss, /\.social-link-icon \{[^}]*transition: background-color \.65s ease/);
+  // Homepage social tiles use .icon-orb, which follows the same palette.
+  assert.match(css, /\.icon-orb \{[^}]*var\(--wallpaper-bright/);
+  assert.match(css, /\.icon-orb \{[^}]*var\(--wallpaper-accent/);
+  assert.match(css, /\.icon-orb \{[^}]*transition: background-color \.65s ease/);
+  // The homepage theme engine feeds the same palette variables to the root.
+  assert.match(chrome, /r\.setProperty\('--wallpaper-accent',t\.accent/);
+  assert.match(chrome, /r\.setProperty\('--wallpaper-bright','rgb\('\+\(t\.bright/);
+  // The calendar/window icon is a clock face, not a grid.
+  assert.match(components, /'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">◷<\/span>'/);
+  assert.doesNotMatch(components, /'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">▦<\/span>'/);
 });
 
 test('gadget layout wakes up when desktop space appears after load', () => {

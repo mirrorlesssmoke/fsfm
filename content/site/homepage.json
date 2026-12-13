@@ -181,7 +181,7 @@
       "cycle": {
         "enabled": true,
         "mode": "sequential",
-        "intervalSeconds": 30,
+        "intervalSeconds": 45,
         "manualControl": true
       },
       "preset": "vista-violet-haze",

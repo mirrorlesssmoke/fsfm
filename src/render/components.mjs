@@ -233,7 +233,7 @@ function homeTitleIcon(type) {
     'artist-statement': '<span class="window-mini-icon" aria-hidden="true">i</span>',
     'embed-window': '<span class="window-mini-icon music" aria-hidden="true">♫</span>',
     'discord': '<span class="window-mini-icon discord" aria-hidden="true">D</span>',
-    'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">▦</span>',
+    'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">◷</span>',
     'social-links': '<span class="window-mini-icon social" aria-hidden="true">✧</span>'
   };
   return icons[type] || '<span class="window-mini-icon" aria-hidden="true">✧</span>';

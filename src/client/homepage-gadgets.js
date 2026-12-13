@@ -1,23 +1,32 @@
 'use strict';
 
-// A small Vista-style reset icon at the bottom of the gadget area. It clears
-// only saved gadget positions, never content or settings. [Jesse + OpenCode, 2026-11-24]
+// A small Vista-style reset icon at the bottom of the gadget area. It is the
+// desktop-wide "refresh without a refresh": every FSFM key is cleared, gadget
+// positions return to their spawn points, windows reopen, and embeds go back
+// to their frozen posters. [Jesse + OpenCode, 2026-12-12]
 (function() {
   var STORAGE_KEY = 'fsfm_gadget_positions_v2';
   var LEGACY_STORAGE_KEY = 'fsfm_gadget_positions_v1';
+  function clearFsFmLocalState() {
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && (key.indexOf('fsfm_') === 0 || key.indexOf('fsfm:') === 0)) keys.push(key);
+      }
+      keys.forEach(function(key) { localStorage.removeItem(key); });
+    } catch (e) {}
+  }
   function installResetButton() {
     var host = document.querySelector('.fsfm-gadgets-extras');
     if (!host || document.getElementById('fsfmGadgetReset')) return;
     var bar = document.createElement('div');
     bar.className = 'fsfm-gadget-reset';
-    bar.innerHTML = '<button type="button" id="fsfmGadgetReset" class="gadget-reset-button" aria-label="Reset gadget positions" title="Reset gadget positions"><span aria-hidden="true">↺</span></button>';
+    bar.innerHTML = '<button type="button" id="fsfmGadgetReset" class="gadget-reset-button" aria-label="Reset desktop" title="Reset desktop"><span aria-hidden="true">↺</span></button>';
     host.appendChild(bar);
     var button = document.getElementById('fsfmGadgetReset');
     button.addEventListener('click', function() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(LEGACY_STORAGE_KEY);
-      } catch (e) {}
+      clearFsFmLocalState();
       window.dispatchEvent(new CustomEvent('fsfm:reset-gadgets'));
       button.classList.add('is-resetting');
       window.setTimeout(function() { button.classList.remove('is-resetting'); }, 600);

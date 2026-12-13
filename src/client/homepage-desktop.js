@@ -11,6 +11,7 @@
 var wallFront = document.getElementById('wallA');
 var wallBack = document.getElementById('wallB');
 var currentTheme = Number.isInteger(window.__themeIdx) ? window.__themeIdx : 0;
+var defaultTheme = currentTheme;
 var themeImages = [];
 var applyToken = 0;
 var cycleTimer = null;
@@ -111,10 +112,24 @@ function renderMarquee(messages) {
 window.__fsfmRenderMarquee = renderMarquee;
 renderMarquee(runtimeConfig.marqueeMessages || []);
 var cycleSettings = runtimeConfig.wallpaper && runtimeConfig.wallpaper.cycle || {};
-if (cycleSettings.enabled && themes.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+function automaticCycleAllowed() {
+  return cycleSettings.enabled && themes.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function startAutomaticCycle() {
+  if (cycleTimer !== null || !automaticCycleAllowed()) return;
   var cycleSeconds = Math.max(5, Math.min(3600, Number(cycleSettings.intervalSeconds) || 30));
   cycleTimer = window.setInterval(function(){ if (!document.hidden && cycleTimer !== null) cycleTheme(); }, cycleSeconds * 1000);
 }
+if (automaticCycleAllowed()) startAutomaticCycle();
+
+// The desktop reset also returns the wallpaper to its configured default and
+// resumes auto-cycling, so "reset" really means a fresh visit. [Jesse + OpenCode, 2026-12-13]
+window.addEventListener('fsfm:reset-gadgets', function() {
+  try { sessionStorage.removeItem('fsfm_home_theme'); } catch (e) {}
+  if (document.documentElement.dataset.wallpaperChoiceMade) delete document.documentElement.dataset.wallpaperChoiceMade;
+  applyTheme(defaultTheme);
+  startAutomaticCycle();
+});
 
 // The boot splash part is retired in content. Apply the theme as soon as the
 // configured wallpapers settle so the desktop is never held behind a screen.
