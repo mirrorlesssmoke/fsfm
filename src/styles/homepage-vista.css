@@ -533,7 +533,8 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 .discord-window-body { padding:0; background:#1e1f22; }
 .discord-window-inner { display:flex; align-items:center; gap:24px; padding:18px; }
 .discord-widget-frame { flex:0 0 350px; width:350px; max-width:100%; }
-.discord-widget-frame iframe { display:block; width:100%; border:0; border-radius:8px; background:#2b2d31; }
+.discord-widget-frame iframe, .discord-widget-frame .embed-facade { display:block; width:100%; border:0; border-radius:0; background:#1e1f22; }
+.discord-widget-frame .embed-facade { height:500px; }
 .discord-join-panel { flex:1 1 auto; min-width:0; color:#f2f3f5; }
 .discord-mark { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:12px; background:#5865f2; color:#fff; font:600 19px/1 "Segoe UI",Arial,sans-serif; letter-spacing:.02em; box-shadow:inset 0 1px rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.24); }
 .discord-join-panel h2 { margin:12px 0 6px; color:#fff; font:700 20px/1.2 "Roboto Mono",monospace; letter-spacing:.02em; }

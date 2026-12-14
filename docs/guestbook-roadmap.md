@@ -195,3 +195,16 @@ This gives the vibe Jesse wants without messageboard chaos.
 
 - **[Jesse]** “THIS GUESTBOOK THING sounds like SO COOL dude”.
 - **[OpenCode]** This fits the site best as a curated “Aero sticky-note wall” — personal and playful, not a forum.
+
+---
+
+## Appendix — append-only log
+
+**Rule (Jesse, 2026-12-14 19:32 UTC):** this roadmap is **append-only**. Never remove or overwrite earlier lines; add corrections/decisions as new timestamped entries below. OpenCode must always refer back to this file before doing guestbook work.
+
+### 2026-12-14 19:32 UTC — final pre-build direction
+
+- **[Agreed]** Guestbook is greenlit conceptually. Homepage must be perfect first; this deploy round is the last deploy before going local for guestbook work.
+- **[Jesse]** “lets do this thing!!” / “holy shit lets get this going”.
+- **[Jesse]** Asked what real-life work is needed from Jesse. **OpenCode answer:** the only hard dependency is choosing/providing an external submission+moderation home (recommended: Cloudflare account + Worker/D1 + Cloudflare Access for an accept/decline admin view). Jesse must also provide/approve final copy, palette, max lengths, rate-limit window, and the moderation inbox email/domain. No coding work is blocked on Jesse for Phase 1 (static UI/component, local sample notes) beyond decisions recorded in this doc.
+- **[OpenCode]** Next local phase: build the self-contained guestbook component (schema/render/styles/client JS) with local sample approved notes and a disabled/placeholder submit path; do not wire external backend until the Phase 0 choices are locked.
