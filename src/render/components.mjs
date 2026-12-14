@@ -290,6 +290,7 @@ function renderDiscordWidget(content = {}, preview = false) {
     buttonLabel: 'Load Discord',
     previewImage: content.previewImage || '',
     previewImageTablet: content.previewImageTablet || '',
+    previewImageWideMobile: content.previewImageWideMobile || '',
     previewImageMobile: content.previewImageMobile || '',
     linkUrl: invite || '',
     linkLabel: 'Join the server',
@@ -408,6 +409,7 @@ function renderBandsintown(content = {}, preview = false) {
   const art = renderFacadePoster({
     previewImage: content.previewImage,
     previewImageTablet: content.previewImageTablet,
+    previewImageWideMobile: content.previewImageWideMobile,
     previewImageMobile: content.previewImageMobile,
   });
   const classes = 'embed-facade embed-facade-bandsintown' + (art ? ' embed-facade-has-poster' : '');

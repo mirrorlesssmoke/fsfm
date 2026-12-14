@@ -12,6 +12,7 @@ tina/__generated__/
 # Private working notes and local QA artifacts stay local, not in the public repo.
 *.md
 !README.md
+!docs/guestbook-roadmap.md
 archive/
 firefoxrecordings/
 qa/
