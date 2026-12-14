@@ -17,7 +17,7 @@ test('the poster refresh is available as a script and a daily workflow', () => {
   assert.match(workflow, /npm run capture:embeds/);
   // A token push does not trigger the deploy workflow, so this job deploys too.
   assert.match(workflow, /npm run predeploy-check/);
-  assert.match(workflow, /actions\/deploy-pages@v4/);
+  assert.match(workflow, /actions\/deploy-pages@v5/);
 });
 
 test('the capture script measures the real facades and targets every provider', () => {

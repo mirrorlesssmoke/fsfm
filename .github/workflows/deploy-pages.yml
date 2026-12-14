@@ -19,7 +19,7 @@ jobs:
   build-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry_1.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
@@ -42,9 +42,19 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload generated website
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # GitHub's artifact metadata API can lag a freshly finalized Pages
+      # artifact; a short pause plus one retry avoids the intermittent
+      # "No artifacts named github-pages" failure. [OpenCode, 2026-12-14]
+      - name: Wait for Pages artifact metadata
+        run: sleep 15
       - name: Deploy website
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Deploy website (retry)
+        id: deployment_retry_1
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5

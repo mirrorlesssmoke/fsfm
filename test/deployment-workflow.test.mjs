@@ -15,9 +15,11 @@ test('Production deployment builds and audits dist before publishing it to GitHu
   assert.match(workflow, /npm run check:tina/);
   assert.match(workflow, /npm run test:tina:local/);
   assert.match(workflow, /npm run predeploy-check/);
-  assert.match(workflow, /actions\/upload-pages-artifact@v4/);
+  assert.match(workflow, /actions\/upload-pages-artifact@v5/);
   assert.match(workflow, /path: dist/);
-  assert.match(workflow, /actions\/deploy-pages@v4/);
+  assert.match(workflow, /actions\/deploy-pages@v5/);
+  assert.match(workflow, /Wait for Pages artifact metadata/);
+  assert.match(workflow, /Deploy website \(retry\)/);
   assert.match(workflow, /pages: write/);
   assert.match(workflow, /id-token: write/);
 });
