@@ -254,7 +254,9 @@ function homeTitleIcon(type) {
     'artist-statement': '<span class="window-mini-icon" aria-hidden="true">i</span>',
     'embed-window': '<span class="window-mini-icon music" aria-hidden="true">♫</span>',
     'discord': '<span class="window-mini-icon discord" aria-hidden="true">D</span>',
-    'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">◷</span>',
+    // A circle with two hands reads as a clock; the old quadrant glyph looked
+    // like a pie chart. [Jesse + OpenCode, 2026-12-13]
+    'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true"><svg class="mini-clock" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.3V8l2.6 1.7"/></svg></span>',
     'social-links': '<span class="window-mini-icon social" aria-hidden="true">✧</span>'
   };
   return icons[type] || '<span class="window-mini-icon" aria-hidden="true">✧</span>';
@@ -296,7 +298,7 @@ function vistaWindowIcon(type) {
   const icons = {
     'artist-statement': 'i',
     'embed-window': '♫',
-    'bandsintown-events': '▦',
+    'bandsintown-events': '<svg class="mini-clock" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.3V8l2.6 1.7"/></svg>',
     'social-links': '✧',
     'hero': '✦',
     'featured-release': '◉',
@@ -312,7 +314,7 @@ function renderHomeWindow(section, inner, preview = false) {
   if (type === 'marquee') {
     const messages = (Array.isArray(section.content?.messages) ? section.content.messages : []).map((message) => String(message).trim()).filter(Boolean);
     const run = (hidden = false) => `<span${hidden ? ' aria-hidden="true"' : ''}>${messages.map((message) => `<span class="marquee-message">${escapeHtml(message)}</span><button type="button" class="star-icon" aria-label="Change wallpaper theme" title="Change wallpaper theme">✦</button>`).join('')}</span>`;
-    return `<div class="marquee" id="home-marquee"${messages.length ? '' : ' hidden'}><div class="marquee-track" id="marqueeTrack" role="group" aria-label="${escapeHtml(messages.join(' • '))}">${messages.length ? `${run()}${run(true)}` : ''}</div></div>`;
+    return `<div class="marquee" id="home-marquee"${messages.length ? '' : ' hidden'}><div class="marquee-track" id="marqueeTrack" role="group" aria-label="${escapeHtml(messages.join(' • '))}">${messages.length ? `${run()}${run(true)}` : ''}</div><button type="button" class="marquee-stop" data-marquee-stop hidden aria-label="Stop marquee scrolling" title="Stop scrolling">❚❚</button></div>`;
   }
   const kind = homeWindowKind(section);
   const title = editableText(section.presentation?.windowTitle, ({'artist-statement':'ABOUT FSFM','embed-window':'FSFM ON SPOTIFY','discord':'FSFM DISCORD','bandsintown-events':'ON THE HORIZON','social-links':'FIND FSFM'}[kind] || 'FSFM'));

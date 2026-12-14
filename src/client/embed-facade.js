@@ -45,12 +45,15 @@
   function resetBandsintownWidget(container) {
     var original = container.getAttribute('data-bandsintown-original');
     if (!original) return;
+    clearHoverTimers(container);
     // Restore the frozen postcard and drop the injected widget DOM. Removing the
     // script lets the next click re-run Bandsintown's scanner against the
     // restored initializer instead of leaving an empty panel.
     container.innerHTML = original;
     container.removeAttribute('data-bandsintown-loaded');
     container.removeAttribute('data-bandsintown-original');
+    container.removeAttribute('data-bandsintown-trigger');
+    container.removeAttribute('data-bandsintown-bound');
     var script = document.querySelector('script[src="' + BANDSINTOWN_SRC + '"]');
     if (script) script.remove();
     bandsintownRequested = false;
@@ -103,13 +106,38 @@
     });
   }
 
+  function freezeBandsintown(container) {
+    if (!container || !container.isConnected) return;
+    if (container.getAttribute('data-bandsintown-trigger') !== 'hover') return;
+    if (container.contains(document.activeElement)) return;
+    clearHoverTimers(container);
+    resetBandsintownWidget(container);
+  }
+
+  function bindBandsintown(container) {
+    if (!container || container.getAttribute('data-bandsintown-bound') === 'true') return;
+    container.setAttribute('data-bandsintown-bound', 'true');
+    container.addEventListener('pointerenter', function () {
+      var state = hoverState.get(container);
+      if (state) window.clearTimeout(state.freezeTimer);
+    });
+    container.addEventListener('pointerleave', function () {
+      if (container.getAttribute('data-bandsintown-trigger') !== 'hover') return;
+      var state = hoverState.get(container) || {};
+      window.clearTimeout(state.freezeTimer);
+      state.freezeTimer = window.setTimeout(function () { freezeBandsintown(container); }, HOVER_FREEZE_DELAY);
+      hoverState.set(container, state);
+    });
+  }
+
   function bindFacade(facade) {
     if (!facade || boundFacades.has(facade)) return;
     boundFacades.add(facade);
     facade.addEventListener('pointerenter', function () {
-      // Bandsintown's script cannot be cancelled once injected, so its card
-      // keeps the explicit click. Spotify and Discord can load on hover safely.
-      if (!hoverCapable || facade.getAttribute('data-embed-kind') === 'bandsintown') return;
+      // Hover is a trial for Bandsintown too: it loads on hover like other
+      // embeds, then freezes back to the poster when the pointer leaves.
+      // [Jesse + OpenCode, 2026-12-13]
+      if (!hoverCapable) return;
       var state = hoverState.get(facade) || {};
       window.clearTimeout(state.loadTimer);
       window.clearTimeout(state.freezeTimer);
@@ -135,8 +163,10 @@
       facade.remove();
       if (container) {
         container.setAttribute('data-bandsintown-loaded', 'true');
+        container.setAttribute('data-bandsintown-trigger', trigger || 'click');
         var initializer = container.querySelector('.bit-widget-initializer');
         if (initializer) initializer.hidden = false;
+        bindBandsintown(container);
       }
       loadBandsintown();
       return;

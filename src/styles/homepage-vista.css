@@ -372,7 +372,7 @@ border: 1px solid rgba(var(--mid-rgb), 0.5); box-shadow: inset 0 1px 0 #fff;
 /* Scroll on demand to avoid burning CPU/GPU at idle in Firefox. The text stays
    readable at rest; hover or keyboard focus (the star buttons) starts it. Mouse
    clicks focus a star but not :focus-visible, so the marquee stops again. */
-.marquee:hover .marquee-track, .marquee:has(:focus-visible) .marquee-track { animation-play-state: running; }
+.marquee:hover .marquee-track, .marquee:has(:focus-visible) .marquee-track, .marquee.is-marquee-pinned .marquee-track { animation-play-state: running; }
 .marquee-track > span { display:inline-flex; align-items:center; }
 
 .marquee-track span { font-size: 13px; font-weight: 700; color: var(--accent); }
@@ -391,6 +391,20 @@ border: 1px solid rgba(var(--mid-rgb), 0.5); box-shadow: inset 0 1px 0 #fff;
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* After 5 seconds of hover the marquee pins itself scrolling. A small stop
+   control appears so it can be turned off. [Jesse + OpenCode, 2026-12-13] */
+.marquee-stop {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  display: none; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0; border: 1px solid rgba(var(--mid-rgb), .55);
+  border-radius: 4px; background: rgba(255,255,255,.92); color: var(--accent);
+  font: 700 9px/1 "Segoe UI", Arial, sans-serif; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+.marquee-stop:hover, .marquee-stop:focus-visible { background: #fff; color: var(--deep-rgb); }
+.marquee.is-marquee-pinned .marquee-stop { display: inline-flex; }
+.marquee.is-marquee-stopped .marquee-track { animation-play-state: paused !important; }
 
 section { padding: 18px 0; position: relative; z-index: 10; }
 
@@ -491,6 +505,7 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 .window-mini-icon { width:17px; height:17px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px; color:color-mix(in srgb, var(--wallpaper-accent, #164968) 58%, #04101a); font:700 12px Georgia,serif; background-color:color-mix(in srgb, var(--wallpaper-bright, #dff4ff) 52%, #fff); background-image:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.18) 48%,rgba(0,0,0,.06) 51%,rgba(255,255,255,.55)); border:1px solid color-mix(in srgb, var(--wallpaper-accent, #245f82) 45%, rgba(36,95,130,.55)); box-shadow:inset 0 1px 2px #fff,0 1px 2px #0003; transition:background-color .65s ease,border-color .65s ease,color .65s ease; }
 .window-mini-icon.music { font:700 13px Georgia,serif; }
 .window-mini-icon.calendar { font:700 12px Arial,sans-serif; }
+.window-mini-icon .mini-clock { display:block; width:12px; height:12px; }
 .window-mini-icon.social { font-size:15px; }
 .bio-window-body { min-height:352px; display:flex; align-items:center; justify-content:center; padding:28px 24px; background:linear-gradient(145deg,#fff,#f1f8fb); }
 .bio-window-body .bio-text { max-width:39ch; font-size:14px; line-height:1.85; text-align:left; }

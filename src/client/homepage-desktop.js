@@ -111,6 +111,57 @@ function renderMarquee(messages) {
 }
 window.__fsfmRenderMarquee = renderMarquee;
 renderMarquee(runtimeConfig.marqueeMessages || []);
+
+// Hovering the marquee for 5 seconds pins it scrolling indefinitely. A stop
+// control (and Escape) turns it off. [Jesse + OpenCode, 2026-12-13]
+(function () {
+  var marquee = document.getElementById('home-marquee');
+  if (!marquee) return;
+  var stopBtn = marquee.querySelector('[data-marquee-stop]');
+  var timer = 0;
+  var pinned = false;
+  var stopped = false;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setStopVisible(show) {
+    if (!stopBtn) return;
+    stopBtn.hidden = !show;
+    if (show) stopBtn.removeAttribute('hidden');
+  }
+
+  function pin() {
+    if (reduced || stopped || pinned) return;
+    pinned = true;
+    marquee.classList.add('is-marquee-pinned');
+    marquee.classList.remove('is-marquee-stopped');
+    setStopVisible(true);
+  }
+
+  function unpin() {
+    window.clearTimeout(timer);
+    timer = 0;
+    pinned = false;
+    stopped = true; // prevents the 5-second auto-pin from re-arming this session
+    marquee.classList.remove('is-marquee-pinned');
+    marquee.classList.remove('is-marquee-stopped');
+    setStopVisible(false);
+  }
+
+  marquee.addEventListener('pointerenter', function () {
+    if (reduced || stopped || pinned) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(pin, 5000);
+  });
+  marquee.addEventListener('pointerleave', function () {
+    if (pinned) return;
+    window.clearTimeout(timer);
+    timer = 0;
+  });
+  if (stopBtn) stopBtn.addEventListener('click', function (e) { e.preventDefault(); unpin(); });
+  marquee.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { unpin(); e.stopPropagation(); }
+  });
+})();
 var cycleSettings = runtimeConfig.wallpaper && runtimeConfig.wallpaper.cycle || {};
 function automaticCycleAllowed() {
   return cycleSettings.enabled && themes.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;

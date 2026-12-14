@@ -24,7 +24,9 @@ test('third-party embed facades stay quiet: one small load control, no promo car
   assert.match(components, /class="embed-facade-poster"/);
   assert.doesNotMatch(albumCss, /\.embed-facade-card|\.embed-facade-art|\.embed-facade-eyebrow|\.embed-facade-title|\.embed-facade-subtitle|\.embed-facade-button|\.embed-facade-note/);
   assert.match(albumCss, /\.embed-facade-chip \{[^}]*border-radius: 999px/);
-  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-fit: cover/);
+  // Posters fit without cropping; Discord keeps cover anchored to the top header.
+  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-fit: contain/);
+  assert.match(albumCss, /\.embed-facade-discord \.embed-facade-poster \{[^}]*object-fit: cover; object-position: top center/);
   assert.match(albumCss, /\.embed-facade \{ position: relative;[^}]*background: #121212/);
   // The chip stays invisible on the artwork and only appears for keyboard focus.
   assert.match(albumCss, /\.embed-facade-chip \{[^}]*opacity: 0/);
@@ -48,9 +50,13 @@ test('hover loads iframe facades and leaving restores the frozen poster', () => 
   assert.match(embedFacade, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/);
   assert.match(embedFacade, /var HOVER_LOAD_DELAY = 160;/);
   assert.match(embedFacade, /var HOVER_FREEZE_DELAY = 520;/);
-  // Hover is bound on the frozen card and only for providers that can cancel.
+  // Hover is bound on the frozen card for providers that can be frozen back.
   assert.match(embedFacade, /facade\.addEventListener\('pointerenter', function \(\) \{[\s\S]*?setTimeout\(function \(\) \{ loadFacade\(facade, 'hover'\); \}, HOVER_LOAD_DELAY\)/);
-  assert.match(embedFacade, /facade\.getAttribute\('data-embed-kind'\) === 'bandsintown'\) return;/);
+  // Bandsintown is included in the hover trial; it freezes back on leave.
+  assert.match(embedFacade, /if \(!hoverCapable\) return;/);
+  assert.match(embedFacade, /container\.setAttribute\('data-bandsintown-trigger', trigger \|\| 'click'\)/);
+  assert.match(embedFacade, /function freezeBandsintown\(container\) \{[\s\S]*?getAttribute\('data-bandsintown-trigger'\) !== 'hover'\) return;/);
+  assert.match(embedFacade, /container\.addEventListener\('pointerleave', function \(\) \{[\s\S]*?freezeBandsintown\(container\)/);
   // Leaving the launched frame restores the original facade after a grace period.
   assert.match(embedFacade, /frame\.addEventListener\('pointerleave', function \(\) \{[\s\S]*?freezeHoverFrame\(frame\)/);
   assert.match(embedFacade, /function freezeHoverFrame\(frame\) \{[\s\S]*?getAttribute\('data-embed-trigger'\) !== 'hover'\) return;/);
@@ -120,12 +126,19 @@ test('the first content windows keep a gap below the marquee', () => {
   assert.match(css, /@media \(min-width: 761px\) \{[\s\S]*?body\.template-homepage \.home-window-grid > \.bio-window,\s*body\.template-homepage \.home-window-grid > \.spotify-window \{ margin-top:20px; \}/);
 });
 
-test('the marquee scrolls only on hover/focus so idle costs no frames', () => {
+test('the marquee scrolls on hover/focus, can pin after 5s, and has an off switch', () => {
   assert.match(css, /\.marquee-track \{[^}]*animation-play-state: paused;/);
-  assert.match(css, /\.marquee:hover \.marquee-track, \.marquee:has\(:focus-visible\) \.marquee-track \{ animation-play-state: running; \}/);
+  assert.match(css, /\.marquee:hover \.marquee-track, \.marquee:has\(:focus-visible\) \.marquee-track, \.marquee\.is-marquee-pinned \.marquee-track \{ animation-play-state: running; \}/);
   assert.match(albumCss, /\.marquee-run \{[^}]*animation-play-state: paused;/);
   assert.match(albumCss, /\.marquee:hover \.marquee-run, \.marquee:has\(:focus-visible\) \.marquee-run \{ animation-play-state: running; \}/);
   assert.doesNotMatch(css, /\.marquee-track \{[^}]*will-change: transform/);
+  // 5s hover pins; stop button / Escape turns it off.
+  assert.match(components, /class="marquee-stop" data-marquee-stop/);
+  assert.match(desktop, /setTimeout\(pin, 5000\)/);
+  assert.match(desktop, /marquee\.classList\.add\('is-marquee-pinned'\)/);
+  assert.match(desktop, /function unpin\(\)/);
+  assert.match(desktop, /stopBtn\.addEventListener\('click'/);
+  assert.match(desktop, /e\.key === 'Escape'/);
 });
 
 test('the Studio topbar and left page menu stay pinned while content scrolls', () => {
@@ -264,8 +277,9 @@ test('window mini-icons and social tiles inherit the active wallpaper palette', 
   assert.match(chrome, /r\.setProperty\('--wallpaper-accent',t\.accent/);
   assert.match(chrome, /r\.setProperty\('--wallpaper-bright','rgb\('\+\(t\.bright/);
   // The calendar/window icon is a clock face, not a grid.
-  assert.match(components, /'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">◷<\/span>'/);
-  assert.doesNotMatch(components, /'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">▦<\/span>'/);
+  assert.match(components, /'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true"><svg class="mini-clock"[\s\S]*?<circle[\s\S]*?<path d="M8 4\.3V8l2\.6 1\.7"\/><\/svg><\/span>'/);
+  assert.doesNotMatch(components, /'bandsintown-events': '<span class="window-mini-icon calendar" aria-hidden="true">◷<\/span>'/);
+  assert.doesNotMatch(components, /'bandsintown-events': '[^']*▦/);
 });
 
 test('gadget layout wakes up when desktop space appears after load', () => {
