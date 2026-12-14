@@ -10,10 +10,9 @@ const capture = read('scripts/capture-embed-previews.mjs');
 const workflow = read('.github/workflows/refresh-embeds.yml');
 const pkg = JSON.parse(read('package.json'));
 
-test('the poster refresh is available as a script and a manual workflow (schedule paused)', () => {
+test('the poster refresh is available as a script and a daily workflow', () => {
   assert.match(pkg.scripts['capture:embeds'], /capture-embed-previews\.mjs/);
-  // Schedule paused to avoid surprise deploys; cron kept commented for easy re-enable.
-  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /schedule:/);
   assert.match(workflow, /cron: '41 3 \* \* \*'/);
   assert.match(workflow, /npm run capture:embeds/);
   // A token push does not trigger the deploy workflow, so this job deploys too.

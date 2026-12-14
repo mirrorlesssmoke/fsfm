@@ -6,11 +6,10 @@ name: Refresh frozen embed posters
 # deployed in the same run because a push made with GITHUB_TOKEN does not
 # trigger the normal deploy workflow.
 on:
-  # Automatic schedule paused at Jesse's request so local work does not trigger
-  # surprise deploys. Run manually from the Actions tab when wanted.
-  # [Jesse + OpenCode, 2026-12-14]
-  # schedule:
-  #   - cron: '41 3 * * *'
+  schedule:
+    # 03:41 UTC daily (slightly off the hour so it does not pile onto the
+    # busiest GitHub Actions minute).
+    - cron: '41 3 * * *'
   workflow_dispatch:
 
 permissions:

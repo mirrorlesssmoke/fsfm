@@ -147,6 +147,15 @@ renderMarquee(runtimeConfig.marqueeMessages || []);
     setStopVisible(false);
   }
 
+  function resetMarquee() {
+    window.clearTimeout(timer);
+    timer = 0;
+    pinned = false;
+    stopped = false;
+    marquee.classList.remove('is-marquee-pinned', 'is-marquee-stopped');
+    setStopVisible(false);
+  }
+
   marquee.addEventListener('pointerenter', function () {
     if (reduced || stopped || pinned) return;
     window.clearTimeout(timer);
@@ -161,6 +170,7 @@ renderMarquee(runtimeConfig.marqueeMessages || []);
   marquee.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { unpin(); e.stopPropagation(); }
   });
+  window.addEventListener('fsfm:reset-gadgets', resetMarquee);
 })();
 var cycleSettings = runtimeConfig.wallpaper && runtimeConfig.wallpaper.cycle || {};
 function automaticCycleAllowed() {

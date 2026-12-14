@@ -530,6 +530,10 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-calendar-step]'), function(button) {
     button.addEventListener('click', function() { calendarMonth.setMonth(calendarMonth.getMonth() + Number(button.getAttribute('data-calendar-step'))); renderCalendar(); });
   });
+  window.addEventListener('fsfm:reset-gadgets', function() {
+    calendarMonth = new Date(); calendarMonth.setDate(1);
+    renderCalendar();
+  });
   function renderPhotos() {
     var image = document.getElementById('gadgetPhoto');
     var empty = document.getElementById('photoEmpty');

@@ -24,9 +24,9 @@ test('third-party embed facades stay quiet: one small load control, no promo car
   assert.match(components, /class="embed-facade-poster"/);
   assert.doesNotMatch(albumCss, /\.embed-facade-card|\.embed-facade-art|\.embed-facade-eyebrow|\.embed-facade-title|\.embed-facade-subtitle|\.embed-facade-button|\.embed-facade-note/);
   assert.match(albumCss, /\.embed-facade-chip \{[^}]*border-radius: 999px/);
-  // Posters fill the frame; layout-matched captures prevent meaningful crop.
-  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-fit: cover/);
-  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-position: center top/);
+  // Posters fit without cropping on seamless providers; Discord covers from top.
+  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-fit: contain/);
+  assert.match(albumCss, /\.embed-facade-discord \.embed-facade-poster \{[^}]*object-fit: cover; object-position: top center/);
   assert.match(albumCss, /\.embed-facade \{ position: relative;[^}]*background: #121212/);
   // The chip stays invisible on the artwork and only appears for keyboard focus.
   assert.match(albumCss, /\.embed-facade-chip \{[^}]*opacity: 0/);
