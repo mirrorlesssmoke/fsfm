@@ -83,7 +83,7 @@ body { margin: 0; min-height: 100vh; color: var(--ink); background: #071224; }
 button, a { font: inherit; }
 a { color: inherit; }
 a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-.site-wallpaper { position: fixed; z-index: -2; inset: 0; background: linear-gradient(135deg, #141c57, #087e91 55%, #152d60); background-size: cover; background-position: center; transition: background-image .65s ease, filter .65s ease; }
+.site-wallpaper { position: fixed; z-index: -2; inset: 0; overflow: hidden; background: linear-gradient(135deg, #141c57, #087e91 55%, #152d60); background-size: cover; background-position: center; transition: background-image .65s ease, filter .65s ease; }
 .site-wallpaper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 12, 35, .12), rgba(3, 10, 27, .40)); }
 body[data-background-effects="false"] .site-wallpaper::after { display: none; }
 body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s ease-out both; }
@@ -194,10 +194,11 @@ body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s 
 .embed-facade { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--embed-height, 190px); padding: 22px; overflow: hidden; border-radius: 12px; background: #121212; color: rgba(255,255,255,.58); }
 .embed-facade-picture { position: absolute; inset: 0; display: block; }
 /* Posters use contain on seamless-backdrop providers so fluid widths never crop.
-   Discord keeps cover anchored to the top (its header must stay visible).
+   Discord also uses contain so the full widget (including bottom) is always
+   visible; its dark facade background hides any tiny aspect mismatch.
    [Jesse + OpenCode, 2026-12-14] */
 .embed-facade-poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-.embed-facade-discord .embed-facade-poster { object-fit: cover; object-position: top center; }
+.embed-facade-discord .embed-facade-poster { object-fit: contain; object-position: top center; }
 /* The whole frozen plate is the control. Hover loads it through the facade
    script, while touch and keyboard still get a real button. The chip is only
    revealed for keyboard focus so it never sits on top of the artwork. */

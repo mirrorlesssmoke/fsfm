@@ -518,7 +518,7 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 .spotify-window-body .fsfm-spotify-corner[data-corner="tr"] { right:0; top:0; background:#1F1F1F; }
 .spotify-window-body .fsfm-spotify-corner[data-corner="bl"] { left:0; bottom:0; background:#121212; }
 .spotify-window-body .fsfm-spotify-corner[data-corner="br"] { right:0; bottom:0; background:#121212; }
-.spotify-window-body .embed-facade { height:352px; border-radius:12px; background:radial-gradient(120% 120% at 18% 10%, rgba(67,214,155,.22), transparent 55%), linear-gradient(145deg,#253344,#101820); }
+.spotify-window-body .embed-facade { height:352px; border-radius:0; background:linear-gradient(#1F1F1F 0 50%,#121212 50% 100%); }
 .events-window { margin-top:20px; }
 .events-window > .window-body.bit-container { min-height:100px; padding:15px; border:0; border-radius:0; box-shadow:none; background:linear-gradient(145deg,#fff,#f4f9fc) !important; display:flex; align-items:center; justify-content:center; text-align:center; }
 /* Bandsintown injects its own .bit-container and .bit-widget inside the window
