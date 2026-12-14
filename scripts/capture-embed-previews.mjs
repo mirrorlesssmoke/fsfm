@@ -35,10 +35,12 @@ const BANDSINTOWN_SRC = 'https://widgetv3.bandsintown.com/main.min.js';
 const viewports = [
   // dpr is the screenshot density: 2x makes desktop and tablet posters crisp on
   // retina displays, 3x matches modern phones. The CSS layout size is unchanged.
-  // Widths are the widest layout point in each media range so a poster never has
-  // to upscale into a larger container (downscaling stays sharp). [Jesse + OpenCode, 2026-12-13]
+  // Widths follow the actual layout regimes (single-col wide mobile, single-col
+  // 641-760, two-col tablet, desktop) so each poster matches its container width.
+  // [Jesse + OpenCode, 2026-12-13]
   { key: 'desktop', width: 1440, height: 900, mobile: false, dpr: 2, suffix: '' },
-  { key: 'tablet', width: 760, height: 1024, mobile: false, dpr: 2, suffix: '-tablet' },
+  { key: 'tablet', width: 900, height: 900, mobile: false, dpr: 2, suffix: '-tablet' },
+  { key: 'wide-mobile', width: 760, height: 1024, mobile: false, dpr: 2, suffix: '-wide-mobile' },
   { key: 'mobile', width: 640, height: 900, mobile: false, dpr: 3, suffix: '-mobile' }
 ];
 

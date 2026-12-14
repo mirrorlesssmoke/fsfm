@@ -24,9 +24,9 @@ test('third-party embed facades stay quiet: one small load control, no promo car
   assert.match(components, /class="embed-facade-poster"/);
   assert.doesNotMatch(albumCss, /\.embed-facade-card|\.embed-facade-art|\.embed-facade-eyebrow|\.embed-facade-title|\.embed-facade-subtitle|\.embed-facade-button|\.embed-facade-note/);
   assert.match(albumCss, /\.embed-facade-chip \{[^}]*border-radius: 999px/);
-  // Posters fit without cropping; Discord keeps cover anchored to the top header.
-  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-fit: contain/);
-  assert.match(albumCss, /\.embed-facade-discord \.embed-facade-poster \{[^}]*object-fit: cover; object-position: top center/);
+  // Posters fill the frame; layout-matched captures prevent meaningful crop.
+  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-fit: cover/);
+  assert.match(albumCss, /\.embed-facade-poster \{[^}]*object-position: center top/);
   assert.match(albumCss, /\.embed-facade \{ position: relative;[^}]*background: #121212/);
   // The chip stays invisible on the artwork and only appears for keyboard focus.
   assert.match(albumCss, /\.embed-facade-chip \{[^}]*opacity: 0/);
@@ -34,16 +34,17 @@ test('third-party embed facades stay quiet: one small load control, no promo car
   assert.doesNotMatch(albumCss, /\.embed-facade-load:hover \.embed-facade-chip/);
 });
 
-test('frozen posters offer tablet and mobile captures through a single picture', () => {
-  assert.match(components, /function renderFacadePoster\(\{ previewImage = '', previewImageTablet = '', previewImageMobile = '' \} = \{\}\)/);
+test('frozen posters offer layout-matched captures through a single picture', () => {
+  assert.match(components, /function renderFacadePoster\(\{ previewImage = '', previewImageTablet = '', previewImageWideMobile = '', previewImageMobile = '' \} = \{\}\)/);
   assert.match(components, /media="\(max-width: 640px\)"/);
+  assert.match(components, /media="\(max-width: 760px\)"/);
   assert.match(components, /media="\(max-width: 1024px\)"/);
   assert.match(components, /class="embed-facade-picture"/);
   // The desktop shot is the <img> fallback so every capture keeps one request.
   assert.match(components, /<img class="embed-facade-poster" src="\$\{escapeHtml\(fallback\)\}" alt="" decoding="async">/);
   // Providers and the album player all forward the variant fields.
-  assert.match(components, /previewImageTablet: content\.previewImageTablet \|\| '',\s*previewImageMobile: content\.previewImageMobile \|\| '',[\s\S]*?linkUrl: directEmbedUrl\(url\)/);
-  assert.match(components, /previewImageTablet: spotify\.previewImageTablet \|\| '',\s*previewImageMobile: spotify\.previewImageMobile \|\| ''/);
+  assert.match(components, /previewImageTablet: content\.previewImageTablet \|\| '',\s*previewImageWideMobile: content\.previewImageWideMobile \|\| '',\s*previewImageMobile: content\.previewImageMobile \|\| '',[\s\S]*?linkUrl: directEmbedUrl\(url\)/);
+  assert.match(components, /previewImageTablet: spotify\.previewImageTablet \|\| '',\s*previewImageWideMobile: spotify\.previewImageWideMobile \|\| '',\s*previewImageMobile: spotify\.previewImageMobile \|\| ''/);
 });
 
 test('hover loads iframe facades and leaving restores the frozen poster', () => {

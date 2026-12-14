@@ -296,15 +296,16 @@ const COMPONENT_SOURCE = {
   },
   'embed-window': {
     label: 'Embed window',
-    fields: [required('url', 'Embed URL', 'url'), field('title', 'Title'), field('provider', 'Provider'), field('previewImage', 'Frozen preview image', 'image'), field('previewImageTablet', 'Frozen preview — tablet', 'image'), field('previewImageMobile', 'Frozen preview — mobile', 'image'), field('height', 'Height', 'number')]
+    fields: [required('url', 'Embed URL', 'url'), field('title', 'Title'), field('provider', 'Provider'), field('previewImage', 'Frozen preview image', 'image'), field('previewImageTablet', 'Frozen preview - tablet', 'image'), field('previewImageWideMobile', 'Frozen preview - wide phone (641-760px)', 'image'), field('previewImageMobile', 'Frozen preview - mobile', 'image'), field('height', 'Height', 'number')]
   },
   'bandsintown-events': {
     label: 'Bandsintown events',
     fields: [
       required('artistName', 'Artist ID'), required('appId', 'App ID'),
       field('previewImage', 'Frozen preview image', 'image'),
-      field('previewImageTablet', 'Frozen preview — tablet', 'image'),
-      field('previewImageMobile', 'Frozen preview — mobile', 'image'),
+      field('previewImageTablet', 'Frozen preview - tablet', 'image'),
+      field('previewImageWideMobile', 'Frozen preview - wide phone (641-760px)', 'image'),
+      field('previewImageMobile', 'Frozen preview - mobile', 'image'),
       field('displayDetails', 'Show details', 'boolean'), field('displayLineup', 'Show lineup', 'boolean'),
       field('displayStartTime', 'Show start time', 'boolean'), field('displayLocalDates', 'Show local dates', 'boolean'),
       select('localDatesPosition', 'Local dates position', ['tab', 'above', 'below']),

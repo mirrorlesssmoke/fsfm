@@ -135,18 +135,20 @@ function directEmbedUrl(url) {
   return safe.replace('/embed/', '/').replace(/[?&]utm_source=generator.*$/i, '').replace(/[?&]$/, '');
 }
 
-/** Frozen posters can be captured at three widths because a provider's widget
- *  rearranges itself on narrow screens. The picture element keeps one image
- *  request on every visit and falls back to the desktop shot when a smaller
- *  capture is not configured. */
-function renderFacadePoster({ previewImage = '', previewImageTablet = '', previewImageMobile = '' } = {}) {
+/** Frozen posters can be captured at four widths matching layout regimes:
+ *  phone (<=640), wide-phone/small-tablet (641-760 single column), tablet
+ *  (761-1024 two column), and desktop. The picture element keeps one image
+ *  request and falls back to the desktop shot when a capture is not configured. */
+function renderFacadePoster({ previewImage = '', previewImageTablet = '', previewImageWideMobile = '', previewImageMobile = '' } = {}) {
   const desktop = safeImageUrl(previewImage);
   const tablet = safeImageUrl(previewImageTablet);
+  const wideMobile = safeImageUrl(previewImageWideMobile);
   const mobile = safeImageUrl(previewImageMobile);
-  const fallback = desktop || tablet || mobile;
+  const fallback = desktop || tablet || wideMobile || mobile;
   if (!fallback) return '';
   const sources = [];
   if (mobile) sources.push(`<source media="(max-width: 640px)" srcset="${escapeHtml(mobile)}">`);
+  if (wideMobile) sources.push(`<source media="(max-width: 760px)" srcset="${escapeHtml(wideMobile)}">`);
   if (tablet) sources.push(`<source media="(max-width: 1024px)" srcset="${escapeHtml(tablet)}">`);
   const image = `<img class="embed-facade-poster" src="${escapeHtml(fallback)}" alt="" decoding="async">`;
   return sources.length
@@ -168,6 +170,7 @@ function renderIframeFacade({
   buttonLabel = '',
   previewImage = '',
   previewImageTablet = '',
+  previewImageWideMobile = '',
   previewImageMobile = '',
   linkUrl = '',
   linkLabel = 'Open in a new tab',
@@ -181,7 +184,7 @@ function renderIframeFacade({
   const external = safeUrl(linkUrl, { allowRelative: false, requireHttps: true });
   const providerName = provider === 'discord' ? 'Discord' : provider === 'spotify' ? 'Spotify' : provider === 'bandsintown' ? 'shows' : 'player';
   const label = buttonLabel || `Load ${providerName}`;
-  const art = renderFacadePoster({ previewImage, previewImageTablet, previewImageMobile });
+  const art = renderFacadePoster({ previewImage, previewImageTablet, previewImageWideMobile, previewImageMobile });
   const classes = ['embed-facade', 'embed-facade-' + provider, art ? 'embed-facade-has-poster' : '', extraClass].filter(Boolean).join(' ');
   const radiusAttr = radius ? ` data-embed-radius="${escapeHtml(radius)}"` : '';
   const fallback = external
@@ -211,6 +214,7 @@ function renderEmbed(content = {}, preview = false, options = {}) {
     buttonLabel: content.buttonLabel || '',
     previewImage: content.previewImage || '',
     previewImageTablet: content.previewImageTablet || '',
+    previewImageWideMobile: content.previewImageWideMobile || '',
     previewImageMobile: content.previewImageMobile || '',
     linkUrl: directEmbedUrl(url),
     linkLabel: content.linkLabel || 'Open in a new tab',
@@ -340,6 +344,7 @@ function renderHomeWindow(section, inner, preview = false) {
             buttonLabel: spotify.buttonLabel || 'Load Spotify player',
             previewImage: spotify.previewImage || '',
             previewImageTablet: spotify.previewImageTablet || '',
+            previewImageWideMobile: spotify.previewImageWideMobile || '',
             previewImageMobile: spotify.previewImageMobile || '',
             linkUrl: spotify.linkUrl || directEmbedUrl(spotify.url),
             linkLabel: spotify.linkLabel || 'Open Spotify',
