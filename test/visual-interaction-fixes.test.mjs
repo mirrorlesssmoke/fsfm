@@ -73,10 +73,10 @@ test('native scrolling is left untouched so trackpads stay crisp', () => {
   // Ambient bubbles yield during scroll and resume briefly after it settles.
   assert.match(desktop, /window\.addEventListener\('scroll', function\(\) \{[\s\S]*?lastScrollAt = Date\.now\(\)/);
   assert.match(desktop, /if \(Date\.now\(\) - lastScrollAt < 140\) \{ ambientFrame = 0; return; \}/);
-  // The Tuh'u field repaint is capped at 30 FPS while the page is moving.
-  const tuhu = read('src/client/tuhu-pass.js');
-  assert.match(tuhu, /fieldLastScrollAt = Date\.now\(\)/);
-  assert.match(tuhu, /Date\.now\(\) - fieldLastScrollAt < 140 && now - fieldLastPaint < 1000 \/ 30/);
+  // The Kebab Tape field repaint is capped at 40 FPS (30 while scrolling).
+  const tkt = read('src/client/tkt-pass.js');
+  assert.match(tkt, /fieldLastScrollAt = Date\.now\(\)/);
+  assert.match(tkt, /var minInterval = active \? \(Date\.now\(\) - fieldLastScrollAt < 140 \? 1000 \/ 30 : 1000 \/ 40\) : 1000 \/ 12/);
 });
 
 test('the Discord mark and mini-icon are lighter than the other glyphs', () => {
@@ -127,9 +127,10 @@ test('the first content windows keep a gap below the marquee', () => {
   assert.match(css, /@media \(min-width: 761px\) \{[\s\S]*?body\.template-homepage \.home-window-grid > \.bio-window,\s*body\.template-homepage \.home-window-grid > \.spotify-window \{ margin-top:20px; \}/);
 });
 
-test('the marquee scrolls on hover/focus, can pin after 5s, and has an off switch', () => {
-  assert.match(css, /\.marquee-track \{[^}]*animation-play-state: paused;/);
-  assert.match(css, /\.marquee:hover \.marquee-track, \.marquee:has\(:focus-visible\) \.marquee-track, \.marquee\.is-marquee-pinned \.marquee-track \{ animation-play-state: running; \}/);
+test('the marquee auto-scrolls, can pin after 5s, and has an off switch', () => {
+  assert.match(css, /\.marquee-track \{[^}]*animation-play-state: running;/);
+  assert.match(css, /\.marquee\.is-marquee-stopped \.marquee-track \{ animation-play-state: paused !important; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.marquee-track \{ animation: none; \}/);
   assert.match(albumCss, /\.marquee-run \{[^}]*animation-play-state: paused;/);
   assert.match(albumCss, /\.marquee:hover \.marquee-run, \.marquee:has\(:focus-visible\) \.marquee-run \{ animation-play-state: running; \}/);
   assert.doesNotMatch(css, /\.marquee-track \{[^}]*will-change: transform/);
@@ -212,7 +213,7 @@ test('the live album iframe is paint-contained without being hidden', () => {
 });
 
 test('the album header uses the same overhang and control geometry as the homepage taskbar', () => {
-  assert.match(albumCss, /padding: 3px max\(12px, calc\(\(100% - 960px\) \/ 2\)\)/);
+  assert.match(albumCss, /padding: 3px 24px/);
   assert.doesNotMatch(albumCss, /calc\(\(100% - 920px\) \/ 2\)/);
   assert.match(albumCss, /\.template-album \.header-sound-orb \{ width: 26px; height: 26px/);
   assert.match(albumCss, /\.template-album \.brand-link \{[^}]*font-size: 12px; font-weight: 700; letter-spacing: normal/);
@@ -350,7 +351,7 @@ test('scrollbars stay visible with a frosted-glass treatment on every page', () 
   }
   assert.match(css, /\*::-webkit-scrollbar-track \{[^}]*repeating-linear-gradient/);
   assert.match(css, /\*::-webkit-scrollbar-thumb \{[^}]*rgba\(var\(--glass-rgb\),\.62\)/);
-  assert.match(albumCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*rgba\(189,139,78,\.62\) 42%, rgba\(99,65,35,\.56\) 56%/);
+  assert.match(albumCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*background: rgba\(244,239,230,\.28\)/);
 });
 
 test('the Early Bird hero uses the album cover as its window icon and has no dark corner seams', () => {

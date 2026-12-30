@@ -27,7 +27,7 @@
     "featuredAlbumTitle": "The Early Bird....",
     "featuredAlbumMeta": "Debut album",
     "featuredLinkText": "OUT NOW....",
-    "featuredCoverImage": "/media/images/cover.png",
+    "featuredCoverImage": "/media/images/teb-cover.webp",
     "featuredLinkUrl": "https://open.spotify.com/album/0clOFZSG1MHTVtK9DAjUOe",
     "heroBadge": ":]",
     "shutdownRedirectUrl": "https://open.spotify.com/track/2CnrJj6Jz4vSe5E1hsWtpg"
@@ -47,7 +47,7 @@
     "homeTitle": "Fake Space Fog Machine",
     "homeDescription": "Land of the free",
     "siteUrl": "https://fsfm.port82.net/",
-    "socialImage": "/media/images/cover.png",
+    "socialImage": "/media/images/teb-cover.webp",
     "albumTitle": "The Early Bird.... | Fake Space Fog Machine",
     "albumDescription": "The Early Bird...., the debut album by Fake Space Fog Machine.",
     "albumUrl": "https://fsfm.port82.net/the-early-bird.html"

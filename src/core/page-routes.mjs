@@ -15,6 +15,7 @@ export function routeForPage(page) {
     throw new Error(`Page "${page?.identity?.name || 'Unnamed page'}" needs a URL slug using lowercase letters, numbers and hyphens.`);
   }
 
+  if (page.template === 'noticeboard') return '/noticeboard/';
   if (page.template === 'album') return `/albums/${slug}/`;
   if (page.template === 'vista-window' || page.template === 'editorial') return `/pages/${slug}/`;
 

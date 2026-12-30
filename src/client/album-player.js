@@ -30,6 +30,9 @@
   const nextButton = root.querySelector('#nextTrack');
   if (!audio || !trackList || !playButton || !seekBar || !currentTitle || !trackCount || !currentTimeLabel || !durationLabel || !playerStatus || !lyricPrevious || !lyricCurrent || !lyricNext || !lyricStatus || !previousButton || !nextButton || !tracks.length) return;
 
+  const isTeb = document.body?.getAttribute('data-page-slug') === 'teb';
+  const seekBarIsInput = seekBar.tagName ? seekBar.tagName === 'INPUT' : typeof seekBar.value === 'string';
+  const idleGlyph = isTeb ? '....' : '♪';
   let currentIndex = 0;
   let currentLyrics = [];
   let currentLyricIndex = -1;
@@ -37,50 +40,113 @@
   let lyricRequestId = 0;
   let durationFrame = 0;
   let durationFinished = false;
+  let switchingTrack = false;
+  let continuingAlbum = false;
+  let lastPreviousLyric = '';
+  let lyricsAvailableAfter = 0;
+  let unavailableTimer = null;
+  let countdownMode = false;
 
   const formatTime = (seconds) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
     const whole = Math.floor(seconds);
-    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+    return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
   };
-  const setStatus = (message) => { playerStatus.textContent = message; };
-  /* The duration column belongs to the Tuhu receipt only. Other album
+  const formatCountdown = (seconds) => {
+    const whole = Math.max(0, Math.floor(Number(seconds) || 0));
+    return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
+  };
+  /* Clicking the elapsed-time readout flips it to a [-mm:ss] remaining countdown
+     (and back again). Only Early Bird exposes this readout as a toggle. */
+  function updateClock(secondsOverride) {
+    const elapsed = Number.isFinite(secondsOverride) ? secondsOverride : (audio.currentTime || 0);
+    if (countdownMode && Number.isFinite(audio.duration) && audio.duration > 0) {
+      currentTimeLabel.textContent = `-${formatCountdown(audio.duration - elapsed)}`;
+    } else {
+      currentTimeLabel.textContent = formatTime(elapsed);
+    }
+  }
+  if (isTeb) {
+    currentTimeLabel.classList.add('clock-toggle');
+    currentTimeLabel.setAttribute('title', 'Click to switch between elapsed and remaining time');
+    currentTimeLabel.setAttribute('aria-label', 'Elapsed time; click to show remaining time');
+    currentTimeLabel.addEventListener('click', () => {
+      countdownMode = !countdownMode;
+      currentTimeLabel.setAttribute('aria-pressed', String(countdownMode));
+      currentTimeLabel.setAttribute('title', countdownMode ? 'Click to show elapsed time' : 'Click to show remaining time');
+      updateClock();
+    });
+  }
+  /* Early Bird keeps the player quiet: no "PLAYING · ..." / "READY · ..." ticker,
+     but real load and playback errors still surface. [Jesse + OpenCode, 2026-12-27] */
+  const setStatus = (message) => {
+    if (isTeb && /^(?:PLAYING · |READY · )/.test(message)) { playerStatus.textContent = ''; return; }
+    playerStatus.textContent = message;
+  };
+  /* Publish stops too: a failed play() or a track swap can avoid pause/ended,
+     which used to leave the page faded out with nothing playing. */
+  const publishPlaybackState = (playing) => document.dispatchEvent(new CustomEvent('album:playbackstate', {
+    detail: { playing: Boolean(playing) }
+  }));
+  /* The duration column belongs to the Tkt receipt only. Other album
      players keep the original number + title rows. */
-  const receiptPlayer = Boolean(root.closest?.('.variant-tuhu-player') || document.body?.getAttribute('data-page-slug') === 'tuhu');
+  const receiptPlayer = Boolean(root.closest?.('.variant-tkt-player') || document.body?.getAttribute('data-page-slug') === 'tkt');
   /* The receipt's bottom strip is a readout only: the same rectangle fills as
      the track plays, with no handle or clickable playback bar. timeupdate is
      too coarse for a smooth fill, so playback advances it once per frame;
      only the real ended event is allowed to reach 100%. */
   const setDurationProgress = (timeOverride) => {
-    if (!receiptPlayer) return;
+    if (!receiptPlayer && !isTeb) return;
+    const progressVar = isTeb ? '--teb-progress' : '--tkt-duration-progress';
     if (durationFinished) {
-      root.style.setProperty('--tuhu-duration-progress', '100.000%');
+      root.style.setProperty(progressVar, '100.000%');
       return;
     }
     const elapsed = Number.isFinite(timeOverride) ? timeOverride : (audio.currentTime || 0);
     const ratio = Number.isFinite(audio.duration) && audio.duration > 0
       ? Math.min(0.999, Math.max(0, elapsed / audio.duration))
       : 0;
-    root.style.setProperty('--tuhu-duration-progress', `${(ratio * 100).toFixed(3)}%`);
+    root.style.setProperty(progressVar, `${(ratio * 100).toFixed(3)}%`);
   };
   function stopDurationLoop() {
     if (!durationFrame) return;
     window.cancelAnimationFrame?.(durationFrame);
     durationFrame = 0;
   }
+  /* timeupdate fires only ~4x/sec, which made the clock, countdown and lyrics
+     jump in 2-3s groups once real CD-quality WAVs replaced the short loop.
+     Early Bird advances those on the same once-per-frame loop as the bar.
+     [Jesse + OpenCode, 2026-12-28] */
   function startDurationLoop() {
-    if (!receiptPlayer || durationFrame) return;
+    if ((!receiptPlayer && !isTeb) || durationFrame) return;
     const advance = () => {
       durationFrame = 0;
       if (audio.paused || durationFinished) return;
       setDurationProgress();
+      if (isTeb) {
+        updateClock();
+        syncLyrics();
+      }
       durationFrame = window.requestAnimationFrame?.(advance) || 0;
     };
     durationFrame = window.requestAnimationFrame?.(advance) || 0;
   }
-  const updateDurationCell = () => {
-    const durationCell = trackList.querySelectorAll('.track-link')[currentIndex]?.querySelector('.track-duration');
-    if (durationCell && Number.isFinite(audio.duration)) durationCell.textContent = formatTime(audio.duration);
+  /* Authored master lengths win; placeholder audio metadata only fills rows
+     that have no authored duration, so shared placeholder files cannot lie
+     about the real album. */
+  const updateDurationsFromAudio = () => {
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const label = formatTime(audio.duration);
+    trackList.querySelectorAll('.track-link').forEach((row, index) => {
+      const cell = row.querySelector('.track-duration');
+      if (cell && (!tracks[index]?.duration || cell.textContent === '--:--')) cell.textContent = label;
+    });
+    const total = trackList.querySelector('.track-total-value');
+    if (total && total.textContent === '--:--') {
+      const fallback = formatTime(audio.duration * tracks.length);
+      total.textContent = fallback;
+      trackList.setAttribute('data-track-total', fallback);
+    }
   };
 
   function parseLrc(text) {
@@ -98,8 +164,33 @@
   }
 
   function setLyricText(element, value) { element.textContent = value || ''; }
+  /* On Early Bird, played lines that would wrap past one line are cut with the
+     album's signature "...." instead of a browser ellipsis. */
+  function setPreviousLyric(value) {
+    lastPreviousLyric = value || '';
+    lyricPrevious.textContent = lastPreviousLyric;
+    if (!isTeb || !lastPreviousLyric || !lyricPrevious.clientWidth) return;
+    if (lyricPrevious.scrollWidth <= lyricPrevious.clientWidth) return;
+    let low = 0, high = lastPreviousLyric.length;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      lyricPrevious.textContent = `${lastPreviousLyric.slice(0, mid).trimEnd()}....`;
+      if (lyricPrevious.scrollWidth <= lyricPrevious.clientWidth) low = mid;
+      else high = mid - 1;
+    }
+    lyricPrevious.textContent = low > 0 ? `${lastPreviousLyric.slice(0, low).trimEnd()}....` : '....';
+  }
+  window.addEventListener?.('resize', () => { if (isTeb) setPreviousLyric(lastPreviousLyric); }, { passive: true });
+  /* Early Bird's [-mm:ss] countdown dims as it approaches -00:00. */
+  function setCountdownFade(remaining) {
+    if (!isTeb) return;
+    const fade = Math.max(.12, Math.min(1, (Number(remaining) || 0) / 10));
+    lyricStatus.style.setProperty('--teb-countdown-fade', fade.toFixed(2));
+  }
   function animateLyricLine() {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    // Early Bird disables the line-enter animation in CSS; skipping the forced
+    // reflow here keeps the per-frame lyric clock off the layout path.
+    if (isTeb || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     lyricCurrent.classList.remove('line-enter');
     void lyricCurrent.offsetWidth;
     lyricCurrent.classList.add('line-enter');
@@ -116,18 +207,20 @@
 
   function syncLyrics(timeOverride) {
     const time = Number.isFinite(timeOverride) ? timeOverride : (audio.currentTime || 0);
+    setCountdownFade(10);
     const track = tracks[currentIndex];
     const instrumental = Boolean(track?.instrumental);
     // Instrumental tracks may still have an LRC for the ♪ screen, but their
     // status never changes to a lyric-loading error or a long-gap message.
     // [Jesse + OpenCode, 2026-11-26]
     if (!currentLyrics.length) {
-      setLyricText(lyricPrevious, '');
-      setLyricText(lyricCurrent, instrumental ? '♪' : 'LYRICS UNAVAILABLE');
+      const waiting = Date.now() < lyricsAvailableAfter;
+      setPreviousLyric('');
+      setLyricText(lyricCurrent, instrumental ? idleGlyph : (waiting ? (isTeb ? idleGlyph : ' ') : 'LYRICS UNAVAILABLE'));
       setLyricText(lyricNext, '');
       lyricCurrent.classList.remove('line-enter');
       lyricStatus.classList.toggle('instrumental', instrumental);
-      lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : 'LYRIC FILE COULD NOT BE LOADED';
+      lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : (waiting ? ' ' : 'LYRIC FILE COULD NOT BE LOADED');
       return;
     }
 
@@ -137,13 +230,18 @@
     if (changed) currentLyricIndex = found;
 
     if (found < 0) {
-      setLyricText(lyricPrevious, '');
-      setLyricText(lyricCurrent, '♪');
+      setPreviousLyric('');
+      setLyricText(lyricCurrent, idleGlyph);
       setLyricText(lyricNext, currentLyrics[0].text);
       if (changed) animateLyricLine();
       const introIsLong = currentLyrics[0].time >= 15 && time >= 15;
       lyricStatus.classList.toggle('instrumental', instrumental || introIsLong);
-      lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : (introIsLong ? 'INSTRUMENTAL SECTION' : ' ');
+      const introRemaining = Math.max(0, currentLyrics[0].time - time);
+      const introNote = isTeb
+        ? `[-${formatCountdown(introRemaining)}]`
+        : `[${formatTime(time)}]`;
+      lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : (introIsLong ? introNote : ' ');
+      setCountdownFade(introRemaining);
       return;
     }
 
@@ -154,7 +252,7 @@
     const instrumentalGap = span >= 15 && elapsed >= 15 && time < nextTime;
 
     if (changed) {
-      setLyricText(lyricPrevious, found > 0 ? currentLyrics[found - 1].text : '');
+      setPreviousLyric(found > 0 ? currentLyrics[found - 1].text : '');
       setLyricText(lyricCurrent, active.text);
       setLyricText(lyricNext, next ? next.text : '');
       animateLyricLine();
@@ -162,11 +260,16 @@
     // The active line is fully lit. Only a line change triggers the short glow;
     // there is no per-frame fill width to animate. [Jesse + OpenCode, 2026-11-25]
     lyricStatus.classList.toggle('instrumental', instrumental || instrumentalGap);
-    lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : (instrumentalGap ? 'INSTRUMENTAL SECTION' : ' ');
+    const gapRemaining = Math.max(0, nextTime - time);
+    const gapNote = isTeb
+      ? `[-${formatCountdown(gapRemaining)}]`
+      : `[${formatTime(time)}]`;
+    lyricStatus.textContent = instrumental ? 'INSTRUMENTAL TRACK' : (instrumentalGap ? gapNote : ' ');
+    setCountdownFade(instrumentalGap ? gapRemaining : 10);
   }
 
   function renderTrackList() {
-    /* The Tuhu receipt keeps its transport and total row after the track
+    /* The Tkt receipt keeps its transport and total row after the track
        buttons. Rebuild only the buttons; the static receipt children survive
        every track change. Other players keep the original empty rebuild. */
     const receiptExtras = receiptPlayer
@@ -191,7 +294,10 @@
         cells.push(duration);
       }
       button.append(...cells);
-      button.addEventListener('click', () => selectTrack(index, !audio.paused));
+      button.addEventListener('click', () => {
+        const keepPlaying = !audio.paused;
+        selectTrack(index, keepPlaying, keepPlaying);
+      });
       return button;
     });
     trackList.replaceChildren(...buttons, ...receiptExtras);
@@ -201,115 +307,152 @@
     currentTitle.textContent = track.title;
     trackCount.textContent = `TRACK ${String(currentIndex + 1).padStart(2, '0')} / ${String(tracks.length).padStart(2, '0')}`;
     durationLabel.textContent = formatTime(audio.duration);
-    currentTimeLabel.textContent = '0:00';
-    seekBar.value = '0';
+    updateClock(0);
+    if (seekBarIsInput) seekBar.value = '0';
     stopDurationLoop();
     durationFinished = false;
     setDurationProgress(0);
     currentLyricIndex = -1;
+    setPreviousLyric('');
     syncLyrics();
     renderTrackList();
   }
+  function armUnavailableNotice(requestId) {
+    /* A slow fetch or a track swap used to flash "LYRICS UNAVAILABLE" for a
+       frame. Wait 5 seconds before admitting the lyrics are truly missing. */
+    lyricsAvailableAfter = Date.now() + 5000;
+    window.clearTimeout?.(unavailableTimer);
+    unavailableTimer = window.setTimeout?.(() => {
+      if (requestId === lyricRequestId) syncLyrics();
+    }, 5000);
+  }
   async function loadTrackLyrics(track) {
     const requestId = ++lyricRequestId;
+    window.clearTimeout?.(unavailableTimer);
+    lyricsAvailableAfter = Date.now() + 5000;
     currentLyrics = [];
     currentLyricIndex = -1;
     if (!track.lyrics) {
+      armUnavailableNotice(requestId);
       syncLyrics();
       return;
     }
-    lyricStatus.textContent = track.instrumental ? 'INSTRUMENTAL TRACK' : 'LOADING LYRIC TIMINGS';
+    lyricStatus.textContent = track.instrumental ? 'INSTRUMENTAL TRACK' : (isTeb ? idleGlyph : ' ');
     try {
       const response = await fetch(track.lyrics, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const text = await response.text();
       if (requestId !== lyricRequestId) return;
       currentLyrics = parseLrc(text);
+      lyricsAvailableAfter = 0;
       syncLyrics();
     } catch {
       if (requestId !== lyricRequestId) return;
       currentLyrics = [];
-      if (track.instrumental) { syncLyrics(); return; }
-      setLyricText(lyricCurrent, 'LYRICS UNAVAILABLE');
-      lyricStatus.textContent = 'CHECK THAT THE LRC FILE IS DEPLOYED';
+      if (track.instrumental) { lyricsAvailableAfter = 0; syncLyrics(); return; }
+      armUnavailableNotice(requestId);
+      syncLyrics();
     }
   }
+  function finishTrackSwitch() { switchingTrack = false; continuingAlbum = false; }
   function startPlayback() {
     if (audio.ended) { durationFinished = false; setDurationProgress(0); }
     const attempt = audio.play();
     if (attempt && typeof attempt.then === 'function') {
-      attempt.then(() => setStatus(`PLAYING · ${tracks[currentIndex].title}`))
-        .catch(() => setStatus('PLAYBACK FAILED · CHECK THE AUDIO FILE URL OR FORMAT'));
+      attempt.then(() => { finishTrackSwitch(); setStatus(`PLAYING · ${tracks[currentIndex].title}`); publishPlaybackState(true); })
+        .catch(() => { finishTrackSwitch(); setStatus('PLAYBACK FAILED · CHECK THE AUDIO FILE URL OR FORMAT'); publishPlaybackState(false); });
     }
   }
-  function selectTrack(index, autoPlay) {
+  /* The `continuing` flag marks album playback crossing a track boundary. The
+     page keeps its playing state through the swap instead of treating it as a
+     stop and restart, so the Early Bird vignette never flickers between songs.
+     [Jesse + OpenCode, 2026-12-27] */
+  function selectTrack(index, autoPlay, continuing = false) {
     currentIndex = (index + tracks.length) % tracks.length;
     const track = tracks[currentIndex];
+    switchingTrack = true;
+    continuingAlbum = Boolean(continuing);
+    /* Arm the 5s grace before updateTrackDisplay() calls syncLyrics(), otherwise
+       the very first frame of a track swap can flash "LYRICS UNAVAILABLE". */
+    lyricRequestId += 1;
+    window.clearTimeout?.(unavailableTimer);
+    lyricsAvailableAfter = Date.now() + 5000;
     audio.pause();
+    if (!continuingAlbum) publishPlaybackState(false);
     currentLyrics = [];
     currentLyricIndex = -1;
     audio.src = track.src;
     audio.load();
     root.setAttribute('data-track-index', String(currentIndex));
     document.dispatchEvent(new CustomEvent('album:trackchange', {
-      detail: { index: currentIndex, title: track.title }
+      detail: { index: currentIndex, title: track.title, continuing: continuingAlbum }
     }));
     updateTrackDisplay();
     loadTrackLyrics(track);
     setStatus(`READY · ${track.title}`);
     if (autoPlay) startPlayback();
+    else finishTrackSwitch();
   }
   function updatePlayButton() {
     const playing = !audio.paused;
-    playButton.textContent = playing ? 'Ⅱ' : '▶';
+    playButton.textContent = playing ? '❚❚' : '▶';
     playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     playButton.title = playing ? 'Pause' : 'Play';
   }
 
   playButton.addEventListener('click', () => { if (audio.paused) startPlayback(); else audio.pause(); });
   previousButton.addEventListener('click', () => {
-    if (audio.currentTime > 3) {
+    if (audio.currentTime > 5) {
       audio.currentTime = 0;
       durationFinished = false;
       setDurationProgress(0);
       return;
     }
-    selectTrack(currentIndex - 1, !audio.paused);
+    const keepPlaying = !audio.paused;
+    selectTrack(currentIndex - 1, keepPlaying, keepPlaying);
   });
-  nextButton.addEventListener('click', () => selectTrack(currentIndex + 1, !audio.paused));
-  audio.addEventListener('play', () => { updatePlayButton(); startDurationLoop(); });
-  audio.addEventListener('pause', () => { stopDurationLoop(); updatePlayButton(); setDurationProgress(); });
+  nextButton.addEventListener('click', () => {
+    const keepPlaying = !audio.paused;
+    selectTrack(currentIndex + 1, keepPlaying, keepPlaying);
+  });
+  audio.addEventListener('play', () => { publishPlaybackState(true); updatePlayButton(); startDurationLoop(); });
+  audio.addEventListener('pause', () => {
+    stopDurationLoop(); updatePlayButton(); setDurationProgress();
+    if (!switchingTrack) publishPlaybackState(false);
+  });
   audio.addEventListener('ended', () => {
     stopDurationLoop();
-    if (config.autoAdvance !== false && currentIndex < tracks.length - 1) selectTrack(currentIndex + 1, true);
+    if (config.autoAdvance !== false && currentIndex < tracks.length - 1) selectTrack(currentIndex + 1, true, true);
     else { durationFinished = true; setDurationProgress(); updatePlayButton(); setStatus('ALBUM PLAYBACK COMPLETE'); }
   });
-  audio.addEventListener('loadedmetadata', () => { durationLabel.textContent = formatTime(audio.duration); updateDurationCell(); setDurationProgress(); syncLyrics(); });
+  audio.addEventListener('loadedmetadata', () => { durationLabel.textContent = formatTime(audio.duration); updateDurationsFromAudio(); setDurationProgress(); syncLyrics(); });
   audio.addEventListener('timeupdate', () => {
-    currentTimeLabel.textContent = formatTime(audio.currentTime);
-    if (!isSeeking && Number.isFinite(audio.duration) && audio.duration > 0) seekBar.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+    updateClock();
+    if (seekBarIsInput && !isSeeking && Number.isFinite(audio.duration) && audio.duration > 0) seekBar.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
     setDurationProgress();
     syncLyrics();
   });
-  audio.addEventListener('error', () => setStatus('AUDIO COULD NOT LOAD · CHECK THE REPOSITORY URL'));
-  seekBar.addEventListener('input', () => {
-    isSeeking = true;
-    durationFinished = false;
-    if (Number.isFinite(audio.duration) && audio.duration > 0) {
-      const seconds = (Number(seekBar.value) / 1000) * audio.duration;
-      currentTimeLabel.textContent = formatTime(seconds);
-      setDurationProgress(seconds);
-      syncLyrics(seconds);
-    }
-  });
-  seekBar.addEventListener('change', () => {
-    durationFinished = false;
-    if (Number.isFinite(audio.duration) && audio.duration > 0) {
-      audio.currentTime = (Number(seekBar.value) / 1000) * audio.duration;
-      setDurationProgress(audio.currentTime);
-    }
-    isSeeking = false;
-  });
+  audio.addEventListener('error', () => { finishTrackSwitch(); setStatus('AUDIO COULD NOT LOAD · CHECK THE REPOSITORY URL'); publishPlaybackState(false); });
+  if (seekBarIsInput) {
+    seekBar.addEventListener('input', () => {
+      isSeeking = true;
+      durationFinished = false;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        const seconds = (Number(seekBar.value) / 1000) * audio.duration;
+        updateClock(seconds);
+        setDurationProgress(seconds);
+        syncLyrics(seconds);
+      }
+    });
+    seekBar.addEventListener('change', () => {
+      durationFinished = false;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = (Number(seekBar.value) / 1000) * audio.duration;
+        setDurationProgress(audio.currentTime);
+      }
+      isSeeking = false;
+    });
+  }
 
   selectTrack(0, false);
 })();

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderHomepage } from '../src/render/homepage.mjs';
+import { renderNoticeboard } from '../src/render/noticeboard.mjs';
 import { renderPage } from '../src/render/page.mjs';
 import { renderNotFound } from '../src/render/not-found.mjs';
 import { validateSite } from '../src/core/page-validator.mjs';
@@ -14,7 +15,7 @@ const home = readJson(path.join(contentRoot, 'homepage.json'));
 const site = readJson(path.join(contentRoot, 'site.json'));
 const wallpapers = readJson(path.join(contentRoot, 'wallpapers.json'));
 const rawPageRecords = [home];
-for (const dir of ['albums', 'vista-pages', 'editorial-pages']) {
+for (const dir of ['albums', 'vista-pages', 'editorial-pages', 'noticeboard']) {
   const folder = path.join(contentRoot, dir);
   if (!fs.existsSync(folder)) continue;
   for (const filename of fs.readdirSync(folder).filter((name) => name.endsWith('.json')).sort()) {
@@ -48,6 +49,12 @@ for (const page of buildRecords) {
     const html = renderHomepage(page, { site, pages: published, wallpapers, assets: '/assets', preview: isPreview });
     fs.writeFileSync(outputPath('/'), html);
     console.log('Built Homepage through the shared rendering system.');
+  } else if (page.template === 'noticeboard') {
+    const html = renderNoticeboard(page, { site, pages: published, wallpapers, assets: '/assets', preview: isPreview });
+    const target = outputPath(page.identity.route);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, html);
+    console.log(`Built ${page.identity.route} (full-screen noticeboard scene).`);
   } else {
     const html = renderPage(page, { site, pages: published, wallpapers, assets: '/assets', preview: isPreview, previewEmbeds: isPreview });
     const target = outputPath(page.identity.route);
@@ -69,7 +76,7 @@ console.log('Built /404.html (error page) and /404-splash.txt.');
 
 /* Keep the original album address working as a redirect, while the album itself
    has one canonical JSON record and one public /albums/<slug>/ route. */
-if (published.some((page) => page.template === 'album' && page.identity.slug === 'the-early-bird')) {
+if (published.some((page) => page.template === 'album' && page.identity.slug === 'teb')) {
   const legacyRedirect = `<!doctype html>
 <html lang="en">
 <head>
@@ -79,10 +86,10 @@ if (published.some((page) => page.template === 'album' && page.identity.slug ===
   <meta name="description" content="The Early Bird.... by Fake Space Fog Machine has moved to its album page.">
   <meta name="robots" content="noindex, follow">
   <meta property="og:title" content="The Early Bird.... has moved | Fake Space Fog Machine">
-  <link rel="canonical" href="https://fsfm.port82.net/albums/the-early-bird/">
-  <meta http-equiv="refresh" content="0; url=/albums/the-early-bird/">
+  <link rel="canonical" href="https://fsfm.port82.net/albums/teb/">
+  <meta http-equiv="refresh" content="0; url=/albums/teb/">
 </head>
-<body><p>The Early Bird.... has moved. <a href="/albums/the-early-bird/">Continue to the album page</a>.</p></body>
+<body><p>The Early Bird.... has moved. <a href="/albums/teb/">Continue to the album page</a>.</p></body>
 </html>`;
   fs.writeFileSync(path.join(outputRoot, 'the-early-bird.html'), legacyRedirect);
 }
@@ -95,10 +102,14 @@ for (const file of fs.readdirSync(path.join(root, 'src', 'styles'))) {
 for (const file of fs.readdirSync(path.join(root, 'src', 'client'))) {
   if (file.endsWith('.js')) fs.copyFileSync(path.join(root, 'src', 'client', file), path.join(assetsRoot, file));
 }
-for (const dir of ['lyrics', 'media']) {
+for (const dir of ['lyrics', 'media', '.well-known']) {
   const source = path.join(root, dir);
   if (fs.existsSync(source)) fs.cpSync(source, path.join(outputRoot, dir), { recursive: true });
 }
+/* GitHub Pages skips dot-directories unless the site root carries .nojekyll,
+   so Discord's /.well-known/discord domain-verification token needs both files
+   emitted alongside the built pages. */
+fs.writeFileSync(path.join(outputRoot, '.nojekyll'), '');
 
 for (const file of ['CNAME', 'google47366a80744746e8.html', 'humans.txt', 'security.txt']) {
   const source = path.join(root, file);

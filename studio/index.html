@@ -1046,7 +1046,7 @@ function componentLabel(type){
   if(type==='album-header')return 'Hero / album header';
   return S.catalog?.components?.[type]?.label||human(type);
 }
-const WALLPAPER_FRIENDLY_NAMES={'vista-violet-haze':'purple (violet haze)','vista-aqua-glass':'turquoise (aqua glass)','vista-solar-flare':'orange (solar flare)','vista-rose-bloom':'pink (rose bloom)','early-bird-satellite':'satellite (Early Bird night)','tuhu-produce':'produce (flashy supermarket)'};
+const WALLPAPER_FRIENDLY_NAMES={'vista-violet-haze':'purple (violet haze)','vista-aqua-glass':'turquoise (aqua glass)','vista-solar-flare':'orange (solar flare)','vista-rose-bloom':'pink (rose bloom)','early-bird-satellite':'satellite (Early Bird night)','tkt-produce':'produce (flashy supermarket)'};
 function friendlyWallpaperName(preset){return WALLPAPER_FRIENDLY_NAMES[preset?.id]||preset?.name||human(preset?.id);}
 function applyViewMode(){
   const advanced=S.viewMode==='advanced';

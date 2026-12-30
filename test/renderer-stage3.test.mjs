@@ -10,7 +10,7 @@ import { renderPage } from '../src/render/page.mjs';
 const site = {
   siteName: 'Fake Space Fog Machine', baseUrl: 'https://fsfm.port82.net/', favicon: '/media/images/favicon.png',
   description: 'Land of the free', footerText: '© 2026 FAKE SPACE FOG MACHINE',
-  seoDefaults: { title: 'Fake Space Fog Machine', description: 'Land of the free', socialImage: '/media/images/cover.png' },
+  seoDefaults: { title: 'Fake Space Fog Machine', description: 'Land of the free', socialImage: '/media/images/teb-cover.webp' },
   socialProfiles: [{ label: 'Spotify', url: 'https://open.spotify.com/artist/example' }]
 };
 const wallpapers = { presets: [

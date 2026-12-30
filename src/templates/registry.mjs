@@ -26,6 +26,10 @@ const TEMPLATE_SOURCE = {
   editorial: {
     label: 'Editorial Page', oneOfOne: false, routePattern: '/pages/{slug}/',
     features: ['editorial-layout', 'wallpaper-engine']
+  },
+  noticeboard: {
+    label: 'Noticeboard', oneOfOne: true, route: '/noticeboard/',
+    features: ['fullscreen-scene', 'corkboard', 'desktop-only']
   }
 };
 

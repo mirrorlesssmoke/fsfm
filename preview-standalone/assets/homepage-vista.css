@@ -1,0 +1,862 @@
+/* ==========================================
+
+WINDOWS VISTA CORE THEME DYNAMICS & CSS
+
+========================================== */
+
+:root {
+
+font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+
+font-size: 12px;
+
+color: #111;
+
+--sky-bg: #004b4c;
+
+--deep-rgb: 0, 75, 76;
+
+--mid-rgb: 0, 110, 112;
+
+--glass-rgb: 30, 170, 175;
+
+--bright-rgb: 38, 201, 207;
+
+--hi-rgb: 129, 254, 250;
+
+--accent: #007a82;
+
+--taskbar-height: 38px;
+
+--font-vista: "Segoe UI", Tahoma, Arial, sans-serif;
+
+--font-mono: 'Roboto Mono', monospace;
+
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  width:100%; min-height:100%; height:auto;
+  overflow-x:clip; overflow-y:scroll;
+  /* Reserve the document gutter so the styled scrollbar sits beside the
+     homepage instead of painting over the right edge of its content. */
+  scrollbar-gutter: stable;
+}
+body {
+  width:100%; min-height:100vh; height:auto;
+  overflow-x:clip; overflow-y:visible;
+}
+[hidden] { display:none !important; }
+
+body {
+
+background: var(--sky-bg);
+/* Paint the chosen wallpaper immediately so first load never flashes black. */
+background-image: var(--wallpaper-fallback, none);
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+
+color: #111;
+
+font-family: var(--font-vista);
+
+font-size: 12px;
+
+line-height: 1.5;
+
+-webkit-font-smoothing: antialiased;
+
+position: relative;
+
+min-height: 100vh;
+
+transition: background-color 0.8s ease, color 0.3s ease;
+
+}
+
+/* ---------- WALLPAPER LAYERS (crossfade) ---------- */
+
+.wall {
+
+position: fixed; inset: 0; z-index: 0; pointer-events: none;
+
+background-size: cover; background-position: center; background-repeat: no-repeat;
+
+opacity: 0; transition: opacity 0.9s ease;
+
+}
+
+.wall.show { opacity: 1; }
+
+/* ---------- DESKTOP CANVAS & DECORATION ---------- */
+
+canvas#bgCanvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+a { color: var(--accent); text-decoration: none; transition: all 0.2s ease; }
+
+a:hover, a:focus-visible { text-decoration: underline; text-shadow: 0 0 12px rgba(255, 255, 255, 0.8); }
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 40px; position: relative; z-index: 10; }
+
+/* Clear the fixed taskbar with wrapper padding rather than the hero window's
+   collapsing top margin. The collapsed margin pushed <body> below the top of
+   the document and added phantom scroll range on narrow screens.
+   [Jesse + OpenCode, 2026-12-09] */
+body.template-homepage .wrap { padding-top: 52px; }
+body.template-homepage .aero-window { margin-top: 0; }
+
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* ---------- AUTHENTIC VISTA TASKBAR ---------- */
+
+.taskbar {
+
+position: fixed; top: 0; left: 0; right: 0;
+
+height: var(--taskbar-height); z-index: 9000;
+
+display: flex; align-items: center; justify-content: space-between; gap: 5px;
+
+padding: 0 12px;
+
+background: linear-gradient(rgba(var(--mid-rgb), 0.82) 0%, rgba(var(--mid-rgb), 0.72) 5%, rgba(var(--mid-rgb), 0.82) 43%, rgba(var(--deep-rgb), 0.92) 49%, rgba(var(--deep-rgb), 0.9) 89%, rgba(var(--mid-rgb), 0.85));
+
+border-bottom: 1px solid rgba(var(--hi-rgb), 0.45);
+
+box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+
+backdrop-filter: blur(14px);
+
+}
+
+.taskbar-inner { width: 100%; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; }
+
+.header-sound-wrap { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.header-sound-orb {
+
+width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ffffff;
+
+background: radial-gradient(circle at 35% 35%, rgb(var(--hi-rgb)) 0%, rgb(var(--glass-rgb)) 45%, rgb(var(--deep-rgb)) 100%);
+
+box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 1px 2px #ffffff;
+
+display: flex; align-items: center; justify-content: center;
+
+position: relative; overflow: hidden; flex-shrink: 0; cursor: pointer;
+
+padding: 0; font: inherit; color: inherit; -webkit-appearance: none; appearance: none;
+
+}
+
+.header-sound-orb:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+.header-sound-orb { transition: box-shadow .18s ease-out; }
+.header-sound-orb.is-playing { box-shadow: 0 0 10px rgba(var(--hi-rgb),.32), 0 1px 4px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
+.header-sound-orb.on-beat {
+  animation: fsfm-orb-stab var(--stab-seconds, 1.4634s) ease-out both;
+}
+@keyframes fsfm-orb-stab {
+  0% { box-shadow: 0 0 34px rgba(var(--hi-rgb),.98), 0 0 16px rgba(var(--bright-rgb),.72), 0 1px 6px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
+  10% { box-shadow: 0 0 26px rgba(var(--hi-rgb),.82), 0 0 11px rgba(var(--bright-rgb),.5), 0 1px 6px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
+  100% { box-shadow: 0 0 10px rgba(var(--hi-rgb),.32), 0 1px 4px rgba(0,0,0,.6), inset 0 1px 2px #ffffff; }
+}
+
+.header-sound-icon {
+  position: relative; z-index: 1; display: grid; place-items: center;
+  width: 100%; height: 100%; line-height: 1; text-align: center;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 14px; transform: translateY(0.5px);
+}
+.header-sound-audio { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .header-sound-orb.is-playing, .header-sound-orb.on-beat { animation: none; box-shadow: 0 0 12px rgba(var(--hi-rgb),.42), inset 0 1px 2px #ffffff; }
+}
+
+.header-sound-orb::after {
+
+content: ''; position: absolute; top: 1px; left: 2px; right: 2px; height: 8px; border-radius: 50%;
+
+background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.1));
+
+}
+
+.brand-title {
+
+font-size: 12px; font-weight: 700; color: #ffffff; text-shadow: 0 1px 2px #000;
+
+display: flex; align-items: center; gap: 10px;
+
+}
+
+.taskbar-brand-link { color: inherit; text-decoration: none; }
+.taskbar-brand-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.task-buttons { display: flex; gap: 6px; }
+
+.task-button {
+
+font-size: 11px; color: #ffffff; text-shadow: 0 1px 1px #000;
+
+padding: 3px 14px; border-radius: 3px; border: 1px solid #0006;
+
+background: linear-gradient(rgba(var(--hi-rgb), 0.22), rgba(var(--hi-rgb), 0.12) 44%, rgba(var(--deep-rgb), 0.5) 50%, rgba(var(--mid-rgb), 0.32));
+
+box-shadow: inset 0 0 0 1px #e5f4ff4f; cursor: pointer; transition: all 0.15s ease;
+
+}
+
+.task-button.active, .task-button:hover {
+
+background: linear-gradient(rgba(var(--hi-rgb), 0.5), rgba(var(--bright-rgb), 0.4) 47%, rgba(var(--glass-rgb), 0.45) 50%, rgba(var(--bright-rgb), 0.38));
+
+box-shadow: inset 0 0 0 1px rgba(var(--hi-rgb), 0.55), 0 0 8px rgba(var(--bright-rgb), 0.55);
+
+}
+
+/* Theme selection lives on the moving marquee star. */
+
+/* ---------- AUTHENTIC VISTA AERO WINDOW ---------- */
+
+.aero-window {
+
+position: relative; z-index: 10;
+
+margin-top: 52px;
+
+border: 1px solid rgba(var(--deep-rgb), 0.75);
+
+border-radius: 7px 7px 4px 4px;
+
+padding: 0 7px 7px;
+
+/* Same trade as the content windows: the hero is large and moves with the
+   page, so its panel blur re-sampled the wallpaper every scroll frame. The
+   glass base is denser so the title strip still reads frosted. */
+background:
+
+linear-gradient(130deg, #effbff70 0%, #bfe9ff18 15%, #102c3e50 29%, #e7f8ff2f 30%, #6aa6b515 36%, #1a485451 60%, #e1f7ff45 82%, #8acde826 92%),
+
+rgba(var(--glass-rgb), 0.66);
+
+box-shadow: 0 7px 23px rgba(0,0,0,0.5), inset 0 0 0 1px #effbffc4;
+
+overflow: hidden;
+
+}
+
+.titlebar {
+
+height: 30px; padding: 0 4px;
+
+display: flex; align-items: center; justify-content: space-between;
+
+}
+
+.window-title {
+
+font-size: 12px; color: #081722; font-weight: 600;
+
+text-shadow: 0 0 4px white, 0 0 9px #fff, 0 0 12px white;
+
+display: flex; align-items: center; gap: 6px; flex: 1;
+
+}
+
+.caption-buttons { display: flex; align-items: stretch; height: 20px; filter: drop-shadow(0 1px 1px #0005); }
+
+.caption-button {
+
+border: 1px solid rgba(var(--deep-rgb), 0.5); border-top: 0; border-right: 0;
+
+box-shadow: inset 0 0 0 1px #ffffff65;
+
+background: linear-gradient(rgba(var(--hi-rgb), 0.4), rgba(var(--hi-rgb), 0.15) 46%, rgba(var(--deep-rgb), 0.4) 50%, rgba(var(--mid-rgb), 0.3));
+
+width: 27px; height: 20px; color: #fff; text-shadow: 0 0 1px #000, 1px 1px 1px #000;
+
+padding: 0; text-decoration: none; font: 700 14px Arial; display: flex; align-items: center; justify-content: center; cursor: pointer;
+
+}
+
+.caption-button.minimize { border-radius: 0 0 0 4px; }
+
+.caption-button.close { width: 46px; border-radius: 0 0 4px 0; border-right: 1px solid #654338; background: linear-gradient(#e9b4a2, #ca7865 44%, #ad3a22 48%, #bd4c31); }
+
+.caption-button:hover { background: linear-gradient(rgb(var(--hi-rgb)), rgb(var(--bright-rgb)) 45%, rgb(var(--glass-rgb)) 50%, rgb(var(--bright-rgb))); box-shadow: 0 0 12px rgb(var(--bright-rgb)), inset 0 0 0 1px #fff9; }
+
+.caption-button.close:hover { background: linear-gradient(#f7c4a4, #e7856e 44%, #d23d14 48%, #f26b3b); box-shadow: 0 0 14px #ff5d22, inset 0 0 0 1px #ffd8a9; }
+
+.window-body {
+
+background: #ffffff; border: 1px solid rgb(var(--mid-rgb)); box-shadow: 0 0 0 1px #eefbff99;
+
+position: relative; overflow: hidden;
+
+}
+
+.hero {
+
+position: relative; min-height: 48vh;
+
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+
+text-align: center; padding: 40px 20px;
+
+background-size: cover; background-position: center; background-color: var(--sky-bg);
+
+transition: background-image 0.8s ease;
+
+}
+
+.hero::before {
+
+content: ''; position: absolute; inset: 0;
+
+background: linear-gradient(180deg, rgba(var(--deep-rgb), 0.4) 0%, rgba(var(--deep-rgb), 0.78) 80%, rgba(var(--deep-rgb), 0.95) 100%);
+
+z-index: 1; pointer-events: none;
+
+}
+
+.hero > * { position: relative; z-index: 3; }
+
+.hero-badge {
+
+display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 3px;
+
+background: linear-gradient(#f4f4f4, #e9e9e9 45%, #d6d6d6 49%, #e5e5e5);
+
+border: 1px solid #707070; box-shadow: inset 0 0 0 1px #fff9;
+
+font-size: 11px; font-weight: 600; color: #111; margin-bottom: 14px;
+
+}
+
+.hero-mark {
+
+font-family: var(--font-vista);
+
+font-size: clamp(2.3rem, 7vw, 4.2rem); font-weight: 700;
+
+line-height: 1.1; color: #ffffff;
+
+text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+
+}
+
+.hero-sub { margin-top: 10px; font-size: 13px; color: rgb(var(--hi-rgb)); max-width: 46ch; text-shadow: 0 1px 4px #000; }
+
+.hero-handle {
+
+margin-top: 12px; font-family: var(--font-mono); font-size: 11px; color: #ffffff;
+
+background: rgba(var(--deep-rgb), 0.85); padding: 4px 14px; border-radius: 3px;
+
+border: 1px solid rgb(var(--mid-rgb)); box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+
+}
+
+/* ---------- VISTA MARQUEE & CONTENT CARDS ---------- */
+
+.marquee {
+
+position: relative; z-index: 10;
+contain: paint;
+overflow: hidden; white-space: nowrap; padding: 10px 0; margin-top: 20px;
+
+background: linear-gradient(#ffffff, rgba(var(--hi-rgb), 0.4) 48%, rgba(var(--hi-rgb), 0.6) 50%, rgba(var(--hi-rgb), 0.3)), #ffffff;
+
+border: 1px solid rgba(var(--mid-rgb), 0.5); box-shadow: inset 0 1px 0 #fff;
+
+}
+
+.marquee-track { display: inline-flex; align-items:center; animation: marquee 44s linear infinite; animation-play-state: paused; }
+/* Scroll on demand to avoid burning CPU/GPU at idle in Firefox. The text stays
+   readable at rest; hover or keyboard focus (the star buttons) starts it. Mouse
+   clicks focus a star but not :focus-visible, so the marquee stops again. */
+.marquee:hover .marquee-track, .marquee:has(:focus-visible) .marquee-track, .marquee.is-marquee-pinned .marquee-track { animation-play-state: running; }
+.marquee-track > span { display:inline-flex; align-items:center; }
+
+.marquee-track span { font-size: 13px; font-weight: 700; color: var(--accent); }
+
+.marquee-track .star-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin: 0 10px; padding: 0 3px; border: 0; background: transparent;
+  color: var(--accent); font: inherit; font-size: 17px; line-height: 1;
+  cursor: pointer; vertical-align: middle; text-shadow: 0 0 8px rgba(var(--bright-rgb), 0.55);
+  position:relative; top:-1px; align-self:center;
+  transition: transform 0.18s ease, color 0.18s ease, text-shadow 0.18s ease;
+}
+.marquee-track .star-icon:hover, .marquee-track .star-icon:focus-visible {
+  color: var(--deep-rgb); transform: translateY(-1px) scale(1.35) rotate(18deg);
+  text-shadow: 0 0 12px rgb(var(--bright-rgb)); outline: none;
+}
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* After 5 seconds of hover the marquee pins itself scrolling. A small stop
+   control appears so it can be turned off. [Jesse + OpenCode, 2026-12-13] */
+.marquee-stop {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  display: none; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0; border: 1px solid rgba(var(--mid-rgb), .55);
+  border-radius: 4px; background: rgba(255,255,255,.92); color: var(--accent);
+  font: 700 9px/1 "Segoe UI", Arial, sans-serif; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+.marquee-stop:hover, .marquee-stop:focus-visible { background: #fff; color: var(--deep-rgb); }
+.marquee.is-marquee-pinned .marquee-stop { display: inline-flex; }
+.marquee.is-marquee-stopped .marquee-track { animation-play-state: paused !important; }
+
+section { padding: 18px 0; position: relative; z-index: 10; }
+
+.glass-card {
+
+padding: 24px; border-radius: 4px;
+
+background: #ffffff; border: 1px solid rgb(var(--mid-rgb));
+
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 0 0 1px #eefbff99;
+
+}
+
+.bio-text { font-family: var(--fsfm-font-body); font-size: 13px; color: #111; max-width: 54ch; margin: 0 auto; text-align: center; line-height: 1.7; }
+.bio-text p { margin: 0; }
+
+.spotify-embed iframe {
+
+width: 100%; max-width: 880px; border: none; display: block; border-radius: 4px;
+
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); border: 1px solid rgb(var(--mid-rgb));
+
+}
+
+.bit-container {
+
+padding: 20px; border-radius: 4px; background: #ffffff !important;
+
+border: 1px solid rgb(var(--mid-rgb)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+
+}
+
+.icon-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+
+.icon-orb {
+
+width: 56px; height: 56px; border-radius: 4px;
+
+display: flex; align-items: center; justify-content: center;
+
+background-color: color-mix(in srgb, var(--wallpaper-bright, #d8effa) 46%, #fff);
+
+background-image:
+  radial-gradient(ellipse at 26% 16%, rgba(255,255,255,.98), rgba(255,255,255,.35) 24%, transparent 48%),
+  linear-gradient(145deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.22) 40%, rgba(5,20,35,.10) 52%, rgba(255,255,255,.55) 100%);
+
+color: color-mix(in srgb, var(--wallpaper-accent, #174d72) 62%, #04101a); border: 1px solid color-mix(in srgb, var(--wallpaper-accent, #1e5373) 58%, rgba(30,83,115,.72));
+
+box-shadow: inset 0 0 0 1px #fff, inset 0 -5px 9px rgba(35,90,122,.20), 0 4px 9px rgba(0,0,0,.32), 0 0 0 2px rgba(255,255,255,.20);
+
+transition: background-color .65s ease, border-color .65s ease, color .65s ease, box-shadow .15s ease;
+
+}
+
+.icon-orb svg { width: 21px; height: 21px; filter: drop-shadow(0 1px 0 rgba(255,255,255,.85)) drop-shadow(0 1px 2px rgba(16,55,80,.35)); }
+/* The Discord mark is the heaviest glyph in the row; shrink it slightly and
+   let the orb carry the weight instead. [Jesse + OpenCode, 2026-12-13] */
+.icon-orb-discord svg { width: 18px; height: 18px; opacity: .88; filter: drop-shadow(0 1px 0 rgba(255,255,255,.7)); }
+.icon-orb::before { content:""; position:absolute; inset:3px 5px auto; height:15px; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,0)); pointer-events:none; }
+.icon-orb { position:relative; overflow:hidden; }
+
+.icon-orb:hover, .icon-orb:focus-visible {
+
+border-color: var(--accent);
+
+background: linear-gradient(rgba(var(--hi-rgb), 0.45), rgba(var(--hi-rgb), 0.6) 46%, rgba(var(--bright-rgb), 0.5) 50%, rgba(var(--bright-rgb), 0.4)), #fff;
+
+box-shadow: inset 0 0 0 1px #fff9, 0 0 10px rgba(var(--bright-rgb), 0.75);
+
+}
+
+footer.site-footer {
+
+padding: 24px 0 36px; text-align: center; font-size: 11px; color: #ffffff; letter-spacing: 0.1em;
+
+text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
+
+}
+
+
+
+/* ---------- FSFM CONTENT WINDOWS: MATCH THE VISTA HERO ---------- */
+.home-window-grid {
+  display:grid; grid-template-columns:minmax(245px,.86fr) minmax(0,1.14fr);
+  gap:18px; align-items:stretch; padding:20px 0 2px;
+}
+/* Canonical Vista window base (homepage Aero family). .content-window kept as alias. [OpenCode, 2026-11-22] */
+.vista-window.content-window, .content-window {
+  min-width:0; overflow:hidden; padding:0 6px 6px; border:1px solid rgba(var(--deep-rgb),.72);
+  border-radius:7px 7px 4px 4px;
+  /* Panel blur on these long scrolling windows re-blurred the animated
+     wallpaper on every frame. The glass base is a touch denser so the
+     titlebar strips still read frosted without the per-frame cost. */
+  background:linear-gradient(130deg,#effbff70 0%,#bfe9ff18 15%,#102c3e50 29%,#e7f8ff2f 30%,#6aa6b515 36%,#1a485451 60%,#e1f7ff45 82%,#8acde826 92%),rgba(var(--glass-rgb),.64);
+  box-shadow:0 7px 23px rgba(0,0,0,.42),inset 0 0 0 1px #effbffc0;
+}
+.vista-window.content-window .window-body, .content-window .window-body { height:calc(100% - 30px); }
+.window-mini-icon { width:17px; height:17px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px; color:color-mix(in srgb, var(--wallpaper-accent, #164968) 58%, #04101a); font:700 12px Georgia,serif; background-color:color-mix(in srgb, var(--wallpaper-bright, #dff4ff) 52%, #fff); background-image:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.18) 48%,rgba(0,0,0,.06) 51%,rgba(255,255,255,.55)); border:1px solid color-mix(in srgb, var(--wallpaper-accent, #245f82) 45%, rgba(36,95,130,.55)); box-shadow:inset 0 1px 2px #fff,0 1px 2px #0003; transition:background-color .65s ease,border-color .65s ease,color .65s ease; }
+.window-mini-icon.music { font:700 13px Georgia,serif; }
+.window-mini-icon.calendar { font:700 12px Arial,sans-serif; }
+.window-mini-icon .mini-clock { display:block; width:12px; height:12px; }
+.window-mini-icon.social { font-size:15px; }
+.bio-window-body { min-height:352px; display:flex; align-items:center; justify-content:center; padding:28px 24px; background:linear-gradient(145deg,#fff,#f1f8fb); }
+.bio-window-body .bio-text { max-width:39ch; font-size:14px; line-height:1.85; text-align:left; }
+/* Original vanilla Spotify window rules, restored as the clean base. Normal
+   Vista chrome and padding apply; no corner masks, clipping, or overlays. [Jesse + OpenCode, 2026-11-24] */
+.spotify-window-body { padding:0; background:linear-gradient(#1F1F1F 0 50%,#121212 50% 100%); }
+.spotify-window-body iframe { width:100%; max-width:none; height:352px; min-height:352px; display:block; border:0; border-radius:0; box-shadow:none; background:#121212; }
+.spotify-window-body .fsfm-spotify-corner { position:absolute; width:15px; height:15px; pointer-events:none; z-index:2; }
+.spotify-window-body .fsfm-spotify-corner[data-corner="tl"] { left:0; top:0; background:#1F1F1F; }
+.spotify-window-body .fsfm-spotify-corner[data-corner="tr"] { right:0; top:0; background:#1F1F1F; }
+.spotify-window-body .fsfm-spotify-corner[data-corner="bl"] { left:0; bottom:0; background:#121212; }
+.spotify-window-body .fsfm-spotify-corner[data-corner="br"] { right:0; bottom:0; background:#121212; }
+.spotify-window-body .embed-facade { height:352px; border-radius:0; background:linear-gradient(#1F1F1F 0 50%,#121212 50% 100%); }
+.events-window { margin-top:20px; }
+.events-window > .window-body.bit-container { min-height:100px; padding:15px; border:0; border-radius:0; box-shadow:none; background:linear-gradient(145deg,#fff,#f4f9fc) !important; display:flex; align-items:center; justify-content:center; text-align:center; }
+/* Bandsintown injects its own .bit-container and .bit-widget inside the window
+   body. Repeating the light gradient on those inner layers gave the "no
+   upcoming shows" message a visibly different white square. Keep the gradient
+   on the outer window body only and let it show through the inner layers. */
+.events-window .window-body .bit-container,
+.events-window .bit-widget-container,
+.events-window .bit-widget { min-height:0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent !important; }
+.events-window .bandsintown-widget, .events-window .component-fallback { max-width:100%; margin-inline:auto; }
+.discord-window { margin-top:20px; }
+.discord-window-body { padding:0; background:#1e1f22; }
+.discord-window-inner { display:flex; align-items:center; gap:24px; padding:18px; }
+.discord-widget-frame { flex:0 0 350px; width:350px; max-width:100%; }
+.discord-widget-frame iframe, .discord-widget-frame .embed-facade { display:block; width:100%; border:0; border-radius:0; background:#1e1f22; }
+.discord-widget-frame .embed-facade { height:500px; }
+.discord-join-panel { flex:1 1 auto; min-width:0; color:#f2f3f5; }
+.discord-mark { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:12px; background:#5865f2; color:#fff; font:600 19px/1 "Segoe UI",Arial,sans-serif; letter-spacing:.02em; box-shadow:inset 0 1px rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.24); }
+.discord-join-panel h2 { margin:12px 0 6px; color:#fff; font:700 20px/1.2 "Roboto Mono",monospace; letter-spacing:.02em; }
+.discord-join-panel p { max-width:42ch; margin:0; color:#c7c9d1; font-size:13px; line-height:1.7; }
+.discord-join-link { display:inline-flex; align-items:center; gap:8px; margin-top:16px; padding:9px 14px; border:1px solid rgba(255,255,255,.24); border-radius:6px; background:#5865f2; color:#fff; font:700 9px "Roboto Mono",monospace; letter-spacing:.05em; text-decoration:none; }
+.discord-join-link:hover,.discord-join-link:focus-visible { background:#4752c4; }
+.window-mini-icon.discord { color:#fff; font:600 9px "Segoe UI",Arial,sans-serif; background-color:color-mix(in srgb, var(--wallpaper-accent, #5865f2) 62%, #1b1d36); background-image:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.04) 55%,rgba(0,0,0,.16)); border-color:color-mix(in srgb, var(--wallpaper-accent, #3c45a6) 52%, #000); }
+.social-window { margin-top:20px; }
+.social-window-body { padding:18px; background:linear-gradient(145deg,#fff,#f4f9fc); }
+.site-footer { margin-top:16px; }
+
+/* Window controls behave like actual Vista windows. */
+.window-minimized { padding-bottom:0 !important; }
+.window-minimized > .window-body { display:none !important; }
+.home-window-grid:has(> .content-window[hidden]) { grid-template-columns:minmax(0,1fr); }
+
+/* The grid wrapper is flattened on desktop so its two windows and the later
+   full-width windows share one containing grid. The About window stays in its
+   grid row and scrolls normally with the rest of the page.
+   [Jesse + OpenCode, 2026-11-25] */
+@media (min-width: 761px) {
+  body.template-homepage .wrap {
+    display:grid; grid-template-columns:minmax(245px,.86fr) minmax(0,1.14fr);
+    column-gap:18px; align-items:start;
+  }
+  body.template-homepage .wrap > .hero-window,
+  body.template-homepage .wrap > .marquee,
+  body.template-homepage .wrap > .site-footer,
+  body.template-homepage .wrap > .fsfm-gadgets-extras { grid-column:1 / -1; }
+  body.template-homepage .home-window-grid { display:contents; }
+  body.template-homepage .home-window-grid > .bio-window {
+    grid-column:1; grid-row:3; align-self:start;
+  }
+  body.template-homepage .home-window-grid > .spotify-window { grid-column:2; grid-row:3; }
+  /* The flattened grid has no row gap, so the first window row needs its own
+     breathing room under the marquee. [Jesse + OpenCode, 2026-11-24] */
+  body.template-homepage .home-window-grid > .bio-window,
+  body.template-homepage .home-window-grid > .spotify-window { margin-top:20px; }
+  body.template-homepage .wrap > .discord-window { grid-column:1 / -1; grid-row:4; }
+  body.template-homepage .wrap > .events-window { grid-column:1 / -1; grid-row:5; }
+  body.template-homepage .wrap > .social-window { grid-column:1 / -1; grid-row:6; }
+  body.template-homepage .wrap > .site-footer { grid-row:7; }
+  body.template-homepage .wrap > .fsfm-gadgets-extras { grid-row:8; }
+  body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .wrap { grid-template-columns:minmax(0,1fr); }
+  body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .home-window-grid > .spotify-window,
+  body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .wrap > .events-window,
+  body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .wrap > .discord-window,
+  body.template-homepage:has(.home-window-grid > .bio-window[hidden]) .wrap > .social-window { grid-column:1; }
+}
+
+/* Interactive controls use the same draggable Vista desktop-gadget language as Clock and Calendar. */
+.fsfm-gadget.gadget-compact { width:176px; }
+.gadget-body.control-body { display:flex; align-items:center; justify-content:center; padding:10px; }
+.gadget-control-button {
+  width:100%; min-height:34px; padding:7px 9px; border:1px solid rgba(66,105,132,.48); border-radius:5px;
+  color:#173b53; font:700 8px "Roboto Mono",monospace; letter-spacing:.025em; text-align:center;
+  background:linear-gradient(#fff 0%,#e7f6ff 47%,#c6e5f5 52%,#f8fcff 100%);
+  box-shadow:inset 0 1px #fff,0 2px 4px rgba(0,0,0,.16); cursor:pointer;
+}
+.gadget-control-button:hover,.gadget-control-button:focus-visible { filter:brightness(1.04); box-shadow:0 0 9px rgba(255,255,255,.9),inset 0 1px #fff; }
+.gadget-control-button[aria-pressed="true"] { background:linear-gradient(#dff8ff,#a9dff1 48%,#83c2df 52%,#e8faff); }
+#homeMusicAudio { display:none; }
+
+
+
+/* ---------- RESPONSIVE / ACCESSIBILITY ---------- */
+:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+@media (max-width: 760px) { .home-window-grid { grid-template-columns:minmax(0,1fr); } .bio-window-body { min-height:190px; } .discord-window-inner { flex-direction:column; align-items:stretch; gap:14px; padding:14px; } .discord-widget-frame { flex-basis:auto; width:100%; } .discord-join-panel p { max-width:none; } }
+@media (max-width: 640px) {
+  .taskbar { padding: 0 9px; }
+  .taskbar-inner { gap: 8px; }
+  .brand-title { font-size: 10px; gap: 7px; }
+  .header-sound-orb { width: 22px; height: 22px; }
+  .header-sound-icon { font-size: 12px; }
+  .task-buttons { gap: 4px; }
+  .task-button { padding: 5px 9px; font-size: 10px; }
+  .wrap { padding: 0 10px 28px; }
+  body.template-homepage .wrap { padding-top: 50px; }
+  .home-window-grid { grid-template-columns:minmax(0,1fr); gap:14px; padding-top:14px; }
+  .bio-window-body { min-height:180px; padding:22px 18px; }
+  .bio-window-body .bio-text { text-align:center; }
+  .spotify-window-body iframe { height:352px; min-height:352px; }
+  .aero-window { margin-top: 50px; padding: 0 4px 4px; }
+  .hero { min-height: 46vh; padding: 34px 14px; }
+  .hero-mark { font-size: clamp(2rem, 10vw, 3.4rem); overflow-wrap: anywhere; }
+  .hero-sub { font-size: 12px; }
+  .glass-card { padding: 18px 15px; }
+  .bit-container { padding: 12px; }
+  .icon-row { gap: 10px; }
+  .icon-orb { width: 48px; height: 48px; }
+  .marquee { margin-top: 14px; }
+  .marquee-track span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-respect-reduced-motion="true"],
+  body[data-respect-reduced-motion="true"] *,
+  body[data-respect-reduced-motion="true"] *::before,
+  body[data-respect-reduced-motion="true"] *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  body[data-respect-reduced-motion="true"] .reveal { opacity: 1; transform: none; }
+}
+
+
+
+/* ---------- FSFM VISTA DESKTOP GADGETS ---------- */
+.sr-only { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.fsfm-gadgets-desktop { display:none; }
+@media (min-width: 1180px) and (min-height: 600px) {
+  .fsfm-gadgets-desktop { display:block; position:relative; z-index:35; visibility:hidden; opacity:0; }
+  .fsfm-gadgets-desktop.is-positioned { visibility:visible; opacity:1; }
+  .fsfm-gadget {
+    position:fixed; left:16px; top:90px; width:184px; z-index:35;
+    overflow:hidden; padding:0; border:1px solid rgba(255,255,255,.88); border-radius:9px;
+    color:#172b3a; background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(221,243,255,.52) 38%,rgba(95,153,184,.35) 100%);
+    box-shadow:0 8px 24px rgba(0,0,0,.34),0 1px 3px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.55);
+    backdrop-filter:blur(18px) saturate(1.55); -webkit-backdrop-filter:blur(18px) saturate(1.55);
+    user-select:none; -webkit-user-select:none; touch-action:pan-y;
+  }
+  .gadget-titlebar {
+    height:27px; display:flex; align-items:center; gap:6px; padding:0 8px;
+    cursor:grab; color:#17344b; font:600 10px "Segoe UI",Tahoma,Arial,sans-serif;
+    text-shadow:0 1px 0 rgba(255,255,255,.95); background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(225,244,255,.42) 50%,rgba(100,151,183,.18));
+    border-bottom:1px solid rgba(255,255,255,.75); touch-action:none;
+  }
+  .gadget-titlebar:active { cursor:grabbing; }
+  .gadget-titlebar:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
+  .fsfm-gadget.is-dragging { transition:none; box-shadow:0 18px 42px rgba(0,0,0,.50),0 0 0 1px #8ee7ff,0 0 26px rgba(142,231,255,.55),inset 0 0 0 1px rgba(255,255,255,.7); }
+  .fsfm-gadget.gadget-pushed { transition:left .16s ease,top .16s ease,box-shadow .18s ease; box-shadow:0 12px 30px rgba(0,0,0,.38),0 0 0 1px #c9aaff,0 0 20px rgba(201,170,255,.45),inset 0 0 0 1px rgba(255,255,255,.7); }
+  .gadget-grip { font-size:13px; color:rgba(30,69,94,.75); line-height:1; }
+  .gadget-title { flex:1; }
+  .gadget-mark { font:7px "Roboto Mono",monospace; letter-spacing:.08em; color:rgba(27,62,85,.68); }
+  .gadget-body { position:relative; padding:9px; }
+  .clock-body { display:flex; align-items:center; flex-direction:column; gap:3px; padding:7px 8px 8px; }
+  .analog-clock { width:130px; height:130px; filter:drop-shadow(0 3px 4px rgba(25,55,77,.24)); }
+  .clock-digital { font:10px "Roboto Mono",monospace; color:#25465c; letter-spacing:.09em; text-shadow:0 1px #fff; }
+  .calendar-body { padding:8px 9px 9px; }
+  .calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:5px; margin:0 0 7px; color:#17364e; }
+  .calendar-heading strong { font:600 11px "Segoe UI",sans-serif; text-shadow:0 1px #fff; }
+  .calendar-nav { width:21px; height:20px; border:1px solid rgba(66,105,132,.42); border-radius:4px; background:linear-gradient(#fff,#d9eaf5 48%,#c2d9e8 51%,#f8fcff); color:#17364e; font:16px/15px Arial; box-shadow:inset 0 1px #fff; cursor:pointer; }
+  .calendar-nav:hover { filter:brightness(1.08); box-shadow:0 0 7px rgba(255,255,255,.9),inset 0 1px #fff; }
+  .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; text-align:center; }
+  .calendar-weekdays { margin-bottom:3px; color:#446176; font:8px "Roboto Mono",monospace; }
+  .calendar-day { height:21px; display:flex; align-items:center; justify-content:center; border-radius:4px; color:#1a3549; font:9px "Segoe UI",sans-serif; position:relative; }
+  .calendar-day.is-today { background:linear-gradient(#fff,#dcefff 48%,#bbddf5 51%,#f5fbff); border:1px solid rgba(54,111,153,.5); font-weight:700; box-shadow:inset 0 1px #fff; }
+  .calendar-day.has-event::after { content:""; position:absolute; bottom:2px; width:3px; height:3px; border-radius:50%; background:#bd6b3e; }
+  .calendar-day.is-outside { opacity:.32; }
+  .calendar-legend { display:flex; align-items:center; gap:5px; margin-top:7px; color:#49677b; font:8px "Roboto Mono",monospace; }
+  .calendar-legend i { width:5px; height:5px; border-radius:50%; background:#bd6b3e; }
+  .featured-body { display:grid; grid-template-columns:76px minmax(0,1fr); gap:9px; align-items:center; padding:10px; }
+  .featured-art { width:76px; height:76px; overflow:hidden; border:1px solid rgba(255,255,255,.96); border-radius:5px; background:linear-gradient(145deg,#eaf8ff,#9bc8df 55%,#edf8ff); box-shadow:0 2px 6px rgba(0,0,0,.25),inset 0 0 0 1px #fff8; }
+  .featured-art img { width:100%; height:100%; display:block; object-fit:cover; }
+  .featured-copy { min-width:0; display:flex; flex-direction:column; gap:5px; }
+  .featured-copy strong { color:#17344b; font:700 10px/1.3 "Segoe UI",sans-serif; overflow-wrap:anywhere; }
+  .featured-copy small { color:#537186; font:8px/1.4 "Segoe UI",sans-serif; }
+  .featured-body:has(.featured-art[hidden]) { grid-template-columns:minmax(0,1fr); }
+  .featured-release-link { display:block; color:inherit; text-decoration:none; }
+  .featured-release-link:hover { text-decoration:none; background:rgba(255,255,255,.16); }
+  .featured-copy span { margin-top:4px; color:#245f82; font:7px "Roboto Mono",monospace; letter-spacing:.025em; line-height:1.4; }
+  .featured-release-link:hover .featured-copy span { color:#123d5c; text-decoration:underline; }
+  .featured-release-link[aria-disabled="true"] { pointer-events:none; cursor:default; }
+  .photo-body { padding:8px; }
+  .photo-stage { height:111px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:linear-gradient(145deg,#d8eaf3,#a8c7d8 50%,#eff8fc); border:4px solid rgba(255,255,255,.9); outline:1px solid rgba(61,105,133,.35); box-shadow:inset 0 0 10px rgba(35,66,85,.22),0 2px 5px rgba(0,0,0,.2); }
+  .photo-stage img { width:100%; height:100%; object-fit:cover; display:block; }
+  .photo-stage img[hidden], .photo-empty[hidden] { display:none !important; }
+  .photo-empty { display:flex; flex-direction:column; align-items:center; gap:6px; color:#42677e; text-align:center; text-shadow:0 1px #fff; }
+  .photo-empty span { font:700 10px "Segoe UI",sans-serif; letter-spacing:.1em; }
+  .photo-empty small { font:7px "Roboto Mono",monospace; }
+  .photo-controls { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 0; color:#45677e; font:8px "Roboto Mono",monospace; }
+  .photo-controls button { width:22px; height:19px; border:1px solid rgba(61,104,133,.45); border-radius:4px; background:linear-gradient(#fff,#dcecf5 48%,#c1dce9 51%,#f8fcff); color:#1e4761; font:15px/13px Arial; cursor:pointer; }
+  .dates-body { padding:8px 10px 9px; }
+  .gadget-date-list { display:flex; flex-direction:column; gap:7px; }
+  .gadget-date-item { display:grid; grid-template-columns:39px minmax(0,1fr); align-items:center; gap:7px; padding-bottom:6px; border-bottom:1px solid rgba(75,112,137,.2); }
+  .gadget-date-item:last-child { padding-bottom:0; border-bottom:0; }
+  .gadget-date-chip { padding:4px 2px; border:1px solid rgba(87,130,158,.4); border-radius:4px; background:linear-gradient(#fff,#e1f1f9 48%,#cce3ef 51%,#f8fcff); text-align:center; color:#254b63; }
+  .gadget-date-chip strong { display:block; font:700 12px "Segoe UI",sans-serif; line-height:1.1; }
+  .gadget-date-chip small { display:block; margin-top:2px; font:7px "Roboto Mono",monospace; }
+  .gadget-date-copy { min-width:0; }
+  .gadget-date-copy strong { display:block; color:#1c3b52; font:600 9px "Segoe UI",sans-serif; overflow-wrap:anywhere; }
+  .gadget-date-copy small { display:block; margin-top:2px; color:#557184; font:7px "Segoe UI",sans-serif; line-height:1.3; }
+  .gadget-empty { color:#5d7c91; text-align:center; font:8px "Roboto Mono",monospace; line-height:1.6; padding:8px 2px; }
+  .note-body { min-height:93px; padding:13px 12px 15px; background:linear-gradient(145deg,rgba(255,250,211,.97),rgba(248,229,151,.94)); color:#574a25; box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
+  .note-body p { min-height:61px; white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.5 "Segoe UI",Tahoma,sans-serif; }
+  .note-pin { position:absolute; top:7px; right:9px; width:7px; height:7px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#fff,#bd8b4e 45%,#77512a); box-shadow:0 1px 2px rgba(0,0,0,.35); }
+}
+@media (max-width: 1179px), (max-height: 599px) {
+  .fsfm-gadgets-desktop { display:none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-respect-reduced-motion="true"] .fsfm-gadget, body[data-respect-reduced-motion="true"] .fsfm-gadget * { scroll-behavior:auto !important; transition:none !important; }
+}
+
+/* Reusable blocks hosted in the original FSFM Vista desktop frame. */
+.home-component-body { padding:20px; background:linear-gradient(145deg,#fff,#f4f9fc); color:#142a3b; }
+.home-component-body .rich-text { max-width:78ch; }
+.home-component-body .image-gallery { grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }
+.home-component-body .media-frame { border-radius:5px; border:1px solid rgba(var(--mid-rgb),.55); }
+.home-component-window .titlebar { height:30px; padding:0 4px; }
+.home-component-window .window-body { min-height:64px; }
+@media(max-width:680px) { .home-component-body { padding:16px; } }
+
+
+/* ---------- HOMEPAGE MENU AND FAVICON ---------- */
+/* Always-on frosted Vista glass. The gutter stays reserved, the thumb is a
+   translucent strip with stacked highlights, and the palette follows the wallpaper. */
+html, body, * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--hi-rgb),.66) rgba(var(--deep-rgb),.46);
+}
+*::-webkit-scrollbar { width: 12px; height: 12px; }
+*::-webkit-scrollbar-track {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 6px),
+    linear-gradient(90deg, rgba(var(--deep-rgb),.62), rgba(var(--mid-rgb),.22) 45%, rgba(var(--deep-rgb),.58));
+  box-shadow: inset 1px 0 rgba(255,255,255,.2), inset -1px 0 rgba(0,0,0,.32);
+}
+*::-webkit-scrollbar-thumb {
+  border: 1px solid rgba(255,255,255,.64);
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.38), transparent 38%, rgba(255,255,255,.3) 72%, transparent),
+    linear-gradient(180deg,
+      rgba(255,255,255,.95), rgba(255,255,255,.16) 14%,
+      rgba(var(--glass-rgb),.62) 42%, rgba(var(--deep-rgb),.56) 56%,
+      rgba(255,255,255,.72) 88%, rgba(255,255,255,.98));
+  box-shadow:
+    inset 0 1px rgba(255,255,255,.96), inset 0 -1px rgba(0,0,0,.3),
+    0 0 14px rgba(var(--hi-rgb),.36), 0 0 3px rgba(255,255,255,.5);
+  backdrop-filter: blur(8px) saturate(160%);
+}
+*::-webkit-scrollbar-thumb:hover {
+  border-color: rgba(255,255,255,.9);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.5), transparent 40%, rgba(255,255,255,.42) 74%, transparent),
+    linear-gradient(180deg, #fff, rgba(var(--bright-rgb),.74) 44%, rgba(var(--glass-rgb),.74) 56%, #fff);
+  box-shadow: inset 0 1px #fff, 0 0 18px rgba(var(--hi-rgb),.55);
+}
+*::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, rgba(var(--bright-rgb),.82), rgba(var(--mid-rgb),.82));
+}
+*::-webkit-scrollbar-corner { background: rgba(var(--deep-rgb),.52); }
+.hero-favicon { object-fit: contain; filter: drop-shadow(0 0 3px rgba(255,255,255,.95)); }
+.task-menu { position: relative; flex: 0 0 auto; z-index: 9500; }
+.task-menu > summary {
+  list-style: none; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px;
+  min-height: 29px; padding: 3px 13px; cursor: pointer; user-select: none;
+  border: 1px solid rgba(255,255,255,.7); border-radius: 3px; color: #fff;
+  font: 700 11px "Segoe UI", Tahoma, Arial, sans-serif; text-shadow: 0 1px 2px #000;
+  background: linear-gradient(rgba(var(--hi-rgb), .36),rgba(var(--hi-rgb), .18) 45%,rgba(var(--deep-rgb), .68) 50%,rgba(var(--mid-rgb), .54));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.72), 0 1px 5px rgba(0,0,0,.36);
+}
+.task-menu > summary::-webkit-details-marker { display: none; }
+.task-menu > summary::marker { content: ""; }
+.task-menu[open] > summary, .task-menu > summary:hover {
+  border-color: #fff; background: linear-gradient(rgba(var(--hi-rgb), .58),rgba(var(--bright-rgb), .42) 46%,rgba(var(--glass-rgb), .7) 51%,rgba(var(--bright-rgb), .45));
+}
+.task-menu-panel {
+  position: absolute; top: calc(100% + 6px); right: 0; width: min(290px, calc(100vw - 18px));
+  max-height: min(72vh, 520px); overflow: auto; display: grid; gap: 3px; padding: 7px;
+  border: 1px solid rgba(255,255,255,.76); border-radius: 5px;
+  background: linear-gradient(145deg,rgba(var(--mid-rgb),.98),rgba(var(--deep-rgb),.99));
+  box-shadow: 0 12px 36px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.4);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+.task-menu-link {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 9px 10px; border: 1px solid transparent; border-radius: 3px;
+  color: #fff; text-decoration: none; font: 11px "Segoe UI",Tahoma,Arial,sans-serif;
+  text-shadow: 0 1px 2px #000;
+}
+.task-menu-link:hover, .task-menu-link.active {
+  border-color: rgba(255,255,255,.45); background: rgba(var(--hi-rgb),.22);
+  box-shadow: inset 0 0 0 1px rgba(var(--hi-rgb),.12);
+}
+.task-menu-link small { flex: 0 0 auto; opacity: .68; font: 700 9px "Roboto Mono",monospace; letter-spacing: .12em; }
+.task-menu-empty { padding: 10px; color: rgba(255,255,255,.8); font: 11px "Segoe UI",Tahoma,Arial,sans-serif; }
+@media (max-width: 640px) {
+  .task-menu > summary { padding: 3px 10px; }
+}
+
+ /* Purble Place + shutdown overlays (homepage) [OpenCode, 2026-11-22] */
+ .purble-overlay,.fsfm-shutdown{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(5,16,32,.52);backdrop-filter:blur(4px);}
+ .purble-overlay[hidden],.fsfm-shutdown[hidden]{display:none!important;}
+  body.purble-open{overflow:hidden;padding-right:var(--purble-scrollbar-gutter,0px);}
+ .purble-dialog,.shutdown-dialog{max-height:calc(100vh - 48px);overflow:hidden;border:1px solid rgba(255,255,255,.72);border-radius:8px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(224,242,255,.88));box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.9);}
+ .purble-dialog{width:min(920px,100%);height:min(760px,100%);max-height:none;display:flex;flex-direction:column;box-sizing:border-box;border-color:rgba(127,238,255,.62);border-radius:7px 7px 4px 4px;background:linear-gradient(130deg,rgba(239,251,255,.20),rgba(16,48,63,.92) 30%,rgba(10,16,18,.97));box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(239,251,255,.42);}
+  .purble-titlebar{height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 10px 0 14px;color:#f2fbff;font:700 12px/1.2 "Segoe UI",Tahoma,Arial,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.7);background:linear-gradient(180deg,rgba(48,94,112,.96),rgba(12,28,36,.97) 49%,rgba(8,18,24,.98));border-bottom:1px solid rgba(127,238,255,.4);}
+  .purble-titlebar::before{content:"◆";color:#f2fbff;font-size:11px;line-height:1;}
+ .purble-titlebar button{width:30px;height:24px;border:1px solid rgba(255,166,142,.55);border-radius:4px;background:linear-gradient(rgba(176,74,58,.94),rgba(96,31,24,.96) 50%,rgba(58,18,14,.98));color:#fff;font:700 18px/1 Arial,sans-serif;cursor:pointer;}
+ .purble-frame{display:block;flex:1 1 auto;width:100%;min-height:0;border:0;background:#0b1013;}
+ .purble-fallback{flex:0 0 auto;padding:10px 14px;font:12px/1.4 "Segoe UI",Tahoma,Arial,sans-serif;color:#bfe2ee;background:rgba(8,18,24,.92);}
+ .purble-fallback a{color:#8ee7ff;}
+ .shutdown-dialog{width:min(420px,calc(100vw - 32px));padding:28px 24px;text-align:center;color:#15354a;}
+ .shutdown-dialog strong{display:block;margin-bottom:8px;font:700 28px/1.1 "Segoe UI",Tahoma,Arial,sans-serif;}
+ .shutdown-dialog p{margin:0;font:14px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;color:#345a70;}
+
+ /* Extra homepage gadgets below footer [OpenCode, 2026-11-22] */
+ .fsfm-gadgets-extras{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:stretch;padding:18px 0 8px;}
+ .fsfm-gadgets-extras .fsfm-gadget{position:relative;left:auto!important;top:auto!important;width:176px;z-index:1;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.9);border-radius:9px;color:#172b3a;background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(221,243,255,.55) 38%,rgba(95,153,184,.32) 100%);box-shadow:0 8px 22px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.55);-webkit-backdrop-filter:blur(18px) saturate(1.55);}
+ .fsfm-gadgets-extras .gadget-titlebar{height:26px;display:flex;align-items:center;gap:6px;padding:0 10px;cursor:default;color:#17344b;font:600 10px "Segoe UI",Tahoma,Arial,sans-serif;text-shadow:0 1px 0 rgba(255,255,255,.95);background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(228,245,255,.34));border-bottom:1px solid rgba(255,255,255,.7);}
+ .fsfm-gadgets-extras .gadget-grip{display:none;}
+ .fsfm-gadgets-extras .gadget-title{flex:1;}
+ .fsfm-gadgets-extras .gadget-mark{font:7px "Roboto Mono",monospace;letter-spacing:.08em;color:rgba(27,62,85,.68);}
+ .fsfm-gadgets-extras .gadget-body{position:relative;padding:9px;}
+ .fsfm-gadgets-extras .gadget-body.control-body{display:flex;align-items:center;justify-content:center;padding:10px;}
+ .fsfm-gadgets-extras .gadget-range-body{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px;}
+ .fsfm-gadgets-extras .gadget-range-body input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;background:transparent;cursor:pointer;}
+  .fsfm-gadgets-extras .gadget-range-body input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;border:1px solid rgba(39,89,120,.6);background:linear-gradient(180deg,#cfe9f5,#88bcd4 45%,#5997b6 55%,#d9eff9);box-shadow:inset 0 1px 2px rgba(18,52,72,.32),0 1px 0 rgba(255,255,255,.85);}
+  .fsfm-gadgets-extras .gadget-range-body input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;border:1px solid #235876;background:radial-gradient(circle at 35% 28%,#fff,#ddf3fc 42%,#71aecb 76%,#3d7f9f);box-shadow:0 1px 4px rgba(0,0,0,.42),inset 0 1px 0 #fff;}
+  .fsfm-gadgets-extras .gadget-range-body input[type="range"]::-moz-range-track{height:6px;border-radius:999px;border:1px solid rgba(39,89,120,.6);background:linear-gradient(180deg,#cfe9f5,#88bcd4 45%,#5997b6 55%,#d9eff9);}
+  .fsfm-gadgets-extras .gadget-range-body input[type="range"]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:1px solid #235876;background:radial-gradient(circle at 35% 28%,#fff,#ddf3fc 42%,#71aecb 76%,#3d7f9f);box-shadow:0 1px 4px rgba(0,0,0,.42);}
+ .fsfm-gadgets-extras .gadget-control-button{width:100%;min-height:34px;padding:7px 9px;border:1px solid rgba(66,105,132,.48);border-radius:5px;color:#173b53;font:700 8px "Roboto Mono",monospace;letter-spacing:.025em;text-align:center;background:linear-gradient(#fff 0%,#e7f6ff 47%,#c6e5f5 52%,#f8fcff 100%);box-shadow:inset 0 1px #fff,0 2px 4px rgba(0,0,0,.16);cursor:pointer;}
+ .fsfm-gadgets-extras .gadget-control-button:hover,.fsfm-gadgets-extras .gadget-control-button:focus-visible{filter:brightness(1.04);box-shadow:0 0 9px rgba(255,255,255,.9),inset 0 1px #fff;}
+ .fsfm-gadgets-extras .gadget-control-button[aria-pressed="true"]{background:linear-gradient(#dff8ff,#a9dff1 48%,#83c2df 52%,#e8faff);}
+ /* Bottom reset icon: same Vista glass button language as the window captions. [Jesse + OpenCode, 2026-11-24] */
+ .fsfm-gadget-reset{display:flex;align-items:center;justify-content:center;width:100%;padding:8px 0 2px;}
+ .gadget-reset-button{width:27px;height:20px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(var(--deep-rgb),.5);border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff65;color:#fff;text-shadow:0 0 1px #000,1px 1px 1px #000;font:700 14px Arial;background:linear-gradient(rgba(var(--hi-rgb),.4),rgba(var(--hi-rgb),.15) 46%,rgba(var(--deep-rgb),.4) 50%,rgba(var(--mid-rgb),.3));cursor:pointer;transition:background .15s ease,box-shadow .15s ease;}
+ .gadget-reset-button:hover,.gadget-reset-button:focus-visible{background:linear-gradient(rgb(var(--hi-rgb)),rgb(var(--bright-rgb)) 45%,rgb(var(--glass-rgb)) 50%,rgb(var(--bright-rgb)));box-shadow:0 0 12px rgb(var(--bright-rgb)),inset 0 0 0 1px #fff9;}
+ .gadget-reset-button.is-resetting{box-shadow:0 0 18px rgb(var(--bright-rgb)),inset 0 0 0 1px #fff;color:#fff;}

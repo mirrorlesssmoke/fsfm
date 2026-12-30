@@ -3,8 +3,8 @@
   "template": "album",
   "identity": {
     "name": "The Early Bird....",
-    "slug": "the-early-bird",
-    "route": "/albums/the-early-bird/",
+    "slug": "teb",
+    "route": "/albums/teb/",
     "order": 1
   },
   "templateData": {
@@ -14,67 +14,81 @@
       "artistLine": "by Fake Space Fog Machine",
       "eyebrow": "08/21/2026",
       "releaseDate": "2026-08-21",
-      "artwork": "/media/images/cover.webp",
+      "artwork": "/media/images/teb-cover.webp",
       "heroSize": "default"
     },
     "player": {
       "windowTitle": "FSFM Media Player",
       "artistName": "Fake Space Fog Machine",
+      "audioBase": "https://github.com/mirrorlesssmoke/fsfm/releases/download/teb",
       "tracks": [
         {
           "id": "track-01",
           "title": "I MADE YOU CRY",
-          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/1.%20IMYC.ogg",
-          "lyricsFile": "lyrics/01-i-made-you-cry.lrc",
-          "instrumental": false
+          "audioUrl": "teb-01-imyc.mp3",
+          "lyricsFile": "lyrics/teb-01-imyc.lrc",
+          "instrumental": false,
+          "color1": "#e0c0a0",
+          "color2": "#804020"
         },
         {
           "id": "track-02",
           "title": "CARPE DIEM",
-          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/2%20CARPE%20DIEM.ogg",
-          "lyricsFile": "lyrics/02-carpe-diem.lrc",
-          "instrumental": false
+          "audioUrl": "teb-02-carpe.mp3",
+          "lyricsFile": "lyrics/teb-02-carpe.lrc",
+          "instrumental": false,
+          "color1": "#c08060",
+          "color2": "#402020"
         },
         {
           "id": "track-03",
           "title": "DO WHAT YOU WISH",
-          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/3.%20DO%20WHAT%20YOU%20WISH.ogg",
-          "lyricsFile": "lyrics/03-do-what-you-wish.lrc",
-          "instrumental": false
+          "audioUrl": "teb-03-dwyw.mp3",
+          "lyricsFile": "lyrics/teb-03-dwyw.lrc",
+          "instrumental": false,
+          "color1": "#c6966b",
+          "color2": "#a06040"
         },
         {
           "id": "track-04",
           "title": "BISCUIT",
-          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/4.%20BISCUIT.ogg",
-          "lyricsFile": "lyrics/04-biscuit.lrc",
-          "instrumental": false
+          "audioUrl": "teb-04-biscuit.mp3",
+          "lyricsFile": "lyrics/teb-04-biscuit.lrc",
+          "instrumental": false,
+          "color1": "#f0dcc4",
+          "color2": "#804020"
         },
         {
           "id": "track-05",
           "title": "GOODNIGHT",
-          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/5.%20GOODNIGHT!.ogg",
-          "lyricsFile": "lyrics/05-goodnight.lrc",
-          "instrumental": false
+          "audioUrl": "teb-05-goodnight.mp3",
+          "lyricsFile": "lyrics/teb-05-goodnight.lrc",
+          "instrumental": false,
+          "color1": "#c0a080",
+          "color2": "#402000"
         },
         {
           "id": "track-06",
           "title": "SANDISK CRUZER BLADE",
-          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/6.%20SANDISK%20CRUZER%20BLADE.ogg",
-          "lyricsFile": "lyrics/06-sandisk.lrc",
-          "instrumental": false
+          "audioUrl": "teb-06-sandisk.mp3",
+          "lyricsFile": "lyrics/teb-06-sandisk.lrc",
+          "instrumental": false,
+          "color1": "#e0c0a0",
+          "color2": "#a06040"
         },
         {
           "id": "track-07",
           "title": "CLEVELAND Z",
-          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/7.%20CLEVELAND%20Z.ogg",
-          "lyricsFile": "lyrics/07-cleveland-z.lrc",
-          "instrumental": true
+          "audioUrl": "teb-07-cleveland.mp3",
+          "lyricsFile": "lyrics/instrumental.lrc",
+          "instrumental": true,
+          "color1": "#e0c0a0",
+          "color2": "#604020"
         }
       ],
       "behaviour": {
         "autoAdvance": true,
-        "lineWideLyricHighlight": true,
-        "preload": "metadata"
+        "preload": "none"
       }
     },
     "spotify": {
@@ -82,7 +96,7 @@
       "embedUrl": "https://open.spotify.com/embed/album/0clOFZSG1MHTVtK9DAjUOe?utm_source=generator&theme=0&si=1afed0dea1284572",
       "previewImage": "/media/images/embed-previews/spotify-album.png",
       "previewImageTablet": "/media/images/embed-previews/spotify-album-tablet.png",
-        "previewImageWideMobile": "/media/images/embed-previews/spotify-album-wide-mobile.png",
+      "previewImageWideMobile": "/media/images/embed-previews/spotify-album-wide-mobile.png",
       "previewImageMobile": "/media/images/embed-previews/spotify-album-mobile.png",
       "height": 352
     },
@@ -195,9 +209,10 @@
   "seo": {
     "title": "The Early Bird.... | Fake Space Fog Machine",
     "description": "The Early Bird.... is the debut album by Fake Space Fog Machine, the solo project of UK artist Jesse Scarsbrook. Stream the record, read the lyrics and listen track by track.",
-    "canonical": "https://fsfm.port82.net/albums/the-early-bird/",
-    "socialImage": "/media/images/asadadasdges-removebg-preview.png",
-    "socialImageAlt": "Fake Space Fog Machine logo",
-    "allowIndexing": true
+    "canonical": "https://fsfm.port82.net/albums/teb/",
+    "socialImage": "/media/images/teb-cover.webp",
+    "socialImageAlt": "The Early Bird.... cover art",
+    "allowIndexing": true,
+    "themeColor": "#07060c"
   }
 }

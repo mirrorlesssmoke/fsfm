@@ -66,7 +66,7 @@
         "previewImageWideMobile": "/media/images/embed-previews/spotify-artist-wide-mobile.png",
         "previewImageMobile": "/media/images/embed-previews/spotify-artist-mobile.png",
         "subtitle": "The Early Bird.... · Debut album",
-        "artwork": "/media/images/cover.webp",
+        "artwork": "/media/images/teb-cover.webp",
         "artworkAlt": "The Early Bird.... album artwork",
         "linkUrl": "https://open.spotify.com/artist/2PcGMMcKTObTrK7XVw9GSX",
         "linkLabel": "Open Spotify",
@@ -226,6 +226,10 @@
             {
               "title": "fake space birthday machine",
               "date": "2026-11-16"
+            },
+            {
+              "title": "teehee",
+              "date": "2027-01-14"
             }
           ],
           "stickyNote": {
@@ -251,7 +255,7 @@
             "windowTitle": "FEATURED RELEASE",
             "title": "The Early Bird....",
             "description": "Debut album",
-            "artwork": "/media/images/cover.webp",
+            "artwork": "/media/images/teb-cover.webp",
             "linkText": "OUT NOW....",
             "url": "https://open.spotify.com/album/0clOFZSG1MHTVtK9DAjUOe",
             "componentType": "featured-release"

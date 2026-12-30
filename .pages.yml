@@ -837,8 +837,8 @@ components:
         - amber-player
         - early-bird-orbit
         - early-bird-player
-        - tuhu-ad
-        - tuhu-player
+        - tkt-ad
+        - tkt-player
         - plain
     - name: windowTitle
       label: Window / section title

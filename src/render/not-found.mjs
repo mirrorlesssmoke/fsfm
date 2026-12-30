@@ -40,7 +40,7 @@ export function renderNotFound({ site = {} } = {}) {
 <h1>404 Not Found</h1>
 <p id="splash"></p>
 <p>That address does not point to a page on ${host}.</p>
-<p><a href="/" style="color:#0000ee">Go home</a> or <a href="/albums/the-early-bird/" style="color:#0000ee">listen to The Early Bird....</a></p>
+<p><a href="/" style="color:#0000ee">Go home</a> or <a href="/albums/teb/" style="color:#0000ee">listen to The Early Bird....</a></p>
 <script>
 fetch('${SPLASH_ROUTE}')
   .then(function (response) { return response.ok ? response.text() : ''; })

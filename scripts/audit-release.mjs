@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const requireMedia = process.argv.includes('--require-media');
 const expectedMedia = [
-  'media/images/cover.png',
+  'media/images/teb-cover.webp',
   'media/images/asadadasdges-removebg-preview.png',
   'media/images/earlybirdcd.jpg'
 ];
@@ -25,7 +25,7 @@ function fail(message) { errors.push(message); }
 
 if (!fs.existsSync(dist)) fail('dist/ does not exist. Run npm run build first.');
 if (!fs.existsSync(path.join(dist, 'index.html'))) fail('Homepage dist/index.html is missing.');
-if (!fs.existsSync(path.join(dist, 'albums', 'the-early-bird', 'index.html'))) fail('Album dist/albums/the-early-bird/index.html is missing.');
+if (!fs.existsSync(path.join(dist, 'albums', 'teb', 'index.html'))) fail('Album dist/albums/teb/index.html is missing.');
 if (!fs.existsSync(path.join(dist, 'the-early-bird.html'))) fail('Legacy album URL redirect is missing.');
 if (!fs.existsSync(path.join(dist, 'CNAME'))) fail('CNAME is missing from the production output.');
 walk(dist);
@@ -91,7 +91,7 @@ else {
   const xml = fs.readFileSync(sitemapPath, 'utf8');
   const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
   if (!locs.includes('https://fsfm.port82.net/')) fail('Sitemap does not include the Homepage canonical URL.');
-  if (!locs.includes('https://fsfm.port82.net/albums/the-early-bird/')) fail('Sitemap does not include the Album canonical URL.');
+  if (!locs.includes('https://fsfm.port82.net/albums/teb/')) fail('Sitemap does not include the Album canonical URL.');
   if (locs.includes('https://fsfm.port82.net/the-early-bird.html')) fail('Sitemap must use the canonical Album route, not the legacy redirect.');
   if (locs.some((loc) => loc.includes('preview') || loc.includes('draft'))) fail('Sitemap contains a preview or draft URL.');
 }

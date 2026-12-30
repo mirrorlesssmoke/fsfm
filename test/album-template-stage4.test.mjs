@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderPage } from '../src/render/page.mjs';
+import { renderAlbumPlayer } from '../src/render/album-player.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -15,7 +16,7 @@ const html = renderPage(album, { site, pages: [homepage, album], wallpapers, pre
 
 test('Album template renders the actual FSFM Media Player, not the Stage 3 placeholder', () => {
   assert.match(html, /data-album-player/);
-  assert.match(html, /FSFM Media Player/);
+  assert.match(html, /"autoAdvance":true/);
   assert.doesNotMatch(html, /stage-placeholder/);
 });
 
@@ -38,8 +39,8 @@ test('Goodnight and Cleveland Z retain their special lyric handling metadata', (
   const cleveland = album.templateData.player.tracks.find((track) => track.title === 'CLEVELAND Z');
   assert.equal(goodnight.instrumental, false);
   assert.equal(cleveland.instrumental, true);
-  assert.match(html, /lineWideLyricHighlight/);
-  assert.ok(html.includes('"lyrics":"../../lyrics/07-cleveland-z.lrc","instrumental":true'));
+  assert.doesNotMatch(html, /lineWideLyricHighlight/);
+  assert.ok(html.includes('"lyrics":"../../lyrics/instrumental.lrc","instrumental":true'));
 });
 
 test('Player exposes accessible transport, track selection and lyric controls', () => {
@@ -53,7 +54,7 @@ test('Player exposes accessible transport, track selection and lyric controls', 
 test('Player script includes synchronised LRC parsing, line glow and auto progression', () => {
   const script = fs.readFileSync(path.join(root, 'src/client/album-player.js'), 'utf8');
   assert.match(script, /parseLrc/);
-  /* The only frame loop is the Tuhu duration readout, not karaoke fill. */
+  /* The only frame loop is the Tkt duration readout, not karaoke fill. */
   assert.match(script, /function startDurationLoop/);
   assert.doesNotMatch(script, /--fill|karaokeFrame|lyricFrame|requestAnimationFrame\(paintBeat\)/);
   assert.match(script, /animateLyricLine\(\)/);
@@ -69,9 +70,17 @@ test('Album page preserves the amber hero, quote, Spotify embed and canonical UR
   assert.match(html, /editorial-quote/);
   assert.match(html, /Goodnight/);
   assert.match(html, /open\.spotify\.com\/embed\/album/);
-  assert.match(html, /https:\/\/fsfm\.port82\.net\/albums\/the-early-bird\//);
-  assert.match(html, /\"image\":\"https:\/\/fsfm\.port82\.net\/media\/images\/cover\.webp\"/);
+  assert.match(html, /https:\/\/fsfm\.port82\.net\/albums\/teb\//);
+  assert.match(html, /\"image\":\"https:\/\/fsfm\.port82\.net\/media\/images\/teb-cover\.webp\"/);
   assert.match(html, /name="robots" content="noindex, nofollow"/);
+});
+
+test('Bare audio filenames resolve against the configured audioBase', () => {
+  const draft = structuredClone(album);
+  draft.templateData.player.audioBase = 'https://audio.fsfm.port82.net/kebab';
+  draft.templateData.player.tracks = [{ id: 'a', title: 'A', audioUrl: '01-loved.flac' }];
+  const out = renderAlbumPlayer(draft);
+  assert.match(out, /"src":"https:\/\/audio\.fsfm\.port82\.net\/kebab\/01-loved\.flac"/);
 });
 
 test('Album navigation contains one page menu with Home and the saved album label', () => {

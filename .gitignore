@@ -1,6 +1,8 @@
 node_modules/
 dist/
 preview-site/
+preview-standalone/
+.opencode/
 .DS_Store
 *.log
 .env
@@ -12,8 +14,11 @@ tina/__generated__/
 # Private working notes and local QA artifacts stay local, not in the public repo.
 *.md
 !README.md
-!docs/guestbook-roadmap.md
+!WORKLOG.md
 archive/
 firefoxrecordings/
 qa/
 LIVE-MEDIA-VERIFIED.json
+
+# All local docs, notes, backups and QA artifacts stay local.
+/docs/

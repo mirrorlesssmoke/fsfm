@@ -7,7 +7,7 @@ import { isFontSet } from './font-sets.mjs';
 import { routeForPage } from './page-routes.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PRESET_IDS = new Set(['vista-violet-haze','vista-aqua-glass','vista-solar-flare','vista-rose-bloom','aurora','album-amber','early-bird-satellite','tuhu-newsprint','tuhu-produce','tuhu-black']);
+const PRESET_IDS = new Set(['vista-violet-haze','vista-aqua-glass','vista-solar-flare','vista-rose-bloom','aurora','album-amber','early-bird-satellite','tkt-newsprint','tkt-produce','tkt-black']);
 const PRESENTATION_VARIANTS = new Set(SHARED_VARIANTS);
 const PRESENTATION_PADDINGS = new Set(SHARED_PADDINGS);
 const PRESENTATION_BACKGROUNDS = new Set(SHARED_BACKGROUNDS);
@@ -169,6 +169,10 @@ export function validatePage(page, options = {}) {
         const player = page.templateData?.player;
         if (!isRecord(player) || !Array.isArray(player.tracks) || (page.publishing?.published !== false && player.tracks.length === 0)) issue(problems, where, 'Published Album template requires at least one player track');
         else {
+          const audioBase = typeof player.audioBase === 'string' && /^https:\/\//i.test(player.audioBase.trim())
+            ? player.audioBase.trim().replace(/\/$/, '')
+            : '';
+          if (player.audioBase !== undefined && !audioBase) issue(problems, where, 'audioBase must be an HTTPS URL');
           const trackIds = new Set();
           player.tracks.forEach((track, index) => {
             const trackWhere = `${where} / track ${index + 1}`;
@@ -178,7 +182,7 @@ export function validatePage(page, options = {}) {
             const hasExternalAudio = typeof track.audioUrl === 'string' && track.audioUrl.trim().length > 0;
             const hasUploadedAudio = typeof track.audioFile === 'string' && track.audioFile.trim().length > 0;
             if (hasExternalAudio === hasUploadedAudio) issue(problems, trackWhere, 'provide exactly one audio source: an HTTPS audioUrl or an uploaded audioFile');
-            if (hasExternalAudio && !/^https:\/\//i.test(track.audioUrl)) issue(problems, trackWhere, 'audioUrl must be HTTPS');
+            if (hasExternalAudio && !/^https:\/\//i.test(track.audioUrl) && !(audioBase && /^[A-Za-z0-9._-]+$/.test(track.audioUrl))) issue(problems, trackWhere, 'audioUrl must be HTTPS or a bare filename when audioBase is set');
             if (hasUploadedAudio && (!track.audioFile.startsWith('/media/audio/') || track.audioFile.split(/[\/]/).includes('..'))) issue(problems, trackWhere, 'audioFile must be a safe path inside /media/audio/');
             if (!track.lyricsFile || path.isAbsolute(track.lyricsFile) || track.lyricsFile.split(/[\/]/).includes('..')) issue(problems, trackWhere, 'lyricsFile must be a safe repository-relative path');
             else if (options.root && !fs.existsSync(path.join(options.root, track.lyricsFile))) issue(problems, trackWhere, `lyrics file does not exist: ${track.lyricsFile}`);
@@ -211,7 +215,7 @@ export function validatePage(page, options = {}) {
                 else if (usedTimes.has(at)) issue(problems, changeWhere, 'tempo changes must not share the same clock position');
                 else usedTimes.add(at);
                 const changeBpm = Number(entry.bpm);
-                if (!Number.isFinite(changeBpm) || changeBpm < 40 || changeBpm > 240) issue(problems, changeWhere, 'tempo change bpm must be a number from 40 to 240');
+                if (!Number.isFinite(changeBpm) || changeBpm < 0 || changeBpm > 240 || (changeBpm > 0 && changeBpm < 40)) issue(problems, changeWhere, 'tempo change bpm must be 0 (pause) or a number from 40 to 240');
               });
             }
           });

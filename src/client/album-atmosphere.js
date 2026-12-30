@@ -1,7 +1,7 @@
 'use strict';
 (function() {
 
-// Golden Glitter Sky, split across two canvases: the sky, bloom and grain are
+// 3:14 AM night sky, split across two canvases: the sky, bloom and grain are
 // painted once into a static backdrop, while the stars sit on their own layer
 // so CSS can breathe their opacity without repainting a single pixel.
 // [Jesse + OpenCode, 2026-11-25]
@@ -15,7 +15,7 @@ try {
     var lite = mode === 'lite';
     var seed = 20261125;
     var STAR_SEED = 71934217;
-    var GOLD = ['#ffffff', '#fef5de', '#fff3cf', '#ffe6b8', '#ffd9a0', '#bd8b4e'];
+    var GOLD = ['#e0c0a0', '#c6966b', '#c08060', '#a06040', '#f0dcc4'];
     var CLUSTERS = [
       [0.22, 0.26, 0.18],
       [0.72, 0.34, 0.15],
@@ -33,11 +33,10 @@ try {
     // rare near-white hero stars. Big stars always stay in the upper tiers.
     function starAlpha(big) {
       var roll = random(0, 1);
-      if (big) return roll < 0.72 ? random(0.76, 0.92) : random(0.93, 1);
-      if (roll < 0.18) return random(0.08, 0.20);
-      if (roll < 0.72) return random(0.22, 0.52);
-      if (roll < 0.95) return random(0.56, 0.86);
-      return random(0.90, 1);
+      if (big) return roll < 0.78 ? random(0.46, 0.66) : random(0.68, 0.82);
+      if (roll < 0.30) return random(0.04, 0.12);
+      if (roll < 0.82) return random(0.14, 0.34);
+      return random(0.36, 0.56);
     }
 
     // A faint deterministic speckle folded in from the old fixed grain layer.
@@ -82,11 +81,9 @@ try {
 
       g.save();
       g.globalCompositeOperation = 'screen';
+      // One warm lamp from the cover art, not a wall of sunrise.
       var glows = [
-        [0.48, 0.46, 0.56, 'rgba(255,236,194,0.26)'],
-        [0.22, 0.24, 0.38, 'rgba(189,139,78,0.20)'],
-        [0.78, 0.68, 0.42, 'rgba(255,220,165,0.18)'],
-        [0.52, 0.90, 0.28, 'rgba(255,214,130,0.10)']
+        [0.50, 0.30, 0.42, 'rgba(224,192,160,0.24)']
       ];
       for (var i = 0; i < glows.length; i += 1) {
         var glow = glows[i];
@@ -95,7 +92,7 @@ try {
         var gr = glow[2] * reach;
         var wash = g.createRadialGradient(gx, gy, 0, gx, gy, gr);
         wash.addColorStop(0, glow[3]);
-        wash.addColorStop(1, 'rgba(189,139,78,0)');
+        wash.addColorStop(1, 'rgba(224,192,160,0)');
         g.fillStyle = wash;
         g.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
       }
@@ -128,7 +125,7 @@ try {
     function paintStars(g, width, height) {
       var reach = Math.max(width, height);
       seed = STAR_SEED;
-      var count = lite ? 420 : 900;
+      var count = lite ? 220 : 420;
       for (var s = 0; s < count; s += 1) {
         var clustered = random(0, 1) < 0.46;
         var sx;
@@ -151,8 +148,8 @@ try {
         if (big) {
           var haloRadius = radius * random(8, 16);
           var halo = g.createRadialGradient(sx, sy, 0, sx, sy, haloRadius);
-          halo.addColorStop(0, 'rgba(255,236,194,0.42)');
-          halo.addColorStop(1, 'rgba(255,220,165,0)');
+          halo.addColorStop(0, 'rgba(224,192,160,0.24)');
+          halo.addColorStop(1, 'rgba(224,192,160,0)');
           g.save();
           g.globalCompositeOperation = 'screen';
           g.fillStyle = halo;
@@ -219,36 +216,12 @@ try {
   }
 } catch (err) {}
 
-// Early Bird easter egg: the header sparkle paints a single dawn wash over
-// the sky. It is event-driven, removed on animationend, and skipped entirely
-// when reduced motion is requested. [Jesse + OpenCode, 2026-11-26]
+// Playback dim: the rest of the page settles back while Early Bird plays.
+// Driven by album:playbackstate from album-player.js; no audio listeners here.
 try {
-  if (document.body.getAttribute('data-page-slug') === 'the-early-bird') {
-    var mark = document.querySelector('.brand-mark');
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mark && !(reduced && reduced.matches)) {
-      mark.removeAttribute('aria-hidden');
-      mark.setAttribute('role', 'button');
-      mark.setAttribute('tabindex', '0');
-      mark.setAttribute('aria-label', 'Reveal the early bird dawn');
-      function flashDawn(event) {
-        if (event) { event.preventDefault(); event.stopPropagation(); }
-        var previous = document.querySelector('.dawn-flash');
-        if (previous && previous.parentNode) previous.parentNode.removeChild(previous);
-        var wash = document.createElement('div');
-        wash.className = 'dawn-flash';
-        wash.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(wash);
-        wash.addEventListener('animationend', function() {
-          if (wash.parentNode) wash.parentNode.removeChild(wash);
-        });
-      }
-      mark.addEventListener('click', flashDawn);
-      mark.addEventListener('keydown', function(event) {
-        if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') flashDawn(event);
-      });
-    }
-  }
+  document.addEventListener('album:playbackstate', function (event) {
+    document.body.setAttribute('data-album-playing', event.detail && event.detail.playing ? 'true' : 'false');
+  });
 } catch (err) {}
 
 // The sky is painted once and stays static. No scroll listener, timer, or

@@ -95,7 +95,7 @@ test('Featured release and shutdown behaviour use the CMS-configured values', ()
   assert.match(html, /OUT NOW\.\.\.\./);
   assert.match(html, /https:\/\/open\.spotify\.com\/album\/0clOFZSG1MHTVtK9DAjUOe/);
   assert.match(html, /https:\/\/open\.spotify\.com\/track\/2CnrJj6Jz4vSe5E1hsWtpg/);
-  assert.match(html, /id="featuredAlbumCover" src="\/media\/images\/cover\.webp"/);
+  assert.match(html, /id="featuredAlbumCover" src="\/media\/images\/teb-cover\.webp"/);
 });
 
 test('Wallpaper runtime includes the four original Vista identities and both cycle modes', () => {
@@ -280,7 +280,7 @@ test('Homepage and reusable page templates share an always-on frosted scrollbar'
   assert.match(homepageCss, /\*::-webkit-scrollbar-thumb \{[^}]*rgba\(var\(--glass-rgb\),\.62\)[^}]*rgba\(var\(--deep-rgb\),\.56\)/);
   assert.match(pageCss, /html:has\(body\.template-album\)::-webkit-scrollbar/);
   assert.match(pageCss, /html:has\(body\.template-album\)::-webkit-scrollbar,[\s\S]*?width: 12px; height: 12px;/);
-  assert.match(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*rgba\(189,139,78,\.62\) 42%, rgba\(99,65,35,\.56\) 56%[^}]*backdrop-filter: blur\(8px\) saturate\(160%\)/);
+  assert.match(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*background: rgba\(244,239,230,\.28\)/);
   assert.doesNotMatch(pageCss, /body\.template-album \*::-webkit-scrollbar-thumb \{[^}]*#bd8b4e 42%, #634123 56%/);
 });
 

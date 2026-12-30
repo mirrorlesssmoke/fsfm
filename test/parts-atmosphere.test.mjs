@@ -88,8 +88,8 @@ test('invalid modes fall back safely and fail validation from the same definitio
 test('the lite client path is a real reduction, not a cosmetic flag', () => {
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
   assert.match(js, /getAttribute\('data-atmosphere-mode'\)/);
-  assert.match(js, /var GOLD = \['#ffffff', '#fef5de', '#fff3cf', '#ffe6b8', '#ffd9a0', '#bd8b4e'\]/);
-  assert.match(js, /var count = lite \? 420 : 900/);
+  assert.match(js, /var GOLD = \['#e0c0a0', '#c6966b', '#c08060', '#a06040', '#f0dcc4'\]/);
+  assert.match(js, /var count = lite \? 220 : 420/);
   assert.match(js, /dpr = Math\.min\(window\.devicePixelRatio \|\| 1, lite \? 0\.75 : 1\)/);
   assert.match(js, /function paintSky\(g, width, height\)/);
   assert.match(js, /function paintGrain\(g, width, height\)/);
@@ -101,10 +101,9 @@ test('the lite client path is a real reduction, not a cosmetic flag', () => {
   assert.match(js, /rgba\(2,1,4,0\.88\)/);
   assert.match(js, /var haloRadius = radius \* random\(8, 16\)/);
   assert.match(js, /function starAlpha\(big\)/);
-  assert.match(js, /if \(roll < 0\.18\) return random\(0\.08, 0\.20\)/);
-  assert.match(js, /if \(roll < 0\.72\) return random\(0\.22, 0\.52\)/);
-  assert.match(js, /if \(roll < 0\.95\) return random\(0\.56, 0\.86\)/);
-  assert.match(js, /return random\(0\.90, 1\)/);
+  assert.match(js, /if \(roll < 0\.30\) return random\(0\.04, 0\.12\)/);
+  assert.match(js, /if \(roll < 0\.82\) return random\(0\.14, 0\.34\)/);
+  assert.match(js, /return random\(0\.36, 0\.56\)/);
   assert.match(js, /g\.globalAlpha = starAlpha\(big\)/);
   assert.doesNotMatch(js, /g\.globalAlpha = big \? random\(0\.82, 1\) : random\(0\.30, 0\.86\)/);
   assert.doesNotMatch(js, /glitter-streak|glitter-shoot|addStreaks/);
@@ -138,7 +137,7 @@ test('the album bloom is album-scoped, golden, and static', () => {
   // not re-run the filter. [Jesse + OpenCode, 2026-12-11]
   assert.match(css, /\.album-hero-art \{ will-change: transform; transform: translateZ\(0\); \}/);
   assert.match(css, /\.template-album \.album-atmosphere \{[^}]*mix-blend-mode: normal/);
-  const vignette = css.slice(css.indexOf('.template-album .bloom-vignette {'), css.indexOf('/* Early Bird easter egg'));
+  const vignette = css.slice(css.indexOf('.template-album .bloom-vignette {'), css.indexOf('/* The full-viewport grain tile was a fixed'));
   assert.doesNotMatch(vignette, /filter:\s*blur/);
   assert.doesNotMatch(vignette, /mix-blend-mode:\s*screen/);
   assert.doesNotMatch(vignette, /124,77,230|218,183,255|106,43,217|cathedral|nebula/);
@@ -154,7 +153,7 @@ test('the album sky is painted once and needs no scroll listener', () => {
   assert.match(js, /window\.addEventListener\('resize', paint, \{ passive: true \}\)/);
   assert.doesNotMatch(js, /requestAnimationFrame|FRAME_MS|drawScene|makeLayer|drawLayer|glitter-streak/);
   assert.doesNotMatch(js, /album-scroll-calm|setScrollCalm|addEventListener\('scroll'|setTimeout/);
-  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('/* Early Bird easter egg'));
+  const atmosphere = css.slice(css.indexOf('.template-album .album-atmosphere {'), css.indexOf('/* The full-viewport grain tile was a fixed'));
   assert.doesNotMatch(atmosphere, /album-scroll-calm|animation-play-state|golden-sky-drift|golden-bloom-breathe|golden-sparkle|will-change:\s*transform/);
   assert.match(css, /\.template-album \.album-atmosphere \{[^}]*width: 108%; height: 108%/);
   assert.match(css, /\.template-album \.bloom-vignette \{[^}]*inset: -4%/);
@@ -186,20 +185,13 @@ test('the instrumental badge pulses opacity only, never letter-spacing layout', 
   assert.doesNotMatch(keyframes, /letter-spacing/);
 });
 
-test('the Early Bird dawn flash is a one-shot, reduced-motion-safe easter egg', () => {
+test('the Early Bird dawn flash is retired and the header orb stays a sound control', () => {
   const css = fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'src/client/album-atmosphere.js'), 'utf8');
-  assert.match(css, /@keyframes dawn-flash \{[\s\S]*?opacity: 0;[\s\S]*?opacity: \.82;[\s\S]*?opacity: 0;/);
-  assert.match(css, /body\[data-page-slug="the-early-bird"\] \.dawn-flash \{[^}]*z-index: 5; pointer-events: none;[^}]*animation: dawn-flash 3\.0375s ease-out forwards/);
+  assert.doesNotMatch(css, /dawn-flash/);
+  assert.doesNotMatch(js, /dawn-flash|flashDawn|Reveal the early bird dawn|mark\.setAttribute\('role'/);
   assert.match(css, /\.template-album \.site-shell \{[^}]*z-index: 10;/);
-  assert.match(css, /prefers-reduced-motion[\s\S]*?\.dawn-flash \{ animation: none; opacity: 0; \}/);
-  assert.match(js, /document\.body\.getAttribute\('data-page-slug'\) === 'the-early-bird'/);
-  assert.match(js, /document\.querySelector\('\.brand-mark'\)/);
-  assert.match(js, /window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
-  assert.match(js, /mark\.setAttribute\('role', 'button'\)/);
-  assert.match(js, /mark\.addEventListener\('click', flashDawn\)/);
-  assert.match(js, /wash\.addEventListener\('animationend'/);
-  assert.doesNotMatch(js, /setTimeout|setInterval|requestAnimationFrame/);
+  assert.match(js, /document\.addEventListener\('album:playbackstate'/);
 });
 
 test('the atmosphere client does not duplicate the canonical album player', () => {

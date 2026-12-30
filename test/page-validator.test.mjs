@@ -48,7 +48,7 @@ test('Site requires one Homepage and unique routes', () => {
   assert.deepEqual(validateSite([home, album], { root }), []);
   const duplicateRoute = structuredClone(album);
   duplicateRoute.identity.slug = album.identity.slug;
-  assert.ok(validateSite([home, album, duplicateRoute], { root }).some(message => message.includes('route /albums/the-early-bird/ is shared')));
+  assert.ok(validateSite([home, album, duplicateRoute], { root }).some(message => message.includes('route /albums/teb/ is shared')));
 });
 
 test('Album supports an uploaded audio file instead of an external URL', () => {
@@ -70,7 +70,7 @@ test('Album rejects missing or conflicting audio sources', () => {
 
 test('Public routes are derived from page type and slug, not editable route strings', () => {
   assert.equal(routeForPage(home), '/');
-  assert.equal(routeForPage(album), '/albums/the-early-bird/');
+  assert.equal(routeForPage(album), '/albums/teb/');
   const vista = { template: 'vista-window', identity: { name: 'A page', slug: 'a-page' } };
   const editorial = { template: 'editorial', identity: { name: 'An essay', slug: 'an-essay' } };
   assert.equal(routeForPage(vista), '/pages/a-page/');
@@ -79,8 +79,8 @@ test('Public routes are derived from page type and slug, not editable route stri
   legacy.identity.route = '/the-early-bird.html';
   legacy.seo.canonical = '';
   const normalized = normalizePageRecord(legacy, { baseUrl: 'https://fsfm.port82.net/' });
-  assert.equal(normalized.identity.route, '/albums/the-early-bird/');
-  assert.equal(normalized.seo.canonical, 'https://fsfm.port82.net/albums/the-early-bird/');
+  assert.equal(normalized.identity.route, '/albums/teb/');
+  assert.equal(normalized.seo.canonical, 'https://fsfm.port82.net/albums/teb/');
 });
 
 test('A draft album can be created before its tracklist is filled in', () => {
@@ -101,7 +101,7 @@ test('Normalizer generates stable internal IDs for blocks when omitted', () => {
 test('Layout group names become stable internal IDs without exposing implementation details', () => {
   const source = { template:'vista-window', identity:{name:'Test',slug:'test'}, sections:[
     {type:'hero',enabled:true,content:{title:'One'},group:{name:'Listening area',layout:'grid',columns:2}},
-    {type:'image',enabled:true,content:{src:'/media/images/cover.png'},group:{name:'Listening area',layout:'grid',columns:2}}
+    {type:'image',enabled:true,content:{src:'/media/images/teb-cover.webp'},group:{name:'Listening area',layout:'grid',columns:2}}
   ] };
   const normalized = normalizePageRecord(source, {baseUrl:'https://fsfm.port82.net/'});
   assert.equal(normalized.sections[0].group.id, 'listening-area');
@@ -135,10 +135,10 @@ test('Simple wallpaper choices preserve legacy styles and resolve to renderer se
 
   const custom = structuredClone(album);
   custom.appearance.wallpaper.choice = 'custom';
-  custom.appearance.wallpaper.customImage = '/media/images/cover.png';
+  custom.appearance.wallpaper.customImage = '/media/images/teb-cover.webp';
   const customNormalized = normalizePageRecord(custom, { baseUrl: 'https://fsfm.port82.net/' });
   assert.equal(customNormalized.appearance.wallpaper.mode, 'custom');
-  assert.equal(customNormalized.appearance.wallpaper.customImage, '/media/images/cover.png');
+  assert.equal(customNormalized.appearance.wallpaper.customImage, '/media/images/teb-cover.webp');
 
   const editorial = { template: 'editorial', identity: { name: 'Essay', slug: 'essay' }, appearance: { wallpaper: { choice: 'template-default' } } };
   assert.equal(normalizePageRecord(editorial).appearance.wallpaper.preset, 'aurora');

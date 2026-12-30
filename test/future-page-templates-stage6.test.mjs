@@ -20,7 +20,7 @@ function pageFrom(starter, template, name, slug) {
   const page = structuredClone(starter);
   page.identity = { name, slug, route: `/pages/${slug}/`, order: 20 };
   page.publishing = { published: true, showInNavigation: true, navigationLabel: name };
-  page.seo = { title: `${name} | FSFM`, description: 'A test page', canonical: `https://fsfm.port82.net/pages/${slug}/`, socialImage: '/media/images/cover.png', allowIndexing: true };
+  page.seo = { title: `${name} | FSFM`, description: 'A test page', canonical: `https://fsfm.port82.net/pages/${slug}/`, socialImage: '/media/images/teb-cover.webp', allowIndexing: true };
   page.template = template;
   return page;
 }

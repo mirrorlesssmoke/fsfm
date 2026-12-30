@@ -22,7 +22,7 @@ test('every registered building block has a renderer and Studio editing surface'
 });
 
 test('each page template exposes only blocks registered for that template', () => {
-  assert.deepEqual(Object.keys(TEMPLATES).sort(), ['album', 'editorial', 'homepage', 'vista-window']);
+  assert.deepEqual(Object.keys(TEMPLATES).sort(), ['album', 'editorial', 'homepage', 'noticeboard', 'vista-window']);
   for (const [templateName, template] of Object.entries(TEMPLATES)) {
     for (const type of template.allowedComponentTypes) {
       assert.ok(COMPONENTS[type], `${templateName} references registered ${type}`);
@@ -129,9 +129,9 @@ test('the album hero block edits the template data the renderer shows', () => {
   assert.match(studio, /'album-header':\{source:'templateData\.album'\}/);
   assert.ok(studio.includes("{name:'heroSize',label:'Hero size',type:'string'}"));
   assert.ok(studio.includes("clean==='templateData.album.heroSize'"));
-  for (const slug of ['the-early-bird', 'tuhu']) {
-    const album = JSON.parse(fs.readFileSync(path.join(root, `content/site/albums/${slug}.json`), 'utf8'));
-    assert.equal(album.templateData.album.heroSize, 'default', `${slug} needs the seeded hero-size toggle`);
+  for (const file of ['the-early-bird', 'tkt']) {
+    const album = JSON.parse(fs.readFileSync(path.join(root, `content/site/albums/${file}.json`), 'utf8'));
+    assert.equal(album.templateData.album.heroSize, 'default', `${file} needs the seeded hero-size toggle`);
   }
 });
 

@@ -90,8 +90,8 @@
       }
     },
     {
-      "id": "tuhu-newsprint",
-      "name": "Tuh'u Newsprint",
+      "id": "tkt-newsprint",
+      "name": "The Kebab Tape Newsprint",
       "family": "album",
       "colour": "amber",
       "kind": "css-preset",
@@ -118,8 +118,8 @@
       }
     },
     {
-      "id": "tuhu-produce",
-      "name": "Tuh'u Produce",
+      "id": "tkt-produce",
+      "name": "The Kebab Tape Produce",
       "family": "album",
       "colour": "multi",
       "kind": "css-preset",
@@ -133,8 +133,8 @@
       }
     },
     {
-      "id": "tuhu-black",
-      "name": "Tuh'u Black",
+      "id": "tkt-black",
+      "name": "The Kebab Tape Black",
       "family": "album",
       "colour": "black",
       "kind": "css-preset",

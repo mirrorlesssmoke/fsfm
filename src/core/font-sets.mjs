@@ -2,7 +2,7 @@
  *
  *  A font set is content, not a theme file: pages choose one ID and the shared
  *  stylesheet swaps the heading, subheading, body, quote and utility families.
- *  The `Vista` set preserves the current FSFM look; Early Bird and Tuhu are
+ *  The `Vista` set preserves the current FSFM look; Early Bird and Tkt are
  *  named after the albums Jesse associates with those fonts.
  *
  *  [Jesse + OpenCode, 2026-11-26]
@@ -33,9 +33,9 @@ export const FONT_SETS = Object.freeze({
     quote: '"Roboto Mono", Consolas, monospace',
     utility: '"Roboto Mono", Consolas, monospace'
   }),
-  tuhu: Object.freeze({
-    id: 'tuhu',
-    label: "Tuh'u",
+  tkt: Object.freeze({
+    id: 'tkt',
+    label: "The Kebab Tape",
     description: 'High-contrast serif display, a warm old-style text face and crisp mono labels.',
     glyph: 'T',
     heading: '"Bodoni MT", Didot, "Times New Roman", serif',

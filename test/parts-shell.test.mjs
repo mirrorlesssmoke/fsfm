@@ -20,7 +20,7 @@ const editorial = (() => {
   const page = structuredClone(editorialStarter);
   page.identity = { name: 'Shell Test Editorial', slug: 'shell-test-editorial', route: '/pages/shell-test-editorial/', order: 20 };
   page.publishing = { published: true, showInNavigation: true, navigationLabel: 'Shell Test Editorial' };
-  page.seo = { title: 'Shell Test Editorial | FSFM', description: 'A test page', canonical: 'https://fsfm.port82.net/pages/shell-test-editorial/', socialImage: '/media/images/cover.png', allowIndexing: true };
+  page.seo = { title: 'Shell Test Editorial | FSFM', description: 'A test page', canonical: 'https://fsfm.port82.net/pages/shell-test-editorial/', socialImage: '/media/images/teb-cover.webp', allowIndexing: true };
   page.sections = [
     { id: 'hero', type: 'hero', enabled: true, presentation: {}, content: { eyebrow: 'FAKE SPACE FOG MACHINE', title: 'Shell Test Editorial', subtitle: 'A shell coverage page.' } },
     { id: 'statement', type: 'artist-statement', enabled: true, presentation: {}, content: { body: 'Editorial shell coverage.' } }

@@ -183,7 +183,7 @@ try {
   requireStatus(crossOriginDeploy, 403, 'Cross-origin live deployment');
 
   const assetIndexResponse = await fetch(api + '/assets', { headers: authHeaders });
-  if (!assetIndexResponse.ok || !(await assetIndexResponse.json()).images.some((asset) => asset.name === 'cover.png')) {
+  if (!assetIndexResponse.ok || !(await assetIndexResponse.json()).images.some((asset) => asset.name === 'teb-cover.webp')) {
     throw new Error('Existing image assets were not listed by the Studio asset library.');
   }
   const assetFilename = 'fsfm-studio-smoke-' + path.basename(testDataDir).replace(/[^a-z0-9-]/gi, '').toLowerCase() + '.png';

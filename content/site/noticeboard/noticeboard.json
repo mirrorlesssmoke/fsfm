@@ -1,0 +1,145 @@
+{
+    "schemaVersion":  1,
+    "template":  "noticeboard",
+    "identity":  {
+                     "name":  "Noticeboard",
+                     "slug":  "noticeboard",
+                     "order":  4,
+                     "route":  "/noticeboard/"
+                 },
+    "sections":  [
+
+                 ],
+    "templateData":  {
+                         "tagline":  "Leave a note. Pin a thought.",
+                         "slots":  8,
+                         "notes":  [
+                                       {
+                                           "id":  "nb-001",
+                                           "name":  "Fog Friend",
+                                           "message":  "Short note from the fog.",
+                                           "color":  "#E8C56D",
+                                           "sentAt":  "2026-12-14T18:00:00Z"
+                                       },
+                                       {
+                                           "id":  "nb-002",
+                                           "name":  "Night Listener",
+                                           "message":  "This room is genuinely sweet.",
+                                           "color":  "#4DA8E8",
+                                           "sentAt":  "2026-12-14T18:05:12Z"
+                                       },
+                                       {
+                                           "id":  "nb-003",
+                                           "name":  "Jesse",
+                                           "message":  "I keep coming back here.",
+                                           "color":  "#A86FE0",
+                                           "sentAt":  "2026-12-14T18:10:44Z",
+                                           "verified":  true
+                                       },
+                                       {
+                                           "id":  "nb-004",
+                                           "name":  "Cassette Kid",
+                                           "message":  "The new album lives in my head rent free â€” the last track especially stays with you long after the record ends.",
+                                           "color":  "#4FD97A",
+                                           "sentAt":  "2026-12-15T09:22:10Z"
+                                       },
+                                       {
+                                           "id":  "nb-005",
+                                           "name":  "Moon Tester",
+                                           "message":  "This place is sweet. The cactus is doing a great job, honestly it has more personality than most things I own.",
+                                           "color":  "#E88D4A",
+                                           "sentAt":  "2026-12-15T11:31:02Z"
+                                       },
+                                       {
+                                           "id":  "nb-006",
+                                           "name":  "Static",
+                                           "message":  "The fog is thick tonight but the notes are warm. Thanks for keeping this corner of the site alive.",
+                                           "color":  "#E05A9E",
+                                           "sentAt":  "2026-12-15T14:08:55Z"
+                                       },
+                                       {
+                                           "id":  "nb-007",
+                                           "name":  "Rec Room Regular",
+                                           "message":  "The desktop feels like a little world. Thanks for making music that sounds like weather. I keep coming back whenever the fog gets too thick, and every time the notes here make the whole thing feel a little warmer and a lot less lonely.",
+                                           "color":  "#2FD0A4",
+                                           "sentAt":  "2026-12-16T02:44:19Z"
+                                       },
+                                       {
+                                           "id":  "nb-008",
+                                           "name":  "Low Fog",
+                                           "message":  "Found FSFM at 2am and stayed for the whole atmosphere. Keep going â€” the quiet parts of the album follow me around the next day, and I hope you never stop making things that feel like a place rather than just songs.",
+                                           "color":  "#C8A85E",
+                                           "sentAt":  "2026-12-16T07:15:33Z"
+                                       },
+                                       {
+                                           "id":  "nb-009",
+                                           "name":  "Window Seat",
+                                           "message":  "Leave a note, pin a thought, and let the fog do the rest. This board changes every day, which makes it feel like a real place where things happen when nobody is watching at all.",
+                                           "color":  "#6A8CD8",
+                                           "sentAt":  "2026-12-16T19:40:01Z"
+                                       },
+                                       {
+                                           "id":  "nb-010",
+                                           "name":  "Taped Note",
+                                           "message":  "Somewhere between a basement and a daydream.",
+                                           "color":  "#E8C56D",
+                                           "sentAt":  "2026-12-17T08:12:44Z"
+                                       },
+                                       {
+                                           "id":  "nb-011",
+                                           "name":  "Quiet Listener",
+                                           "message":  "Every little message makes this room feel like home.",
+                                           "color":  "#4DA8E8",
+                                           "sentAt":  "2026-12-17T13:55:27Z"
+                                       },
+                                       {
+                                           "id":  "nb-012",
+                                           "name":  "Jesse",
+                                           "message":  "Thanks for leaving a note. Be kind and weird.",
+                                           "color":  "#A86FE0",
+                                           "sentAt":  "2026-12-17T21:03:09Z",
+                                           "verified":  true
+                                       }
+                                   ]
+                     },
+    "publishing":  {
+                       "published":  false,
+                       "showInNavigation":  false,
+                       "navigationLabel":  "Noticeboard"
+                   },
+    "appearance":  {
+                       "wallpaper":  {
+                                         "mode":  "preset",
+                                         "preset":  "vista-violet-haze",
+                                         "customImage":  "",
+                                         "customFit":  "cover",
+                                         "customPosition":  "center",
+                                         "presets":  [
+                                                         "vista-violet-haze",
+                                                         "vista-aqua-glass",
+                                                         "vista-solar-flare",
+                                                         "vista-rose-bloom"
+                                                     ],
+                                         "initialSelection":  "random",
+                                         "cycle":  {
+                                                       "enabled":  false,
+                                                       "mode":  "sequential",
+                                                       "intervalSeconds":  30,
+                                                       "manualControl":  false
+                                                   },
+                                         "choice":  "vista-violet-haze"
+                                     },
+                       "effects":  {
+                                       "backgroundEffects":  false,
+                                       "pageTransition":  false,
+                                       "respectReducedMotion":  true
+                                   }
+                   },
+    "seo":  {
+                "title":  "Noticeboard | Fake Space Fog Machine",
+                "description":  "A little corner of FSFM where visitors pin notes, thoughts and small pieces of the fog.",
+                "canonical":  "https://fsfm.port82.net/noticeboard/",
+                "socialImage":  "/media/images/teb-cover.webp",
+                "allowIndexing":  true
+            }
+}

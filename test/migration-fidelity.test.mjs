@@ -50,7 +50,7 @@ test('Homepage gadget defaults and featured release are preserved', () => {
   const featured = homepageGadgets.featuredRelease;
   assert.equal(featured.title, site.home.featuredAlbumTitle);
   assert.equal(featured.description, site.home.featuredAlbumMeta);
-  assert.equal(featured.artwork, '/media/images/cover.webp');
+  assert.equal(featured.artwork, '/media/images/teb-cover.webp');
   assert.ok(fs.existsSync(path.join(root, featured.artwork.replace(/^\//, ''))));
   assert.equal(featured.linkText, site.home.featuredLinkText);
   assert.equal(featured.url, site.home.featuredLinkUrl);
@@ -66,7 +66,7 @@ test('Site identity, favicon and footer are retained', () => {
 });
 
 test('Album text, palette and public URL are preserved', () => {
-  assert.equal(album.identity.route, '/albums/the-early-bird/');
+  assert.equal(album.identity.route, '/albums/teb/');
   assert.equal(album.templateData.album.title, site.album.title);
   assert.equal(album.templateData.album.windowTitle, site.album.windowTitle);
   assert.equal(album.templateData.album.artistLine, site.album.artistLine);
@@ -80,16 +80,24 @@ test('Album text, palette and public URL are preserved', () => {
   });
 });
 
-test('All seven Album audio URLs and LRC file links match the original player', () => {
+test('All seven Album audio filenames and LRC file links match the canonical release', () => {
   const original = legacyTracks();
-  const migrated = album.templateData.player.tracks;
+  const player = album.templateData.player;
+  const migrated = player.tracks;
   assert.equal(migrated.length, original.length);
+  assert.equal(player.audioBase, 'https://github.com/mirrorlesssmoke/fsfm/releases/download/teb');
+  assert.equal(player.behaviour.preload, 'none');
   for (let index = 0; index < original.length; index += 1) {
     assert.equal(migrated[index].title, original[index].title);
-    assert.equal(migrated[index].audioUrl, original[index].src);
-    assert.equal(migrated[index].lyricsFile, original[index].lrc);
+    const number = String(index + 1).padStart(2, '0');
+    assert.match(migrated[index].audioUrl, new RegExp(`^teb-${number}-[a-z0-9-]+\\.mp3$`));
+    const slug = migrated[index].audioUrl.replace(/\.mp3$/, '');
+    const expectedLrc = original[index].title === 'CLEVELAND Z'
+      ? 'lyrics/instrumental.lrc'
+      : `lyrics/${slug}.lrc`;
+    assert.equal(migrated[index].lyricsFile, expectedLrc);
     assert.equal(migrated[index].instrumental, original[index].instrumental);
-    assert.equal(fs.existsSync(path.join(root, original[index].lrc)), true);
+    assert.equal(fs.existsSync(path.join(root, expectedLrc)), true);
   }
 });
 

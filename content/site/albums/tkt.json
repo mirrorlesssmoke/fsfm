@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "template": "album",
+  "identity": {
+    "name": "The Kebab Tape",
+    "slug": "tkt",
+    "order": 3,
+    "route": "/albums/tkt/"
+  },
+  "templateData": {
+    "album": {
+      "windowTitle": "The Kebab Tape",
+      "title": "The Kebab Tape",
+      "artistLine": "by Fake Space Fog Machine",
+      "eyebrow": "01/02/2027",
+      "artwork": "/media/images/tkt-cover.webp",
+      "heroArtwork": "/media/images/tkt-hero.webp",
+      "heroSize": "default",
+      "jateArtwork": "/media/images/head-anatomy-artwork.jpg",
+      "socialImage": "/media/images/tkt-cover.webp",
+      "socialImageAlt": "The Kebab Tape cover art"
+    },
+    "player": {
+      "windowTitle": "FSFM.FM",
+      "artistName": "Fake Space Fog Machine",
+      "effects": {
+        "stars": true,
+        "galaxy": true,
+        "rectangles": true,
+        "cornerLights": true,
+        "impulse": true,
+        "cursorSun": true,
+        "metronome": false,
+        "trailLength": 1.8,
+        "glowIntensity": 1,
+        "beatPulse": 1,
+        "flareCount": 4,
+        "starCount": 900,
+        "ringCount": 10,
+        "cursorSize": 0.5,
+        "metronomeVolume": 100
+      },
+      "tracks": [
+        {
+          "id": "track-03",
+          "title": "loved*",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/tkt-01-loved.lrc",
+          "instrumental": false,
+          "color1": "#ff3b24",
+          "color2": "#2f7bff",
+          "modulations": [
+            {
+              "at": "00:00",
+              "bpm": 122
+            },
+            {
+              "at": "04:30",
+              "bpm": 0
+            }
+          ],
+          "duration": "06:20",
+          "bpm": 122,
+          "effectsStart": "00:18.12",
+          "flashBeats": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "id": "track-06",
+          "title": "FFIM (& TO MY BONES...)",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/tkt-02-ffim.lrc",
+          "instrumental": false,
+          "color1": "#ffffff",
+          "color2": "#000000",
+          "duration": "03:59",
+          "modulations": [
+            {
+              "at": "00:00",
+              "bpm": 107
+            },
+            {
+              "at": "03:37.60",
+              "bpm": 0
+            }
+          ],
+          "bpm": 107,
+          "flashBeats": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "id": "track-01",
+          "title": "BLOOD ON MY JEANS",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/tkt-03-bomj.lrc",
+          "instrumental": false,
+          "color1": "#ff1e1e",
+          "color2": "#dc143c",
+          "modulations": [
+            {
+              "at": "00:00",
+              "bpm": 153
+            },
+            {
+              "at": "07:07",
+              "bpm": 0
+            }
+          ],
+          "duration": "09:14",
+          "bpm": 153,
+          "flashBeats": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "id": "track-04",
+          "title": "#LOOKINGLIKEFRIENDS!",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/tkt-04-llf.lrc",
+          "instrumental": false,
+          "color1": "#00e5ff",
+          "color2": "#ff69b4",
+          "modulations": [
+            {
+              "at": "00:00",
+              "bpm": 122
+            },
+            {
+              "at": "03:12.30",
+              "bpm": 0
+            }
+          ],
+          "duration": "03:23",
+          "bpm": 122,
+          "flashBeats": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "id": "track-07",
+          "title": "Oh My God, I'm Going To Bust, 2014",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/instrumental.lrc",
+          "instrumental": true,
+          "color1": "#ffd400",
+          "color2": "#ff7a00",
+          "modulations": [
+            {
+              "at": "00:12.80",
+              "bpm": 112.5
+            }
+          ],
+          "duration": "05:23",
+          "bpm": 112.5,
+          "flashBeats": [
+            "1",
+            "3"
+          ]
+        },
+        {
+          "id": "track-02",
+          "title": "Outro",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/instrumental.lrc",
+          "instrumental": true,
+          "color1": "#2fd15c",
+          "color2": "#ff5cc8",
+          "noEffects": true,
+          "modulations": [],
+          "duration": "02:37"
+        },
+        {
+          "id": "track-05",
+          "title": "Twelvethousand kilometres",
+          "audioUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+          "audioFile": "",
+          "lyricsFile": "lyrics/tkt-07-twelvethousand.lrc",
+          "instrumental": false,
+          "color1": "#5c2fbf",
+          "color2": "#ffffff",
+          "modulations": [
+            {
+              "at": "00:00",
+              "bpm": 182
+            },
+            {
+              "at": "02:54.78",
+              "bpm": 0
+            },
+            {
+              "at": "03:17",
+              "bpm": 114
+            }
+          ],
+          "duration": "06:30",
+          "bpm": 182,
+          "flashBeats": [
+            "1",
+            "3"
+          ]
+        }
+      ],
+      "behaviour": {
+        "autoAdvance": true,
+        "preload": "none"
+      }
+    },
+    "spotify": {
+      "label": "OUT ON SPOTIFY",
+      "embedUrl": "",
+      "height": 352
+    },
+    "footerText": "© 2027 FAKE SPACE FOG MACHINE"
+  },
+  "sections": [
+    {
+      "type": "album-header",
+      "id": "album-header",
+      "enabled": true,
+      "presentation": {
+        "variant": "tkt-ad",
+        "windowTitle": ""
+      },
+      "content": {
+        "source": "templateData.album"
+      }
+    },
+    {
+      "id": "tkt-quote-1",
+      "type": "quote",
+      "enabled": true,
+      "presentation": {
+        "variant": "tkt-ad"
+      },
+      "content": {
+        "text": "...these lyrics are a little corny but I like them and they mean a lot to me.",
+        "attribution": ""
+      }
+    },
+    {
+      "type": "album-player",
+      "id": "album-player",
+      "enabled": true,
+      "presentation": {
+        "variant": "tkt-player"
+      },
+      "content": {
+        "source": "templateData.player"
+      }
+    },
+    {
+      "type": "spotify-embed",
+      "id": "album-spotify",
+      "enabled": true,
+      "presentation": {
+        "variant": "tkt-ad",
+        "windowTitle": ""
+      },
+      "content": {
+        "source": "templateData.spotify"
+      }
+    },
+    {
+      "id": "tkt-divider-1",
+      "type": "divider",
+      "enabled": true,
+      "presentation": {
+        "variant": "tkt-ad"
+      },
+      "content": {
+        "style": "solid"
+      }
+    },
+    {
+      "id": "tkt-divider-2",
+      "type": "divider",
+      "enabled": true,
+      "presentation": {
+        "variant": "tkt-ad"
+      },
+      "content": {
+        "style": "solid"
+      }
+    },
+    {
+      "id": "tkt-link-button-1",
+      "type": "link-button",
+      "enabled": true,
+      "presentation": {
+        "variant": "tkt-ad"
+      },
+      "content": {
+        "label": "jate button",
+        "url": "https://www.sciencephoto.com/media/482137/view",
+        "style": "text"
+      }
+    }
+  ],
+  "publishing": {
+    "published": true,
+    "showInNavigation": true,
+    "navigationLabel": "The Kebab Tape"
+  },
+  "appearance": {
+    "fontSet": "tkt",
+    "wallpaper": {
+      "mode": "preset",
+      "preset": "tkt-black",
+      "customImage": "",
+      "customFit": "cover",
+      "customPosition": "center",
+      "presets": [
+        "vista-violet-haze",
+        "vista-aqua-glass",
+        "vista-solar-flare",
+        "vista-rose-bloom"
+      ],
+      "initialSelection": "random",
+      "cycle": {
+        "enabled": false,
+        "mode": "sequential",
+        "intervalSeconds": 30,
+        "manualControl": false
+      },
+      "choice": "tkt-black"
+    },
+    "effects": {
+      "backgroundEffects": true,
+      "pageTransition": true,
+      "respectReducedMotion": true,
+      "albumAtmosphere": {
+        "mode": "off"
+      }
+    },
+    "parts": {
+      "siteHeader": {
+        "enabled": true,
+        "content": {
+          "icon": "🍎",
+          "paint": "tkt-block",
+          "soundPlayer": {
+            "enabled": true,
+            "mode": "sound-effect",
+            "musicUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+            "musicLoop": true,
+            "bpm": 82,
+            "effectUrls": [
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/jesse%20tag%201.wav",
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/jesse%20tag%202.wav",
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/jesse%20tag%203.wav",
+              "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/jesse%20tag%204.wav"
+            ],
+            "shuffle": true,
+            "repeatBehavior": "overlap"
+          }
+        }
+      },
+      "siteMenu": {
+        "enabled": true
+      },
+      "pageFooter": {
+        "enabled": true
+      },
+      "pageIntro": {
+        "enabled": true
+      },
+      "wallpaperLayer": {
+        "enabled": true
+      }
+    }
+  },
+  "seo": {
+    "title": "The Kebab Tape | Fake Space Fog Machine",
+    "description": "",
+    "canonical": "https://fsfm.port82.net/albums/tkt/",
+    "socialImage": "/media/images/tkt-cover.webp",
+    "socialImageAlt": "The Kebab Tape cover art",
+    "allowIndexing": true,
+    "themeColor": "#000000"
+  }
+}

@@ -28,7 +28,7 @@ test('The 404 page points search engines home but lets them follow its links', (
   assert.match(html, /<meta property="og:title" content="404 \| fsfm\.port82\.net">/);
   assert.match(html, /That address does not point to a page on fsfm\.port82\.net\./);
   assert.match(html, /href="\/" style="color:#0000ee">Go home<\/a>/);
-  assert.match(html, /href="\/albums\/the-early-bird\/" style="color:#0000ee">listen to The Early Bird\.\.\.\.<\/a>/);
+  assert.match(html, /href="\/albums\/teb\/" style="color:#0000ee">listen to The Early Bird\.\.\.\.<\/a>/);
 });
 
 test('The 404 links stay blue after they have been visited', () => {

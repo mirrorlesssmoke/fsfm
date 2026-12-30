@@ -25,7 +25,7 @@ function runWallpaperEngine(config) {
     removeProperty(key) { delete this.values[key]; },
   };
   const document = {
-    baseURI: 'http://localhost/albums/the-early-bird/',
+    baseURI: 'http://localhost/albums/teb/',
     querySelector: (selector) => selector === '[data-wallpaper-layer]' ? layer : null,
     querySelectorAll: () => [],
     addEventListener() {},
