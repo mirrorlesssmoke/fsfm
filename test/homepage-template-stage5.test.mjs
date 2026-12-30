@@ -86,7 +86,7 @@ test('Radio remains user-initiated and Purble Place remains a deferred, dismissi
   assert.match(html, /id="barrelRollButton"/);
   assert.match(html, /id="bubbleRateSlider"[^>]*value="0"/);
   assert.doesNotMatch(html, /id="bubbleRateValue"|gadget-range-output|OFF · 0|DEFAULT · 1×/);
-  assert.match(html, /https:\/\/github\.com\/mirrorlesssmoke\/fsfm\/raw\/refs\/heads\/main\/audio\/groovy%20loopable\.mp3/);
+  assert.match(html, /https:\/\/github\.com\/mirrorlesssmoke\/fsfm\/releases\/download\/misc\/groovy-loopable\.mp3/);
 });
 
 test('Featured release and shutdown behaviour use the CMS-configured values', () => {
@@ -125,7 +125,7 @@ test('Homepage metadata is crawlable, canonical and correctly identified as a Mu
   assert.match(html, /name="robots" content="index, follow"/);
   assert.match(html, /rel="canonical" href="https:\/\/fsfm\.port82\.net\/"/);
   assert.match(html, /property="og:title" content="Fake Space Fog Machine \| Music by Jesse Scarsbrook"/);
-  assert.match(html, /property="og:image" content="https:\/\/fsfm\.port82\.net\/media\/images\/asadadasdges-removebg-preview\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/fsfm\.port82\.net\/media\/images\/favicon\.png"/);
   assert.doesNotMatch(html, /property="og:image:width"/);
   assert.doesNotMatch(html, /property="og:image:height"/);
   assert.match(html, /name="twitter:card" content="summary"/);
@@ -256,7 +256,7 @@ test('Package scripts expose only the canonical build and preview commands', () 
 
  
 test('Homepage hero titlebar uses the site favicon and the taskbar uses one page menu', () => {
-  assert.match(html, /class="hero-favicon" src="\/media\/images\/asadadasdges-removebg-preview\.png"/);
+  assert.match(html, /class="hero-favicon" src="\/media\/images\/favicon\.png"/);
   assert.match(html, /<details class="task-menu">/);
   assert.match(html, /<span>Home<\/span>/);
   assert.ok(html.includes('<span>' + pages[1].publishing.navigationLabel + '</span>'));
@@ -300,7 +300,7 @@ test('Homepage header renders a centred emoji orb with a validated sound player'
   assert.match(html, /"bpm":82/);
   assert.match(html, /"mode":"music"/);
   assert.match(html, /"musicLoop":true/);
-  assert.match(html, /groovy%20loopable\.mp3/);
+  assert.match(html, /groovy-loopable\.mp3/);
   assert.match(html, /<script src="\/assets\/header-sound-player\.js" defer><\/script>/);
   const soundPlayer = fs.readFileSync(path.join(root, 'src/client/header-sound-player.js'), 'utf8');
   assert.match(soundPlayer, /var bpm=Math\.max\(40,Math\.min\(240,Number\(sound\.bpm\)\|\|82\)\)/);

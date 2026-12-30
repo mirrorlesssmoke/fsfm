@@ -58,7 +58,7 @@ test('humans.txt and security.txt expose the human and reporting contact', () =>
 
 test('Release audit distinguishes missing restored media from structural release failures', () => {
   const audit = fs.readFileSync(path.join(root, 'scripts/audit-release.mjs'), 'utf8');
-  for (const file of ['media/images/teb-cover.webp', 'media/images/asadadasdges-removebg-preview.png', 'media/images/earlybirdcd.jpg']) {
+  for (const file of ['media/images/teb-cover.webp', 'media/images/favicon.png', 'media/images/earlybirdcd.jpg']) {
     assert.ok(audit.includes(file), `The release audit should check ${file}`);
   }
   assert.match(audit, /if \(requireMedia\) fail\(message\)/);

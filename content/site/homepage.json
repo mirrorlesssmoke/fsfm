@@ -286,7 +286,7 @@
           "soundPlayer": {
             "enabled": true,
             "mode": "music",
-            "musicUrl": "https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3",
+            "musicUrl": "https://github.com/mirrorlesssmoke/fsfm/releases/download/misc/groovy-loopable.mp3",
             "musicLoop": true,
             "bpm": 82,
             "effectUrls": [],
@@ -336,7 +336,7 @@
     "title": "Fake Space Fog Machine | Music by Jesse Scarsbrook",
     "description": "Official home of Fake Space Fog Machine.",
     "canonical": "https://fsfm.port82.net/",
-    "socialImage": "/media/images/asadadasdges-removebg-preview.png",
+    "socialImage": "/media/images/favicon.png",
     "socialImageAlt": "Fake Space Fog Machine logo",
     "allowIndexing": true
   }

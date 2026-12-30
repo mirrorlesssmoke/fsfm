@@ -7,7 +7,7 @@ const dist = path.join(root, 'dist');
 const requireMedia = process.argv.includes('--require-media');
 const expectedMedia = [
   'media/images/teb-cover.webp',
-  'media/images/asadadasdges-removebg-preview.png',
+  'media/images/favicon.png',
   'media/images/earlybirdcd.jpg'
 ];
 const errors = [];

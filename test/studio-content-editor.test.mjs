@@ -22,7 +22,7 @@ test('every registered building block has a renderer and Studio editing surface'
 });
 
 test('each page template exposes only blocks registered for that template', () => {
-  assert.deepEqual(Object.keys(TEMPLATES).sort(), ['album', 'editorial', 'homepage', 'noticeboard', 'vista-window']);
+  assert.deepEqual(Object.keys(TEMPLATES).sort(), ['album', 'editorial', 'homepage', 'vista-window']);
   for (const [templateName, template] of Object.entries(TEMPLATES)) {
     for (const type of template.allowedComponentTypes) {
       assert.ok(COMPONENTS[type], `${templateName} references registered ${type}`);

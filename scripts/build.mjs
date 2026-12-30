@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderHomepage } from '../src/render/homepage.mjs';
-import { renderNoticeboard } from '../src/render/noticeboard.mjs';
 import { renderPage } from '../src/render/page.mjs';
 import { renderNotFound } from '../src/render/not-found.mjs';
 import { validateSite } from '../src/core/page-validator.mjs';
@@ -15,7 +14,7 @@ const home = readJson(path.join(contentRoot, 'homepage.json'));
 const site = readJson(path.join(contentRoot, 'site.json'));
 const wallpapers = readJson(path.join(contentRoot, 'wallpapers.json'));
 const rawPageRecords = [home];
-for (const dir of ['albums', 'vista-pages', 'editorial-pages', 'noticeboard']) {
+for (const dir of ['albums', 'vista-pages', 'editorial-pages']) {
   const folder = path.join(contentRoot, dir);
   if (!fs.existsSync(folder)) continue;
   for (const filename of fs.readdirSync(folder).filter((name) => name.endsWith('.json')).sort()) {
@@ -49,12 +48,6 @@ for (const page of buildRecords) {
     const html = renderHomepage(page, { site, pages: published, wallpapers, assets: '/assets', preview: isPreview });
     fs.writeFileSync(outputPath('/'), html);
     console.log('Built Homepage through the shared rendering system.');
-  } else if (page.template === 'noticeboard') {
-    const html = renderNoticeboard(page, { site, pages: published, wallpapers, assets: '/assets', preview: isPreview });
-    const target = outputPath(page.identity.route);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, html);
-    console.log(`Built ${page.identity.route} (full-screen noticeboard scene).`);
   } else {
     const html = renderPage(page, { site, pages: published, wallpapers, assets: '/assets', preview: isPreview, previewEmbeds: isPreview });
     const target = outputPath(page.identity.route);

@@ -193,7 +193,8 @@ test("The Kebab Tape identity, route and visible copy are consistent", () => {
   assert.equal(tkt.templateData.footerText, '© 2027 FAKE SPACE FOG MACHINE');
   assert.equal(tkt.sections.find((section) => section.type === 'link-button').content.label, 'jate button');
   assert.equal(tkt.sections.find((section) => section.type === 'link-button').content.url, 'https://www.sciencephoto.com/media/482137/view');
-  assert.equal(tkt.publishing.published, true);
+  // Unreleased draft: kept out of production builds until TKT is finished.
+  assert.equal(tkt.publishing.published, false);
   assert.equal(tkt.sections.find((section) => section.type === 'quote').content.text, '...these lyrics are a little corny but I like them and they mean a lot to me.');
   assert.doesNotMatch(read('content/site/albums/tkt.json'), /dotful|deals on the/i);
 });

@@ -233,7 +233,7 @@ test('the total closes the receipt and the transport sits beside the lyric windo
   assert.doesNotMatch(earlyBird, /class="player-top-row"|class="player-bottom-row"/);
 
   assert.match(playerClient, /receiptExtras[\s\S]*?child\.className !== 'track-link'/);
-  assert.match(playerClient, /replaceChildren\(\.\.\.buttons, \.\.\.receiptExtras\)/);
+  assert.match(playerClient, /trackList\.replaceChildren\(\.\.\.\(header \? \[header\] : \[\]\)/);
   assert.doesNotMatch(playerClient, /trackList\.replaceChildren\(\);/);
 });
 
@@ -340,7 +340,7 @@ test('the seven final tracks carry their own titles, real LRCs and master length
     'Outro',
     'Twelvethousand kilometres'
   ];
-  const groovy = 'https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3';
+  const groovy = 'https://github.com/mirrorlesssmoke/fsfm/releases/download/misc/groovy-loopable.mp3';
   assert.equal(tracks.length, 7);
   assert.deepEqual(tracks.map((track) => track.title), expectedTitles);
   assert.ok(tracks.every((track) => /^\d+:[0-5]\d$/.test(track.duration)));

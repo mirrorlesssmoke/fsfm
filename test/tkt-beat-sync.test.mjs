@@ -47,7 +47,7 @@ test('the client reads the same palette, beat and tempo fields the renderer emit
   assert.equal(loved.bpm, 122);
   assert.equal(loved.effectsStart, '00:18.12');
   assert.deepEqual(loved.modulations, [{ at: '00:00', bpm: 122 }, { at: '04:30', bpm: 0 }]);
-  assert.equal(loved.audioUrl, 'https://github.com/mirrorlesssmoke/fsfm/raw/refs/heads/main/audio/groovy%20loopable.mp3');
+  assert.equal(loved.audioUrl, 'https://github.com/mirrorlesssmoke/fsfm/releases/download/misc/groovy-loopable.mp3');
   const blood = tkt.templateData.player.tracks.find((track) => track.title === 'BLOOD ON MY JEANS');
   assert.equal(blood.bpm, 153);
   assert.equal(tkt.templateData.player.tracks.find((track) => track.title === 'FFIM (& TO MY BONES...)').bpm, 107);

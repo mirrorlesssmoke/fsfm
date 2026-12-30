@@ -99,16 +99,6 @@ body[data-page-transition="true"] .site-shell { animation: fsfm-page-enter .48s 
 .site-shell { position: relative; width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 22px 0 32px; }
 .global-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 66px; padding: 11px 18px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.07) 34%, rgba(9,19,44,.50)); box-shadow: 0 8px 28px rgba(2, 7, 27, .18), inset 0 1px rgba(255,255,255,.48); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%); }
 
-/* Noticeboard page: blocky, opaque header with warm tones */
-body.template-noticeboard .global-header {
-  border-radius: 0;
-  background: linear-gradient(180deg, #2a1f18, #1a120d);
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 0;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: 0 2px 16px rgba(0,0,0,.85), inset 0 1px rgba(255,255,255,.08);
-}
 .brand-link { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: .015em; }
 .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.56); border-radius: 11px; background: linear-gradient(145deg, rgba(255,255,255,.56), rgba(255,255,255,.10)); box-shadow: inset 0 1px rgba(255,255,255,.82), 0 4px 12px rgba(0,0,0,.18); color: white; font-size: 19px; }
 .brand-title { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }

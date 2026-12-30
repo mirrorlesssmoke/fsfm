@@ -3,7 +3,7 @@
   "siteName": "Fake Space Fog Machine",
   "creatorName": "Jesse Scarsbrook",
   "baseUrl": "https://fsfm.port82.net/",
-  "favicon": "/media/images/asadadasdges-removebg-preview.png",
+  "favicon": "/media/images/favicon.png",
   "description": "Official home of Fake Space Fog Machine.",
   "footerText": "© 2026 FAKE SPACE FOG MACHINE",
   "artistGenres": [
@@ -15,7 +15,7 @@
   "seoDefaults": {
     "title": "Fake Space Fog Machine | Music by Jesse Scarsbrook",
     "description": "Official home of Fake Space Fog Machine.",
-    "socialImage": "/media/images/asadadasdges-removebg-preview.png",
+    "socialImage": "/media/images/favicon.png",
     "socialImageAlt": "Fake Space Fog Machine logo",
     "locale": "en_GB",
     "twitterHandle": "@mirrorlesssmoke",

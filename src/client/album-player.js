@@ -300,7 +300,11 @@
       });
       return button;
     });
-    trackList.replaceChildren(...buttons, ...receiptExtras);
+    /* Keep the receipt's column header above the rows even though the client
+       rebuilds track buttons on every selection. */
+    const header = receiptExtras.find((child) => child.classList?.contains('track-list-head'));
+    const footer = receiptExtras.filter((child) => child !== header);
+    trackList.replaceChildren(...(header ? [header] : []), ...buttons, ...footer);
   }
   function updateTrackDisplay() {
     const track = tracks[currentIndex];
