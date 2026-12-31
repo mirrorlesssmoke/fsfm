@@ -362,13 +362,13 @@ test('Album pages own their header icon and sound player instead of inheriting t
   assert.doesNotMatch(changedHtml, /🪩/);
 });
 
-test('homepage shows a dismissible desktop recommendation on mobile and tablet only', () => {
+test('homepage shows a dismissible red desktop recommendation on mobile and tablet only', () => {
   const vistaCss = fs.readFileSync(path.join(root, 'src/styles/homepage-vista.css'), 'utf8');
   const client = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
   assert.match(html, /<aside class="desktop-notice" id="desktopNotice" role="note"/);
-  assert.match(html, /This website is designed for desktop\./);
-  assert.match(html, /<button type="button" id="desktopNoticeClose" aria-label="Dismiss desktop recommendation">×<\/button>/);
+  assert.match(html, /<button type="button" id="desktopNoticeClose" aria-label="Dismiss desktop recommendation">×<\/button><span>This website is designed for desktop\.<\/span>/);
   assert.match(vistaCss, /\.desktop-notice \{\s*display: none;/);
+  assert.match(vistaCss, /background: #f23b32;/);
   assert.match(vistaCss, /@media \(max-width: 1179px\), \(max-height: 599px\) \{[\s\S]*?\.desktop-notice \{ display: flex; \}/);
   assert.match(vistaCss, /\.desktop-notice\[hidden\] \{ display: none !important; \}/);
   assert.match(client, /desktopNoticeClose\.addEventListener\('click'/);

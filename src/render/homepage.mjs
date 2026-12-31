@@ -13,9 +13,9 @@ export function renderHomepage(page, { site, pages = [], wallpapers, assets = '/
   const rendered = renderComponentList(page.sections || [], { page, site, wallpapers, preview });
   const chrome = renderDesktopChrome(page, { site, pages, wallpapers });
 
-  /* Mobile/tablet-only desktop recommendation, right under the fixed taskbar.
-     Hidden on desktop widths and dismissible with the X button. */
-  const desktopNotice = `<aside class="desktop-notice" id="desktopNotice" role="note" aria-label="Desktop recommendation"><span>This website is designed for desktop.</span><button type="button" id="desktopNoticeClose" aria-label="Dismiss desktop recommendation">×</button></aside>`;
+  /* Mobile/tablet-only desktop recommendation: red rectangle with white text
+     and a white X, right under the taskbar. */
+  const desktopNotice = `<aside class="desktop-notice" id="desktopNotice" role="note" aria-label="Desktop recommendation"><button type="button" id="desktopNoticeClose" aria-label="Dismiss desktop recommendation">×</button><span>This website is designed for desktop.</span></aside>`;
   const bodyHtml = `${chrome.beforeMain}
   <main class="wrap" id="main-content">${desktopNotice}${chrome.hero}${rendered.html}${chrome.footer}${chrome.belowFooter || ''}</main>
   ${chrome.afterMain}`;

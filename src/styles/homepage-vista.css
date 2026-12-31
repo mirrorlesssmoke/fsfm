@@ -107,27 +107,27 @@ a:hover, a:focus-visible { text-decoration: underline; text-shadow: 0 0 12px rgb
 body.template-homepage .wrap { padding-top: 52px; }
 body.template-homepage .aero-window { margin-top: 0; }
 
-/* Mobile/tablet-only desktop recommendation with a dismiss button. */
+/* Mobile/tablet-only desktop recommendation: red rectangle with white text
+   and a white X, matching Jesse's phone mockup. */
 .desktop-notice {
   display: none;
-  align-items: center; justify-content: space-between; gap: 12px;
-  margin: 0 -4px 14px; padding: 9px 12px;
-  border: 1px solid rgba(var(--hi-rgb), .55); border-radius: 3px;
-  color: #f7fcff;
-  background: linear-gradient(180deg, rgba(var(--mid-rgb), .88), rgba(var(--deep-rgb), .92));
-  box-shadow: 0 2px 10px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.3);
-  font: 700 12px/1.35 "Segoe UI", Tahoma, Arial, sans-serif;
-  letter-spacing: .01em;
+  align-items: center; gap: 10px;
+  margin: 0 -20px 12px; padding: 9px 14px;
+  background: #f23b32;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,.32);
+  font: 800 12px/1.35 "Segoe UI", Tahoma, Arial, sans-serif;
+  letter-spacing: .05em;
+  text-transform: uppercase;
 }
 .desktop-notice[hidden] { display: none !important; }
 .desktop-notice button {
   flex: 0 0 auto; display: inline-grid; place-items: center;
-  width: 24px; height: 24px; padding: 0;
-  border: 1px solid rgba(255,255,255,.45); border-radius: 3px;
-  color: #fff; background: rgba(255,255,255,.14);
-  font: 700 16px/1 "Segoe UI", Arial, sans-serif; cursor: pointer;
+  width: 26px; height: 26px; padding: 0;
+  border: 0; background: none;
+  color: #fff; font: 700 24px/1 "Segoe UI", Arial, sans-serif; cursor: pointer;
 }
-.desktop-notice button:hover, .desktop-notice button:focus-visible { background: rgba(255,255,255,.3); }
+.desktop-notice button:hover, .desktop-notice button:focus-visible { opacity: .75; }
 
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
 
