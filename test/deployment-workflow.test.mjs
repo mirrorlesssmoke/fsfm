@@ -17,7 +17,7 @@ test('Production deployment builds and audits dist before publishing it to GitHu
   assert.match(workflow, /npm run predeploy-check/);
   assert.match(workflow, /-C dist \./);
   assert.match(workflow, /actions\/upload-artifact@v4/);
-  assert.match(workflow, /path: dist/);
+  assert.match(workflow, /path: \$\{\{ runner\.temp \}\}\/artifact\.tar/);
   assert.match(workflow, /actions\/deploy-pages@v5/);
   assert.match(workflow, /Wait for Pages artifact metadata/);
   assert.match(workflow, /Deploy website \(retry\)/);
