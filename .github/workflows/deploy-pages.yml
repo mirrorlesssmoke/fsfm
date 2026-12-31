@@ -41,10 +41,20 @@ jobs:
         run: npm run predeploy-check
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      # upload-pages-artifact v4/v5 excludes dotfiles by default, which dropped
+      # .nojekyll and .well-known/discord from the deployed site. Build the Pages
+      # artifact tarball directly so dotfiles survive. [Jesse + OpenCode, 2026-12-31]
+      - name: Create Pages artifact (including dotfiles)
+        run: |
+          tar \
+            --dereference --hard-dereference \
+            -cvf "$RUNNER_TEMP/artifact.tar" \
+            -C dist .
       - name: Upload generated website
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
-          path: dist
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
       # GitHub's artifact metadata API can lag a freshly finalized Pages
       # artifact; a short pause plus one retry avoids the intermittent
       # "No artifacts named github-pages" failure. [OpenCode, 2026-12-14]
