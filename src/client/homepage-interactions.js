@@ -1,6 +1,19 @@
 (function(){
   'use strict';
 
+  // Mobile/tablet desktop recommendation: dismiss for the session with the X.
+  var desktopNotice = document.getElementById('desktopNotice');
+  var desktopNoticeClose = document.getElementById('desktopNoticeClose');
+  if (desktopNotice && desktopNoticeClose) {
+    try {
+      if (window.sessionStorage && window.sessionStorage.getItem('fsfm_desktop_notice_closed') === '1') desktopNotice.hidden = true;
+    } catch (e) {}
+    desktopNoticeClose.addEventListener('click', function(){
+      desktopNotice.hidden = true;
+      try { if (window.sessionStorage) window.sessionStorage.setItem('fsfm_desktop_notice_closed', '1'); } catch (e) {}
+    });
+  }
+
   // Minimize collapses a window to its title bar. Closing the hero exits FSFM
   // by replacing this tab's current history entry with the CMS-configured destination.
   // Browsers block scripts from closing tabs that were not opened by script.
