@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "scripts/test-tina-local.mjs": {
-    "mtime": 1798659087.97596,
-    "seen": 1798669193.1948779,
-    "ast_hash": "d85f9f4f3bd47c8b7799cdf94660bb35",
+    "mtime": 1798680025.3699772,
+    "seen": 1798680168.1616964,
+    "ast_hash": "0c376b4327f27ad143d6319260cc1156",
     "semantic_hash": ""
   },
   "scripts/tina-local-adapter.mjs": {
@@ -750,15 +750,15 @@
     "semantic_hash": ""
   },
   "tina/tina-lock.json": {
-    "mtime": 1798659088.058952,
-    "seen": 1798669193.1950455,
-    "ast_hash": "b8efc4a042049df88ee9113479c8a271",
+    "mtime": 1798680085.5032046,
+    "seen": 1798680168.162049,
+    "ast_hash": "b193fa7a83b8b25c6fc3145ceb33c0fd",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798669167.7126236,
-    "seen": 1798669193.1950471,
-    "ast_hash": "ea86567a1be143da7e90866ff02cd66d",
+    "mtime": 1798679423.8525138,
+    "seen": 1798680168.1620524,
+    "ast_hash": "e7009c1088915fd3e835df606605719b",
     "semantic_hash": ""
   },
   "content/404-splash.txt": {
@@ -1176,9 +1176,9 @@
     "semantic_hash": ""
   },
   "WORKLOG.md": {
-    "mtime": 1798669209.5927708,
-    "seen": 1798679206.994606,
-    "ast_hash": "d5cc79ae77cc59db1052222783ee94a9",
+    "mtime": 1798679635.23755,
+    "seen": 1798680168.1620562,
+    "ast_hash": "78402e9a7b82fc7378819c3860ff7234",
     "semantic_hash": ""
   },
   "media/images/favicon.png": {

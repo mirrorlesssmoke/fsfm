@@ -105,7 +105,7 @@ try {
   await waitForServer();
   const admin = await check(baseUrl + '/admin/index.html', 'Tina');
   const homepage = await check(baseUrl + '/', 'Fake Space Fog Machine');
-  const album = await check(baseUrl + '/albums/the-early-bird/', 'The Early Bird');
+  const album = await check(baseUrl + '/albums/teb/', 'The Early Bird');
 
   const studioRedirect = await fetch(baseUrl + '/studio/', { redirect: 'manual' });
   requireStatus(studioRedirect, 302, 'Unauthenticated Studio page');
@@ -126,7 +126,7 @@ try {
   requireStatus(await fetch(api + '/content/homepage'), 401, 'Unauthenticated homepage record');
   requireStatus(await fetch(api + '/content/site'), 401, 'Unauthenticated site settings');
   requireStatus(await fetch(api + '/content/wallpapers'), 401, 'Unauthenticated wallpaper catalogue');
-  requireStatus(await fetch(api + '/lyrics/05-goodnight.lrc'), 401, 'Unauthenticated synced lyrics');
+  requireStatus(await fetch(api + '/lyrics/teb-05-goodnight.lrc'), 401, 'Unauthenticated synced lyrics');
   requireStatus(await fetch(api + '/assets'), 401, 'Unauthenticated asset library');
 
   const wrongOriginSetup = await fetch(api + '/auth/setup', {
@@ -257,7 +257,7 @@ try {
   const contentIndexResponse = await fetch(api + '/content', { headers: authHeaders });
   if (!contentIndexResponse.ok) throw new Error('Authenticated content index failed.');
   const contentIndex = await contentIndexResponse.json();
-  for (const key of ['homepage', 'albums/the-early-bird', 'editorial-pages/fsfm-studio-activation-smoke-test']) {
+  for (const key of ['homepage', 'albums/teb', 'editorial-pages/fsfm-studio-activation-smoke-test']) {
     if (!contentIndex.items.some((item) => item.key === key)) throw new Error('Content index is missing ' + key + '.');
   }
   const catalogueResponse = await fetch(api + '/catalog', { headers: authHeaders });
@@ -306,23 +306,24 @@ try {
   });
   requireStatus(invalidSiteSave, 422, 'Global site settings validation');
 
-  const lyricResponse = await fetch(api + '/lyrics/05-goodnight.lrc', { headers: authHeaders });
+  const lyricResponse = await fetch(api + '/lyrics/teb-05-goodnight.lrc', { headers: authHeaders });
   if (!lyricResponse.ok) throw new Error('Synced lyrics editor could not read the existing LRC file.');
   const lyricData = await lyricResponse.json();
   if (!/\[\d{2}:\d{2}\.\d{2}\]/.test(lyricData.content)) throw new Error('Synced lyrics response does not contain timestamped LRC text.');
-  const crossOriginLyrics = await fetch(api + '/lyrics/05-goodnight.lrc', {
+  const crossOriginLyrics = await fetch(api + '/lyrics/teb-05-goodnight.lrc', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Cookie: loginCookie },
     body: JSON.stringify({ revision: lyricData.revision, content: lyricData.content }),
   });
   requireStatus(crossOriginLyrics, 403, 'Cross-origin synced lyrics save');
-  const staleLyrics = await fetch(api + '/lyrics/05-goodnight.lrc', {
+  const staleLyrics = await fetch(api + '/lyrics/teb-05-goodnight.lrc', {
     method: 'PUT', headers: saveHeaders,
     body: JSON.stringify({ revision: 'stale-lyrics-revision', content: lyricData.content }),
   });
   requireStatus(staleLyrics, 409, 'Stale synced lyrics protection');
 
   const albums = await fetch(api + '/albums', { headers: authHeaders });
+  console.log('ALBUMS DEBUG', albums.status, await albums.clone().text());
   if (!albums.ok || !(await albums.json()).albums.some((item) => item.id === 'the-early-bird')) {
     throw new Error('Authenticated album list did not return The Early Bird.');
   }
