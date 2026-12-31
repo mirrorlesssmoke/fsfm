@@ -1175,52 +1175,10 @@
     "ast_hash": "344e496a5e67994046dcdf38c888715a",
     "semantic_hash": ""
   },
-  "audio/groovy loopable.mp3": {
-    "mtime": 1796612151.7891471,
-    "seen": 1798542109.7434711,
-    "ast_hash": "bbafd8263b7b0e85b93e53409d2739f9",
-    "semantic_hash": ""
-  },
-  "audio/is this really what you wanted.wav": {
-    "mtime": 1796612151.8171685,
-    "seen": 1798542109.7434723,
-    "ast_hash": "716ec7d5f009682eb90178901af80611",
-    "semantic_hash": ""
-  },
-  "audio/jesse tag 1.wav": {
-    "mtime": 1796612151.836148,
-    "seen": 1798542109.7434742,
-    "ast_hash": "fd61b0b63bd52301be589f3e1aba0ac9",
-    "semantic_hash": ""
-  },
-  "audio/jesse tag 2.wav": {
-    "mtime": 1796612151.858714,
-    "seen": 1798542109.7434757,
-    "ast_hash": "d51e362f1b68d75126f2a223da81c65c",
-    "semantic_hash": ""
-  },
-  "audio/jesse tag 3.wav": {
-    "mtime": 1796612151.8810651,
-    "seen": 1798542109.7434773,
-    "ast_hash": "6248b22bde1836185877b90e1a4e9672",
-    "semantic_hash": ""
-  },
-  "audio/jesse tag 4.wav": {
-    "mtime": 1796612151.901853,
-    "seen": 1798542109.743479,
-    "ast_hash": "5c5dab577b14a8814ab608b1fb6e2501",
-    "semantic_hash": ""
-  },
-  "media/audio/is-this-really-what-you-wanted.wav": {
-    "mtime": 1796864110.0510437,
-    "seen": 1798542109.7434807,
-    "ast_hash": "e6b41015b0a1896210f574a76634d727",
-    "semantic_hash": ""
-  },
   "WORKLOG.md": {
-    "mtime": 1798659087.455766,
-    "seen": 1798669193.1950495,
-    "ast_hash": "350725029838b2e94d45fad857f5f164",
+    "mtime": 1798669209.5927708,
+    "seen": 1798679206.994606,
+    "ast_hash": "d5cc79ae77cc59db1052222783ee94a9",
     "semantic_hash": ""
   },
   "media/images/favicon.png": {
