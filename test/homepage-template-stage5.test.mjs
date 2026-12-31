@@ -366,9 +366,11 @@ test('homepage shows a dismissible red desktop recommendation on mobile and tabl
   const vistaCss = fs.readFileSync(path.join(root, 'src/styles/homepage-vista.css'), 'utf8');
   const client = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
   assert.match(html, /<aside class="desktop-notice" id="desktopNotice" role="note"/);
-  assert.match(html, /<button type="button" id="desktopNoticeClose" aria-label="Dismiss desktop recommendation">×<\/button><span>This website is designed for desktop\.<\/span>/);
+  assert.match(html, /<button type="button" id="desktopNoticeClose" aria-label="Dismiss desktop recommendation">×<\/button><span>This website looks better on desktop\.<\/span>/);
   assert.match(vistaCss, /\.desktop-notice \{\s*display: none;/);
-  assert.match(vistaCss, /background: #f23b32;/);
+  assert.match(vistaCss, /background: #e8382f;/);
+  assert.match(vistaCss, /height: 14px;/);
+  assert.match(vistaCss, /body\.template-homepage \.wrap \{ padding-top: calc\(52px \+ 26px\); \}/);
   assert.match(vistaCss, /@media \(max-width: 1179px\), \(max-height: 599px\) \{[\s\S]*?\.desktop-notice \{ display: flex; \}/);
   assert.match(vistaCss, /\.desktop-notice\[hidden\] \{ display: none !important; \}/);
   assert.match(client, /desktopNoticeClose\.addEventListener\('click'/);
