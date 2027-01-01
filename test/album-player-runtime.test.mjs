@@ -59,7 +59,7 @@ class FakeCustomEvent {
   }
 }
 
-function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE', pageSlug = 'tkt' }) {
+function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE', pageSlug = 'tkt', storage = null }) {
   const root = new FakeElement('root');
   const ids = ['albumAudio','trackList','playPause','seekBar','currentTrackTitle','playerTrackCount','currentTime','trackDuration','playerStatus','lyricPrevious','lyricCurrent','lyricNext','lyricStatus','previousTrack','nextTrack','albumPlayerData'];
   const elements = Object.fromEntries(ids.map((id) => [id, new FakeElement(id)]));
@@ -78,7 +78,11 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
   const window = {
     matchMedia: () => ({ matches: true }),
     requestAnimationFrame: (callback) => { const id = ++rafId; frames.set(id, callback); return id; },
-    cancelAnimationFrame: (id) => { cancelled.add(id); frames.delete(id); }
+    cancelAnimationFrame: (id) => { cancelled.add(id); frames.delete(id); },
+    localStorage: storage || {
+      getItem: () => null,
+      setItem: () => {}
+    }
   };
   const fetchCalls = [];
   const fetch = async (url) => {
@@ -258,4 +262,36 @@ test('lyric lines glow once per line change without a karaoke frame loop', () =>
   assert.match(css, /\.lyrics-line\.current \{ color: #fef5de;/);
   assert.match(css, /\.lyrics-line\.current\.line-enter \{ animation: lyric-glow \.72s ease-out both/);
   assert.match(css, /@keyframes lyric-glow/);
+});
+
+test('album player remembers the track and playback position and resumes on reload', async () => {
+  const store = new Map();
+  const storage = {
+    getItem: (key) => store.has(key) ? store.get(key) : null,
+    setItem: (key, value) => store.set(key, value)
+  };
+  const first = makePlayer({ tracks, pageSlug: 'teb', storage });
+  await tick();
+  first.elements.trackList.children[1].dispatch('click');
+  await tick();
+  first.elements.albumAudio.duration = 240;
+  first.elements.albumAudio.currentTime = 73.8;
+  first.elements.albumAudio.dispatch('timeupdate');
+  first.elements.albumAudio.dispatch('pause');
+  const saved = JSON.parse(store.get('fsfm_album_progress_teb'));
+  assert.equal(saved.index, 1);
+  assert.equal(saved.times['1'], 73);
+
+  const reloaded = makePlayer({ tracks, pageSlug: 'teb', storage });
+  await tick();
+  assert.equal(reloaded.root.attributes['data-track-index'], '1');
+  reloaded.elements.albumAudio.duration = 240;
+  reloaded.elements.albumAudio.dispatch('loadedmetadata');
+  assert.equal(reloaded.elements.albumAudio.currentTime, 73);
+  assert.equal(reloaded.elements.currentTime.textContent, '01:13');
+
+  reloaded.elements.albumAudio.currentTime = 239;
+  reloaded.elements.albumAudio.dispatch('ended');
+  const afterEnd = JSON.parse(store.get('fsfm_album_progress_teb'));
+  assert.equal(afterEnd.times['1'], undefined, 'finished track position is cleared');
 });

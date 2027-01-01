@@ -47,6 +47,43 @@
   let unavailableTimer = null;
   let countdownMode = false;
 
+  /* Remember the last track and playback position per page so a visitor can
+     pick up where they left off (handy on the 9-minute tracks). Stored in
+     localStorage, throttled while playing, and cleared when a track finishes. */
+  const progressKey = `fsfm_album_progress_${document.body?.getAttribute('data-page-slug') || 'album'}`;
+  let savedProgress = {};
+  let lastProgressSave = 0;
+  const readSavedProgress = () => {
+    try { savedProgress = JSON.parse(window.localStorage?.getItem(progressKey) || '{}') || {}; }
+    catch { savedProgress = {}; }
+    if (!savedProgress || typeof savedProgress !== 'object') savedProgress = {};
+    if (!savedProgress.times || typeof savedProgress.times !== 'object') savedProgress.times = {};
+  };
+  const writeSavedProgress = () => {
+    try { window.localStorage?.setItem(progressKey, JSON.stringify(savedProgress)); } catch {}
+  };
+  const rememberProgress = (force = false) => {
+    if (!force && Date.now() - lastProgressSave < 4000) return;
+    lastProgressSave = Date.now();
+    savedProgress.index = currentIndex;
+    const time = Number(audio.currentTime);
+    if (Number.isFinite(audio.duration) && audio.duration > 0 && audio.duration - time < 2) {
+      delete savedProgress.times[String(currentIndex)];
+    } else if (Number.isFinite(time) && time >= 3) {
+      savedProgress.times[String(currentIndex)] = Math.floor(time);
+    }
+    writeSavedProgress();
+  };
+  const restoreProgress = () => {
+    const resumeAt = Number(savedProgress.times?.[String(currentIndex)]) || 0;
+    if (resumeAt >= 3 && Number.isFinite(audio.duration) && resumeAt < audio.duration - 3) {
+      try { audio.currentTime = resumeAt; } catch {}
+      updateClock();
+      setDurationProgress();
+      syncLyrics();
+    }
+  };
+
   const formatTime = (seconds) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
     const whole = Math.floor(seconds);
@@ -372,7 +409,10 @@
      stop and restart, so the Early Bird vignette never flickers between songs.
      [Jesse + OpenCode, 2026-12-27] */
   function selectTrack(index, autoPlay, continuing = false) {
+    rememberProgress(true);
     currentIndex = (index + tracks.length) % tracks.length;
+    savedProgress.index = currentIndex;
+    writeSavedProgress();
     const track = tracks[currentIndex];
     switchingTrack = true;
     continuingAlbum = Boolean(continuing);
@@ -422,19 +462,29 @@
   audio.addEventListener('play', () => { publishPlaybackState(true); updatePlayButton(); startDurationLoop(); });
   audio.addEventListener('pause', () => {
     stopDurationLoop(); updatePlayButton(); setDurationProgress();
+    rememberProgress(true);
     if (!switchingTrack) publishPlaybackState(false);
   });
   audio.addEventListener('ended', () => {
     stopDurationLoop();
+    delete savedProgress.times[String(currentIndex)];
+    writeSavedProgress();
     if (config.autoAdvance !== false && currentIndex < tracks.length - 1) selectTrack(currentIndex + 1, true, true);
     else { durationFinished = true; setDurationProgress(); updatePlayButton(); setStatus('ALBUM PLAYBACK COMPLETE'); }
   });
-  audio.addEventListener('loadedmetadata', () => { durationLabel.textContent = formatTime(audio.duration); updateDurationsFromAudio(); setDurationProgress(); syncLyrics(); });
+  audio.addEventListener('loadedmetadata', () => {
+    durationLabel.textContent = formatTime(audio.duration);
+    updateDurationsFromAudio();
+    restoreProgress();
+    setDurationProgress();
+    syncLyrics();
+  });
   audio.addEventListener('timeupdate', () => {
     updateClock();
     if (seekBarIsInput && !isSeeking && Number.isFinite(audio.duration) && audio.duration > 0) seekBar.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
     setDurationProgress();
     syncLyrics();
+    rememberProgress();
   });
   audio.addEventListener('error', () => { finishTrackSwitch(); setStatus('AUDIO COULD NOT LOAD · CHECK THE REPOSITORY URL'); publishPlaybackState(false); });
   if (seekBarIsInput) {
@@ -458,5 +508,9 @@
     });
   }
 
-  selectTrack(0, false);
+  window.addEventListener?.('beforeunload', () => rememberProgress(true));
+  readSavedProgress();
+  const savedIndex = Number(savedProgress.index);
+  const initialIndex = Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < tracks.length ? savedIndex : 0;
+  selectTrack(initialIndex, false);
 })();
