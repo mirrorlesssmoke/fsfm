@@ -14,8 +14,6 @@ const client = read('src/client/tkt-pass.js');
 const playerRenderer = read('src/render/album-player.mjs');
 const sharedPlayer = read('src/client/album-player.js');
 const validator = read('src/core/page-validator.mjs');
-const studio = read('studio/index.html');
-const tina = read('tina/config.js');
 const tkt = readJson('content/site/albums/tkt.json');
 const earlyBird = readJson('content/site/albums/the-early-bird.json');
 
@@ -348,42 +346,7 @@ test('the renderer emits sanitized beat settings and omits invalid ones', () => 
   assert.doesNotMatch(renderAlbumPlayer(structuredClone(earlyBird)), /"bpm"|"flashBeats"/);
 });
 
-test('Studio and Tina expose per-song palette, tempo and effect controls', () => {
-  assert.ok(studio.includes(`data-path="'+path+'.color1"`), 'Studio colour 1 control');
-  assert.ok(studio.includes(`data-path="'+path+'.color2"`), 'Studio colour 2 control');
-  assert.ok(studio.includes(`data-path="'+modPath+'.at"`), 'Studio tempo clock control');
-  assert.ok(studio.includes(`data-path="'+modPath+'.bpm"`), 'Studio tempo BPM control');
-  assert.ok(studio.includes(`data-add-array="'+path+'.modulations"`), 'Studio add tempo change control');
-  assert.ok(studio.includes(`data-remove-array="'+path+'.modulations"`), 'Studio remove tempo change control');
-  assert.ok(studio.includes(`data-path="'+path+'.bpm"`), 'Studio base BPM control');
-  assert.ok(studio.includes(`step="0.001" data-path="'+path+'.bpm"`), 'Studio base BPM accepts decimals');
-  assert.ok(studio.includes(`step="0.001" data-path="'+modPath+'.bpm"`), 'Studio tempo BPM accepts decimals');
-  assert.ok(studio.includes(`data-beat-toggle="'+index+'"`), 'Studio beat toggles');
-  assert.ok(studio.includes(`data-path="'+fxPath+'.'+key+'"`), 'Studio effect toggle path');
-  assert.ok(studio.includes(`data-path="'+path+'.audioUrl"`), 'Studio audio URL control');
-  assert.match(studio, /class="player-track-audio"/);
-  assert.match(studio, /class="player-fx-grid"/);
-  assert.match(studio, /class="toggle-field player-fx-row"/);
-  assert.match(studio, /const fxDefault=\{cornerLights:true,impulse:true\}/);
-  assert.match(studio, /function toggleTrackBeat\(index,beat,checked\)/);
-  assert.match(studio, /if\(event\.target\.closest\('\[data-beat-toggle\]'\)\)return;/);
-
-  assert.match(tina, /name: 'color1'/);
-  assert.match(tina, /name: 'color2'/);
-  assert.match(tina, /listField\('modulations'/);
-  assert.match(tina, /objectField\('effects'/);
-  assert.match(tina, /name: 'cornerLights'/);
-  assert.match(tina, /name: 'metronome'/);
-  assert.match(tina, /name: 'trailLength'/);
-  assert.match(tina, /name: 'glowIntensity'/);
-  assert.match(tina, /name: 'beatPulse'/);
-  assert.match(tina, /name: 'starCount'/);
-  assert.match(tina, /name: 'flashBeats'/);
-  assert.ok(studio.includes("['trailLength','Light trail length'"), 'Studio trail length control');
-  assert.ok(studio.includes("['glowIntensity','Glow intensity'"), 'Studio glow intensity control');
-  assert.ok(studio.includes("['beatPulse','Beat pulse strength'"), 'Studio beat pulse control');
-  assert.ok(studio.includes("['metronomeVolume','Metronome volume'"), 'Studio metronome volume control');
-
+test('the public renderer and styles have no beat-picker controls', () => {
   assert.doesNotMatch(playerRenderer, /beat-picker|data-beat-picker/);
   assert.doesNotMatch(read('src/styles/site.css'), /beat-picker|beat-toggle/);
 });

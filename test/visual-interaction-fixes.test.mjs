@@ -16,7 +16,6 @@ const soundPlayer = read('src/client/header-sound-player.js');
 const components = read('src/render/components.mjs');
 const chrome = read('src/render/chrome.mjs');
 const shellRender = read('src/render/shell.mjs');
-const studio = read('studio/index.html');
 
 test('third-party embed facades stay quiet: one small load control, no promo card', () => {
   assert.doesNotMatch(components, /facadeArtwork|embed-facade-card|embed-facade-eyebrow|embed-facade-title|embed-facade-subtitle|embed-facade-button|embed-facade-note/);
@@ -141,11 +140,6 @@ test('the marquee auto-scrolls, can pin after 5s, and has an off switch', () => 
   assert.match(desktop, /function unpin\(\)/);
   assert.match(desktop, /stopBtn\.addEventListener\('click'/);
   assert.match(desktop, /e\.key === 'Escape'/);
-});
-
-test('the Studio topbar and left page menu stay pinned while content scrolls', () => {
-  assert.match(studio, /@media\(max-width:1020px\)\{[\s\S]*?\.topbar\{position:sticky;top:0;z-index:30\}/);
-  assert.match(studio, /@media\(max-width:1020px\)\{[\s\S]*?\.sidebar\{grid-column:1;grid-row:1\/3;position:sticky;top:70px;height:calc\(100vh - 70px\);min-height:520px;z-index:20\}/);
 });
 
 test('saved gadget flags can deactivate the Barrel Roll and Purble Place widgets', () => {

@@ -15,7 +15,6 @@ const fontSets = read('src/core/font-sets.mjs');
 const pageRenderer = read('src/render/page.mjs');
 const shellRenderer = read('src/render/shell.mjs');
 const eggClient = read('src/client/tkt-pass.js');
-const studio = read('studio/index.html');
 const tkt = readJson('content/site/albums/tkt.json');
 const earlyBird = readJson('content/site/albums/the-early-bird.json');
 const site = readJson('content/site/site.json');
@@ -177,7 +176,6 @@ test('the Tkt orb is only a sound toggle with no price-sticker easter egg', () =
   assert.match(eggClient, /getAttribute\('data-page-slug'\) !== 'tkt'/);
   assert.doesNotMatch(eggClient, /tkt-egg|tkt-price|tkt-coupon|tkt-shelf|function launch|launch\(\)/);
   assert.doesNotMatch(css, /\.tkt-(egg|price|coupon|shelf-sign)/);
-  assert.doesNotMatch(studio, /tkt-egg|tkt-shelf-sign|tkt-coupon/);
 });
 
 test("The Kebab Tape identity, route and visible copy are consistent", () => {

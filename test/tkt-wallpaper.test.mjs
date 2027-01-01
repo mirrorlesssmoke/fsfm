@@ -31,7 +31,6 @@ test('Tkt Black is a declared CSS wallpaper preset', () => {
   assert.equal(preset.kind, 'css-preset');
   assert.match(CSS_WALLPAPER_BACKGROUNDS['tkt-black'], /linear-gradient\(0deg, #000, #000\)/);
   assert.match(read('src/core/page-validator.mjs'), /PRESET_IDS[^;]*'tkt-black'/);
-  assert.match(read('tina/config.js'), /'tkt-produce',\s*'tkt-black'/);
   assert.equal(tkt.appearance.wallpaper.preset, 'tkt-black');
   assert.equal(tkt.appearance.wallpaper.choice, 'tkt-black');
 });

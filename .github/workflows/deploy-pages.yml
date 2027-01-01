@@ -33,10 +33,6 @@ jobs:
         run: npm ci
       - name: Run tests and static checks
         run: npm run check:all
-      - name: Validate TinaCMS schema and content
-        run: npm run check:tina
-      - name: Smoke test Tina editor and FSFM local preview
-        run: npm run test:tina:local
       - name: Build and audit the production site
         run: npm run predeploy-check
       - name: Configure GitHub Pages

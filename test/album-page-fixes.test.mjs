@@ -30,8 +30,6 @@ test('the retired dawn flash no longer hijacks the Early Bird header orb', () =>
   assert.doesNotMatch(css, /dawn-flash/);
   assert.match(client, /album:playbackstate/);
   assert.match(css, /\.template-album \.site-shell \{ position: relative; z-index: 10/);
-  const studio = fs.readFileSync(path.join(root, 'studio/index.html'), 'utf8');
-  assert.doesNotMatch(studio, /dawn-flash/);
 });
 
 test('new album pages start with the site copyright footer', () => {

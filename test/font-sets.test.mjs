@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_FONT_SET, FONT_SETS, fontSetForPage } from '../src/core/font-sets.mjs';
-import { partCatalogue } from '../src/core/studio-controls.mjs';
 import { validatePage } from '../src/core/page-validator.mjs';
 import { renderPage } from '../src/render/page.mjs';
 import { renderHomepage } from '../src/render/homepage.mjs';
@@ -28,15 +27,6 @@ test('the three font sets keep their distinct families', () => {
   assert.match(FONT_SETS.tkt.utility, /Consolas/);
   assert.equal(fontSetForPage(album), 'early-bird');
   assert.equal(fontSetForPage({ appearance: {} }), 'vista');
-});
-
-test('font sets are exposed to Studio and Tina as plain choices', () => {
-  const catalogue = partCatalogue();
-  assert.deepEqual(Object.keys(catalogue.fontSets), ['vista', 'early-bird', 'tkt']);
-  assert.equal(catalogue.defaultFontSet, 'vista');
-  assert.equal(catalogue.fontSets['early-bird'].label, 'Early Bird');
-  assert.doesNotMatch(JSON.stringify(catalogue.fontSets), /function\s*\(/);
-  assert.match(read('tina/config.js'), /name: 'fontSet'[\s\S]*?options: \[\.\.\.FONT_SET_IDS\]/);
 });
 
 test('the renderer marks inner pages but leaves the homepage body unchanged', () => {
@@ -90,12 +80,3 @@ test('unknown font-set IDs are rejected instead of silently changing typography'
   assert.match(validatePage(broken, { root }).join(' '), /unknown font set "not-a-font-set"/);
 });
 
-test('Studio offers the font set beside wallpaper and stores it on this page only', () => {
-  const studio = read('studio/index.html');
-  assert.ok(studio.includes('data-quick-font-set='));
-  assert.ok(studio.includes('function applyQuickFontSet('));
-  assert.ok(studio.includes("set(S.record,'appearance.fontSet',id);"));
-  assert.ok(studio.includes("clean==='appearance.fontSet'"));
-  assert.ok(studio.includes('fontSet:\'Font set\''));
-  assert.ok(studio.includes('Wallpaper & font set'));
-});

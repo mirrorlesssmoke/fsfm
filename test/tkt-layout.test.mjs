@@ -14,7 +14,6 @@ const layoutCss = css.slice(css.indexOf('/* ---------- TKT POSTER LAYOUT'));
 const blackCss = css.slice(css.indexOf('/* ---------- TKT BLACK SKIN'));
 const client = read('src/client/tkt-pass.js');
 const playerClient = read('src/client/album-player.js');
-const studio = read('studio/index.html');
 const page = readJson('content/site/albums/tkt.json');
 const scope = 'body[data-chrome-paint="tkt-block"][data-page-slug="tkt"]';
 
@@ -373,24 +372,6 @@ test('the seven final tracks carry their own titles, real LRCs and master length
   assert.match(html, /class="transport-bar"/);
   assert.doesNotMatch(html, /\|◀|▶\|/);
   assert.doesNotMatch(html, /beats 1|beat-picker/);
-});
-
-test('Studio exposes the palette, tempo change and electric-superposition switches', () => {
-  assert.ok(studio.includes(`data-path="'+path+'.color1"`));
-  assert.ok(studio.includes(`data-path="'+path+'.color2"`));
-  assert.ok(studio.includes(`data-path="'+modPath+'.at"`));
-  assert.ok(studio.includes(`data-path="'+modPath+'.bpm"`));
-  assert.ok(studio.includes(`data-add-array="'+path+'.modulations"`));
-  assert.ok(studio.includes(`data-remove-array="'+path+'.modulations"`));
-  assert.ok(studio.includes(`data-path="'+path+'.audioUrl"`), 'Studio audio URL control');
-  assert.ok(studio.includes(`data-path="'+fxPath+'.'+key+'"`));
-  assert.match(studio, /class="player-track-audio"/);
-  assert.match(studio, /class="player-track-colors"/);
-  assert.match(studio, /class="player-track-mod"/);
-  assert.match(studio, /class="player-fx-grid"/);
-  for (const label of ['Stars', 'Galaxy field', 'Background rectangles', 'Corner lights', 'Page impulse', 'Cursor sun', 'Metronome']) {
-    assert.ok(studio.includes(label), `missing Studio effect switch: ${label}`);
-  }
 });
 
 test('the Tkt client no longer paints a receipt progress line', () => {
