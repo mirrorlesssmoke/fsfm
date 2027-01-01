@@ -346,6 +346,7 @@
   function updateTrackDisplay() {
     const track = tracks[currentIndex];
     currentTitle.textContent = track.title;
+    publishMediaMetadata();
     trackCount.textContent = `TRACK ${String(currentIndex + 1).padStart(2, '0')} / ${String(tracks.length).padStart(2, '0')}`;
     durationLabel.textContent = formatTime(audio.duration);
     updateClock(0);
@@ -459,10 +460,15 @@
     const keepPlaying = !audio.paused;
     selectTrack(currentIndex + 1, keepPlaying, keepPlaying);
   });
-  audio.addEventListener('play', () => { publishPlaybackState(true); updatePlayButton(); startDurationLoop(); });
+  audio.addEventListener('play', () => {
+    publishPlaybackState(true); updatePlayButton(); startDurationLoop();
+    if (mediaSession) mediaSession.playbackState = 'playing';
+    publishMediaMetadata();
+  });
   audio.addEventListener('pause', () => {
     stopDurationLoop(); updatePlayButton(); setDurationProgress();
     rememberProgress(true);
+    if (mediaSession) mediaSession.playbackState = 'paused';
     if (!switchingTrack) publishPlaybackState(false);
   });
   audio.addEventListener('ended', () => {
@@ -485,6 +491,7 @@
     setDurationProgress();
     syncLyrics();
     rememberProgress();
+    publishMediaPosition();
   });
   audio.addEventListener('error', () => { finishTrackSwitch(); setStatus('AUDIO COULD NOT LOAD · CHECK THE REPOSITORY URL'); publishPlaybackState(false); });
   if (seekBarIsInput) {
@@ -507,6 +514,85 @@
       isSeeking = false;
     });
   }
+
+  /* #1 Media Session: OS notification bar / lockscreen / Bluetooth controls
+     with real album art and metadata. Only this shared album player registers
+     it; header sound effects and tags never appear in media controls. */
+  const mediaSession = typeof navigator !== 'undefined' ? navigator.mediaSession : null;
+  const artworkNode = root.querySelector('.player-artwork');
+  const artworkUrl = (() => {
+    const raw = artworkNode?.getAttribute?.('src') || document.querySelector?.('meta[property="og:image"]')?.content || '';
+    if (!raw) return '';
+    try { return new URL(raw, window.location?.href || 'https://fsfm.port82.net/').href; }
+    catch { return raw; }
+  })();
+  const publishMediaMetadata = () => {
+    if (!mediaSession || typeof window.MediaMetadata !== 'function') return;
+    const track = tracks[currentIndex];
+    try {
+      mediaSession.metadata = new window.MediaMetadata({
+        title: track.title,
+        artist: 'Fake Space Fog Machine',
+        album: isTeb ? 'The Early Bird....' : 'The Kebab Tape',
+        ...(artworkUrl ? { artwork: [{ src: artworkUrl, sizes: '512x512', type: 'image/webp' }] } : {})
+      });
+    } catch {}
+  };
+  const publishMediaPosition = () => {
+    if (!mediaSession?.setPositionState) return;
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    try {
+      mediaSession.setPositionState({
+        duration: audio.duration,
+        playbackRate: 1,
+        position: Math.min(audio.duration, Math.max(0, audio.currentTime || 0))
+      });
+    } catch {}
+  };
+  if (mediaSession) {
+    const handlers = {
+      play: () => { if (!audio.paused) return; startPlayback(); },
+      pause: () => { if (audio.paused) return; audio.pause(); },
+      previoustrack: () => previousButton.click(),
+      nexttrack: () => nextButton.click(),
+      seekto: (event) => {
+        if (!Number.isFinite(event?.seekTime)) return;
+        audio.currentTime = Math.max(0, Math.min(audio.duration || event.seekTime, event.seekTime));
+        updateClock(); setDurationProgress(); syncLyrics();
+      },
+      seekbackward: (event) => { audio.currentTime = Math.max(0, (audio.currentTime || 0) - (event.seekOffset || 10)); },
+      seekforward: (event) => { audio.currentTime = Math.min(audio.duration || Infinity, (audio.currentTime || 0) + (event.seekOffset || 10)); }
+    };
+    for (const [action, handler] of Object.entries(handlers)) {
+      try { mediaSession.setActionHandler(action, handler); } catch {}
+    }
+  }
+
+  /* #2 Keyboard shortcuts on album pages only. Focused controls keep their
+     native keys so Space on a button doesn't double-fire. */
+  document.addEventListener?.('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    const tag = event.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return;
+    if (event.key === ' ' || event.code === 'Space') {
+      event.preventDefault();
+      if (audio.paused) startPlayback(); else audio.pause();
+    } else if (event.key === 'ArrowLeft' && Number.isFinite(audio.duration)) {
+      event.preventDefault();
+      audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
+      updateClock(); setDurationProgress(); syncLyrics(); rememberProgress(true);
+    } else if (event.key === 'ArrowRight' && Number.isFinite(audio.duration)) {
+      event.preventDefault();
+      audio.currentTime = Math.min(audio.duration, (audio.currentTime || 0) + 10);
+      updateClock(); setDurationProgress(); syncLyrics(); rememberProgress(true);
+    } else if (event.key === 'n' || event.key === 'N') {
+      nextButton.click();
+    } else if (event.key === 'p' || event.key === 'P') {
+      previousButton.click();
+    } else if (isTeb && (event.key === 'c' || event.key === 'C')) {
+      currentTimeLabel.click();
+    }
+  });
 
   window.addEventListener?.('beforeunload', () => rememberProgress(true));
   readSavedProgress();

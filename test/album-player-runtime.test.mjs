@@ -50,6 +50,7 @@ class FakeElement {
   load() { this.currentTime = 0; this.ended = false; }
   pause() { const wasPlaying = !this.paused; this.paused = true; if (wasPlaying) this.dispatch('pause'); }
   play() { this.paused = false; this.dispatch('play'); return Promise.resolve(); }
+  click() { this.dispatch('click'); }
 }
 
 class FakeCustomEvent {
@@ -59,18 +60,20 @@ class FakeCustomEvent {
   }
 }
 
-function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE', pageSlug = 'tkt', storage = null }) {
+function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND LINE', pageSlug = 'tkt', storage = null, mediaSession = null, MediaMetadataCtor = null }) {
   const root = new FakeElement('root');
   const ids = ['albumAudio','trackList','playPause','seekBar','currentTrackTitle','playerTrackCount','currentTime','trackDuration','playerStatus','lyricPrevious','lyricCurrent','lyricNext','lyricStatus','previousTrack','nextTrack','albumPlayerData'];
   const elements = Object.fromEntries(ids.map((id) => [id, new FakeElement(id)]));
   elements.albumPlayerData.textContent = JSON.stringify({ tracks, autoAdvance: true, lineWideLyricHighlight: true });
   root.querySelector = (selector) => elements[selector.replace(/^#/, '')] || null;
   elements.albumAudio.paused = true;
+  const docHandlers = {};
   const document = {
     body: { getAttribute: (name) => name === 'data-page-slug' ? pageSlug : null },
     querySelector: (selector) => selector === '[data-album-player]' ? root : null,
     createElement: (tag) => new FakeElement(tag),
-    dispatchEvent: () => true
+    dispatchEvent: () => true,
+    addEventListener: (type, callback) => { (docHandlers[type] ||= []).push(callback); }
   };
   let rafId = 0;
   const frames = new Map();
@@ -79,6 +82,8 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
     matchMedia: () => ({ matches: true }),
     requestAnimationFrame: (callback) => { const id = ++rafId; frames.set(id, callback); return id; },
     cancelAnimationFrame: (id) => { cancelled.add(id); frames.delete(id); },
+    location: { href: 'https://fsfm.port82.net/albums/teb/' },
+    MediaMetadata: MediaMetadataCtor,
     localStorage: storage || {
       getItem: () => null,
       setItem: () => {}
@@ -89,8 +94,12 @@ function makePlayer({ tracks, lrcText = '[00:00.00]FIRST LINE\n[00:05.00]SECOND 
     fetchCalls.push(url);
     return { ok: true, text: async () => lrcText };
   };
-  vm.runInNewContext(playerSource, { document, window, fetch, Promise, Number, String, Math, JSON, CustomEvent: FakeCustomEvent });
-  return { root, elements, fetchCalls, frames, cancelled };
+  vm.runInNewContext(playerSource, {
+    document, window, fetch, Promise, Number, String, Math, JSON,
+    navigator: mediaSession ? { mediaSession } : undefined,
+    CustomEvent: FakeCustomEvent
+  });
+  return { root, elements, fetchCalls, frames, cancelled, docHandlers };
 }
 
 const tracks = [
@@ -294,4 +303,61 @@ test('album player remembers the track and playback position and resumes on relo
   reloaded.elements.albumAudio.dispatch('ended');
   const afterEnd = JSON.parse(store.get('fsfm_album_progress_teb'));
   assert.equal(afterEnd.times['1'], undefined, 'finished track position is cleared');
+});
+
+test('media session publishes album metadata and handlers only from the album player', async () => {
+  const handlers = {};
+  const mediaSession = {
+    setActionHandler: (action, handler) => { handlers[action] = handler; },
+    setPositionState: (state) => { mediaSession.position = state; },
+    playbackState: 'none',
+    metadata: null
+  };
+  class FakeMediaMetadata { constructor(data) { Object.assign(this, data); } }
+  const { elements } = makePlayer({ tracks, pageSlug: 'teb', mediaSession, MediaMetadataCtor: FakeMediaMetadata });
+  await tick();
+  for (const action of ['play', 'pause', 'previoustrack', 'nexttrack', 'seekto', 'seekbackward', 'seekforward']) {
+    assert.equal(typeof handlers[action], 'function', `missing Media Session handler: ${action}`);
+  }
+  elements.albumAudio.play();
+  assert.equal(mediaSession.playbackState, 'playing');
+  assert.equal(mediaSession.metadata.title, 'FIRST TRACK');
+  assert.equal(mediaSession.metadata.artist, 'Fake Space Fog Machine');
+  assert.equal(mediaSession.metadata.album, 'The Early Bird....');
+  elements.albumAudio.duration = 120;
+  elements.albumAudio.currentTime = 42;
+  elements.albumAudio.dispatch('timeupdate');
+  assert.equal(mediaSession.position.position, 42);
+  elements.albumAudio.pause();
+  assert.equal(mediaSession.playbackState, 'paused');
+  const headerSound = fs.readFileSync(path.join(rootDir, 'src/client/header-sound-player.js'), 'utf8');
+  assert.doesNotMatch(headerSound, /mediaSession|MediaMetadata/);
+});
+
+test('keyboard shortcuts control album playback without hijacking focused controls', async () => {
+  const { elements, docHandlers } = makePlayer({ tracks, pageSlug: 'teb' });
+  await tick();
+  const keydown = (key, target = { tagName: 'BODY' }) => {
+    const event = { key, target, preventDefault() { this.prevented = true; } };
+    for (const cb of docHandlers.keydown || []) cb(event);
+    return event;
+  };
+  assert.ok(keydown(' ').prevented);
+  assert.equal(elements.albumAudio.paused, false);
+  elements.albumAudio.duration = 120;
+  elements.albumAudio.currentTime = 30;
+  assert.ok(keydown('ArrowRight').prevented);
+  assert.equal(elements.albumAudio.currentTime, 40);
+  assert.ok(keydown('ArrowLeft').prevented);
+  assert.equal(elements.albumAudio.currentTime, 30);
+  assert.equal(keydown(' ', { tagName: 'BUTTON' }).prevented, undefined, 'focused buttons keep native keys');
+  const before = elements.currentTime.textContent;
+  keydown('c');
+  assert.notEqual(elements.currentTime.textContent, before, 'C toggles the countdown');
+  keydown('n');
+  assert.equal(elements.currentTrackTitle.textContent, 'SECOND TRACK');
+  keydown('p');
+  assert.equal(elements.currentTrackTitle.textContent, 'FIRST TRACK');
+  keydown(' ');
+  assert.equal(elements.albumAudio.paused, true);
 });
