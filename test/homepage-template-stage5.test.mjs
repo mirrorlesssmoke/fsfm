@@ -35,9 +35,9 @@ test('Homepage renders through the dedicated Vista desktop shell', () => {
 test('Homepage visible copy and section ordering are preserved', () => {
   const expected = [
     'Fake Space Fog Machine', 'jesse freaking scarsbrook', '@mirrorlesssmoke',
-    "SEASON&#39;S GREETINGS", 'THE EARLY BIRD....', 'FAKE SPACE FOG MACHINE',
+    'THE EARLY BIRD....', 'FAKE SPACE FOG MACHINE',
     'HOW GOES IT?', 'THANK YOU FOR LISTENING', 'HI GUY',
-    'THE KINDA DEALS THAT MAKE Ü WANNA BOOGIE', 'ABOUT FSFM',
+    'WELCOME TO MY EVIL LAIR', 'ABOUT FSFM',
     'FSFM ON SPOTIFY', 'ON THE HORIZON', 'FSFM DISCORD', 'FIND FSFM',
     'Come on down to Lazytown.',
     'Fake Space Fog Machine is the solo music project of Jesse Scarsbrook',
