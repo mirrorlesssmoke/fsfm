@@ -7,7 +7,7 @@
   var desktopPopupClose = document.getElementById('desktopPopupClose');
   var desktopPopupBackdrop = document.getElementById('desktopPopupBackdrop');
   if (desktopPopup && desktopPopupClose) {
-    var desktopPopupKey = 'fsfm_desktop_popup_seen';
+    var desktopPopupKey = 'fsfm_desktop_popup_seen_v2';
     var seen = false;
     try { seen = !!(window.localStorage && window.localStorage.getItem(desktopPopupKey) === '1'); } catch (e) {}
     function dismissDesktopPopup() {

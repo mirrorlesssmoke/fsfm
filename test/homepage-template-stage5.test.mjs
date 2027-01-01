@@ -368,13 +368,16 @@ test('homepage shows a one-time dismissible desktop note on mobile and tablet on
   assert.match(html, /<div class="desktop-popup" id="desktopPopup" role="dialog" aria-modal="true" aria-labelledby="desktopPopupTitle" hidden>/);
   assert.match(html, /<div class="desktop-popup-backdrop" id="desktopPopupBackdrop"><\/div>/);
   assert.match(html, /<button type="button" class="desktop-popup-close" id="desktopPopupClose" aria-label="Close note">×<\/button>/);
-  assert.match(html, /Best seen on desktop, dude\./);
+  assert.match(html, /<h2 id="desktopPopupTitle">hold your horses!<\/h2>/);
+  assert.match(html, /hey!! welcome to my website/);
+  assert.match(html, /<p class="desktop-popup-sign">- jesse<\/p>/);
+  assert.doesNotMatch(html, /desktop-popup-kicker/);
   assert.match(vistaCss, /\.desktop-popup \{\s*display: none;/);
   assert.match(vistaCss, /background: #f6f3ea; color: #162a38;/);
   assert.match(vistaCss, /background: rgba\(3, 12, 18, \.72\);/);
   assert.match(vistaCss, /@media \(max-width: 1179px\), \(max-height: 599px\) \{[\s\S]*?\.desktop-popup:not\(\[hidden\]\) \{ display: flex; \}/);
   assert.match(client, /desktopPopupClose\.addEventListener\('click', dismissDesktopPopup\)/);
   assert.match(client, /desktopPopupBackdrop\.addEventListener\('click', dismissDesktopPopup\)/);
-  assert.match(client, /fsfm_desktop_popup_seen/);
+  assert.match(client, /fsfm_desktop_popup_seen_v2/);
   assert.match(client, /window\.localStorage\.setItem\(desktopPopupKey, '1'\)/);
 });
