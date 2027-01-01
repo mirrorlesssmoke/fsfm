@@ -13,11 +13,12 @@ export function renderHomepage(page, { site, pages = [], wallpapers, assets = '/
   const rendered = renderComponentList(page.sections || [], { page, site, wallpapers, preview });
   const chrome = renderDesktopChrome(page, { site, pages, wallpapers });
 
-  /* Mobile/tablet-only desktop recommendation: thin full-width red pane with
-     plain text and a flat white X, right under the taskbar. */
-  const desktopNotice = `<aside class="desktop-notice" id="desktopNotice" role="note" aria-label="Desktop recommendation"><button type="button" id="desktopNoticeClose" aria-label="Dismiss desktop recommendation">×</button><span>This website looks better on desktop.</span></aside>`;
+  /* Mobile/tablet-only one-time popup: warm offwhite note over a dimmed page,
+     dismissible with the X, tapping outside, or Escape. */
+  const desktopPopup = `<div class="desktop-popup" id="desktopPopup" role="dialog" aria-modal="true" aria-labelledby="desktopPopupTitle" hidden><div class="desktop-popup-backdrop" id="desktopPopupBackdrop"></div><section class="desktop-popup-note"><button type="button" class="desktop-popup-close" id="desktopPopupClose" aria-label="Close note">×</button><p class="desktop-popup-kicker">A LITTLE NOTE FROM FSFM</p><h2 id="desktopPopupTitle">Best seen on desktop, dude.</h2><p>This whole site was built for a proper screen — the drifting windows, the gadgets, the little glowing corners. It still works on your phone, but it really comes alive on a laptop or monitor.</p><p>Come back when you've got one handy. No pressure, just wanted to say hi.</p><p class="desktop-popup-sign">— Jesse</p></section></div>`;
   const bodyHtml = `${chrome.beforeMain}
-  <main class="wrap" id="main-content">${desktopNotice}${chrome.hero}${rendered.html}${chrome.footer}${chrome.belowFooter || ''}</main>
+  <main class="wrap" id="main-content">${chrome.hero}${rendered.html}${chrome.footer}${chrome.belowFooter || ''}</main>
+  ${desktopPopup}
   ${chrome.afterMain}`;
 
   const pageWithData = {

@@ -362,17 +362,19 @@ test('Album pages own their header icon and sound player instead of inheriting t
   assert.doesNotMatch(changedHtml, /🪩/);
 });
 
-test('homepage shows a dismissible red desktop recommendation on mobile and tablet only', () => {
+test('homepage shows a one-time dismissible desktop note on mobile and tablet only', () => {
   const vistaCss = fs.readFileSync(path.join(root, 'src/styles/homepage-vista.css'), 'utf8');
   const client = fs.readFileSync(path.join(root, 'src/client/homepage-interactions.js'), 'utf8');
-  assert.match(html, /<aside class="desktop-notice" id="desktopNotice" role="note"/);
-  assert.match(html, /<button type="button" id="desktopNoticeClose" aria-label="Dismiss desktop recommendation">×<\/button><span>This website looks better on desktop\.<\/span>/);
-  assert.match(vistaCss, /\.desktop-notice \{\s*display: none;/);
-  assert.match(vistaCss, /background: #e8382f;/);
-  assert.match(vistaCss, /height: 14px;/);
-  assert.match(vistaCss, /body\.template-homepage \.wrap \{ padding-top: calc\(52px \+ 26px\); \}/);
-  assert.match(vistaCss, /@media \(max-width: 1179px\), \(max-height: 599px\) \{[\s\S]*?\.desktop-notice \{ display: flex; \}/);
-  assert.match(vistaCss, /\.desktop-notice\[hidden\] \{ display: none !important; \}/);
-  assert.match(client, /desktopNoticeClose\.addEventListener\('click'/);
-  assert.match(client, /fsfm_desktop_notice_closed/);
+  assert.match(html, /<div class="desktop-popup" id="desktopPopup" role="dialog" aria-modal="true" aria-labelledby="desktopPopupTitle" hidden>/);
+  assert.match(html, /<div class="desktop-popup-backdrop" id="desktopPopupBackdrop"><\/div>/);
+  assert.match(html, /<button type="button" class="desktop-popup-close" id="desktopPopupClose" aria-label="Close note">×<\/button>/);
+  assert.match(html, /Best seen on desktop, dude\./);
+  assert.match(vistaCss, /\.desktop-popup \{\s*display: none;/);
+  assert.match(vistaCss, /background: #f6f3ea; color: #162a38;/);
+  assert.match(vistaCss, /background: rgba\(3, 12, 18, \.72\);/);
+  assert.match(vistaCss, /@media \(max-width: 1179px\), \(max-height: 599px\) \{[\s\S]*?\.desktop-popup:not\(\[hidden\]\) \{ display: flex; \}/);
+  assert.match(client, /desktopPopupClose\.addEventListener\('click', dismissDesktopPopup\)/);
+  assert.match(client, /desktopPopupBackdrop\.addEventListener\('click', dismissDesktopPopup\)/);
+  assert.match(client, /fsfm_desktop_popup_seen/);
+  assert.match(client, /window\.localStorage\.setItem\(desktopPopupKey, '1'\)/);
 });

@@ -1,16 +1,24 @@
 (function(){
   'use strict';
 
-  // Mobile/tablet desktop recommendation: dismiss for the session with the X.
-  var desktopNotice = document.getElementById('desktopNotice');
-  var desktopNoticeClose = document.getElementById('desktopNoticeClose');
-  if (desktopNotice && desktopNoticeClose) {
-    try {
-      if (window.sessionStorage && window.sessionStorage.getItem('fsfm_desktop_notice_closed') === '1') desktopNotice.hidden = true;
-    } catch (e) {}
-    desktopNoticeClose.addEventListener('click', function(){
-      desktopNotice.hidden = true;
-      try { if (window.sessionStorage) window.sessionStorage.setItem('fsfm_desktop_notice_closed', '1'); } catch (e) {}
+  // One-time mobile/tablet desktop note: X, tap outside, or Escape dismisses
+  // it and remembers the choice so it never pops up again.
+  var desktopPopup = document.getElementById('desktopPopup');
+  var desktopPopupClose = document.getElementById('desktopPopupClose');
+  var desktopPopupBackdrop = document.getElementById('desktopPopupBackdrop');
+  if (desktopPopup && desktopPopupClose) {
+    var desktopPopupKey = 'fsfm_desktop_popup_seen';
+    var seen = false;
+    try { seen = !!(window.localStorage && window.localStorage.getItem(desktopPopupKey) === '1'); } catch (e) {}
+    function dismissDesktopPopup() {
+      desktopPopup.hidden = true;
+      try { if (window.localStorage) window.localStorage.setItem(desktopPopupKey, '1'); } catch (e) {}
+    }
+    if (!seen) desktopPopup.hidden = false;
+    desktopPopupClose.addEventListener('click', dismissDesktopPopup);
+    if (desktopPopupBackdrop) desktopPopupBackdrop.addEventListener('click', dismissDesktopPopup);
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && !desktopPopup.hidden) dismissDesktopPopup();
     });
   }
 

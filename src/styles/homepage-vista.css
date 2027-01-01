@@ -107,27 +107,53 @@ a:hover, a:focus-visible { text-decoration: underline; text-shadow: 0 0 12px rgb
 body.template-homepage .wrap { padding-top: 52px; }
 body.template-homepage .aero-window { margin-top: 0; }
 
-/* Mobile/tablet-only desktop recommendation: thin flat red pane spanning the
-   full header width, plain text and a flat white X (no emboss or button box). */
-.desktop-notice {
+/* Mobile/tablet-only one-time desktop note: warm offwhite card over a dimmed
+   page. Dismissed by the X, a tap outside, or Escape. */
+.desktop-popup {
   display: none;
-  position: fixed; top: var(--taskbar-height); left: 0; right: 0;
-  z-index: 8999;
-  align-items: center; justify-content: flex-start; gap: 7px;
-  height: 14px; padding: 0 10px;
-  border: 0; border-radius: 0; box-shadow: none;
-  background: #e8382f;
-  color: #fff;
-  font: 500 9px/1 "Segoe UI", Tahoma, Arial, sans-serif;
-  letter-spacing: 0; text-transform: none;
+  position: fixed; inset: 0; z-index: 9500;
+  align-items: center; justify-content: center; padding: 20px;
 }
-.desktop-notice[hidden] { display: none !important; }
-.desktop-notice button {
-  flex: 0 0 auto; margin: 0; padding: 0;
-  border: 0; background: none; box-shadow: none;
-  color: #fff; font: 400 12px/1 "Segoe UI", Arial, sans-serif; cursor: pointer;
+.desktop-popup[hidden] { display: none !important; }
+.desktop-popup-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(3, 12, 18, .72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
-.desktop-notice button:hover, .desktop-notice button:focus-visible { opacity: .75; }
+.desktop-popup-note {
+  position: relative; z-index: 1;
+  width: min(420px, 100%);
+  padding: 28px 26px 24px;
+  border: 1px solid rgba(22, 42, 56, .22); border-radius: 6px;
+  background: #f6f3ea; color: #162a38;
+  box-shadow: 0 24px 70px rgba(0,0,0,.5);
+  font: 400 15px/1.6 "Segoe UI", Tahoma, Arial, sans-serif;
+  animation: desktop-popup-in .3s ease-out both;
+}
+@keyframes desktop-popup-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.desktop-popup-kicker {
+  margin: 0 0 10px;
+  font: 700 10px/1.2 "Segoe UI", Tahoma, Arial, sans-serif;
+  letter-spacing: .14em; color: #3c7f92;
+}
+.desktop-popup-note h2 {
+  margin: 0 0 14px;
+  font: 700 23px/1.2 "Segoe UI", Tahoma, Arial, sans-serif;
+  color: #0f2230;
+}
+.desktop-popup-note p { margin: 0 0 12px; }
+.desktop-popup-sign { margin: 16px 0 0; font-style: italic; color: #4b6472; }
+.desktop-popup-close {
+  position: absolute; top: 8px; right: 12px;
+  margin: 0; padding: 2px 4px;
+  border: 0; background: none;
+  color: #162a38; font: 400 24px/1 "Segoe UI", Arial, sans-serif; cursor: pointer;
+}
+.desktop-popup-close:hover, .desktop-popup-close:focus-visible { opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  .desktop-popup-note { animation: none; }
+}
 
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
 
@@ -752,9 +778,7 @@ text-shadow: 0 1px 3px rgb(var(--deep-rgb)), 0 0 8px rgba(var(--deep-rgb), 0.8);
 }
 @media (max-width: 1179px), (max-height: 599px) {
   .fsfm-gadgets-desktop { display:none !important; }
-  .desktop-notice { display: flex; }
-  /* Clear the fixed notice pane with breathing room before the hero. */
-  body.template-homepage .wrap { padding-top: calc(52px + 26px); }
+  .desktop-popup:not([hidden]) { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-respect-reduced-motion="true"] .fsfm-gadget, body[data-respect-reduced-motion="true"] .fsfm-gadget * { scroll-behavior:auto !important; transition:none !important; }
